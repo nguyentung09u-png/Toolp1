@@ -1,0 +1,374 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg-carbon:        #090b0a;
+  --surface-metal:    rgba(21, 24, 22, 0.86);
+  --surface-recessed: #0c0f0d;
+  --border-machined:  rgba(255, 255, 255, 0.09);
+  --border-active:    rgba(200, 255, 0, 0.45);
+  --volt-main:        #c8ff00;
+  --volt-soft:        #dcff5c;
+  --volt-deep:        #9ec900;
+  --jade-shadow:      #0d3b2e;
+  --text-primary:     #f2f5f3;
+  --text-secondary:   #86918b;
+  --text-dark:        #080a09;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  color: var(--text-primary);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-x: hidden;
+  position: relative;
+  background: var(--bg-carbon);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============ BACKGROUND (ANODIZED CARBON & VOLT TELEMETRY) ============ */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--bg-carbon);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 14px
+    );
+}
+
+/* Radial Depth Mask */
+.bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 20%, #090b0a 90%);
+}
+
+/* Ambient Emerald & Volt Light Pools */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: 0;
+  transform: scale(0.84);
+  animation: fieldCharge 1.6s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+
+.blob-1 {
+  width: 44vmax;
+  height: 44vmax;
+  top: -18vmax;
+  right: -12vmax;
+  background: radial-gradient(circle, rgba(200, 255, 0, 0.16) 0%, rgba(16, 185, 129, 0.06) 55%, transparent 75%);
+  animation-delay: 0.05s;
+}
+
+.blob-2 {
+  width: 46vmax;
+  height: 46vmax;
+  bottom: -20vmax;
+  left: -14vmax;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(13, 59, 46, 0.12) 55%, transparent 75%);
+  animation-delay: 0.16s;
+}
+
+.blob-3 {
+  width: 24vmax;
+  height: 24vmax;
+  top: 36%;
+  left: 14%;
+  background: radial-gradient(circle, rgba(200, 255, 0, 0.09) 0%, transparent 70%);
+  animation-delay: 0.28s;
+}
+
+/* Crisp Diagonal Optical Beam */
+.sunbeam {
+  position: absolute;
+  top: -25%;
+  left: 48%;
+  width: 20vmax;
+  height: 150vh;
+  background: linear-gradient(180deg,
+    rgba(200, 255, 0, 0.08) 0%,
+    rgba(255, 255, 255, 0.02) 45%,
+    transparent 80%);
+  transform: rotate(26deg);
+  filter: blur(26px);
+  opacity: 0;
+  animation: beamLock 1.9s cubic-bezier(.16, 1, .3, 1) 0.3s forwards;
+}
+
+/* Geometric Diamond Shards (Repurposed from .leaf) */
+.leaf {
+  position: absolute;
+  bottom: -20px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--volt-main);
+  background: rgba(200, 255, 0, 0.12);
+  box-shadow: 0 0 10px rgba(200, 255, 0, 0.35);
+  opacity: 0;
+  animation: shardDrift linear infinite;
+}
+
+.leaf:nth-child(1) { left: 16%; animation-duration: 13s; animation-delay: 0.8s; width: 6px; height: 6px; }
+.leaf:nth-child(2) { left: 33%; animation-duration: 17s; animation-delay: 2.9s; width: 9px; height: 9px; }
+.leaf:nth-child(3) { left: 67%; animation-duration: 14s; animation-delay: 1.6s; width: 5px; height: 5px; }
+.leaf:nth-child(4) { left: 82%; animation-duration: 19s; animation-delay: 4.1s; width: 8px; height: 8px; }
+.leaf:nth-child(5) { left: 49%; animation-duration: 15s; animation-delay: 0.4s; width: 6px; height: 6px; }
+
+/* Brushed Metal Micro-Grain */
+.bg-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* ============ LOGIN CARD (MACHINED TITANIUM MODULE) ============ */
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 390px;
+  padding: 42px 32px 34px;
+
+  background: var(--surface-metal);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border-radius: 14px;
+  border: 1px solid var(--border-machined);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+
+  box-shadow:
+    0 30px 60px -15px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  animation: moduleSnap 0.75s cubic-bezier(.16, 1, .3, 1) 0.25s forwards;
+}
+
+/* Precision Volt Status Bar (Top Left) */
+.login-card::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 32px;
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--volt-main);
+  box-shadow: 0 0 12px rgba(200, 255, 0, 0.65);
+}
+
+/* ============ FORM FIELD ============ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: elementIn 0.55s cubic-bezier(.16, 1, .3, 1) 0.42s forwards;
+}
+
+.field label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: color 0.2s ease;
+}
+
+.field:focus-within label {
+  color: var(--volt-main);
+}
+
+.field input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: var(--text-primary);
+  background: var(--surface-recessed);
+  border: 1px solid var(--border-machined);
+  border-radius: 10px;
+  outline: none;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.field input:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #101412;
+}
+
+.field input:focus {
+  background: #111613;
+  border-color: var(--volt-main);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.55),
+    0 0 0 3px rgba(200, 255, 0, 0.16);
+}
+
+.field input:-webkit-autofill,
+.field input:-webkit-autofill:hover,
+.field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0px 1000px #111613 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ============ SUBMIT BUTTON ============ */
+.btn-login {
+  position: relative;
+  overflow: hidden;
+  margin-top: 6px;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text-dark);
+  background: var(--volt-main);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow:
+    0 12px 26px -8px rgba(200, 255, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.18s cubic-bezier(.16, 1, .3, 1), background-color 0.2s ease, box-shadow 0.22s ease;
+
+  opacity: 0;
+  transform: translateY(10px);
+  animation: elementIn 0.55s cubic-bezier(.16, 1, .3, 1) 0.54s forwards;
+}
+
+.btn-login:hover {
+  background: var(--volt-soft);
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 32px -6px rgba(200, 255, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.btn-login:active {
+  transform: translateY(0) scale(0.985);
+  background: var(--volt-deep);
+}
+
+.btn-login:focus-visible {
+  outline: 2px solid var(--volt-soft);
+  outline-offset: 3px;
+}
+
+.btn-login:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ============ KEYFRAMES ============ */
+@keyframes fieldCharge {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes beamLock {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes moduleSnap {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes elementIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shardDrift {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(45deg) scale(0.75);
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-106vh) rotate(225deg) scale(1.1);
+  }
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 440px) {
+  body {
+    padding: 18px;
+  }
+  .login-card {
+    padding: 38px 24px 30px;
+    border-radius: 12px;
+  }
+  .login-card::before {
+    left: 24px;
+  }
+  .sunbeam {
+    left: 36%;
+    width: 38vmax;
+  }
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce) {
+  .blob, .sunbeam, .leaf, .login-card, .field, .btn-login {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .leaf {
+    display: none !important;
+  }
+}

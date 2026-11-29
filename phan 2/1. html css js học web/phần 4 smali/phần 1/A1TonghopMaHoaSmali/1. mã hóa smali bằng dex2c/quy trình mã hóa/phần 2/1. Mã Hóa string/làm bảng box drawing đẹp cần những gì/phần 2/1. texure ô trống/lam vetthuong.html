@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theo dõi vết thương</title>
+<style>
+  :root{
+    --red:#e53935;
+    --green:#2e7d32;
+    --line:#c9d1d9;
+    --bg:#f6f8fa;
+    --head:#eef2f6;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;
+    background:var(--bg);
+    margin:0;padding:24px;
+    color:#1f2328;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+
+  h1.title{
+    text-align:center;
+    font-size:20px;
+    letter-spacing:.5px;
+    margin:0 0 16px;
+    text-transform:uppercase;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    background:#fff;
+    border:2px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  th,td{
+    border:1px solid var(--line);
+    padding:10px 8px;
+    text-align:center;
+    font-size:15px;
+  }
+  thead th{
+    background:var(--head);
+    font-weight:700;
+    text-transform:uppercase;
+    font-size:13px;
+    letter-spacing:.4px;
+  }
+  thead th small{display:block;font-weight:400;font-size:11px;opacity:.7;text-transform:none}
+  td.date{text-align:left;font-weight:600;white-space:nowrap}
+  td.note{text-align:left}
+
+  /* ===== Ô CHỨA CHECKBOX (cell) — texture nền ===== */
+  td.cell{
+    position:relative;
+    padding:8px;
+    background-color:#fbfcfd;
+    background-image:
+      radial-gradient(rgba(0,0,0,.06) 1px, transparent 1px);
+    background-size:8px 8px;
+  }
+
+  /* ===== CHECKBOX ===== */
+  .box{
+    position:relative;
+    width:34px;height:34px;
+    margin:auto;
+    border:2px solid #8b949e;
+    border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:800;
+    cursor:pointer;
+    user-select:none;
+    background:
+      linear-gradient(135deg, #ffffff 0%, #f1f3f5 100%);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 2px 4px rgba(0,0,0,.08);
+    transition:transform .12s ease, box-shadow .2s ease,
+               border-color .2s ease, background .2s ease;
+    overflow:visible;
+  }
+
+  /* Texture chấm bi bên trong ô */
+  .box::before{
+    content:"";
+    position:absolute;inset:0;
+    border-radius:6px;
+    background-image:
+      radial-gradient(rgba(0,0,0,.07) 1px, transparent 1px);
+    background-size:6px 6px;
+    opacity:.7;
+    pointer-events:none;
+  }
+
+  /* Gạch chéo mờ khi ô trống (texture "chưa tick") */
+  .box::after{
+    content:"";
+    position:absolute;inset:4px;
+    border-radius:4px;
+    background:
+      repeating-linear-gradient(
+        45deg,
+        transparent 0 5px,
+        rgba(139,148,158,.15) 5px 6px
+      );
+    opacity:1;
+    transition:opacity .2s ease;
+    pointer-events:none;
+  }
+
+  /* Hover */
+  .box:hover{
+    border-color:#1f2328;
+    transform:translateY(-1px);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 4px 10px rgba(0,0,0,.12);
+  }
+
+  /* Nhấn */
+  .box:active{ transform:scale(.94); }
+
+  /* Hiệu ứng "pop" khi vừa tick */
+  .box.pop{ animation:pop .28s ease; }
+  @keyframes pop{
+    0%{ transform:scale(1); }
+    40%{ transform:scale(1.22); }
+    70%{ transform:scale(.92); }
+    100%{ transform:scale(1); }
+  }
+
+  /* ===== TRẠNG THÁI CHƯA (✕ đỏ) ===== */
+  .box.x{
+    color:var(--red);
+    border-color:var(--red);
+    background:
+      radial-gradient(circle at 50% 50%, #fff 0%, #fdecea 100%);
+    box-shadow:
+      0 0 0 3px rgba(229,57,53,.15),
+      0 0 12px rgba(229,57,53,.35),
+      0 1px 0 #fff inset;
+  }
+  .box.x::after{ opacity:0; } /* tắt gạch chéo */
+
+  /* ===== TRẠNG THÁI CÓ (✔ xanh) ===== */
+  .box.v{
+    color:var(--green);
+    border-color:var(--green);
+    background:
+      radial-gradient(circle at 50% 50%, #fff 0%, #e8f5e9 100%);
+    box-shadow:
+      0 0 0 3px rgba(46,125,50,.15),
+      0 0 12px rgba(46,125,50,.35),
+      0 1px 0 #fff inset;
+  }
+  .box.v::after{ opacity:0; }
+
+  /* Texture phụ quanh ô khi đã tick: vòng hào quang chấm bi */
+  .box.x, .box.v{
+    background-blend-mode:normal;
+  }
+  .box.x::before,
+  .box.v::before{
+    background-image:
+      radial-gradient(rgba(255,255,255,.55) 1px, transparent 1px);
+    background-size:5px 5px;
+  }
+
+  /* Dòng tổng kết */
+  tfoot td{
+    background:var(--head);
+    font-weight:700;
+    font-size:15px;
+  }
+  tfoot td.num{font-size:18px}
+  tfoot td.num.x{color:var(--red)}
+  tfoot td.num.v{color:var(--green)}
+
+  .hint{
+    text-align:center;
+    font-size:13px;color:#57606a;
+    margin-top:12px;
+  }
+  .hint b.x{color:var(--red)}
+  .hint b.v{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">Theo dõi vết thương (Checklist)</h1>
+
+  <table id="tbl">
+    <thead>
+      <tr>
+        <th>Ngày <small>(thứ / ngày)</small></th>
+        <th>Chưa <small>[✕]</small></th>
+        <th>Có <small>[✔]</small></th>
+        <th>Ghi chú</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+    <tfoot>
+      <tr>
+        <td>TỔNG</td>
+        <td class="num x" id="sumX">0</td>
+        <td class="num v" id="sumV">0</td>
+        <td id="sumT">Tổng: 0</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <p class="hint">
+    Bấm ô để đổi trạng thái: trống → <b class="x">✕ Chưa</b> → <b class="v">✔ Có</b> → trống
+  </p>
+</div>
+
+<script>
+  const days = [
+    "T2 25/11","T3 26/11","T4 27/11","T5 28/11",
+    "T6 29/11","T7 30/11","CN 01/12"
+  ];
+  const state = days.map(() => ({ x:0, v:0, note:"" }));
+
+  const tbody = document.getElementById("rows");
+
+  days.forEach((d, i) => {
+    const tr = document.createElement("tr");
+
+    const tdDate = document.createElement("td");
+    tdDate.className = "date";
+    tdDate.textContent = d;
+    tr.appendChild(tdDate);
+
+    // Cột Chưa
+    const tdX = document.createElement("td");
+    tdX.className = "cell";
+    const boxX = document.createElement("div");
+    boxX.className = "box";
+    boxX.dataset.type = "x";
+    boxX.dataset.row = i;
+    boxX.addEventListener("click", () => toggle(i, "x", boxX));
+    tdX.appendChild(boxX);
+    tr.appendChild(tdX);
+
+    // Cột Có
+    const tdV = document.createElement("td");
+    tdV.className = "cell";
+    const boxV = document.createElement("div");
+    boxV.className = "box";
+    boxV.dataset.type = "v";
+    boxV.dataset.row = i;
+    boxV.addEventListener("click", () => toggle(i, "v", boxV));
+    tdV.appendChild(boxV);
+    tr.appendChild(tdV);
+
+    // Ghi chú
+    const tdNote = document.createElement("td");
+    tdNote.className = "note";
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.placeholder = "…";
+    inp.style.cssText = "width:100%;border:none;outline:none;font:inherit;background:transparent";
+    inp.addEventListener("input", e => { state[i].note = e.target.value; });
+    tdNote.appendChild(inp);
+    tr.appendChild(tdNote);
+
+    tbody.appendChild(tr);
+  });
+
+  function toggle(row, type, el){
+    const s = state[row];
+    if (type === "x"){
+      s.x = s.x ? 0 : 1;
+      if (s.x) s.v = 0;
+    } else {
+      s.v = s.v ? 0 : 1;
+      if (s.v) s.x = 0;
+    }
+    // Hiệu ứng pop khi vừa bật
+    if (state[row][type]) {
+      el.classList.remove("pop");
+      void el.offsetWidth; // reset animation
+      el.classList.add("pop");
+    }
+    render();
+  }
+
+  function render(){
+    document.querySelectorAll(".box").forEach(box => {
+      const i = +box.dataset.row;
+      const t = box.dataset.type;
+      const on = state[i][t];
+      box.textContent = on ? (t === "x" ? "✕" : "✔") : "";
+      box.classList.toggle("x", t === "x" && on);
+      box.classList.toggle("v", t === "v" && on);
+    });
+
+    const countX = state.filter(s => s.x).length;
+    const countV = state.filter(s => s.v).length;
+    document.getElementById("sumX").textContent = countX;
+    document.getElementById("sumV").textContent = countV;
+    document.getElementById("sumT").textContent = "Tổng: " + state.length;
+  }
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg-twilight:      #0b0c1d;
+  --surface-dusk:     rgba(20, 21, 46, 0.76);
+  --surface-hollow:   rgba(10, 11, 26, 0.72);
+  --border-indigo:    rgba(167, 139, 250, 0.16);
+  --border-sunset:    rgba(255, 158, 44, 0.36);
+  --solar-amber:      #ff9e2c;
+  --solar-coral:      #ff6446;
+  --dusk-magenta:     #c026d3;
+  --twilight-violet:  #4c1d95;
+  --text-starlight:   #f8f7ff;
+  --text-mist:        #9a99bd;
+  --text-obsidian:    #120b18;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  color: var(--text-starlight);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-x: hidden;
+  position: relative;
+  background: var(--bg-twilight);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============ BACKGROUND (SOLAR HORIZON & TWILIGHT BANDS) ============ */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #090a18 0%, #151436 48%, #2b163b 78%, #471d36 100%);
+}
+
+/* Subtle Atmospheric Horizon Scanlines */
+.bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.022) 0px,
+    rgba(255, 255, 255, 0.022) 1px,
+    transparent 1px,
+    transparent 22px
+  );
+  mask-image: linear-gradient(180deg, transparent 20%, rgba(0, 0, 0, 0.85) 75%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 20%, rgba(0, 0, 0, 0.85) 75%, transparent 100%);
+}
+
+/* Solar Flare & Twilight Aura Blobs */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(88px);
+  opacity: 0;
+  transform: scale(0.84);
+  animation: horizonGlow 1.8s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+
+.blob-1 {
+  width: 54vmax;
+  height: 38vmax;
+  bottom: -16vmax;
+  left: 50%;
+  margin-left: -27vmax;
+  background: radial-gradient(circle, rgba(255, 158, 44, 0.34) 0%, rgba(255, 100, 70, 0.22) 45%, transparent 75%);
+  animation-delay: 0.05s;
+}
+
+.blob-2 {
+  width: 46vmax;
+  height: 46vmax;
+  top: -18vmax;
+  left: -12vmax;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, rgba(76, 29, 149, 0.12) 55%, transparent 75%);
+  animation-delay: 0.16s;
+}
+
+.blob-3 {
+  width: 34vmax;
+  height: 34vmax;
+  top: 24%;
+  right: -8vmax;
+  background: radial-gradient(circle, rgba(192, 38, 211, 0.2) 0%, transparent 70%);
+  animation-delay: 0.28s;
+}
+
+/* Diagonal Sunset Prism Shaft */
+.sunbeam {
+  position: absolute;
+  top: -22%;
+  left: 44%;
+  width: 28vmax;
+  height: 150vh;
+  background: linear-gradient(180deg,
+    rgba(129, 140, 248, 0.06) 0%,
+    rgba(255, 158, 44, 0.09) 58%,
+    rgba(255, 100, 70, 0.04) 85%,
+    transparent 100%);
+  transform: rotate(-22deg);
+  filter: blur(28px);
+  opacity: 0;
+  animation: duskBeam 2s cubic-bezier(.16, 1, .3, 1) 0.3s forwards;
+}
+
+/* Twilight Starlight Sparkles (Repurposed from .leaf) */
+.leaf {
+  position: absolute;
+  bottom: -16px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff3d6;
+  box-shadow:
+    0 0 8px 2px rgba(255, 158, 44, 0.7),
+    0 0 18px 4px rgba(255, 100, 70, 0.35);
+  opacity: 0;
+  animation: starRise linear infinite;
+}
+
+.leaf:nth-child(1) { left: 14%; animation-duration: 13s; animation-delay: 0.8s; width: 3px; height: 3px; }
+.leaf:nth-child(2) { left: 29%; animation-duration: 18s; animation-delay: 2.9s; width: 5px; height: 5px; }
+.leaf:nth-child(3) { left: 68%; animation-duration: 14s; animation-delay: 1.5s; width: 3px; height: 3px; }
+.leaf:nth-child(4) { left: 84%; animation-duration: 20s; animation-delay: 4.1s; width: 4px; height: 4px; }
+.leaf:nth-child(5) { left: 50%; animation-duration: 16s; animation-delay: 0.4s; width: 3px; height: 3px; }
+
+/* Fine Atmospheric Grain */
+.bg-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* ============ LOGIN CARD (TWILIGHT OPTIC GLASS) ============ */
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 390px;
+  padding: 44px 34px 36px;
+
+  background: var(--surface-dusk);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+
+  border-radius: 20px;
+  border: 1px solid var(--border-indigo);
+  border-bottom-color: var(--border-sunset);
+
+  box-shadow:
+    0 30px 64px -16px rgba(5, 5, 16, 0.88),
+    0 12px 36px -12px rgba(255, 100, 70, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+  animation: cardAscend 0.8s cubic-bezier(.16, 1, .3, 1) 0.28s forwards;
+}
+
+/* Solar Horizon Gradient Bar (Bottom Edge Accent) */
+.login-card::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 28px;
+  right: 28px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--solar-coral) 25%,
+    var(--solar-amber) 50%,
+    var(--solar-coral) 75%,
+    transparent 100%);
+  box-shadow: 0 -2px 14px rgba(255, 158, 44, 0.65);
+}
+
+/* ============ FORM FIELD ============ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: itemGlide 0.55s cubic-bezier(.16, 1, .3, 1) 0.44s forwards;
+}
+
+.field label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-mist);
+  transition: color 0.22s ease;
+}
+
+.field:focus-within label {
+  color: var(--solar-amber);
+}
+
+.field input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-starlight);
+  background: var(--surface-hollow);
+  border: 1px solid rgba(167, 139, 250, 0.16);
+  border-radius: 12px;
+  outline: none;
+  box-shadow: inset 0 2px 6px rgba(4, 4, 14, 0.55);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.field input:hover {
+  border-color: rgba(255, 158, 44, 0.34);
+  background: rgba(14, 15, 34, 0.86);
+}
+
+.field input:focus {
+  background: rgba(16, 17, 38, 0.96);
+  border-color: var(--solar-amber);
+  box-shadow:
+    inset 0 2px 6px rgba(4, 4, 14, 0.55),
+    0 0 0 3px rgba(255, 158, 44, 0.18),
+    0 0 20px -6px rgba(255, 100, 70, 0.3);
+}
+
+.field input:-webkit-autofill,
+.field input:-webkit-autofill:hover,
+.field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-starlight);
+  -webkit-box-shadow: 0 0 0px 1000px #101126 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ============ SUBMIT BUTTON ============ */
+.btn-login {
+  position: relative;
+  overflow: hidden;
+  margin-top: 6px;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text-obsidian);
+  background: linear-gradient(135deg, #ffd166 0%, var(--solar-amber) 45%, var(--solar-coral) 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow:
+    0 12px 26px -8px rgba(255, 100, 70, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.2s cubic-bezier(.16, 1, .3, 1), box-shadow 0.25s ease, filter 0.25s ease;
+
+  opacity: 0;
+  transform: translateY(10px);
+  animation: itemGlide 0.55s cubic-bezier(.16, 1, .3, 1) 0.56s forwards;
+}
+
+.btn-login:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 16px 32px -6px rgba(255, 158, 44, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.btn-login:active {
+  transform: translateY(0) scale(0.985);
+  filter: brightness(0.96);
+}
+
+.btn-login:focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: 3px;
+}
+
+.btn-login:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ============ KEYFRAMES ============ */
+@keyframes horizonGlow {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes duskBeam {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cardAscend {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes itemGlide {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes starRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.7);
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-106vh) scale(1.15);
+  }
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 440px) {
+  body {
+    padding: 18px;
+  }
+  .login-card {
+    padding: 40px 24px 32px;
+    border-radius: 18px;
+  }
+  .login-card::before {
+    left: 20px;
+    right: 20px;
+  }
+  .sunbeam {
+    left: 36%;
+    width: 40vmax;
+  }
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce) {
+  .blob, .sunbeam, .leaf, .login-card, .field, .btn-login {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .leaf {
+    display: none !important;
+  }
+}

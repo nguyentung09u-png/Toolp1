@@ -1,0 +1,56 @@
+Cách để app thoát vẫn chạy ngầm (Android 8+):
+
+1. Dùng Foreground Service (bắt buộc có notification).
+2. Khai báo Service trong Manifest với foregroundServiceType.
+3. Gọi startForeground() trong onCreate() của Service.
+4. Trả về START_STICKY trong onStartCommand().
+5. Tắt tối ưu pin cho app (thủ công trên máy).
+
+Lưu ý: Android 8+ giết background service khi vuốt app. Chỉ Foreground Service mới sống được. Đây là giới hạn hệ điều hành, không phải lỗi code.
+
+---
+
+Code chung chung
+
+Manifest:
+
+```xml
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+<application>
+    <service android:name=".MyService"
+        android:foregroundServiceType="dataSync"/>
+</application>
+```
+
+Service:
+
+```java
+public class MyService extends Service {
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        // Tạo channel (Android 8+)
+        // Tạo notification
+        startForeground(1, notification);
+    }
+    @Override
+    public int onStartCommand(Intent i, int f, int s) {
+        // Chạy tác vụ ngầm ở đây (Thread/Executor)
+        return START_STICKY;
+    }
+    @Override
+    public IBinder onBind(Intent i) { return null; }
+}
+```
+
+Activity:
+
+```java
+if (Build.VERSION.SDK_INT >= 26) {
+    startForegroundService(new Intent(this, MyService.class));
+} else {
+    startService(new Intent(this, MyService.class));
+}
+```
+
+Trên máy: Cài đặt → Ứng dụng → Pin → Không tối ưu hóa.

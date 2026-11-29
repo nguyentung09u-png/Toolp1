@@ -1,0 +1,80 @@
+📐 ASCII Table — Cách làm (tổng quát)
+
+Nguyên lý
+
+ASCII table = tính độ rộng cột → vẽ đường viền → in từng hàng có padding.
+
+3 bước cơ bản:
+
+1. Tính width mỗi cột = max(len(header), len(dài nhất trong cột))
+2. Vẽ line: + + -*(w+2) + + cho từng cột
+3. In row: |  + text.ljust(w) +  | cho từng cột
+
+---
+
+Code Python tổng quát
+
+```python
+def ascii_table(rows, headers):
+    # B1: độ rộng từng cột
+    widths = []
+    for i in range(len(headers)):
+        w = max(len(str(headers[i])),
+                max((len(str(r[i])) for r in rows), default=0))
+        widths.append(w)
+
+    # B2: hàm vẽ đường kẻ
+    def line(ch="-", cross="+"):
+        return cross + cross.join(ch * (w + 2) for w in widths) + cross
+
+    # B3: hàm in 1 hàng
+    def row(r):
+        return "| " + " | ".join(str(r[i]).ljust(widths[i])
+                                  for i in range(len(r))) + " |"
+
+    # Xuất
+    print(line())
+    print(row(headers))
+    print(line("=", "+"))
+    for r in rows:
+        print(row(r))
+    print(line())
+```
+
+---
+
+Dùng
+
+```python
+headers = ["#", "name", "done"]
+rows = [
+    [1, "Chơi game", 1],
+    [2, "TikTok",    0],
+]
+ascii_table(rows, headers)
+```
+
+Kết quả:
+
+```
++---+-----------+------+
+| # | name      | done |
++===+===========+======+
+| 1 | Chơi game | 1    |
+| 2 | TikTok    | 0    |
++---+-----------+------+
+```
+
+---
+
+Điểm cần lưu ý (sự thật)
+
+· ljust(w) canh trái, thêm space cho đủ width. Đây là hàm chuẩn của Python str.
+· Cột có tiếng Việt / emoji (✔, ❌): len() đếm theo ký tự Unicode, không theo độ rộng hiển thị. Emoji và một số ký tự CJK thường rộng gấp đôi → bảng có thể lệch. Tôi không chắc chính xác hành vi trên mọi terminal, vì phụ thuộc font và terminal.
+· Muốn xử lý lệch do emoji: cần thư viện đo width thật (ví dụ wcwidth). Tôi không đi sâu ở đây vì bạn yêu cầu "chung chung".
+
+---
+
+Tóm gọn 1 câu
+
+ASCII table = tính width → vẽ dòng kẻ bằng + và - → in hàng bằng | và .ljust().

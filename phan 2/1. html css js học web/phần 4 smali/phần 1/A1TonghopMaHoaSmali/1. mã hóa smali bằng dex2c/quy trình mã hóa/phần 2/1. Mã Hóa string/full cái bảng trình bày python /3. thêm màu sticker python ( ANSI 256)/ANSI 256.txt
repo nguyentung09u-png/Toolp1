@@ -1,0 +1,73 @@
+🎨 ANSI 256 màu — Cách làm (tổng quát)
+
+Nguyên lý
+
+Chèn escape code \033[38;5;{n}m trước text → terminal đổi màu chữ.
+Kết thúc bằng \033[0m để reset.
+
+· n từ 0 → 255
+· 38;5 = foreground (màu chữ)
+· 48;5 = background (màu nền)
+
+---
+
+Code Python tổng quát
+
+```python
+RESET = "\033[0m"
+
+def fg(text, n, bold=False):
+    """Màu chữ, n = 0..255"""
+    b = "\033[1m" if bold else ""
+    return f"{b}\033[38;5;{n}m{text}{RESET}"
+
+def bg(text, n):
+    """Màu nền, n = 0..255"""
+    return f"\033[48;5;{n}m{text}{RESET}"
+```
+
+---
+
+Dùng
+
+```python
+print(fg("Xanh dương", 39))
+print(fg("Đỏ sáng", 196, bold=True))
+print(bg("Nền vàng", 220))
+```
+
+---
+
+Bảng 256 chia 3 vùng (sự thật)
+
+Vùng Mã Nội dung
+Cơ bản 0 – 15 16 màu gốc + sáng
+Lưới RGB 16 – 231 216 màu (6×6×6)
+Thang xám 232 – 255 24 mức xám
+
+---
+
+Vài mã hay dùng
+
+Mã Màu
+39 Blue sáng
+46 Green sáng
+51 Cyan sáng
+196 Red sáng
+208 Orange
+213 Hồng
+244 Xám mờ
+
+---
+
+Lưu ý (sự thật)
+
+· Terminal/font phải hỗ trợ ANSI 256 mới hiển thị đúng. Tôi không chắc mọi terminal đều giống nhau.
+· Trên Windows CMD cũ, có thể cần bật ANSI (ví dụ os.system("") trong Python).
+· Màu hiển thị có thể chênh nhẹ giữa các terminal vì phụ thuộc bảng màu của từng terminal.
+
+---
+
+🎯 1 câu
+
+ANSI 256 = chèn \033[38;5;{n}m (n = 0–255) trước text để đổi màu chữ, kết thúc bằng \033[0m.

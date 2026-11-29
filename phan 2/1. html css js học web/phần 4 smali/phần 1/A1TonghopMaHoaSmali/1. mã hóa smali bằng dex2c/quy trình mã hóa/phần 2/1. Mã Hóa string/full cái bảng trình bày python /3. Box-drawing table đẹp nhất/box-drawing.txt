@@ -1,0 +1,98 @@
+📐 Box-drawing Table — Cách làm (tổng quát)
+
+Nguyên lý
+
+Giống ASCII table, chỉ đổi bộ ký tự vẽ đường kẻ sang Unicode box-drawing.
+
+3 bước giống hệt ASCII:
+
+1. Tính width mỗi cột
+2. Vẽ đường kẻ bằng ký tự box-drawing
+3. In hàng với padding
+
+---
+
+Bộ ký tự box-drawing (Unicode)
+
+Vị trí Ký tự Mã
+Ngang ─ U+2500
+Dọc │ U+2502
+Góc trên-trái ┌ U+250C
+Góc trên-phải ┐ U+2510
+Góc dưới-trái └ U+2514
+Góc dưới-phải ┘ U+2518
+Giao giữa ┼ U+253C
+Chữ T xuống ┬ U+252C
+Chữ T lên ┴ U+2534
+Chữ T phải ├ U+251C
+Chữ T trái ┤ U+2524
+
+---
+
+Code Python tổng quát
+
+```python
+def box_table(rows, headers):
+    # B1: độ rộng từng cột
+    widths = []
+    for i in range(len(headers)):
+        w = max(len(str(headers[i])),
+                max((len(str(r[i])) for r in rows), default=0))
+        widths.append(w)
+
+    # B2: các hàm vẽ đường kẻ
+    def top():     return "┌" + "┬".join("─" * (w + 2) for w in widths) + "┐"
+    def mid():     return "├" + "┼".join("─" * (w + 2) for w in widths) + "┤"
+    def bottom():  return "└" + "┴".join("─" * (w + 2) for w in widths) + "┘"
+
+    # B3: hàm in 1 hàng
+    def row(r):
+        return "│ " + " │ ".join(str(r[i]).ljust(widths[i])
+                                  for i in range(len(r))) + " │"
+
+    # Xuất
+    print(top())
+    print(row(headers))
+    print(mid())
+    for r in rows:
+        print(row(r))
+    print(bottom())
+```
+
+---
+
+Dùng
+
+```python
+headers = ["#", "name", "done"]
+rows = [
+    [1, "Chơi game", 1],
+    [2, "TikTok",    0],
+]
+box_table(rows, headers)
+```
+
+Kết quả:
+
+```
+┌───┬───────────┬──────┐
+│ # │ name      │ done │
+├───┼───────────┼──────┤
+│ 1 │ Chơi game │ 1    │
+│ 2 │ TikTok    │ 0    │
+└───┴───────────┴──────┘
+```
+
+---
+
+Điểm cần lưu ý (sự thật)
+
+· Các ký tự ┌ ─ │ ┐ là Unicode, không phải ASCII. Terminal/font phải hỗ trợ mới hiển thị đúng. Tôi không chắc mọi terminal đều hiển thị giống nhau.
+· Vấn đề độ rộng với tiếng Việt / emoji / CJK: len() đếm theo codepoint, không theo độ rộng hiển thị. Ký tự rộng đôi (CJK, nhiều emoji) có thể làm lệch cột. Cần thư viện như wcwidth để đo chính xác — tôi không đi sâu vì bạn yêu cầu chung chung.
+· Khác ASCII table ở chỗ: chỉ đổi bộ ký tự đường kẻ, thuật toán tính width và padding giống hệt.
+
+---
+
+Tóm gọn 1 câu
+
+Box-drawing table = ASCII table nhưng thay + - | bằng ┌ ┬ ┐ │ ─ └ ┴ ┘. Logic y hệt.
