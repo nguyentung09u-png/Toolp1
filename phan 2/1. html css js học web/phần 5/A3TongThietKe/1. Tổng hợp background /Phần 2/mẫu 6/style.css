@@ -1,0 +1,172 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #080704;
+  color: #f6f4ec;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(130% 96% at 78% 12%, rgba(44, 38, 16, 0.72) 0%, rgba(19, 17, 8, 0.32) 48%, transparent 78%),
+    radial-gradient(124% 102% at 18% 86%, rgba(48, 22, 26, 0.64) 0%, rgba(18, 11, 10, 0.24) 52%, transparent 80%),
+    linear-gradient(155deg, #100e08 0%, #080704 48%, #040302 100%);
+  transform: translateZ(0);
+}
+
+/* ---------- Telemetry Grid & Cross-Tick Matrix (static, painted once) ---------- */
+.circuit {
+  position: absolute;
+  inset: -6%;
+  opacity: 0.62;
+  background-image:
+    linear-gradient(to right, rgba(190, 242, 100, 0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(251, 146, 160, 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgba(254, 249, 195, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(254, 249, 195, 0.03) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 40px 40px, 40px 40px;
+  -webkit-mask-image: radial-gradient(115% 95% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 54%, rgba(0, 0, 0, 0) 84%);
+          mask-image: radial-gradient(115% 95% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 54%, rgba(0, 0, 0, 0) 84%);
+  transform: translateZ(0);
+}
+
+.circuit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(217, 249, 157, 0.34) 1.5px, transparent 1.8px);
+  background-size: 160px 160px;
+  background-position: -0.5px -0.5px;
+  mix-blend-mode: screen;
+}
+
+.circuit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 74% 26%, rgba(163, 230, 53, 0.08), transparent 44%),
+    radial-gradient(circle at 26% 72%, rgba(251, 113, 133, 0.07), transparent 46%);
+}
+
+/* ---------- Phosphor Lime & Coral Amber Pulses (transform-only, GPU) ---------- */
+.flow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.flow span {
+  position: absolute;
+  display: block;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    rgba(163, 230, 53, 0) 0%,
+    rgba(163, 230, 53, 0.84) 38%,
+    rgba(254, 252, 232, 0.96) 50%,
+    rgba(251, 113, 133, 0.80) 70%,
+    rgba(251, 113, 133, 0) 100%);
+  box-shadow: 0 0 11px rgba(163, 230, 53, 0.34);
+  animation: flowX cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+.flow span.v {
+  width: 1.5px;
+  height: auto;
+  background: linear-gradient(180deg,
+    rgba(251, 113, 133, 0) 0%,
+    rgba(251, 113, 133, 0.80) 38%,
+    rgba(254, 252, 232, 0.96) 50%,
+    rgba(163, 230, 53, 0.84) 70%,
+    rgba(163, 230, 53, 0) 100%);
+  box-shadow: 0 0 11px rgba(251, 113, 133, 0.30);
+  animation: flowY cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes flowX {
+  0% { transform: translate3d(-32vw, 0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate3d(132vw, 0, 0); opacity: 0; }
+}
+
+@keyframes flowY {
+  0% { transform: translate3d(0, -32vh, 0); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate3d(0, 132vh, 0); opacity: 0; }
+}
+
+/* ---------- Warm Atmospheric Wash (transform-only, GPU) ---------- */
+.wash {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 46% at 76% 24%, rgba(163, 230, 53, 0.085), transparent 72%),
+    radial-gradient(60% 48% at 24% 74%, rgba(244, 63, 94, 0.08), transparent 72%);
+  animation: washDrift 26s ease-in-out infinite alternate;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+@keyframes washDrift {
+  from { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
+  to { transform: translate3d(2.5%, 1.5%, 0) scale(1.07); }
+}
+
+/* ---------- Vignette + Grain ---------- */
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(126% 106% at 50% 50%,
+    rgba(8, 7, 4, 0) 38%,
+    rgba(4, 3, 2, 0.52) 78%,
+    rgba(2, 1, 1, 0.82) 100%);
+}
+
+.noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.036;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@media (max-width: 768px) {
+  .circuit {
+    background-size: 104px 104px, 104px 104px, 26px 26px, 26px 26px;
+  }
+  .circuit::before {
+    background-size: 104px 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow span, .wash {
+    animation: none !important;
+  }
+}
