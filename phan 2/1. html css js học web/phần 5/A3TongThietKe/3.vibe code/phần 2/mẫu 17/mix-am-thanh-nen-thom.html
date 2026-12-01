@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hiên Nhà — Mix Âm Thanh &amp; Nến Thơm Thủ Công</title>
+  <style>
+    :root {
+      --bg-base: #131517;
+      --bg-surface: #1b1e21;
+      --bg-elevated: #23272b;
+      --bg-input: #17191c;
+      --border-subtle: rgba(234, 230, 223, 0.09);
+      --border-strong: rgba(234, 230, 223, 0.18);
+
+      --text-primary: #eae6df;
+      --text-secondary: #9c968e;
+      --text-muted: #6f6a63;
+
+      --accent-amber: #dda15e;
+      --accent-amber-soft: rgba(221, 161, 94, 0.14);
+      --accent-amber-glow: rgba(221, 161, 94, 0.28);
+      --accent-sage: #7f9a8b;
+      --accent-danger: #d9756c;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, 'Times New Roman', serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 70% 55% at 78% 18%, rgba(221, 161, 94, 0.07), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 15% 85%, rgba(127, 154, 139, 0.05), transparent 70%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 36px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+      gap: clamp(20px, 3vw, 32px);
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mixer Panel */
+    .mixer-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: clamp(22px, 3.5vw, 34px);
+    }
+
+    .mixer-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-block h1 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .brand-block p {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      max-width: 44ch;
+    }
+
+    /* Master Play/Pause Button */
+    .master-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition:
+        transform 150ms var(--ease-out),
+        background-color 200ms ease,
+        border-color 200ms ease,
+        color 200ms ease;
+    }
+
+    .master-btn[aria-pressed="true"] {
+      background-color: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #161412;
+    }
+
+    .master-btn:active {
+      transform: scale(0.97);
+    }
+
+    .master-btn:focus-visible {
+      outline: 2px solid var(--accent-amber);
+      outline-offset: 3px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .master-btn:hover {
+        border-color: var(--accent-amber);
+      }
+      .master-btn[aria-pressed="true"]:hover {
+        background-color: #e6ad6d;
+      }
+    }
+
+    .master-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Presets Bar */
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .preset-chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition:
+        transform 140ms var(--ease-out),
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .preset-chip:active {
+      transform: scale(0.97);
+    }
+
+    .preset-chip:focus-visible {
+      outline: 2px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    .preset-chip.is-active {
+      background-color: var(--accent-amber-soft);
+      border-color: rgba(221, 161, 94, 0.4);
+      color: var(--accent-amber);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .preset-chip:hover {
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+    }
+
+    /* Sound Channels */
+    .channels-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .channel-row {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .channel-row.is-nonzero {
+      border-color: rgba(221, 161, 94, 0.24);
+    }
+
+    .channel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .channel-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .channel-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .channel-row.is-nonzero.is-playing .channel-icon {
+      color: var(--accent-amber);
+      border-color: rgba(221, 161, 94, 0.35);
+      background-color: var(--accent-amber-soft);
+    }
+
+    .channel-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .channel-title {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .channel-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .channel-value {
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      min-width: 3.2ch;
+      text-align: right;
+    }
+
+    .channel-row.is-nonzero .channel-value {
+      color: var(--accent-amber);
+    }
+
+    /* Custom Range Slider */
+    .slider-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 24px;
+    }
+
+    input[type="range"].sound-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--accent-amber) 0%,
+        var(--accent-amber) var(--pct, 0%),
+        rgba(234, 230, 223, 0.12) var(--pct, 0%),
+        rgba(234, 230, 223, 0.12) 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].sound-slider:focus-visible {
+      outline: 2px solid var(--accent-amber);
+      outline-offset: 6px;
+    }
+
+    input[type="range"].sound-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: var(--text-primary);
+      border: 2px solid var(--bg-elevated);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 150ms var(--ease-out), background-color 150ms ease;
+    }
+
+    input[type="range"].sound-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: var(--text-primary);
+      border: 2px solid var(--bg-elevated);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 150ms var(--ease-out), background-color 150ms ease;
+    }
+
+    input[type="range"].sound-slider:active::-webkit-slider-thumb {
+      transform: scale(1.12);
+      background-color: var(--accent-amber);
+    }
+
+    input[type="range"].sound-slider:active::-moz-range-thumb {
+      transform: scale(1.12);
+      background-color: var(--accent-amber);
+    }
+
+    .mixer-footer {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+      transition: background-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .status-dot.is-live {
+      color: var(--text-secondary);
+    }
+
+    .status-dot.is-live::before {
+      background-color: var(--accent-sage);
+      box-shadow: 0 0 8px rgba(127, 154, 139, 0.7);
+    }
+
+    /* Candle Product Card */
+    .product-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: clamp(22px, 3vw, 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 24px;
+    }
+
+    .candle-visual {
+      position: relative;
+      height: 176px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 42%, rgba(221, 161, 94, 0.16), rgba(23, 25, 28, 0.9) 70%);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .candle-svg {
+      width: 112px;
+      height: 140px;
+    }
+
+    .flame-outer {
+      transform-origin: 56px 46px;
+      animation: candleFlicker 3.4s ease-in-out infinite;
+    }
+
+    .flame-glow {
+      transform-origin: 56px 40px;
+      animation: glowPulse 3.4s ease-in-out infinite;
+    }
+
+    @keyframes candleFlicker {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      35% { transform: scale(1.03, 0.97) rotate(1.5deg); }
+      70% { transform: scale(0.98, 1.04) rotate(-0.8deg); }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.48; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.08); }
+    }
+
+    .product-meta h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 1.32rem;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .product-subtitle {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .scent-notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .scent-tag {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .product-purchase {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .price-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .price-amount {
+      font-size: 1.2rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .price-unit {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .buy-btn {
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--accent-amber);
+      color: #161412;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), background-color 180ms ease;
+    }
+
+    .buy-btn:active {
+      transform: scale(0.97);
+    }
+
+    .buy-btn:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 3px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .buy-btn:hover {
+        background-color: #e6ad6d;
+      }
+    }
+
+    /* Order Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 11, 13, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 220ms var(--ease-out), visibility 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 26px;
+      transform: scale(0.95);
+      opacity: 0;
+      transform-origin: center;
+      transition: transform 240ms var(--ease-out), opacity 220ms var(--ease-out);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open .modal-dialog {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 1.3rem;
+      color: var(--text-primary);
+    }
+
+    .modal-header p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 150ms var(--ease-out), color 150ms ease, border-color 150ms ease;
+    }
+
+    .close-btn:active {
+      transform: scale(0.95);
+    }
+
+    .close-btn:focus-visible {
+      outline: 2px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .close-btn:hover {
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+    }
+
+    /* Form Controls */
+    .order-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      transition: border-color 160ms ease;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      outline: none;
+      border-color: var(--accent-amber);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      overflow: hidden;
+      height: 41px;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+
+    .qty-btn:active {
+      background-color: var(--bg-elevated);
+    }
+
+    .qty-val {
+      min-width: 28px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.94rem;
+    }
+
+    .order-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: var(--bg-elevated);
+      font-size: 0.9rem;
+    }
+
+    .order-summary strong {
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-amber);
+    }
+
+    .form-error {
+      font-size: 0.84rem;
+      color: var(--accent-danger);
+      min-height: 1.2em;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--accent-amber);
+      color: #161412;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), background-color 180ms ease;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.97);
+    }
+
+    .submit-btn:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    /* Success State */
+    .order-success {
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0 4px;
+    }
+
+    .order-success.is-visible {
+      display: flex;
+    }
+
+    .success-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: rgba(127, 154, 139, 0.18);
+      color: var(--accent-sage);
+      display: grid;
+      place-items: center;
+    }
+
+    .order-success h4 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 1.25rem;
+      color: var(--text-primary);
+    }
+
+    .order-success p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .order-receipt {
+      width: 100%;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flame-outer,
+      .flame-glow {
+        animation: none;
+      }
+      .modal-backdrop,
+      .modal-dialog,
+      .master-btn,
+      .buy-btn,
+      .submit-btn,
+      .preset-chip,
+      .close-btn {
+        transition-duration: 0.01ms;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Left Column: Ambient Sound Mixer -->
+    <section class="mixer-panel" aria-label="Bảng điều chỉnh âm thanh thư giãn">
+      <header class="mixer-header">
+        <div class="brand-block">
+          <h1>Hiên Nhà — Âm Thanh Thư Giãn</h1>
+          <p>Pha trộn tiếng mưa, sấm xa, lửa trại và piano mộc mạc hoàn toàn ngoại tuyến.</p>
+        </div>
+        <button
+          id="masterToggleBtn"
+          class="master-btn"
+          type="button"
+          aria-pressed="false"
+        >
+          <svg id="masterIconPlay" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.04-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
+          </svg>
+          <svg id="masterIconPause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+            <rect x="6" y="5" width="4.5" height="14" rx="1.2" />
+            <rect x="13.5" y="5" width="4.5" height="14" rx="1.2" />
+          </svg>
+          <span id="masterBtnText">Phát</span>
+        </button>
+      </header>
+
+      <div class="presets-row" role="group" aria-label="Gợi ý không gian">
+        <span class="presets-label">Gợi ý:</span>
+        <button class="preset-chip is-active" type="button" data-preset="rainy-night">Đêm mưa ấm</button>
+        <button class="preset-chip" type="button" data-preset="hearth">Bên bếp lửa</button>
+        <button class="preset-chip" type="button" data-preset="piano-calm">Tĩnh lặng đọc sách</button>
+        <button class="preset-chip" type="button" data-preset="storm">Cơn giông xa</button>
+      </div>
+
+      <div class="channels-list">
+        <!-- Rain -->
+        <div class="channel-row is-nonzero" data-channel="rain">
+          <div class="channel-top">
+            <div class="channel-info">
+              <div class="channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" />
+                  <path d="M8 19v2" />
+                  <path d="M12 17v4" />
+                  <path d="M16 19v2" />
+                </svg>
+              </div>
+              <div>
+                <div class="channel-title">Tiếng mưa</div>
+                <div class="channel-desc">Hạt mưa rơi đều trên mái hiên</div>
+              </div>
+            </div>
+            <span class="channel-value" id="val-rain">65%</span>
+          </div>
+          <div class="slider-wrap">
+            <input
+              id="slider-rain"
+              class="sound-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="65"
+              aria-label="Âm lượng tiếng mưa"
+            />
+          </div>
+        </div>
+
+        <!-- Thunder -->
+        <div class="channel-row is-nonzero" data-channel="thunder">
+          <div class="channel-top">
+            <div class="channel-info">
+              <div class="channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973" />
+                  <path d="m13 12-3 5h4l-3 5" />
+                </svg>
+              </div>
+              <div>
+                <div class="channel-title">Tiếng sấm</div>
+                <div class="channel-desc">Tiếng sấm rền trầm từ chân trời xa</div>
+              </div>
+            </div>
+            <span class="channel-value" id="val-thunder">25%</span>
+          </div>
+          <div class="slider-wrap">
+            <input
+              id="slider-thunder"
+              class="sound-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="25"
+              aria-label="Âm lượng tiếng sấm"
+            />
+          </div>
+        </div>
+
+        <!-- Campfire -->
+        <div class="channel-row is-nonzero" data-channel="fire">
+          <div class="channel-top">
+            <div class="channel-info">
+              <div class="channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />
+                </svg>
+              </div>
+              <div>
+                <div class="channel-title">Lửa trại</div>
+                <div class="channel-desc">Củi khô cháy tí tách ấm áp</div>
+              </div>
+            </div>
+            <span class="channel-value" id="val-fire">40%</span>
+          </div>
+          <div class="slider-wrap">
+            <input
+              id="slider-fire"
+              class="sound-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="40"
+              aria-label="Âm lượng lửa trại"
+            />
+          </div>
+        </div>
+
+        <!-- Gentle Piano -->
+        <div class="channel-row is-nonzero" data-channel="piano">
+          <div class="channel-top">
+            <div class="channel-info">
+              <div class="channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+              </div>
+              <div>
+                <div class="channel-title">Nhạc piano nhẹ nhàng</div>
+                <div class="channel-desc">Giai điệu chậm rãi vang nhẹ trong phòng</div>
+              </div>
+            </div>
+            <span class="channel-value" id="val-piano">50%</span>
+          </div>
+          <div class="slider-wrap">
+            <input
+              id="slider-piano"
+              class="sound-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Âm lượng nhạc piano nhẹ nhàng"
+            />
+          </div>
+        </div>
+      </div>
+
+      <footer class="mixer-footer">
+        <span id="audioStatus" class="status-dot">Đang tạm dừng · Tổng hợp âm thanh Web Audio</span>
+        <span>100% Ngoại tuyến</span>
+      </footer>
+    </section>
+
+    <!-- Right Column: Artisanal Scented Candle Card -->
+    <aside class="product-card" aria-label="Giới thiệu bộ nến thơm và tinh dầu">
+      <div class="candle-visual" aria-hidden="true">
+        <svg class="candle-svg" viewBox="0 0 112 140" fill="none">
+          <defs>
+            <radialGradient id="flameGlowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f4c27a" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#dda15e" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="jarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3b2b1d" />
+              <stop offset="35%" stop-color="#6b4b2f" />
+              <stop offset="70%" stop-color="#4e3622" />
+              <stop offset="100%" stop-color="#2c2016" />
+            </linearGradient>
+            <linearGradient id="waxGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e9dcc9" />
+              <stop offset="100%" stop-color="#cbbba3" />
+            </linearGradient>
+          </defs>
+
+          <!-- Ambient Flame Halo -->
+          <circle class="flame-glow" cx="56" cy="40" r="30" fill="url(#flameGlowGrad)" />
+
+          <!-- Wick -->
+          <line x1="56" y1="48" x2="56" y2="57" stroke="#2c221b" stroke-width="2" stroke-linecap="round" />
+
+          <!-- Flame -->
+          <g class="flame-outer">
+            <path d="M56 26C56 26 64 36.5 64 42.5C64 46.9 60.4 50 56 50C51.6 50 48 46.9 48 42.5C48 36.5 56 26 56 26Z" fill="#eea853" />
+            <path d="M56 34C56 34 60 39.5 60 43C60 45.4 58.2 47.2 56 47.2C53.8 47.2 52 45.4 52 43C52 39.5 56 34 56 34Z" fill="#fff0cc" />
+          </g>
+
+          <!-- Amber Glass Jar -->
+          <rect x="28" y="57" width="56" height="68" rx="8" fill="url(#jarGrad)" stroke="rgba(234,230,223,0.18)" stroke-width="1" />
+          <!-- Top Wax Rim -->
+          <ellipse cx="56" cy="59" rx="25" ry="5" fill="url(#waxGrad)" opacity="0.9" />
+          <!-- Minimal Label -->
+          <rect x="36" y="75" width="40" height="34" rx="3" fill="#eae6df" opacity="0.92" />
+          <line x1="43" y1="86" x2="69" y2="86" stroke="#2c241d" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="47" y1="93" x2="65" y2="93" stroke="#6f6a63" stroke-width="1.2" stroke-linecap="round" />
+          <line x1="50" y1="99" x2="62" y2="99" stroke="#9c968e" stroke-width="1" stroke-linecap="round" />
+
+          <!-- Essential Oil Dropper Bottle beside jar -->
+          <rect x="88" y="88" width="16" height="35" rx="3" fill="#2c241c" stroke="rgba(234,230,223,0.16)" stroke-width="1" />
+          <rect x="92" y="81" width="8" height="7" rx="1.5" fill="#18181a" />
+          <path d="M94 75C94 73.5 98 73.5 98 75V81H94V75Z" fill="#3a3530" />
+        </svg>
+      </div>
+
+      <div class="product-meta">
+        <h2>Bộ Nến Thơm &amp; Tinh Dầu Đêm Mưa</h2>
+        <p class="product-subtitle">
+          Sáp đậu nành thiên nhiên đổ tay kết hợp tinh dầu nguyên chất 10ml, giúp làm dịu tâm trí và giữ hương ấm áp suốt 40 giờ đốt.
+        </p>
+        <div class="scent-notes">
+          <span class="scent-tag">Gỗ tuyết tùng</span>
+          <span class="scent-tag">Oải hương Pháp</span>
+          <span class="scent-tag">Hổ phách ấm</span>
+        </div>
+      </div>
+
+      <div class="product-purchase">
+        <div class="price-block">
+          <span class="price-amount">380.000₫</span>
+          <span class="price-unit">Nến 200g + Tinh dầu 10ml</span>
+        </div>
+        <button id="openOrderBtn" class="buy-btn" type="button">Đặt mua</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Quick Order Modal -->
+  <div
+    id="orderModal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="orderModalTitle"
+    hidden
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="orderModalTitle">Đặt nhanh bộ nến thơm</h3>
+          <p>Giao hàng toàn quốc · Thanh toán khi nhận hàng</p>
+        </div>
+        <button id="closeOrderBtn" class="close-btn" type="button" aria-label="Đóng biểu mẫu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="orderForm" class="order-form" novalidate>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="orderVariant">Lựa chọn mùi hương</label>
+            <select id="orderVariant" class="field-select">
+              <option value="380000" data-name="Bộ Đêm Mưa (Tuyết tùng &amp; Oải hương)">Bộ Đêm Mưa — 380.000₫</option>
+              <option value="395000" data-name="Bộ Lửa Ấm (Quế hồi &amp; Hổ phách)">Bộ Lửa Ấm — 395.000₫</option>
+              <option value="690000" data-name="Combo 2 Bộ Nến &amp; Tinh Dầu">Combo 2 Bộ — 690.000₫</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>Số lượng</label>
+            <div class="qty-stepper">
+              <button id="qtyMinus" class="qty-btn" type="button" aria-label="Giảm số lượng">−</button>
+              <span id="qtyValue" class="qty-val">1</span>
+              <button id="qtyPlus" class="qty-btn" type="button" aria-label="Tăng số lượng">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="customerName">Họ và tên</label>
+          <input id="customerName" class="field-input" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" required />
+        </div>
+
+        <div class="field-group">
+          <label for="customerPhone">Số điện thoại</label>
+          <input id="customerPhone" class="field-input" type="tel" placeholder="Ví dụ: 0912 345 678" required />
+        </div>
+
+        <div class="field-group">
+          <label for="customerAddress">Địa chỉ nhận hàng</label>
+          <input id="customerAddress" class="field-input" type="text" placeholder="Số nhà, đường, phường/xã, quận/huyện" required />
+        </div>
+
+        <div class="order-summary">
+          <span>Tạm tính</span>
+          <strong id="orderTotal">380.000₫</strong>
+        </div>
+
+        <div id="orderError" class="form-error" role="alert" aria-live="polite"></div>
+
+        <button class="submit-btn" type="submit">Xác nhận đặt mua</button>
+      </form>
+
+      <div id="orderSuccess" class="order-success" aria-live="polite">
+        <div class="success-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <h4>Đã ghi nhận đơn hàng</h4>
+        <p>Cảm ơn bạn đã chọn Hiên Nhà. Chúng mình sẽ liên hệ xác nhận trong ít phút và đóng gói gửi đi trong ngày.</p>
+        <div id="orderReceipt" class="order-receipt"></div>
+        <button id="doneOrderBtn" class="submit-btn" type="button">Quay lại nghe âm thanh</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* -----------------------------------------------------------
+       * 1. Web Audio API Offline Ambient Synthesizer
+       * ----------------------------------------------------------- */
+      const state = {
+        isPlaying: false,
+        volumes: {
+          rain: 0.65,
+          thunder: 0.25,
+          fire: 0.40,
+          piano: 0.50
+        },
+        qty: 1
+      };
+
+      let ctx = null;
+      let masterGain = null;
+      let channels = {};
+      let thunderTimer = null;
+      let fireTimer = null;
+      let pianoTimer = null;
+
+      function ensureAudioGraph() {
+        if (ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        ctx = new AudioCtx();
+
+        // Master compressor + gain to prevent clipping when all 4 channels run high
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 4;
+        compressor.attack.value = 0.01;
+        compressor.release.value = 0.25;
+
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 0;
+
+        masterGain.connect(compressor);
+        compressor.connect(ctx.destination);
+
+        channels.rain = createRainChannel();
+        channels.thunder = createThunderChannel();
+        channels.fire = createFireChannel();
+        channels.piano = createPianoChannel();
+
+        Object.keys(channels).forEach((key) => {
+          channels[key].gain.gain.value = state.volumes[key];
+          channels[key].gain.connect(masterGain);
+        });
+      }
+
+      // Pink noise buffer (4s seamless loop)
+      function createPinkNoiseBuffer(seconds = 4) {
+        const length = Math.floor(ctx.sampleRate * seconds);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+          b6 = white * 0.115926;
+        }
+        return buffer;
+      }
+
+      // Brown noise buffer for deep thunder & hearth warmth
+      function createBrownNoiseBuffer(seconds = 5) {
+        const length = Math.floor(ctx.sampleRate * seconds);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.02 * white) / 1.02;
+          data[i] = lastOut * 2.4;
+        }
+        return buffer;
+      }
+
+      // 1. Tiếng mưa (Rain)
+      function createRainChannel() {
+        const outGain = ctx.createGain();
+        const pinkBuffer = createPinkNoiseBuffer(4);
+
+        const src = ctx.createBufferSource();
+        src.buffer = pinkBuffer;
+        src.loop = true;
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 220;
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 2600;
+
+        // Subtle droplet shimmer layer
+        const shimmerSrc = ctx.createBufferSource();
+        shimmerSrc.buffer = pinkBuffer;
+        shimmerSrc.loop = true;
+        shimmerSrc.playbackRate.value = 1.15;
+
+        const shimmerBp = ctx.createBiquadFilter();
+        shimmerBp.type = 'bandpass';
+        shimmerBp.frequency.value = 4200;
+        shimmerBp.Q.value = 1.2;
+
+        const shimmerGain = ctx.createGain();
+        shimmerGain.gain.value = 0.18;
+
+        src.connect(hp);
+        hp.connect(lp);
+        lp.connect(outGain);
+
+        shimmerSrc.connect(shimmerBp);
+        shimmerBp.connect(shimmerGain);
+        shimmerGain.connect(outGain);
+
+        src.start();
+        shimmerSrc.start();
+
+        return { gain: outGain };
+      }
+
+      // 2. Tiếng sấm (Thunder)
+      function createThunderChannel() {
+        const outGain = ctx.createGain();
+        const brownBuffer = createBrownNoiseBuffer(5);
+
+        // Continuous very soft distant rumble bed
+        const bedSrc = ctx.createBufferSource();
+        bedSrc.buffer = brownBuffer;
+        bedSrc.loop = true;
+
+        const bedLp = ctx.createBiquadFilter();
+        bedLp.type = 'lowpass';
+        bedLp.frequency.value = 95;
+
+        const bedGain = ctx.createGain();
+        bedGain.gain.value = 0.25;
+
+        bedSrc.connect(bedLp);
+        bedLp.connect(bedGain);
+        bedGain.connect(outGain);
+        bedSrc.start();
+
+        return { gain: outGain, brownBuffer };
+      }
+
+      function triggerThunderRoll() {
+        if (!ctx || !channels.thunder || !state.isPlaying || state.volumes.thunder <= 0.01) return;
+        const now = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = channels.thunder.brownBuffer;
+        src.loop = true;
+        src.playbackRate.value = 0.75 + Math.random() * 0.3;
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(140 + Math.random() * 60, now);
+        lp.frequency.exponentialRampToValueAtTime(55, now + 4.5);
+
+        const env = ctx.createGain();
+        const peak = 0.75 + Math.random() * 0.45;
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(peak, now + 0.25 + Math.random() * 0.4);
+        env.gain.exponentialRampToValueAtTime(peak * 0.45, now + 1.6);
+        env.gain.exponentialRampToValueAtTime(0.001, now + 4.8);
+
+        src.connect(lp);
+        lp.connect(env);
+        env.connect(channels.thunder.gain);
+
+        src.start(now);
+        src.stop(now + 5.0);
+      }
+
+      function scheduleThunder() {
+        clearTimeout(thunderTimer);
+        if (!state.isPlaying) return;
+        const delayMs = 6500 + Math.random() * 9500;
+        thunderTimer = setTimeout(() => {
+          triggerThunderRoll();
+          scheduleThunder();
+        }, delayMs);
+      }
+
+      // 3. Lửa trại (Campfire)
+      function createFireChannel() {
+        const outGain = ctx.createGain();
+        const brownBuffer = createBrownNoiseBuffer(4);
+
+        const bedSrc = ctx.createBufferSource();
+        bedSrc.buffer = brownBuffer;
+        bedSrc.loop = true;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 280;
+        bp.Q.value = 0.7;
+
+        const bedGain = ctx.createGain();
+        bedGain.gain.value = 0.45;
+
+        bedSrc.connect(bp);
+        bp.connect(bedGain);
+        bedGain.connect(outGain);
+        bedSrc.start();
+
+        // Short noise burst buffer for crackles
+        const popLen = Math.floor(ctx.sampleRate * 0.05);
+        const popBuffer = ctx.createBuffer(1, popLen, ctx.sampleRate);
+        const popData = popBuffer.getChannelData(0);
+        for (let i = 0; i < popLen; i++) {
+          const decay = Math.exp(-i / (ctx.sampleRate * 0.008));
+          popData[i] = (Math.random() * 2 - 1) * decay;
+        }
+
+        return { gain: outGain, popBuffer };
+      }
+
+      function triggerFireCrackle() {
+        if (!ctx || !channels.fire || !state.isPlaying || state.volumes.fire <= 0.01) return;
+        const now = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = channels.fire.popBuffer;
+        src.playbackRate.value = 0.8 + Math.random() * 0.7;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1400 + Math.random() * 2400;
+        bp.Q.value = 2.5 + Math.random() * 3;
+
+        const env = ctx.createGain();
+        env.gain.value = 0.22 + Math.random() * 0.45;
+
+        src.connect(bp);
+        bp.connect(env);
+        env.connect(channels.fire.gain);
+        src.start(now);
+      }
+
+      function scheduleFire() {
+        clearTimeout(fireTimer);
+        if (!state.isPlaying) return;
+        const delayMs = 70 + Math.random() * 320;
+        fireTimer = setTimeout(() => {
+          triggerFireCrackle();
+          scheduleFire();
+        }, delayMs);
+      }
+
+      // 4. Nhạc piano nhẹ nhàng (Gentle Ambient Piano)
+      function createPianoChannel() {
+        const outGain = ctx.createGain();
+
+        // Warm room delay network
+        const delay = ctx.createDelay(1.0);
+        delay.delayTime.value = 0.42;
+
+        const feedback = ctx.createGain();
+        feedback.gain.value = 0.34;
+
+        const dampLp = ctx.createBiquadFilter();
+        dampLp.type = 'lowpass';
+        dampLp.frequency.value = 1500;
+
+        delay.connect(dampLp);
+        dampLp.connect(feedback);
+        feedback.connect(delay);
+        delay.connect(outGain);
+
+        const dryBus = ctx.createGain();
+        dryBus.gain.value = 1.0;
+        dryBus.connect(outGain);
+        dryBus.connect(delay);
+
+        return { gain: outGain, input: dryBus };
+      }
+
+      const PIANO_MELODY_HZ = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99];
+      const PIANO_BASS_HZ = [146.83, 110.0, 123.47, 98.0];
+      let pianoStep = 0;
+
+      function playPianoNote(freq, durationSec, peakGain) {
+        if (!ctx || !channels.piano) return;
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const osc2Gain = ctx.createGain();
+        osc2Gain.gain.value = 0.18;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(freq * 4.5, now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.3), now + durationSec * 0.8);
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(peakGain, now + 0.025);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+        osc1.connect(filter);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(filter);
+        filter.connect(env);
+        env.connect(channels.piano.input);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + durationSec + 0.05);
+        osc2.stop(now + durationSec + 0.05);
+      }
+
+      function schedulePiano() {
+        clearTimeout(pianoTimer);
+        if (!state.isPlaying) return;
+
+        if (state.volumes.piano > 0.01) {
+          const noteHz = PIANO_MELODY_HZ[Math.floor(Math.random() * PIANO_MELODY_HZ.length)];
+          playPianoNote(noteHz, 3.2 + Math.random() * 1.2, 0.22);
+
+          if (pianoStep % 3 === 0) {
+            const bassHz = PIANO_BASS_HZ[(pianoStep / 3) % PIANO_BASS_HZ.length];
+            setTimeout(() => {
+              if (state.isPlaying && state.volumes.piano > 0.01) {
+                playPianoNote(bassHz, 4.2, 0.16);
+              }
+            }, 220);
+          }
+          pianoStep++;
+        }
+
+        const nextMs = 1700 + Math.random() * 1900;
+        pianoTimer = setTimeout(schedulePiano, nextMs);
+      }
+
+      /* -----------------------------------------------------------
+       * 2. Mixer UI & Controls
+       * ----------------------------------------------------------- */
+      const masterToggleBtn = document.getElementById('masterToggleBtn');
+      const masterIconPlay = document.getElementById('masterIconPlay');
+      const masterIconPause = document.getElementById('masterIconPause');
+      const masterBtnText = document.getElementById('masterBtnText');
+      const audioStatus = document.getElementById('audioStatus');
+      const presetChips = document.querySelectorAll('.preset-chip');
+
+      const PRESETS = {
+        'rainy-night': { rain: 65, thunder: 25, fire: 40, piano: 50 },
+        'hearth':      { rain: 20, thunder: 0,  fire: 80, piano: 35 },
+        'piano-calm':  { rain: 30, thunder: 0,  fire: 15, piano: 78 },
+        'storm':       { rain: 88, thunder: 68, fire: 20, piano: 0  }
+      };
+
+      function updateSliderVisual(key, valuePct) {
+        const slider = document.getElementById(`slider-${key}`);
+        const valLabel = document.getElementById(`val-${key}`);
+        const row = slider.closest('.channel-row');
+
+        slider.value = valuePct;
+        slider.style.setProperty('--pct', `${valuePct}%`);
+        valLabel.textContent = `${valuePct}%`;
+
+        row.classList.toggle('is-nonzero', valuePct > 0);
+        row.classList.toggle('is-playing', state.isPlaying);
+      }
+
+      function setChannelVolume(key, valuePct) {
+        const clamped = Math.max(0, Math.min(100, Number(valuePct)));
+        state.volumes[key] = clamped / 100;
+        updateSliderVisual(key, clamped);
+
+        if (ctx && channels[key]) {
+          channels[key].gain.gain.setTargetAtTime(state.volumes[key], ctx.currentTime, 0.04);
+        }
+      }
+
+      function setPlaying(shouldPlay) {
+        state.isPlaying = shouldPlay;
+        masterToggleBtn.setAttribute('aria-pressed', String(shouldPlay));
+        masterIconPlay.hidden = shouldPlay;
+        masterIconPause.hidden = !shouldPlay;
+        masterBtnText.textContent = shouldPlay ? 'Tạm dừng' : 'Phát';
+        audioStatus.textContent = shouldPlay
+          ? 'Đang phát · Tổng hợp âm thanh Web Audio'
+          : 'Đang tạm dừng · Tổng hợp âm thanh Web Audio';
+        audioStatus.classList.toggle('is-live', shouldPlay);
+
+        document.querySelectorAll('.channel-row').forEach((row) => {
+          row.classList.toggle('is-playing', shouldPlay);
+        });
+
+        if (shouldPlay) {
+          ensureAudioGraph();
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+          masterGain.gain.setTargetAtTime(0.85, ctx.currentTime, 0.08);
+          scheduleThunder();
+          scheduleFire();
+          schedulePiano();
+        } else if (ctx && masterGain) {
+          masterGain.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
+          clearTimeout(thunderTimer);
+          clearTimeout(fireTimer);
+          clearTimeout(pianoTimer);
+        }
+      }
+
+      masterToggleBtn.addEventListener('click', () => {
+        setPlaying(!state.isPlaying);
+      });
+
+      Object.keys(state.volumes).forEach((key) => {
+        const slider = document.getElementById(`slider-${key}`);
+        updateSliderVisual(key, Math.round(state.volumes[key] * 100));
+
+        slider.addEventListener('input', (e) => {
+          presetChips.forEach((chip) => chip.classList.remove('is-active'));
+          setChannelVolume(key, e.target.value);
+        });
+      });
+
+      presetChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const preset = PRESETS[chip.dataset.preset];
+          if (!preset) return;
+          presetChips.forEach((c) => c.classList.remove('is-active'));
+          chip.classList.add('is-active');
+
+          Object.keys(preset).forEach((key) => {
+            setChannelVolume(key, preset[key]);
+          });
+
+          if (!state.isPlaying) {
+            setPlaying(true);
+          }
+        });
+      });
+
+      /* -----------------------------------------------------------
+       * 3. Quick Order Modal (No alert(), accessible & inline)
+       * ----------------------------------------------------------- */
+      const openOrderBtn = document.getElementById('openOrderBtn');
+      const closeOrderBtn = document.getElementById('closeOrderBtn');
+      const doneOrderBtn = document.getElementById('doneOrderBtn');
+      const orderModal = document.getElementById('orderModal');
+      const orderForm = document.getElementById('orderForm');
+      const orderSuccess = document.getElementById('orderSuccess');
+      const orderReceipt = document.getElementById('orderReceipt');
+      const orderVariant = document.getElementById('orderVariant');
+      const qtyMinus = document.getElementById('qtyMinus');
+      const qtyPlus = document.getElementById('qtyPlus');
+      const qtyValue = document.getElementById('qtyValue');
+      const orderTotal = document.getElementById('orderTotal');
+      const orderError = document.getElementById('orderError');
+
+      function formatVND(amount) {
+        return amount.toLocaleString('vi-VN') + '₫';
+      }
+
+      function updateOrderTotal() {
+        const unitPrice = Number(orderVariant.value);
+        orderTotal.textContent = formatVND(unitPrice * state.qty);
+        qtyValue.textContent = String(state.qty);
+      }
+
+      function openModal() {
+        orderForm.hidden = false;
+        orderSuccess.classList.remove('is-visible');
+        orderError.textContent = '';
+        orderModal.hidden = false;
+        requestAnimationFrame(() => {
+          orderModal.classList.add('is-open');
+        });
+        document.getElementById('customerName').focus();
+      }
+
+      function closeModal() {
+        orderModal.classList.remove('is-open');
+        setTimeout(() => {
+          orderModal.hidden = true;
+          openOrderBtn.focus();
+        }, 230);
+      }
+
+      openOrderBtn.addEventListener('click', openModal);
+      closeOrderBtn.addEventListener('click', closeModal);
+      doneOrderBtn.addEventListener('click', closeModal);
+
+      orderModal.addEventListener('click', (e) => {
+        if (e.target === orderModal) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !orderModal.hidden) {
+          closeModal();
+        }
+      });
+
+      orderVariant.addEventListener('change', updateOrderTotal);
+
+      qtyMinus.addEventListener('click', () => {
+        if (state.qty > 1) {
+          state.qty--;
+          updateOrderTotal();
+        }
+      });
+
+      qtyPlus.addEventListener('click', () => {
+        if (state.qty < 20) {
+          state.qty++;
+          updateOrderTotal();
+        }
+      });
+
+      orderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('customerName').value.trim();
+        const phone = document.getElementById('customerPhone').value.trim();
+        const address = document.getElementById('customerAddress').value.trim();
+
+        if (!name || !phone || !address) {
+          orderError.textContent = 'Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ nhận hàng.';
+          return;
+        }
+
+        const selectedOption = orderVariant.options[orderVariant.selectedIndex];
+        const productName = selectedOption.dataset.name;
+        const totalFormatted = formatVND(Number(orderVariant.value) * state.qty);
+
+        orderReceipt.innerHTML = `
+          <div><strong>Sản phẩm:</strong> ${productName} × ${state.qty}</div>
+          <div><strong>Tổng thanh toán:</strong> ${totalFormatted}</div>
+          <div><strong>Người nhận:</strong> ${name} · ${phone}</div>
+          <div><strong>Địa chỉ:</strong> ${address}</div>
+        `;
+
+        orderError.textContent = '';
+        orderForm.hidden = true;
+        orderSuccess.classList.add('is-visible');
+        orderForm.reset();
+        state.qty = 1;
+        updateOrderTotal();
+      });
+
+      updateOrderTotal();
+    })();
+  </script>
+</body>
+</html>

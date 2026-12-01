@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tạo Hợp Đồng Đặt Cọc Thuê Nhà</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F3F4F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --ink: #111827;
+      --ink-muted: #6B7280;
+      --border: #E5E7EB;
+      --accent: #1E3A5F;
+      --accent-ink: #FFFFFF;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding-bottom: 64px;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      will-change: transform, opacity;
+      transition: transform 120ms ease-out, opacity 140ms ease-out;
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      will-change: transform, opacity;
+      transition: transform 120ms ease-out, opacity 140ms ease-out;
+    }
+
+    .btn-outline:active,
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-outline:hover,
+      .btn-primary:hover {
+        opacity: 0.86;
+      }
+    }
+
+    /* Section 1: Form */
+    .form-section {
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      will-change: transform, opacity;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .btn-outline-label {
+        display: none;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-alt);
+      font-size: 16px;
+    }
+
+    .field textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .money-words-hint {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 500;
+      font-style: italic;
+    }
+
+    /* Section 2: Official Contract Paper */
+    .contract-section {
+      padding-top: 28px;
+    }
+
+    .contract-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .contract-bar h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .paper-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+
+    .contract-paper {
+      width: 100%;
+      max-width: 794px;
+      min-height: 1040px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+      padding: 52px 56px;
+      font-family: 'Noto Serif', Georgia, serif;
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: #111827;
+      will-change: transform, opacity;
+    }
+
+    @media (max-width: 640px) {
+      .contract-paper {
+        padding: 28px 20px;
+        font-size: 13.5px;
+      }
+    }
+
+    .doc-national {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .doc-national .line1 {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.03em;
+    }
+
+    .doc-national .line2 {
+      font-weight: 700;
+      font-size: 14.5px;
+      display: inline-block;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid #111827;
+    }
+
+    .doc-title {
+      text-align: center;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin: 18px 0 4px;
+    }
+
+    .doc-sub {
+      text-align: center;
+      font-style: italic;
+      font-size: 13.5px;
+      margin-bottom: 20px;
+    }
+
+    .doc-h {
+      font-weight: 700;
+      margin-top: 14px;
+      margin-bottom: 4px;
+    }
+
+    .doc-p {
+      margin-bottom: 6px;
+      text-align: justify;
+    }
+
+    .doc-val {
+      display: inline-block;
+      font-weight: 600;
+      color: var(--accent);
+      background: #F0F5FA;
+      padding: 0 4px;
+      border-radius: 3px;
+      will-change: transform, opacity;
+    }
+
+    .sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 34px;
+      text-align: center;
+    }
+
+    .sign-box strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .sign-box span {
+      display: block;
+      font-size: 12.5px;
+      font-style: italic;
+      color: #4B5563;
+      margin-bottom: 64px;
+    }
+
+    .sign-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* Print A4 */
+    @page {
+      size: A4;
+      margin: 16mm 18mm;
+    }
+
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .topbar,
+      .form-section,
+      .contract-bar {
+        display: none !important;
+      }
+
+      .container,
+      .contract-section,
+      .paper-scroll {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .contract-paper {
+        max-width: none !important;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        font-size: 13pt !important;
+        line-height: 1.65 !important;
+      }
+
+      .doc-val {
+        background: transparent !important;
+        color: #111827 !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">HĐ</span>
+        <span class="brand-title">Hợp Đồng Đặt Cọc Thuê Nhà</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="viewPrintBtn" class="btn-outline">Xem bản in</button>
+        <button type="button" id="exportPdfBtn" class="btn-primary">Xuất file PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Part 1: Input Form -->
+    <section class="form-section" aria-label="Biểu mẫu nhập thông tin hợp đồng">
+      <div class="grid-2">
+        <!-- Bên A -->
+        <div class="form-card gsap-enter">
+          <h2 class="card-title">Bên A — Bên cho thuê</h2>
+          <div class="field">
+            <label for="aName">Họ và tên</label>
+            <input id="aName" type="text" data-field="aName" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="aCccd">Số CCCD</label>
+              <input id="aCccd" type="text" inputmode="numeric" data-field="aCccd" />
+            </div>
+            <div class="field">
+              <label for="aPhone">Số điện thoại</label>
+              <input id="aPhone" type="tel" inputmode="tel" data-field="aPhone" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="aAddress">Địa chỉ thường trú</label>
+            <input id="aAddress" type="text" data-field="aAddress" />
+          </div>
+        </div>
+
+        <!-- Bên B -->
+        <div class="form-card gsap-enter">
+          <h2 class="card-title">Bên B — Bên thuê</h2>
+          <div class="field">
+            <label for="bName">Họ và tên</label>
+            <input id="bName" type="text" data-field="bName" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="bCccd">Số CCCD</label>
+              <input id="bCccd" type="text" inputmode="numeric" data-field="bCccd" />
+            </div>
+            <div class="field">
+              <label for="bPhone">Số điện thoại</label>
+              <input id="bPhone" type="tel" inputmode="tel" data-field="bPhone" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="bAddress">Địa chỉ thường trú</label>
+            <input id="bAddress" type="text" data-field="bAddress" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tài sản & Tài chính -->
+      <div class="form-card gsap-enter">
+        <h2 class="card-title">Thông tin tài sản thuê &amp; Tiền đặt cọc</h2>
+        <div class="field">
+          <label for="propDesc">Địa chỉ / Mô tả tài sản thuê</label>
+          <textarea id="propDesc" data-field="propDesc"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="depositAmt">Số tiền đặt cọc (VNĐ)</label>
+            <input id="depositAmt" type="number" inputmode="numeric" min="0" step="100000" data-field="depositAmt" />
+            <span class="money-words-hint" id="depositWordsPreview"></span>
+          </div>
+          <div class="field">
+            <label for="rentPrice">Giá thuê / tháng (VNĐ)</label>
+            <input id="rentPrice" type="number" inputmode="numeric" min="0" step="100000" data-field="rentPrice" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="leaseTerm">Thời hạn thuê</label>
+            <input id="leaseTerm" type="text" data-field="leaseTerm" />
+          </div>
+          <div class="field">
+            <label for="signDate">Ngày lập hợp đồng</label>
+            <input id="signDate" type="text" data-field="signDate" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2: Live Standard Contract -->
+    <section class="contract-section" id="contractSection" aria-label="Bản hợp đồng chuẩn">
+      <div class="contract-bar">
+        <h2>Bản xem trước Hợp đồng chuẩn (Khổ A4)</h2>
+      </div>
+
+      <div class="paper-scroll">
+        <article class="contract-paper gsap-enter" id="contractPaper">
+          <div class="doc-national">
+            <div class="line1">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+            <div class="line2">Độc lập - Tự do - Hạnh phúc</div>
+          </div>
+
+          <h1 class="doc-title">HỢP ĐỒNG ĐẶT CỌC THUÊ NHÀ</h1>
+          <p class="doc-sub">Hôm nay, <span class="doc-val" data-bind="signDate"></span>, chúng tôi gồm có:</p>
+
+          <div class="doc-h">BÊN A (BÊN NHẬN ĐẶT CỌC / BÊN CHO THUÊ):</div>
+          <p class="doc-p">Ông/Bà: <span class="doc-val" data-bind="aName"></span></p>
+          <p class="doc-p">CCCD số: <span class="doc-val" data-bind="aCccd"></span> · Điện thoại: <span class="doc-val" data-bind="aPhone"></span></p>
+          <p class="doc-p">Địa chỉ thường trú: <span class="doc-val" data-bind="aAddress"></span></p>
+
+          <div class="doc-h">BÊN B (BÊN ĐẶT CỌC / BÊN THUÊ):</div>
+          <p class="doc-p">Ông/Bà: <span class="doc-val" data-bind="bName"></span></p>
+          <p class="doc-p">CCCD số: <span class="doc-val" data-bind="bCccd"></span> · Điện thoại: <span class="doc-val" data-bind="bPhone"></span></p>
+          <p class="doc-p">Địa chỉ thường trú: <span class="doc-val" data-bind="bAddress"></span></p>
+
+          <div class="doc-h">ĐIỀU 1: TÀI SẢN THUÊ &amp; GIÁ THUÊ</div>
+          <p class="doc-p">Bên A đồng ý cho Bên B thuê tài sản tại: <span class="doc-val" data-bind="propDesc"></span>.</p>
+          <p class="doc-p">Giá thuê thỏa thuận: <span class="doc-val" data-bind="rentPriceFormatted"></span>/tháng. Thời hạn thuê: <span class="doc-val" data-bind="leaseTerm"></span>.</p>
+
+          <div class="doc-h">ĐIỀU 2: SỐ TIỀN ĐẶT CỌC &amp; THỎA THUẬN CHUNG</div>
+          <p class="doc-p">
+            Bên B đặt cọc trước cho Bên A số tiền là: <span class="doc-val" data-bind="depositFormatted"></span>
+            (Bằng chữ: <span class="doc-val" data-bind="depositWords"></span>).
+          </p>
+          <p class="doc-p">
+            Số tiền đặt cọc này sẽ được giữ để đảm bảo việc giao kết Hợp đồng thuê nhà chính thức. Nếu Bên B từ chối thuê theo đúng thời hạn đã thỏa thuận thì mất toàn bộ tiền cọc. Ngược lại, nếu Bên A từ chối cho thuê thì phải hoàn trả tiền cọc và bồi thường một khoản tương đương 100% số tiền đã nhận.
+          </p>
+
+          <div class="doc-h">ĐIỀU 3: HIỆU LỰC HỢP ĐỒNG</div>
+          <p class="doc-p">
+            Hợp đồng được lập thành 02 (hai) bản có giá trị pháp lý như nhau, mỗi bên giữ 01 (một) bản và có hiệu lực kể từ ngày ký.
+          </p>
+
+          <div class="sign-grid">
+            <div class="sign-box">
+              <strong>ĐẠI DIỆN BÊN A</strong>
+              <span>(Ký và ghi rõ họ tên)</span>
+              <div class="sign-name"><span class="doc-val" data-bind="aName"></span></div>
+            </div>
+            <div class="sign-box">
+              <strong>ĐẠI DIỆN BÊN B</strong>
+              <span>(Ký và ghi rõ họ tên)</span>
+              <div class="sign-name"><span class="doc-val" data-bind="bName"></span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const state = {
+        aName: 'Nguyễn Văn Hùng',
+        aCccd: '079085001234',
+        aPhone: '0903 111 222',
+        aAddress: '120 Nguyễn Đình Chiểu, Quận 3, TP.HCM',
+        bName: 'Trần Thị Minh Thư',
+        bCccd: '079194005678',
+        bPhone: '0918 333 444',
+        bAddress: '45 Lê Văn Sỹ, Quận Phú Nhuận, TP.HCM',
+        propDesc: 'Căn hộ 2 phòng ngủ (72m²), tầng 8 Chung cư RiverGate, Quận 4, TP.HCM (đầy đủ nội thất cơ bản)',
+        depositAmt: 15000000,
+        rentPrice: 12000000,
+        leaseTerm: '12 tháng (từ 01/01/2027 đến 01/01/2028)',
+        signDate: 'ngày 01 tháng 12 năm 2026'
+      };
+
+      const DIGITS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+      const UNITS = ['', 'nghìn', 'triệu', 'tỷ', 'nghìn tỷ', 'triệu tỷ'];
+
+      function readThreeDigits(num, showZeroHundred) {
+        const hundreds = Math.floor(num / 100);
+        const tens = Math.floor((num % 100) / 10);
+        const ones = num % 10;
+        let res = '';
+
+        if (hundreds > 0 || showZeroHundred) {
+          res += DIGITS[hundreds] + ' trăm ';
+        }
+        if (tens > 1) {
+          res += DIGITS[tens] + ' mươi ';
+          if (ones === 1) res += 'mốt';
+          else if (ones === 5) res += 'lăm';
+          else if (ones > 0) res += DIGITS[ones];
+        } else if (tens === 1) {
+          res += 'mười ';
+          if (ones === 5) res += 'lăm';
+          else if (ones > 0) res += DIGITS[ones];
+        } else if (ones > 0) {
+          if (hundreds > 0 || showZeroHundred) res += 'lẻ ';
+          res += DIGITS[ones];
+        }
+        return res.trim();
+      }
+
+      function numberToVietnameseWords(amount) {
+        const n = Math.floor(Number(amount) || 0);
+        if (n <= 0) return 'Không đồng';
+
+        const groups = [];
+        let temp = n;
+        while (temp > 0) {
+          groups.push(temp % 1000);
+          temp = Math.floor(temp / 1000);
+        }
+
+        const parts = [];
+        for (let i = groups.length - 1; i >= 0; i--) {
+          const g = groups[i];
+          if (g > 0) {
+            const showZeroHundred = i < groups.length - 1;
+            const text = readThreeDigits(g, showZeroHundred);
+            parts.push(text + (UNITS[i] ? ' ' + UNITS[i] : ''));
+          }
+        }
+        const joined = parts.join(' ').replace(/\s+/g, ' ').trim();
+        return joined.charAt(0).toUpperCase() + joined.slice(1) + ' đồng';
+      }
+
+      function formatVND(val) {
+        const n = Number(val) || 0;
+        return n.toLocaleString('vi-VN') + ' VNĐ';
+      }
+
+      const depositWordsPreview = document.getElementById('depositWordsPreview');
+      const contractPaper = document.getElementById('contractPaper');
+      const viewPrintBtn = document.getElementById('viewPrintBtn');
+      const exportPdfBtn = document.getElementById('exportPdfBtn');
+
+      let reduceMotion = false;
+      if (window.gsap) {
+        const mm = gsap.matchMedia();
+        mm.add('(prefers-reduced-motion: reduce)', () => {
+          reduceMotion = true;
+        });
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
+          reduceMotion = false;
+          gsap.from('.gsap-enter', {
+            y: 14,
+            autoAlpha: 0,
+            duration: 0.45,
+            stagger: 0.08,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity,visibility'
+          });
+        });
+      }
+
+      function pulseTargets(bindKeys) {
+        if (!window.gsap || reduceMotion) return;
+        bindKeys.forEach((key) => {
+          const els = document.querySelectorAll(`[data-bind="${key}"]`);
+          if (!els.length) return;
+          gsap.fromTo(
+            els,
+            { scale: 1.04, opacity: 0.55 },
+            { scale: 1, opacity: 1, duration: 0.24, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform' }
+          );
+        });
+      }
+
+      function updateBindings(changedField) {
+        const depositWords = numberToVietnameseWords(state.depositAmt);
+        depositWordsPreview.textContent = 'Bằng chữ: ' + depositWords;
+
+        const computed = {
+          ...state,
+          depositFormatted: formatVND(state.depositAmt),
+          depositWords,
+          rentPriceFormatted: formatVND(state.rentPrice)
+        };
+
+        document.querySelectorAll('[data-bind]').forEach((el) => {
+          const key = el.dataset.bind;
+          el.textContent = computed[key] || '....................';
+        });
+
+        if (changedField) {
+          const keys = [changedField];
+          if (changedField === 'depositAmt') keys.push('depositFormatted', 'depositWords');
+          if (changedField === 'rentPrice') keys.push('rentPriceFormatted');
+          pulseTargets(keys);
+        }
+      }
+
+      // Initialize inputs and listeners
+      document.querySelectorAll('[data-field]').forEach((input) => {
+        const field = input.dataset.field;
+        input.value = state[field];
+        input.addEventListener('input', () => {
+          state[field] = input.type === 'number' ? Number(input.value) : input.value;
+          updateBindings(field);
+        });
+      });
+
+      viewPrintBtn.addEventListener('click', () => {
+        document.getElementById('contractSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (window.gsap && !reduceMotion) {
+          gsap.fromTo(
+            contractPaper,
+            { scale: 0.985, opacity: 0.8 },
+            { scale: 1, opacity: 1, duration: 0.35, ease: 'power2.out', clearProps: 'transform' }
+          );
+        }
+      });
+
+      exportPdfBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      updateBindings(null);
+    })();
+  </script>
+</body>
+</html>

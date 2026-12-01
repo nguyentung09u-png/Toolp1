@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="color-scheme" content="dark" />
+  <title>Căn Nhịp Chuẩn Xác — Săn Deal</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-2: #1a2130;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --gold: #fbbf24;
+      --gold-deep: #d97706;
+      --gold-glow: rgba(251, 191, 36, 0.35);
+      --green: #10b981;
+      --orange: #f97316;
+      --rose: #f43f5e;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px))
+               calc(16px + env(safe-area-inset-right, 0px))
+               calc(20px + env(safe-area-inset-bottom, 0px))
+               calc(16px + env(safe-area-inset-left, 0px));
+      background:
+        radial-gradient(600px 320px at 50% 0%, rgba(251, 191, 36, 0.09), transparent 70%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    button, [role="button"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Speed selector */
+    .speed-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .speed-btn {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: transform 120ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+    }
+
+    .speed-btn:active {
+      transform: scale(0.95);
+    }
+
+    .speed-btn[aria-pressed="true"] {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Stats row */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .stat-value.is-gold { color: var(--gold); }
+    .stat-value.is-green { color: var(--green); }
+
+    /* Timing Bar */
+    .bar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .track-wrap {
+      position: relative;
+      padding: 14px 0;
+    }
+
+    .track {
+      position: relative;
+      height: 44px;
+      width: 100%;
+      border-radius: 999px;
+      background: #0e131c;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Zone segments inside track:
+       Total = 100%
+       Miss left: 0% - 31% (31%)
+       Orange left: 31% - 39% (8%)
+       Green left: 39% - 46% (7%)
+       Gold center: 46% - 54% (8%)
+       Green right: 54% - 61% (7%)
+       Orange right: 61% - 69% (8%)
+       Miss right: 69% - 100% (31%)
+    */
+    .zone {
+      height: 100%;
+      position: relative;
+    }
+
+    .zone-miss {
+      flex: 31;
+      background: rgba(148, 163, 184, 0.06);
+    }
+
+    .zone-orange {
+      flex: 8;
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.45), rgba(234, 88, 12, 0.35));
+      border-left: 1px solid rgba(249, 115, 22, 0.35);
+      border-right: 1px solid rgba(249, 115, 22, 0.35);
+    }
+
+    .zone-green {
+      flex: 7;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.55), rgba(5, 150, 105, 0.45));
+    }
+
+    .zone-gold {
+      flex: 8;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      box-shadow: 0 0 18px var(--gold-glow);
+      z-index: 1;
+    }
+
+    .zone-gold::after {
+      content: "";
+      position: absolute;
+      inset: 4px 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 2px;
+    }
+
+    /* Moving Cursor */
+    .cursor {
+      position: absolute;
+      top: 6px;
+      left: 0;
+      width: 10px;
+      height: 60px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow:
+        0 0 0 2px rgba(11, 14, 20, 0.85),
+        0 0 16px rgba(255, 255, 255, 0.75);
+      will-change: transform;
+      pointer-events: none;
+      z-index: 3;
+      transform: translateX(0px);
+    }
+
+    .cursor.is-hit-gold {
+      background: #fef08a;
+      box-shadow: 0 0 0 2px #0b0e14, 0 0 24px var(--gold);
+    }
+
+    .cursor.is-hit-near {
+      background: #6ee7b7;
+      box-shadow: 0 0 0 2px #0b0e14, 0 0 20px rgba(16, 185, 129, 0.8);
+    }
+
+    .cursor.is-miss {
+      background: #fda4af;
+      box-shadow: 0 0 0 2px #0b0e14, 0 0 16px rgba(244, 63, 94, 0.7);
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .dot-gold { background: var(--gold); }
+    .dot-green { background: var(--green); }
+    .dot-orange { background: var(--orange); }
+
+    /* Result Card */
+    .result-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .result-panel[hidden] {
+      display: none;
+    }
+
+    .result-panel.is-entering {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .result-panel.tier-gold {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.1), var(--surface-2));
+    }
+
+    .result-panel.tier-near {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.09), var(--surface-2));
+    }
+
+    .result-panel.tier-miss {
+      border-color: rgba(244, 63, 94, 0.35);
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.07), var(--surface-2));
+    }
+
+    .result-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .result-desc {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .voucher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      user-select: all;
+    }
+
+    .tier-near .voucher-code {
+      color: #34d399;
+    }
+
+    .copy-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: transform 120ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.96);
+    }
+
+    .copy-btn.is-copied {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    /* Primary Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #0b0e14;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);
+      transition: transform 110ms var(--ease-out), filter 150ms ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .primary-btn.is-replay {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: none;
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      color: var(--text);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .primary-btn:hover {
+        filter: brightness(1.06);
+      }
+      .primary-btn.is-replay:hover {
+        background: #222b3e;
+        filter: none;
+      }
+      .copy-btn:hover {
+        background: #232d42;
+      }
+      .speed-btn:hover {
+        color: var(--text);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .result-panel,
+      .primary-btn,
+      .copy-btn,
+      .speed-btn {
+        transition: opacity 150ms ease, background-color 150ms ease;
+      }
+      .primary-btn:active,
+      .copy-btn:active,
+      .speed-btn:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-card">
+    <header class="header">
+      <div>
+        <span class="badge">⚡ Săn Deal 60fps</span>
+        <h1 class="title">Căn Nhịp Chuẩn Xác</h1>
+        <p class="subtitle">Dừng con trỏ đúng vùng vàng để mở khóa deal hời</p>
+      </div>
+      <div class="speed-group" role="group" aria-label="Tốc độ con trỏ">
+        <button type="button" class="speed-btn" data-speed="0.72" aria-pressed="false">Chậm</button>
+        <button type="button" class="speed-btn" data-speed="1.08" aria-pressed="true">Chuẩn</button>
+        <button type="button" class="speed-btn" data-speed="1.5" aria-pressed="false">Nhanh</button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Thống kê phiên chơi">
+      <div class="stat-box">
+        <span class="stat-label">Lượt chơi</span>
+        <span class="stat-value" id="stat-plays">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Voucher 50%</span>
+        <span class="stat-value is-gold" id="stat-gold">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Freeship</span>
+        <span class="stat-value is-green" id="stat-near">0</span>
+      </div>
+    </section>
+
+    <section class="bar-section" aria-label="Thanh căn nhịp">
+      <div class="track-wrap">
+        <div class="track" id="track">
+          <div class="zone zone-miss"></div>
+          <div class="zone zone-orange"></div>
+          <div class="zone zone-green"></div>
+          <div class="zone zone-gold"></div>
+          <div class="zone zone-green"></div>
+          <div class="zone zone-orange"></div>
+          <div class="zone zone-miss"></div>
+        </div>
+        <div class="cursor" id="cursor" aria-hidden="true"></div>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="dot dot-gold"></span>Vùng vàng: Voucher 50%</span>
+        <span class="legend-item"><span class="dot dot-green"></span><span class="dot dot-orange"></span>Xanh / Cam: Freeship</span>
+      </div>
+    </section>
+
+    <section class="result-panel" id="result-panel" hidden aria-live="polite">
+      <div>
+        <h2 class="result-title" id="result-title"></h2>
+        <p class="result-desc" id="result-desc"></p>
+      </div>
+      <div class="voucher-row" id="voucher-row" hidden>
+        <span class="voucher-code" id="voucher-code"></span>
+        <button type="button" class="copy-btn" id="copy-btn">Copy mã</button>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button type="button" class="primary-btn" id="action-btn">Dừng lại</button>
+      <p class="hint">Chạm nút trên hoặc nhấn <kbd>Space</kbd> để dừng con trỏ</p>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const track = document.getElementById('track');
+      const cursor = document.getElementById('cursor');
+      const actionBtn = document.getElementById('action-btn');
+      const resultPanel = document.getElementById('result-panel');
+      const resultTitle = document.getElementById('result-title');
+      const resultDesc = document.getElementById('result-desc');
+      const voucherRow = document.getElementById('voucher-row');
+      const voucherCodeEl = document.getElementById('voucher-code');
+      const copyBtn = document.getElementById('copy-btn');
+      const speedBtns = document.querySelectorAll('.speed-btn');
+
+      const statPlaysEl = document.getElementById('stat-plays');
+      const statGoldEl = document.getElementById('stat-gold');
+      const statNearEl = document.getElementById('stat-near');
+
+      // Zone thresholds in normalized [0, 1] center-of-cursor coordinates
+      // Matches flex proportions: 31 | 8 | 7 | 8 | 7 | 8 | 31
+      const GOLD_HALF = 0.04;   // 46% - 54%
+      const NEAR_HALF = 0.19;   // 31% - 69% (green + orange flanking zones)
+
+      let state = 'running'; // 'running' | 'stopped'
+      let progress = 0;      // 0..1 across usable travel distance
+      let direction = 1;     // 1 (right) | -1 (left)
+      let speed = 1.08;      // full traversals per second
+      let lastTime = 0;
+      let rafId = 0;
+
+      let trackWidth = 0;
+      let cursorWidth = 0;
+      let maxTravel = 0;
+
+      const stats = { plays: 0, gold: 0, near: 0 };
+      let currentCode = '';
+      let copyResetTimer = 0;
+
+      function measure() {
+        trackWidth = track.clientWidth;
+        cursorWidth = cursor.offsetWidth || 10;
+        maxTravel = Math.max(0, trackWidth - cursorWidth);
+        renderCursor();
+      }
+
+      function renderCursor() {
+        const x = progress * maxTravel;
+        cursor.style.transform = `translateX(${x.toFixed(2)}px)`;
+      }
+
+      function tick(now) {
+        if (state !== 'running') return;
+        if (!lastTime) lastTime = now;
+        // Clamp dt to avoid jumps when tab resumes from background
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        progress += direction * speed * dt;
+        if (progress >= 1) {
+          progress = 1 - (progress - 1);
+          direction = -1;
+        } else if (progress <= 0) {
+          progress = -progress;
+          direction = 1;
+        }
+
+        renderCursor();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function startLoop() {
+        cancelAnimationFrame(rafId);
+        state = 'running';
+        lastTime = 0;
+        cursor.classList.remove('is-hit-gold', 'is-hit-near', 'is-miss');
+        actionBtn.textContent = 'Dừng lại';
+        actionBtn.classList.remove('is-replay');
+        resultPanel.hidden = true;
+        resultPanel.classList.remove('tier-gold', 'tier-near', 'tier-miss', 'is-entering');
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function showResult(tier, title, desc, code) {
+        resultPanel.classList.remove('tier-gold', 'tier-near', 'tier-miss');
+        resultPanel.classList.add(tier, 'is-entering');
+        resultTitle.textContent = title;
+        resultDesc.textContent = desc;
+
+        if (code) {
+          currentCode = code;
+          voucherCodeEl.textContent = code;
+          voucherRow.hidden = false;
+          resetCopyButton();
+        } else {
+          currentCode = '';
+          voucherRow.hidden = true;
+        }
+
+        resultPanel.hidden = false;
+        // Trigger transition from scale(0.95) + opacity 0
+        requestAnimationFrame(() => {
+          resultPanel.classList.remove('is-entering');
+        });
+      }
+
+      function stopAndEvaluate() {
+        if (state !== 'running') return;
+        state = 'stopped';
+        cancelAnimationFrame(rafId);
+
+        // Compute normalized center of the cursor relative to the full track
+        const cursorCenterPx = progress * maxTravel + cursorWidth / 2;
+        const centerRatio = trackWidth > 0 ? cursorCenterPx / trackWidth : 0.5;
+        const distFromCenter = Math.abs(centerRatio - 0.5);
+
+        stats.plays += 1;
+
+        if (distFromCenter <= GOLD_HALF) {
+          stats.gold += 1;
+          cursor.classList.add('is-hit-gold');
+          showResult(
+            'tier-gold',
+            '🎉 Chuẩn xác! Nhận Voucher 50%',
+            'Bạn đã dừng đúng tâm vùng vàng. Sao chép mã để dùng ngay!',
+            'SANDEAL50'
+          );
+        } else if (distFromCenter <= NEAR_HALF) {
+          stats.near += 1;
+          cursor.classList.add('is-hit-near');
+          showResult(
+            'tier-near',
+            '✨ Lệch nhẹ! Nhận mã Freeship',
+            'Rất gần tâm vàng rồi! Tặng bạn mã miễn phí vận chuyển.',
+            'FREESHIPMAX'
+          );
+        } else {
+          cursor.classList.add('is-miss');
+          showResult(
+            'tier-miss',
+            '💨 Lệch xa mất rồi!',
+            'Chúc bạn may mắn ở lượt tiếp theo — căn lại nhịp và thử lại nhé!',
+            ''
+          );
+        }
+
+        statPlaysEl.textContent = String(stats.plays);
+        statGoldEl.textContent = String(stats.gold);
+        statNearEl.textContent = String(stats.near);
+
+        actionBtn.textContent = 'Chơi lại';
+        actionBtn.classList.add('is-replay');
+      }
+
+      function handlePrimaryAction() {
+        if (state === 'running') {
+          stopAndEvaluate();
+        } else {
+          startLoop();
+        }
+      }
+
+      function resetCopyButton() {
+        clearTimeout(copyResetTimer);
+        copyBtn.textContent = 'Copy mã';
+        copyBtn.classList.remove('is-copied');
+      }
+
+      function markCopied() {
+        clearTimeout(copyResetTimer);
+        copyBtn.textContent = 'Đã copy ✓';
+        copyBtn.classList.add('is-copied');
+        copyResetTimer = setTimeout(resetCopyButton, 2000);
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        if (ok) markCopied();
+      }
+
+      async function copyVoucherCode() {
+        if (!currentCode) return;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(currentCode);
+            markCopied();
+            return;
+          } catch (_) {
+            // Fall through to execCommand fallback
+          }
+        }
+        fallbackCopy(currentCode);
+      }
+
+      // Pointerdown for instant 0ms-lag response on mobile & desktop
+      actionBtn.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        handlePrimaryAction();
+      });
+
+      // Keyboard accessibility (Enter / Space when focused, plus global Spacebar)
+      actionBtn.addEventListener('keydown', (e) => {
+        if (e.code === 'Enter') {
+          e.preventDefault();
+          handlePrimaryAction();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (e.repeat) return;
+          handlePrimaryAction();
+        }
+      });
+
+      copyBtn.addEventListener('click', copyVoucherCode);
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speed = parseFloat(btn.dataset.speed) || 1.08;
+          speedBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(measure).observe(track);
+      } else {
+        window.addEventListener('resize', measure);
+      }
+
+      measure();
+      startLoop();
+    })();
+  </script>
+</body>
+</html>

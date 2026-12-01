@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#090910" />
+  <title>Máy Đo Độ Hợp Nhau 2 Ngón Tay</title>
+  <style>
+    :root {
+      --bg: #090910;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-strong: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f5f7ff;
+      --muted: #9aa3b8;
+      --p1: #38bdf8;
+      --p1-glow: rgba(56, 189, 248, 0.35);
+      --p2: #f472b6;
+      --p2-glow: rgba(244, 114, 182, 0.35);
+      --ok: #34d399;
+      --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(244, 114, 182, 0.14), transparent 42%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 920px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--p1), var(--p2));
+      opacity: 0.9;
+    }
+
+    h1 {
+      margin: 6px 0 2px;
+      font-size: clamp(1.2rem, 4.4vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      background: linear-gradient(95deg, #ffffff 10%, #bae6fd 50%, #fbcfe8 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: clamp(0.78rem, 2.7vw, 0.92rem);
+      color: var(--muted);
+    }
+
+    /* Progress / Energy Bar */
+    .meter-wrap {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .meter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+
+    .status-text {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timer-text {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .energy-track {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .energy-fill {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--p1), #a855f7, var(--p2));
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    /* Fingerprint Zones */
+    .zones {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) and (min-height: 500px) {
+      .zones {
+        flex-direction: row;
+        gap: 18px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      .zones {
+        flex-direction: row;
+        gap: 12px;
+      }
+    }
+
+    .fp-zone {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      transition:
+        transform 220ms var(--ease-out-expo),
+        border-color 220ms var(--ease-out-expo),
+        background-color 220ms var(--ease-out-expo);
+      will-change: transform;
+    }
+
+    .fp-zone[data-side="left"] {
+      --accent: var(--p1);
+      --accent-glow: var(--p1-glow);
+    }
+
+    .fp-zone[data-side="right"] {
+      --accent: var(--p2);
+      --accent-glow: var(--p2-glow);
+    }
+
+    .fp-zone::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: radial-gradient(circle at center, var(--accent-glow), transparent 68%);
+      opacity: 0;
+      transition: opacity 240ms var(--ease-out-expo);
+      pointer-events: none;
+    }
+
+    .fp-zone.is-active {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.08);
+      transform: scale(0.985);
+    }
+
+    .fp-zone.is-active::before {
+      opacity: 1;
+    }
+
+    .fp-ring-wrap {
+      position: relative;
+      width: clamp(92px, 22vmin, 148px);
+      height: clamp(92px, 22vmin, 148px);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      opacity: 0;
+      transform: scale(0.82);
+      pointer-events: none;
+    }
+
+    .fp-zone.is-active .pulse-ring {
+      animation: pulseOut 1.4s var(--ease-out-expo) infinite;
+    }
+
+    .fp-zone.is-active .pulse-ring.delay {
+      animation-delay: 0.7s;
+    }
+
+    @keyframes pulseOut {
+      0% {
+        transform: scale(0.82);
+        opacity: 0.7;
+      }
+      100% {
+        transform: scale(1.28);
+        opacity: 0;
+      }
+    }
+
+    .fp-svg {
+      width: 78%;
+      height: 78%;
+      color: rgba(255, 255, 255, 0.45);
+      transition:
+        color 220ms var(--ease-out-expo),
+        transform 220ms var(--ease-out-expo);
+      z-index: 1;
+    }
+
+    .fp-zone.is-active .fp-svg {
+      color: var(--accent);
+      transform: scale(1.05);
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+      opacity: 0;
+      transform: translateY(-34px);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .fp-zone.is-scanning .scan-line {
+      opacity: 0.95;
+      animation: scanSweep 1.15s var(--ease-out-expo) infinite alternate;
+    }
+
+    @keyframes scanSweep {
+      0% {
+        transform: translateY(-36px);
+      }
+      100% {
+        transform: translateY(36px);
+      }
+    }
+
+    .fp-label {
+      font-size: clamp(0.85rem, 2.8vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .fp-hint {
+      font-size: clamp(0.72rem, 2.3vw, 0.82rem);
+      color: var(--muted);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .fp-zone.is-active .fp-hint {
+      color: var(--text);
+    }
+
+    /* Footer & Desktop Fallback */
+    .footer {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition:
+        transform 180ms var(--ease-out-expo),
+        background-color 180ms var(--ease-out-expo),
+        border-color 180ms var(--ease-out-expo);
+      will-change: transform;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .desktop-hold-btn {
+      width: 100%;
+      max-width: 420px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .desktop-hold-btn.is-holding {
+      border-color: #c084fc;
+      background: rgba(168, 85, 247, 0.22);
+      transform: scale(0.97);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .fp-zone:hover {
+        border-color: rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.07);
+      }
+
+      .btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.26);
+      }
+
+      .btn-primary:hover {
+        opacity: 0.92;
+      }
+    }
+
+    /* Result Overlay */
+    .result-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      background: rgba(6, 7, 13, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms var(--ease-out-expo);
+    }
+
+    .result-overlay.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .result-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(165deg, rgba(28, 30, 48, 0.96), rgba(14, 15, 26, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      transform: translateY(18px) scale(0.95);
+      opacity: 0;
+      transition:
+        transform 360ms var(--ease-out-expo),
+        opacity 320ms var(--ease-out-expo);
+      will-change: transform, opacity;
+    }
+
+    .result-overlay.is-visible .result-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .result-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ok);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .score-num {
+      margin: 12px 0 4px;
+      font-size: clamp(3.2rem, 13vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(120deg, var(--p1), #c084fc, var(--p2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .result-title {
+      margin: 4px 0 8px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .result-comment {
+      margin: 0 0 18px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .result-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 9px 6px;
+    }
+
+    .metric-val {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-lbl {
+      margin-top: 2px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: linear-gradient(100deg, var(--p1), #a855f7, var(--p2));
+      color: #080910;
+      font-weight: 800;
+      font-size: 0.96rem;
+      padding: 13px 20px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>Biometric Duo Scanner</span>
+      </div>
+      <h1>Máy Đo Độ Hợp Nhau 2 Ngón Tay</h1>
+      <p class="subtitle">Mỗi người đặt 1 ngón tay lên vùng quét và giữ yên trong 3 giây</p>
+    </header>
+
+    <section class="meter-wrap" aria-live="polite">
+      <div class="meter-head">
+        <span id="statusText" class="status-text">Đặt cả 2 ngón tay cùng lúc để bắt đầu</span>
+        <span id="timerText" class="timer-text">0.0s / 3.0s</span>
+      </div>
+      <div class="energy-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="energy-fill" id="energyFill"></div>
+      </div>
+    </section>
+
+    <section class="zones" aria-label="Hai vùng quét vân tay">
+      <div
+        id="zoneLeft"
+        class="fp-zone"
+        data-side="left"
+        role="button"
+        tabindex="0"
+        aria-label="Vùng vân tay Người 1"
+      >
+        <div class="fp-ring-wrap">
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring delay"></div>
+          <div class="scan-line"></div>
+          <svg class="fp-svg" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M50 14c-19.9 0-36 16.1-36 36 0 7.4 2.2 14.3 6 20" />
+            <path d="M80 70c3.8-5.7 6-12.6 6-20 0-19.9-16.1-36-36-36" />
+            <path d="M26 78c-3.2-7.8-5-17.2-5-28 0-16 13-29 29-29s29 13 29 29c0 10.2-1.8 19.6-5.2 27.6" />
+            <path d="M34 84c-3.5-9-5.5-20.5-5.5-34 0-11.9 9.6-21.5 21.5-21.5S71.5 38.1 71.5 50c0 13.1-2 24.4-5.4 33.4" />
+            <path d="M42.5 87c-4-9.8-6.5-22.2-6.5-37 0-7.7 6.3-14 14-14s14 6.3 14 14c0 14.8-2.3 27.1-6.2 36.8" />
+            <path d="M50 43.5c-3.6 0-6.5 2.9-6.5 6.5 0 13.5 1.8 25.5 5.2 35.5" />
+            <path d="M56.5 50c0 11.2-1.2 21.5-3.4 30.8" />
+          </svg>
+        </div>
+        <div class="fp-label">Người 1</div>
+        <div class="fp-hint" id="hintLeft">Chạm &amp; giữ ngón tay</div>
+      </div>
+
+      <div
+        id="zoneRight"
+        class="fp-zone"
+        data-side="right"
+        role="button"
+        tabindex="0"
+        aria-label="Vùng vân tay Người 2"
+      >
+        <div class="fp-ring-wrap">
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring delay"></div>
+          <div class="scan-line"></div>
+          <svg class="fp-svg" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M50 14c-19.9 0-36 16.1-36 36 0 7.4 2.2 14.3 6 20" />
+            <path d="M80 70c3.8-5.7 6-12.6 6-20 0-19.9-16.1-36-36-36" />
+            <path d="M26 78c-3.2-7.8-5-17.2-5-28 0-16 13-29 29-29s29 13 29 29c0 10.2-1.8 19.6-5.2 27.6" />
+            <path d="M34 84c-3.5-9-5.5-20.5-5.5-34 0-11.9 9.6-21.5 21.5-21.5S71.5 38.1 71.5 50c0 13.1-2 24.4-5.4 33.4" />
+            <path d="M42.5 87c-4-9.8-6.5-22.2-6.5-37 0-7.7 6.3-14 14-14s14 6.3 14 14c0 14.8-2.3 27.1-6.2 36.8" />
+            <path d="M50 43.5c-3.6 0-6.5 2.9-6.5 6.5 0 13.5 1.8 25.5 5.2 35.5" />
+            <path d="M56.5 50c0 11.2-1.2 21.5-3.4 30.8" />
+          </svg>
+        </div>
+        <div class="fp-label">Người 2</div>
+        <div class="fp-hint" id="hintRight">Chạm &amp; giữ ngón tay</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <button type="button" id="desktopHoldBtn" class="btn desktop-hold-btn">
+        <span>Giữ cả 2 bằng chuột / phím</span>
+        <span class="kbd">Space</span>
+      </button>
+    </footer>
+  </main>
+
+  <div id="resultOverlay" class="result-overlay" role="dialog" aria-modal="true" aria-labelledby="resultScore">
+    <div class="result-card">
+      <span class="result-tag">Kết quả phân tích vân tay</span>
+      <div id="resultScore" class="score-num">99%</div>
+      <div id="resultTitle" class="result-title">Cặp bài trùng định mệnh</div>
+      <p id="resultComment" class="result-comment"></p>
+      <div class="result-metrics">
+        <div class="metric-box">
+          <div id="metricSync" class="metric-val">98%</div>
+          <div class="metric-lbl">Độ ăn ý</div>
+        </div>
+        <div class="metric-box">
+          <div id="metricVibe" class="metric-val">10/10</div>
+          <div class="metric-lbl">Tần số</div>
+        </div>
+        <div class="metric-box">
+          <div id="metricDrama" class="metric-val">Thấp</div>
+          <div class="metric-lbl">Độ giận dỗi</div>
+        </div>
+      </div>
+      <button type="button" id="rescanBtn" class="btn btn-primary">Quét lại</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const HOLD_DURATION_MS = 3000;
+
+      const zoneLeft = document.getElementById("zoneLeft");
+      const zoneRight = document.getElementById("zoneRight");
+      const hintLeft = document.getElementById("hintLeft");
+      const hintRight = document.getElementById("hintRight");
+      const statusText = document.getElementById("statusText");
+      const timerText = document.getElementById("timerText");
+      const energyFill = document.getElementById("energyFill");
+      const progressBar = document.getElementById("progressBar");
+      const desktopHoldBtn = document.getElementById("desktopHoldBtn");
+      const resultOverlay = document.getElementById("resultOverlay");
+      const resultScore = document.getElementById("resultScore");
+      const resultTitle = document.getElementById("resultTitle");
+      const resultComment = document.getElementById("resultComment");
+      const metricSync = document.getElementById("metricSync");
+      const metricVibe = document.getElementById("metricVibe");
+      const metricDrama = document.getElementById("metricDrama");
+      const rescanBtn = document.getElementById("rescanBtn");
+
+      // Track distinct pointerIds per zone + desktop fallback states
+      const leftPointers = new Set();
+      const rightPointers = new Set();
+      let desktopMouseHeld = false;
+      let desktopSpaceHeld = false;
+
+      let scanStartTime = null;
+      let rafId = null;
+      let isCompleted = false;
+
+      const COMMENTS = [
+        {
+          min: 94,
+          title: "Trời sinh một cặp!",
+          comments: [
+            "Hai ngón tay chạm nhẹ mà như bắt sóng Wi-Fi 6G. Nhìn nhau thôi cũng biết tối nay ăn gì!",
+            "Độ hợp nhau cao đến mức máy quét suýt bốc khói. Cứ thế này thì ai làm lại hai bạn!",
+            "Tần số đồng bộ tuyệt đối — một người định nói, người kia đã mở ví trả tiền hộ rồi."
+          ],
+          drama: "Siêu thấp"
+        },
+        {
+          min: 85,
+          title: "Hợp cạ hết nấc",
+          comments: [
+            "Ăn ý cực mạnh! Chỉ thỉnh thoảng tranh nhau miếng cuối cùng nhưng vẫn nhường nhau (chắc thế).",
+            "Cặp đôi vàng trong làng tung hứng: một người bày trò, người kia dọn hậu quả cực mượt.",
+            "Hợp nhau tới 9 phần, 1 phần còn lại để dành cho những pha tấu hài bất ngờ."
+          ],
+          drama: "Nhẹ nhàng"
+        },
+        {
+          min: 76,
+          title: "Oan gia ngõ hẹp",
+          comments: [
+            "Miệng thì hay cà khịa nhau nhưng thiếu nhau 5 phút là lại nhắn tin tìm liền.",
+            "Độ hợp nhau khá ổn áp! Chỉ cần đừng hỏi 'Ăn gì cũng được' là hòa bình thế giới được bảo toàn.",
+            "Hai cá tính hơi trái dấu một chút nhưng bù lại hút nhau cực gắt."
+          ],
+          drama: "Vừa đủ vui"
+        },
+        {
+          min: 68,
+          title: "Cặp đôi hệ tấu hài",
+          comments: [
+            "Hợp nhau kiểu 'mỗi người một phách' nhưng ghép lại thành bản hit. Rất cần sự kiên nhẫn đáng nể!",
+            "Chuyên gia tranh luận xem ai đúng, cuối cùng cả hai cùng đi uống trà sữa cho huề.",
+            "Tuy thỉnh thoảng lệch sóng nhẹ nhưng độ giải trí khi ở cạnh nhau thì luôn đạt 100 điểm!"
+          ],
+          drama: "Hơi căng nhẹ"
+        }
+      ];
+
+      function hasLeftActive() {
+        return leftPointers.size > 0 || desktopMouseHeld || desktopSpaceHeld;
+      }
+
+      function hasRightActive() {
+        return rightPointers.size > 0 || desktopMouseHeld || desktopSpaceHeld;
+      }
+
+      function bothActive() {
+        // Require either desktop fallback OR 2 distinct active zones (with distinct pointerIds)
+        if (desktopMouseHeld || desktopSpaceHeld) return true;
+        if (leftPointers.size === 0 || rightPointers.size === 0) return false;
+        for (const id of leftPointers) {
+          if (!rightPointers.has(id)) return true;
+        }
+        return leftPointers.size + rightPointers.size >= 2;
+      }
+
+      function updateUIState() {
+        const leftOn = hasLeftActive();
+        const rightOn = hasRightActive();
+        const bothOn = bothActive();
+
+        zoneLeft.classList.toggle("is-active", leftOn);
+        zoneRight.classList.toggle("is-active", rightOn);
+        zoneLeft.classList.toggle("is-scanning", bothOn && !isCompleted);
+        zoneRight.classList.toggle("is-scanning", bothOn && !isCompleted);
+        desktopHoldBtn.classList.toggle("is-holding", desktopMouseHeld || desktopSpaceHeld);
+
+        hintLeft.textContent = leftOn ? "Đã nhận vân tay" : "Chạm & giữ ngón tay";
+        hintRight.textContent = rightOn ? "Đã nhận vân tay" : "Chạm & giữ ngón tay";
+
+        if (isCompleted) return;
+
+        if (bothOn) {
+          statusText.textContent = "Đang quét nhịp tim & độ ăn ý...";
+          startScanning();
+        } else {
+          stopScanning(true);
+          if (leftOn && !rightOn) {
+            statusText.textContent = "Đã nhận Người 1 — chờ Người 2 đặt ngón tay";
+          } else if (!leftOn && rightOn) {
+            statusText.textContent = "Đã nhận Người 2 — chờ Người 1 đặt ngón tay";
+          } else {
+            statusText.textContent = "Đặt cả 2 ngón tay cùng lúc để bắt đầu";
+          }
+        }
+      }
+
+      function setProgress(ratio) {
+        const clamped = Math.max(0, Math.min(1, ratio));
+        energyFill.style.transform = `scaleX(${clamped})`;
+        const elapsedSec = (clamped * (HOLD_DURATION_MS / 1000)).toFixed(1);
+        timerText.textContent = `${elapsedSec}s / 3.0s`;
+        progressBar.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
+      }
+
+      function startScanning() {
+        if (rafId !== null || isCompleted) return;
+        scanStartTime = performance.now();
+
+        const tick = (now) => {
+          if (!bothActive() || isCompleted) {
+            rafId = null;
+            return;
+          }
+          const elapsed = now - scanStartTime;
+          const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+          setProgress(progress);
+
+          if (progress >= 1) {
+            rafId = null;
+            completeScan();
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+        };
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function stopScanning(resetBar) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        scanStartTime = null;
+        if (resetBar) {
+          setProgress(0);
+        }
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function completeScan() {
+        isCompleted = true;
+        zoneLeft.classList.remove("is-scanning");
+        zoneRight.classList.remove("is-scanning");
+        statusText.textContent = "Quét hoàn tất!";
+
+        if (typeof navigator.vibrate === "function") {
+          navigator.vibrate([40, 50, 80]);
+        }
+
+        const score = randomInt(68, 99);
+        const tier = COMMENTS.find((item) => score >= item.min) || COMMENTS[COMMENTS.length - 1];
+        const comment = tier.comments[randomInt(0, tier.comments.length - 1)];
+
+        resultScore.textContent = `${score}%`;
+        resultTitle.textContent = tier.title;
+        resultComment.textContent = comment;
+        metricSync.textContent = `${Math.min(99, score + randomInt(-2, 3))}%`;
+        metricVibe.textContent = `${(score / 10).toFixed(1)}/10`;
+        metricDrama.textContent = tier.drama;
+
+        resultOverlay.classList.add("is-visible");
+        rescanBtn.focus({ preventScroll: true });
+      }
+
+      function resetAll() {
+        isCompleted = false;
+        leftPointers.clear();
+        rightPointers.clear();
+        desktopMouseHeld = false;
+        desktopSpaceHeld = false;
+        stopScanning(true);
+        resultOverlay.classList.remove("is-visible");
+        updateUIState();
+      }
+
+      function bindZonePointers(zoneEl, pointerSet) {
+        zoneEl.addEventListener("pointerdown", (e) => {
+          if (isCompleted) return;
+          e.preventDefault();
+          pointerSet.add(e.pointerId);
+          try {
+            zoneEl.setPointerCapture(e.pointerId);
+          } catch (_) {}
+          updateUIState();
+        });
+
+        const releasePointer = (e) => {
+          if (pointerSet.delete(e.pointerId)) {
+            updateUIState();
+          }
+        };
+
+        zoneEl.addEventListener("pointerup", releasePointer);
+        zoneEl.addEventListener("pointercancel", releasePointer);
+        zoneEl.addEventListener("lostpointercapture", releasePointer);
+      }
+
+      bindZonePointers(zoneLeft, leftPointers);
+      bindZonePointers(zoneRight, rightPointers);
+
+      // Desktop mouse hold fallback
+      desktopHoldBtn.addEventListener("pointerdown", (e) => {
+        if (isCompleted) return;
+        e.preventDefault();
+        desktopMouseHeld = true;
+        try {
+          desktopHoldBtn.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        updateUIState();
+      });
+
+      const releaseDesktopMouse = () => {
+        if (desktopMouseHeld) {
+          desktopMouseHeld = false;
+          updateUIState();
+        }
+      };
+
+      desktopHoldBtn.addEventListener("pointerup", releaseDesktopMouse);
+      desktopHoldBtn.addEventListener("pointercancel", releaseDesktopMouse);
+      desktopHoldBtn.addEventListener("lostpointercapture", releaseDesktopMouse);
+
+      // Desktop Spacebar hold fallback
+      window.addEventListener("keydown", (e) => {
+        if (e.code !== "Space") return;
+        if (isCompleted) {
+          e.preventDefault();
+          resetAll();
+          return;
+        }
+        if (e.repeat) return;
+        e.preventDefault();
+        desktopSpaceHeld = true;
+        updateUIState();
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.code !== "Space") return;
+        if (desktopSpaceHeld) {
+          desktopSpaceHeld = false;
+          updateUIState();
+        }
+      });
+
+      window.addEventListener("blur", () => {
+        if (leftPointers.size || rightPointers.size || desktopMouseHeld || desktopSpaceHeld) {
+          leftPointers.clear();
+          rightPointers.clear();
+          desktopMouseHeld = false;
+          desktopSpaceHeld = false;
+          updateUIState();
+        }
+      });
+
+      rescanBtn.addEventListener("click", resetAll);
+
+      updateUIState();
+    })();
+  </script>
+</body>
+</html>

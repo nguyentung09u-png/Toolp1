@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF6F2" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161013" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Mật Thư Tình Yêu — Mini Escape Room</title>
+  <style>
+    :root {
+      --bg: #FAF6F2;
+      --surface: #FFFFFF;
+      --surface-subtle: #F4ECE8;
+      --border: rgba(120, 62, 76, 0.14);
+      --border-strong: rgba(120, 62, 76, 0.28);
+      --text: #23191D;
+      --text-muted: #6E5860;
+      --accent: #B8334E;
+      --accent-hover: #9E2840;
+      --accent-soft: rgba(184, 51, 78, 0.1);
+      --gold: #C68B59;
+      --success: #2A7B57;
+      --success-soft: rgba(42, 123, 87, 0.12);
+      --danger: #C23B3B;
+      --danger-soft: rgba(194, 59, 59, 0.1);
+      --shadow-sm: 0 2px 8px rgba(35, 25, 29, 0.05);
+      --shadow-md: 0 12px 32px rgba(35, 25, 29, 0.08);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161013;
+        --surface: #21181C;
+        --surface-subtle: #2B1F24;
+        --border: rgba(245, 210, 220, 0.12);
+        --border-strong: rgba(245, 210, 220, 0.24);
+        --text: #F7EEF0;
+        --text-muted: #B69DA4;
+        --accent: #E25874;
+        --accent-hover: #EB6E87;
+        --accent-soft: rgba(226, 88, 116, 0.15);
+        --gold: #E0A875;
+        --success: #4BB583;
+        --success-soft: rgba(75, 181, 131, 0.16);
+        --danger: #F06A6A;
+        --danger-soft: rgba(240, 106, 106, 0.16);
+        --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    /* Controls never select text on long-press */
+    button, [role="button"], [role="tab"], .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    /* Inputs must be at least 16px to prevent iOS Safari auto-zoom */
+    input, textarea, select {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      width: 100%;
+      outline: none;
+      transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    /* Fireworks Canvas Overlay */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0;
+      transform: scale(0.98);
+      transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+      will-change: opacity, transform;
+    }
+
+    #fireworks-canvas.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .app-header {
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 6vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .app-subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 140ms var(--ease-out), background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tab-btn[aria-selected="false"]:hover {
+        color: var(--text);
+      }
+    }
+
+    /* Panel Transitions */
+    .panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+
+    .panel.is-visible {
+      display: block;
+    }
+
+    .panel.is-entered {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-group {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .question-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field-error {
+      font-size: 13px;
+      color: var(--danger);
+      margin-top: 6px;
+      display: none;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    .input-invalid {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 3px var(--danger-soft) !important;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      width: 100%;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-secondary:hover {
+        background: var(--border);
+      }
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-ghost:hover {
+        color: var(--text);
+        background: var(--surface-subtle);
+      }
+    }
+
+    /* Share Link Result Box */
+    .share-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--success-soft);
+      border: 1px solid rgba(42, 123, 87, 0.25);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+
+    .share-box.is-visible {
+      display: flex;
+    }
+
+    .share-box.is-entered {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .share-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .share-url-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .share-url-input {
+      font-size: 16px;
+      background: var(--surface);
+      color: var(--text-muted);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .share-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .share-actions .btn {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    /* Escape Room (Open Mode) */
+    .locks-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .lock-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .lock-pill.is-current {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .lock-pill.is-unlocked {
+      border-color: rgba(42, 123, 87, 0.35);
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .challenge-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .challenge-stage.is-switching {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+
+    .stage-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .stage-question {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 21px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shakeX 280ms var(--ease-out);
+    }
+
+    /* Secret Letter Reveal */
+    .letter-reveal {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+    }
+
+    .letter-reveal.is-visible {
+      display: flex;
+    }
+
+    .letter-reveal.is-entered {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .wax-seal {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      box-shadow: 0 6px 18px rgba(184, 51, 78, 0.32);
+    }
+
+    .letter-heading {
+      text-align: center;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    .letter-paper {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px 18px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.75;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .letter-footer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .letter-footer-actions .btn {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* Empty / Error State */
+    .empty-state {
+      text-align: center;
+      padding: 18px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 340px;
+    }
+
+    /* Toast Notification (No alert()) */
+    .toast-region {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      width: min(92vw, 400px);
+      display: flex;
+      justify-content: center;
+    }
+
+    .toast {
+      background: var(--text);
+      color: var(--bg);
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .share-box, .challenge-stage, .letter-reveal, .toast, #fireworks-canvas {
+        transition: opacity 180ms ease;
+        transform: none !important;
+      }
+      .shake {
+        animation: none;
+      }
+      .btn:active, .tab-btn:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand-badge no-select">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        Mini Escape Room
+      </div>
+      <h1 class="app-title">Mật Thư Tình Yêu</h1>
+      <p class="app-subtitle">Giải mã 3 ổ khóa kỷ niệm để mở bức thư bí mật</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Chế độ hoạt động">
+      <button id="tab-create" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-create" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        Tạo mật thư
+      </button>
+      <button id="tab-open" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-open" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+        </svg>
+        Mở mật thư
+      </button>
+    </nav>
+
+    <!-- CREATE MODE -->
+    <section id="panel-create" class="panel is-visible is-entered" role="tabpanel" aria-labelledby="tab-create">
+      <form id="create-form" class="card stack" novalidate>
+        <div class="question-group">
+          <div class="question-group-header">
+            <span>Ổ khóa 1</span>
+          </div>
+          <div>
+            <label class="field-label" for="q1">Câu hỏi kỷ niệm 1</label>
+            <input id="q1" type="text" placeholder="VD: Quán cà phê đầu tiên tụi mình đi tên gì?" enterkeyhint="next" required />
+            <div class="field-error" id="err-q1">Vui lòng nhập câu hỏi 1.</div>
+          </div>
+          <div>
+            <label class="field-label" for="a1">Đáp án 1</label>
+            <input id="a1" type="text" placeholder="VD: The Coffee House" enterkeyhint="next" autocomplete="off" required />
+            <div class="field-error" id="err-a1">Vui lòng nhập đáp án 1.</div>
+          </div>
+        </div>
+
+        <div class="question-group">
+          <div class="question-group-header">
+            <span>Ổ khóa 2</span>
+          </div>
+          <div>
+            <label class="field-label" for="q2">Câu hỏi kỷ niệm 2</label>
+            <input id="q2" type="text" placeholder="VD: Ngày kỷ niệm của hai đứa (dd/mm)?" enterkeyhint="next" required />
+            <div class="field-error" id="err-q2">Vui lòng nhập câu hỏi 2.</div>
+          </div>
+          <div>
+            <label class="field-label" for="a2">Đáp án 2</label>
+            <input id="a2" type="text" placeholder="VD: 14/02" enterkeyhint="next" autocomplete="off" required />
+            <div class="field-error" id="err-a2">Vui lòng nhập đáp án 2.</div>
+          </div>
+        </div>
+
+        <div class="question-group">
+          <div class="question-group-header">
+            <span>Ổ khóa 3</span>
+          </div>
+          <div>
+            <label class="field-label" for="q3">Câu hỏi kỷ niệm 3</label>
+            <input id="q3" type="text" placeholder="VD: Món ăn cả hai cùng thích nhất?" enterkeyhint="next" required />
+            <div class="field-error" id="err-q3">Vui lòng nhập câu hỏi 3.</div>
+          </div>
+          <div>
+            <label class="field-label" for="a3">Đáp án 3</label>
+            <input id="a3" type="text" placeholder="VD: Bún đậu" enterkeyhint="next" autocomplete="off" required />
+            <div class="field-error" id="err-a3">Vui lòng nhập đáp án 3.</div>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="secret-letter">Bức thư bí mật (chỉ mở khi đúng cả 3 câu)</label>
+          <textarea id="secret-letter" placeholder="Viết những lời nhắn nhủ từ trái tim bạn..." enterkeyhint="done" required></textarea>
+          <div class="field-error" id="err-letter">Vui lòng viết nội dung bức thư bí mật.</div>
+        </div>
+
+        <button id="generate-btn" class="btn btn-primary" type="submit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          Tạo link mật thư
+        </button>
+
+        <div id="share-box" class="share-box" aria-live="polite">
+          <p class="share-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Đã tạo mật thư thành công!
+          </p>
+          <div class="share-url-row">
+            <input id="share-url" class="share-url-input" type="text" readonly aria-label="Link chia sẻ mật thư" />
+          </div>
+          <div class="share-actions">
+            <button id="copy-link-btn" class="btn btn-primary" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copy link
+            </button>
+            <button id="preview-now-btn" class="btn btn-secondary" type="button">
+              Mở xem thử
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- OPEN MODE (MINI ESCAPE ROOM) -->
+    <section id="panel-open" class="panel" role="tabpanel" aria-labelledby="tab-open">
+      <div class="card">
+        <!-- Empty / Broken Hash State -->
+        <div id="open-empty" class="empty-state" style="display: none;">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+          <p id="open-empty-msg">Chưa có mật thư nào để mở. Bạn có thể tự tạo mật thư mới hoặc chơi thử bản mẫu.</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 100%;">
+            <button id="load-sample-btn" class="btn btn-primary" type="button" style="flex: 1; min-width: 150px;">Chơi thử bản mẫu</button>
+            <button id="go-create-btn" class="btn btn-secondary" type="button" style="flex: 1; min-width: 150px;">Tạo mật thư mới</button>
+          </div>
+        </div>
+
+        <!-- Puzzle Active State -->
+        <div id="open-puzzle" style="display: none;">
+          <div class="locks-bar" aria-label="Tiến độ giải mã">
+            <div class="lock-pill is-current" data-lock="0">
+              <span class="lock-icon" aria-hidden="true"></span>
+              <span>Khóa 1</span>
+            </div>
+            <div class="lock-pill" data-lock="1">
+              <span class="lock-icon" aria-hidden="true"></span>
+              <span>Khóa 2</span>
+            </div>
+            <div class="lock-pill" data-lock="2">
+              <span class="lock-icon" aria-hidden="true"></span>
+              <span>Khóa 3</span>
+            </div>
+          </div>
+
+          <form id="answer-form" class="challenge-stage" novalidate>
+            <div class="stage-kicker" id="stage-kicker">Ổ khóa 1 / 3</div>
+            <h2 class="stage-question" id="stage-question">...</h2>
+            <div>
+              <label class="field-label" for="answer-input">Câu trả lời của bạn</label>
+              <input id="answer-input" type="text" placeholder="Nhập đáp án để mở khóa..." enterkeyhint="send" autocomplete="off" />
+              <div class="field-error" id="answer-error">Chưa đúng rồi, thử nhớ lại xem nhé!</div>
+            </div>
+            <button id="unlock-btn" class="btn btn-primary" type="submit">
+              Mở khóa
+            </button>
+          </form>
+        </div>
+
+        <!-- Unlocked Secret Letter State -->
+        <div id="letter-reveal" class="letter-reveal">
+          <div class="wax-seal" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <h2 class="letter-heading">Bức thư đã được mở khóa!</h2>
+          <div id="letter-content" class="letter-paper"></div>
+          <div class="letter-footer-actions">
+            <button id="replay-fireworks-btn" class="btn btn-secondary" type="button">
+              Bắn pháo hoa lại
+            </button>
+            <button id="replay-room-btn" class="btn btn-ghost" type="button">
+              Giải lại từ đầu
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ---------- UTF-8 Safe Base64URL Codec ----------
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder();
+
+      function encodePayload(obj) {
+        const bytes = encoder.encode(JSON.stringify(obj));
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodePayload(hashStr) {
+        const raw = hashStr.replace(/^#/, '');
+        if (!raw) return null;
+        const token = raw.startsWith('m=') ? raw.slice(2) : raw;
+        if (!token) return null;
+        let b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const parsed = JSON.parse(decoder.decode(bytes));
+        if (
+          !parsed ||
+          !Array.isArray(parsed.q) ||
+          parsed.q.length !== 3 ||
+          typeof parsed.l !== 'string' ||
+          !parsed.l.trim()
+        ) {
+          return null;
+        }
+        for (const item of parsed.q) {
+          if (!item || typeof item.q !== 'string' || typeof item.a !== 'string' || !item.q.trim() || !item.a.trim()) {
+            return null;
+          }
+        }
+        return parsed;
+      }
+
+      function normalizeAnswer(str) {
+        return str.trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFC');
+      }
+
+      // ---------- DOM References ----------
+      const tabCreate = document.getElementById('tab-create');
+      const tabOpen = document.getElementById('tab-open');
+      const panelCreate = document.getElementById('panel-create');
+      const panelOpen = document.getElementById('panel-open');
+
+      const createForm = document.getElementById('create-form');
+      const inputs = {
+        q1: document.getElementById('q1'),
+        a1: document.getElementById('a1'),
+        q2: document.getElementById('q2'),
+        a2: document.getElementById('a2'),
+        q3: document.getElementById('q3'),
+        a3: document.getElementById('a3'),
+        letter: document.getElementById('secret-letter')
+      };
+      const errors = {
+        q1: document.getElementById('err-q1'),
+        a1: document.getElementById('err-a1'),
+        q2: document.getElementById('err-q2'),
+        a2: document.getElementById('err-a2'),
+        q3: document.getElementById('err-q3'),
+        a3: document.getElementById('err-a3'),
+        letter: document.getElementById('err-letter')
+      };
+
+      const shareBox = document.getElementById('share-box');
+      const shareUrlInput = document.getElementById('share-url');
+      const copyLinkBtn = document.getElementById('copy-link-btn');
+      const previewNowBtn = document.getElementById('preview-now-btn');
+
+      const openEmpty = document.getElementById('open-empty');
+      const openEmptyMsg = document.getElementById('open-empty-msg');
+      const loadSampleBtn = document.getElementById('load-sample-btn');
+      const goCreateBtn = document.getElementById('go-create-btn');
+
+      const openPuzzle = document.getElementById('open-puzzle');
+      const lockPills = Array.from(document.querySelectorAll('.lock-pill'));
+      const answerForm = document.getElementById('answer-form');
+      const stageKicker = document.getElementById('stage-kicker');
+      const stageQuestion = document.getElementById('stage-question');
+      const answerInput = document.getElementById('answer-input');
+      const answerError = document.getElementById('answer-error');
+
+      const letterReveal = document.getElementById('letter-reveal');
+      const letterContent = document.getElementById('letter-content');
+      const replayFireworksBtn = document.getElementById('replay-fireworks-btn');
+      const replayRoomBtn = document.getElementById('replay-room-btn');
+
+      const toastEl = document.getElementById('toast');
+      const canvas = document.getElementById('fireworks-canvas');
+      const ctx = canvas.getContext('2d');
+
+      // ---------- Toast Helper ----------
+      let toastTimer = null;
+      function showToast(message) {
+        clearTimeout(toastTimer);
+        toastEl.textContent = message;
+        toastEl.classList.add('is-visible');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      // ---------- SVG Lock Icons ----------
+      const LOCKED_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      const UNLOCKED_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      // ---------- 60fps Canvas Fireworks Engine ----------
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let particles = [];
+      let rafId = null;
+      let lastTime = 0;
+      let burstTimeoutIds = [];
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const PALETTE = ['#E25874', '#F4A261', '#FFD166', '#FF8FA3', '#FFF0F3', '#4BB583'];
+
+      function spawnBurst(x, y, count = 42) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const speed = 110 + Math.random() * 210;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: 2 + Math.random() * 2.4,
+            color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+            alpha: 1,
+            decay: 0.75 + Math.random() * 0.55
+          });
+        }
+      }
+
+      function tickFireworks(now) {
+        if (!lastTime) lastTime = now;
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= Math.pow(0.96, dt * 60);
+          p.vy = p.vy * Math.pow(0.96, dt * 60) + 180 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.alpha -= p.decay * dt;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(tickFireworks);
+        } else {
+          stopFireworks();
+        }
+      }
+
+      function startFireworks() {
+        stopFireworks();
+        if (prefersReducedMotion.matches) return;
+
+        resizeCanvas();
+        canvas.classList.add('active');
+        lastTime = 0;
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const bursts = [
+          { delay: 0, x: w * 0.5, y: h * 0.34, count: 48 },
+          { delay: 240, x: w * 0.25, y: h * 0.28, count: 38 },
+          { delay: 460, x: w * 0.75, y: h * 0.3, count: 38 },
+          { delay: 780, x: w * 0.42, y: h * 0.24, count: 44 },
+          { delay: 1080, x: w * 0.62, y: h * 0.36, count: 40 }
+        ];
+
+        for (const b of bursts) {
+          const tid = setTimeout(() => {
+            spawnBurst(b.x, b.y, b.count);
+            if (!rafId) {
+              lastTime = 0;
+              rafId = requestAnimationFrame(tickFireworks);
+            }
+          }, b.delay);
+          burstTimeoutIds.push(tid);
+        }
+      }
+
+      function stopFireworks() {
+        for (const tid of burstTimeoutIds) clearTimeout(tid);
+        burstTimeoutIds = [];
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        particles = [];
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        canvas.classList.remove('active');
+      }
+
+      // ---------- Escape Room State ----------
+      let activePuzzle = null;
+      let currentStep = 0;
+
+      const SAMPLE_PUZZLE = {
+        q: [
+          { q: 'Ngày lễ tình nhân hằng năm là ngày nào? (dd/mm)', a: '14/02' },
+          { q: 'Loài hoa nào thường tượng trưng cho tình yêu?', a: 'hoa hồng' },
+          { q: 'Từ khóa bí mật: gõ chữ "yêu" để mở khóa cuối cùng', a: 'yêu' }
+        ],
+        l: 'Gửi người thương,\n\nCảm ơn vì đã luôn ở bên cạnh, lắng nghe và biến những ngày bình thường nhất trở thành kỷ niệm đẹp nhất.\n\nChúc chúng mình mãi bình yên và thật nhiều tiếng cười bên nhau!'
+      };
+
+      function getDraftFromForm() {
+        const q1 = inputs.q1.value.trim();
+        const a1 = inputs.a1.value.trim();
+        const q2 = inputs.q2.value.trim();
+        const a2 = inputs.a2.value.trim();
+        const q3 = inputs.q3.value.trim();
+        const a3 = inputs.a3.value.trim();
+        const l = inputs.letter.value.trim();
+        if (!q1 || !a1 || !q2 || !a2 || !q3 || !a3 || !l) return null;
+        return {
+          q: [
+            { q: q1, a: a1 },
+            { q: q2, a: a2 },
+            { q: q3, a: a3 }
+          ],
+          l
+        };
+      }
+
+      function renderLockPills() {
+        lockPills.forEach((pill, idx) => {
+          pill.classList.remove('is-current', 'is-unlocked');
+          const iconSlot = pill.querySelector('.lock-icon');
+          if (idx < currentStep) {
+            pill.classList.add('is-unlocked');
+            iconSlot.innerHTML = UNLOCKED_SVG;
+          } else if (idx === currentStep) {
+            pill.classList.add('is-current');
+            iconSlot.innerHTML = LOCKED_SVG;
+          } else {
+            iconSlot.innerHTML = LOCKED_SVG;
+          }
+        });
+      }
+
+      function renderCurrentQuestion(animateSwitch = false) {
+        if (!activePuzzle) return;
+        const updateDOM = () => {
+          renderLockPills();
+          stageKicker.textContent = `Ổ khóa ${currentStep + 1} / 3`;
+          stageQuestion.textContent = activePuzzle.q[currentStep].q;
+          answerInput.value = '';
+          answerInput.classList.remove('input-invalid');
+          answerError.classList.remove('visible');
+        };
+
+        if (animateSwitch) {
+          answerForm.classList.add('is-switching');
+          setTimeout(() => {
+            updateDOM();
+            answerForm.classList.remove('is-switching');
+            answerInput.focus();
+          }, 170);
+        } else {
+          updateDOM();
+        }
+      }
+
+      function showEmptyOpenState(message) {
+        openPuzzle.style.display = 'none';
+        letterReveal.classList.remove('is-visible', 'is-entered');
+        openEmptyMsg.textContent = message;
+        openEmpty.style.display = 'flex';
+      }
+
+      function startPuzzle(puzzleData) {
+        activePuzzle = puzzleData;
+        currentStep = 0;
+        openEmpty.style.display = 'none';
+        letterReveal.classList.remove('is-visible', 'is-entered');
+        openPuzzle.style.display = 'block';
+        renderCurrentQuestion(false);
+      }
+
+      function revealSecretLetter() {
+        openPuzzle.style.display = 'none';
+        letterContent.textContent = activePuzzle.l;
+        letterReveal.classList.add('is-visible');
+        requestAnimationFrame(() => {
+          letterReveal.classList.add('is-entered');
+        });
+        startFireworks();
+      }
+
+      // ---------- Mode Switching ----------
+      function switchMode(mode) {
+        const isCreate = mode === 'create';
+        tabCreate.setAttribute('aria-selected', String(isCreate));
+        tabOpen.setAttribute('aria-selected', String(!isCreate));
+
+        const showPanel = isCreate ? panelCreate : panelOpen;
+        const hidePanel = isCreate ? panelOpen : panelCreate;
+
+        if (isCreate) {
+          stopFireworks();
+        }
+
+        hidePanel.classList.remove('is-entered');
+        hidePanel.classList.remove('is-visible');
+
+        showPanel.classList.add('is-visible');
+        requestAnimationFrame(() => {
+          showPanel.classList.add('is-entered');
+        });
+
+        if (!isCreate) {
+          const hashData = safeDecodeHash();
+          if (hashData) {
+            startPuzzle(hashData);
+          } else if (location.hash && location.hash.length > 1) {
+            showEmptyOpenState('Link mật thư không hợp lệ hoặc bị thiếu dữ liệu.');
+          } else {
+            const draft = getDraftFromForm();
+            if (draft) {
+              startPuzzle(draft);
+            } else {
+              showEmptyOpenState('Chưa có mật thư nào để mở. Bạn có thể tự tạo mật thư mới hoặc chơi thử bản mẫu.');
+            }
+          }
+        }
+      }
+
+      function safeDecodeHash() {
+        try {
+          return decodePayload(location.hash);
+        } catch {
+          return null;
+        }
+      }
+
+      tabCreate.addEventListener('click', () => switchMode('create'));
+      tabOpen.addEventListener('click', () => switchMode('open'));
+
+      // ---------- Create Mode Logic ----------
+      Object.keys(inputs).forEach((key) => {
+        inputs[key].addEventListener('input', () => {
+          inputs[key].classList.remove('input-invalid');
+          errors[key].classList.remove('visible');
+        });
+      });
+
+      createForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let firstInvalid = null;
+
+        Object.keys(inputs).forEach((key) => {
+          const el = inputs[key];
+          if (!el.value.trim()) {
+            el.classList.add('input-invalid');
+            errors[key].classList.add('visible');
+            if (!firstInvalid) firstInvalid = el;
+          } else {
+            el.classList.remove('input-invalid');
+            errors[key].classList.remove('visible');
+          }
+        });
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          showToast('Vui lòng điền đủ 3 câu hỏi, đáp án và bức thư');
+          return;
+        }
+
+        const payload = getDraftFromForm();
+        const encoded = encodePayload(payload);
+        const newHash = `#m=${encoded}`;
+        history.replaceState(null, '', newHash);
+
+        const fullUrl = `${location.origin === 'null' ? location.href.split('#')[0] : location.origin + location.pathname + location.search}${newHash}`;
+        shareUrlInput.value = fullUrl;
+
+        shareBox.classList.add('is-visible');
+        requestAnimationFrame(() => {
+          shareBox.classList.add('is-entered');
+        });
+        showToast('Đã tạo link mật thư!');
+      });
+
+      async function copyShareLink() {
+        const text = shareUrlInput.value;
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            throw new Error('Clipboard API unavailable');
+          }
+          showToast('Đã sao chép link mật thư!');
+        } catch {
+          shareUrlInput.select();
+          shareUrlInput.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          showToast(ok ? 'Đã sao chép link mật thư!' : 'Hãy giữ và sao chép link thủ công');
+        }
+      }
+
+      copyLinkBtn.addEventListener('click', copyShareLink);
+      previewNowBtn.addEventListener('click', () => switchMode('open'));
+
+      // ---------- Open Mode Logic ----------
+      answerInput.addEventListener('input', () => {
+        answerInput.classList.remove('input-invalid');
+        answerError.classList.remove('visible');
+      });
+
+      answerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activePuzzle) return;
+
+        const userAns = normalizeAnswer(answerInput.value);
+        const expectedAns = normalizeAnswer(activePuzzle.q[currentStep].a);
+
+        if (!userAns || userAns !== expectedAns) {
+          answerInput.classList.add('input-invalid');
+          answerError.classList.add('visible');
+          answerForm.classList.remove('shake');
+          void answerForm.offsetWidth;
+          answerForm.classList.add('shake');
+          answerInput.focus();
+          return;
+        }
+
+        if (currentStep < 2) {
+          currentStep += 1;
+          showToast(`Đã mở khóa ${currentStep}/3!`);
+          renderCurrentQuestion(true);
+        } else {
+          currentStep = 3;
+          renderLockPills();
+          revealSecretLetter();
+        }
+      });
+
+      loadSampleBtn.addEventListener('click', () => startPuzzle(SAMPLE_PUZZLE));
+      goCreateBtn.addEventListener('click', () => switchMode('create'));
+      replayFireworksBtn.addEventListener('click', startFireworks);
+      replayRoomBtn.addEventListener('click', () => {
+        stopFireworks();
+        if (activePuzzle) startPuzzle(activePuzzle);
+      });
+
+      // ---------- Hash Auto-Activation ----------
+      function handleInitialOrHashRoute() {
+        if (location.hash && location.hash.length > 1) {
+          switchMode('open');
+        }
+      }
+
+      window.addEventListener('hashchange', () => {
+        if (location.hash && location.hash.length > 1) {
+          switchMode('open');
+        }
+      });
+
+      handleInitialOrHashRoute();
+    })();
+  </script>
+</body>
+</html>

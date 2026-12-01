@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d17" />
+  <title>Đoán Tên Bài Hát Qua 3 Giây Nhạc Dạo</title>
+  <style>
+    :root {
+      --bg-base: #0b0d17;
+      --bg-card: rgba(22, 26, 44, 0.86);
+      --bg-card-hover: rgba(33, 39, 64, 0.95);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-primary: #8b5cf6;
+      --accent-secondary: #ec4899;
+      --accent-gold: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.18), transparent 45%);
+      padding:
+        calc(16px + var(--safe-top))
+        calc(16px + var(--safe-right))
+        calc(20px + var(--safe-bottom))
+        calc(16px + var(--safe-left));
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 22px 20px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Header & Badges */
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #c4b5fd;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      align-self: flex-start;
+    }
+
+    h1 {
+      margin: 12px 0 8px;
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .highlight-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #fde68a;
+    }
+
+    .highlight-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      position: relative;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(139, 92, 246, 0.38);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    /* Quiz Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .score-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      transform-origin: left center;
+      transform: scaleX(0.2);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Audio Player & Equalizer */
+    .player-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+      padding: 20px 18px;
+    }
+
+    .eq-stage {
+      width: 100%;
+      height: 76px;
+      border-radius: 18px;
+      background: rgba(11, 13, 23, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 16px;
+      overflow: hidden;
+    }
+
+    .eq-bar {
+      width: 8px;
+      height: 46px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f472b6, #8b5cf6);
+      transform-origin: bottom center;
+      transform: scaleY(0.18);
+      opacity: 0.5;
+      will-change: transform, opacity;
+    }
+
+    .eq-stage.playing .eq-bar {
+      opacity: 1;
+      animation: eqPulse var(--dur, 0.55s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes eqPulse {
+      0% { transform: scaleY(0.2); }
+      100% { transform: scaleY(var(--peak, 0.95)); }
+    }
+
+    .audio-timer-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .audio-timer-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .player-status {
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-height: 18px;
+    }
+
+    .replay-btn {
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+
+    /* Answers */
+    .question-prompt {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: #d1fae5;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--success);
+      color: #06281e;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fee2e2;
+      animation: shakeX 0.34s ease;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.45;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    /* Result & Voucher */
+    .result-emoji {
+      font-size: 48px;
+      text-align: center;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .result-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .result-score {
+      margin: 8px 0 0;
+      text-align: center;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .voucher-box {
+      margin-top: 18px;
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.14));
+      border: 1.5px dashed rgba(245, 158, 11, 0.65);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .voucher-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fde68a;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+      padding: 6px 0;
+    }
+
+    .copy-feedback {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6ee7b7;
+      min-height: 16px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .copy-feedback.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fail-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen active" aria-label="Màn hình bắt đầu">
+      <div class="card">
+        <span class="brand-pill">🎵 Mini Game Âm Nhạc</span>
+        <h1>Đoán Tên Bài Hát Qua 3 Giây Nhạc Dạo</h1>
+        <p class="subtitle">
+          Lắng nghe đoạn nhạc dạo 3 giây được tổng hợp trực tiếp trên thiết bị và chọn đúng tên bài hát trong 5 câu hỏi.
+        </p>
+        <div class="highlight-box">
+          <span class="highlight-icon">🎁</span>
+          <span>Trả lời đúng từ <strong>4/5 câu</strong> trở lên để mở khóa mã voucher đặc biệt!</span>
+        </div>
+      </div>
+      <button id="btn-start" class="btn btn-primary" type="button">
+        <span>▶ Bắt đầu chơi ngay</span>
+      </button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="screen-quiz" class="screen" aria-label="Màn hình câu hỏi">
+      <div class="top-bar">
+        <span id="step-badge" class="step-badge">Câu 1 / 5</span>
+        <span id="score-badge" class="score-badge">Đúng: 0</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="card player-card">
+        <div id="eq-stage" class="eq-stage" aria-hidden="true"></div>
+        <div class="audio-timer-track" aria-hidden="true">
+          <div id="audio-timer-fill" class="audio-timer-fill"></div>
+        </div>
+        <div id="player-status" class="player-status">Nhấn nút bên dưới để nghe nhạc dạo 3s</div>
+        <button id="btn-replay" class="btn btn-secondary replay-btn" type="button">
+          <span>🔊 Nghe lại 3s</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <p class="question-prompt">Đây là đoạn nhạc dạo của bài hát nào?</p>
+        <div id="options-grid" class="options-grid"></div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="screen-result" class="screen" aria-label="Màn hình kết quả">
+      <div class="card">
+        <div id="result-emoji" class="result-emoji">🎉</div>
+        <h2 id="result-title" class="result-title">Tuyệt vời!</h2>
+        <p id="result-score" class="result-score">Bạn trả lời đúng 5 / 5 câu</p>
+
+        <div id="voucher-box" class="voucher-box hidden">
+          <span class="voucher-label">Voucher dành riêng cho bạn</span>
+          <div id="voucher-code" class="voucher-code">NHAC3GIAY</div>
+          <button id="btn-copy" class="btn btn-primary" type="button">
+            <span>📋 Sao chép mã voucher</span>
+          </button>
+          <div id="copy-feedback" class="copy-feedback">Đã sao chép mã NHAC3GIAY!</div>
+        </div>
+
+        <div id="fail-box" class="fail-box hidden">
+          Bạn cần trả lời đúng ít nhất <strong>4/5 câu</strong> để mở khóa mã voucher. Hãy thử lại nhé!
+        </div>
+      </div>
+
+      <button id="btn-restart" class="btn btn-secondary" type="button">
+        <span>🔄 Chơi lại</span>
+      </button>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // Frequencies (Hz)
+      const NOTE = {
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, Ds5: 622.25, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+      };
+
+      // 5 recognizable 3-second intro melodies (each ~2.8s - 3.0s)
+      const QUESTIONS = [
+        {
+          title: "Happy Birthday to You",
+          options: [
+            "Happy Birthday to You",
+            "Jingle Bells",
+            "Twinkle Twinkle Little Star",
+            "Auld Lang Syne"
+          ],
+          correctIndex: 0,
+          notes: [
+            [NOTE.G4, 0.00, 0.28],
+            [NOTE.G4, 0.32, 0.22],
+            [NOTE.A4, 0.58, 0.48],
+            [NOTE.G4, 1.12, 0.48],
+            [NOTE.C5, 1.66, 0.48],
+            [NOTE.B4, 2.20, 0.72]
+          ]
+        },
+        {
+          title: "Für Elise – Beethoven",
+          options: [
+            "Canon in D – Pachelbel",
+            "Für Elise – Beethoven",
+            "Moonlight Sonata",
+            "Turkish March – Mozart"
+          ],
+          correctIndex: 1,
+          notes: [
+            [NOTE.E5,  0.00, 0.24],
+            [NOTE.Ds5, 0.28, 0.24],
+            [NOTE.E5,  0.56, 0.24],
+            [NOTE.Ds5, 0.84, 0.24],
+            [NOTE.E5,  1.12, 0.24],
+            [NOTE.B4,  1.40, 0.24],
+            [NOTE.D5,  1.68, 0.24],
+            [NOTE.C5,  1.96, 0.24],
+            [NOTE.A4,  2.24, 0.68]
+          ]
+        },
+        {
+          title: "Jingle Bells",
+          options: [
+            "We Wish You a Merry Christmas",
+            "Silent Night",
+            "Jingle Bells",
+            "Last Christmas"
+          ],
+          correctIndex: 2,
+          notes: [
+            [NOTE.E5, 0.00, 0.22],
+            [NOTE.E5, 0.26, 0.22],
+            [NOTE.E5, 0.52, 0.46],
+            [NOTE.E5, 1.04, 0.22],
+            [NOTE.E5, 1.30, 0.22],
+            [NOTE.E5, 1.56, 0.46],
+            [NOTE.E5, 2.08, 0.20],
+            [NOTE.G5, 2.30, 0.20],
+            [NOTE.C5, 2.52, 0.22],
+            [NOTE.D5, 2.75, 0.14],
+            [NOTE.E5, 2.90, 0.28]
+          ]
+        },
+        {
+          title: "Twinkle Twinkle Little Star",
+          options: [
+            "Baa Baa Black Sheep",
+            "Mary Had a Little Lamb",
+            "London Bridge Is Falling Down",
+            "Twinkle Twinkle Little Star"
+          ],
+          correctIndex: 3,
+          notes: [
+            [NOTE.C4, 0.00, 0.34],
+            [NOTE.C4, 0.40, 0.34],
+            [NOTE.G4, 0.80, 0.34],
+            [NOTE.G4, 1.20, 0.34],
+            [NOTE.A4, 1.60, 0.34],
+            [NOTE.A4, 2.00, 0.34],
+            [NOTE.G4, 2.40, 0.56]
+          ]
+        },
+        {
+          title: "Super Mario Bros Theme",
+          options: [
+            "Super Mario Bros Theme",
+            "Tetris Theme (Korobeiniki)",
+            "Pac-Man Intro",
+            "Zelda's Lullaby"
+          ],
+          correctIndex: 0,
+          notes: [
+            [NOTE.E5, 0.00, 0.16],
+            [NOTE.E5, 0.22, 0.18],
+            [NOTE.E5, 0.56, 0.18],
+            [NOTE.C5, 0.88, 0.16],
+            [NOTE.E5, 1.10, 0.22],
+            [NOTE.G5, 1.48, 0.42],
+            [NOTE.G4, 2.18, 0.55]
+          ]
+        }
+      ];
+
+      // DOM elements
+      const screenStart = document.getElementById("screen-start");
+      const screenQuiz = document.getElementById("screen-quiz");
+      const screenResult = document.getElementById("screen-result");
+
+      const btnStart = document.getElementById("btn-start");
+      const btnReplay = document.getElementById("btn-replay");
+      const btnCopy = document.getElementById("btn-copy");
+      const btnRestart = document.getElementById("btn-restart");
+
+      const stepBadge = document.getElementById("step-badge");
+      const scoreBadge = document.getElementById("score-badge");
+      const progressFill = document.getElementById("progress-fill");
+      const eqStage = document.getElementById("eq-stage");
+      const audioTimerFill = document.getElementById("audio-timer-fill");
+      const playerStatus = document.getElementById("player-status");
+      const optionsGrid = document.getElementById("options-grid");
+
+      const resultEmoji = document.getElementById("result-emoji");
+      const resultTitle = document.getElementById("result-title");
+      const resultScore = document.getElementById("result-score");
+      const voucherBox = document.getElementById("voucher-box");
+      const voucherCodeEl = document.getElementById("voucher-code");
+      const copyFeedback = document.getElementById("copy-feedback");
+      const failBox = document.getElementById("fail-box");
+
+      // Build 14 animated equalizer bars
+      const EQ_COUNT = 14;
+      for (let i = 0; i < EQ_COUNT; i++) {
+        const bar = document.createElement("div");
+        bar.className = "eq-bar";
+        const dur = (0.38 + ((i * 7) % 5) * 0.08).toFixed(2) + "s";
+        const delay = (-((i * 0.11) % 0.5)).toFixed(2) + "s";
+        const peak = (0.55 + ((i * 13) % 5) * 0.1).toFixed(2);
+        bar.style.setProperty("--dur", dur);
+        bar.style.setProperty("--delay", delay);
+        bar.style.setProperty("--peak", peak);
+        eqStage.appendChild(bar);
+      }
+
+      // Game & Audio state
+      let audioCtx = null;
+      let activeNodes = [];
+      let playTimerId = null;
+      let progressRafId = null;
+      let advanceTimeoutId = null;
+
+      let currentIndex = 0;
+      let score = 0;
+      let answered = false;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function stopCurrentAudio() {
+        if (playTimerId) {
+          clearTimeout(playTimerId);
+          playTimerId = null;
+        }
+        if (progressRafId) {
+          cancelAnimationFrame(progressRafId);
+          progressRafId = null;
+        }
+        activeNodes.forEach((node) => {
+          try { node.stop(); } catch (_) {}
+          try { node.disconnect(); } catch (_) {}
+        });
+        activeNodes = [];
+        eqStage.classList.remove("playing");
+        audioTimerFill.style.transform = "scaleX(0)";
+      }
+
+      function playIntro3s(question) {
+        ensureAudioContext();
+        stopCurrentAudio();
+
+        const now = audioCtx.currentTime + 0.04;
+        const masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.32, now);
+        masterGain.connect(audioCtx.destination);
+
+        question.notes.forEach(([freq, offset, dur]) => {
+          const startTime = now + offset;
+          const endTime = startTime + dur;
+
+          // Warm dual-oscillator synth (triangle + soft sine overtone)
+          const oscMain = audioCtx.createOscillator();
+          const oscSub = audioCtx.createOscillator();
+          const noteGain = audioCtx.createGain();
+
+          oscMain.type = "triangle";
+          oscMain.frequency.setValueAtTime(freq, startTime);
+
+          oscSub.type = "sine";
+          oscSub.frequency.setValueAtTime(freq * 2, startTime);
+
+          const subGain = audioCtx.createGain();
+          subGain.gain.setValueAtTime(0.18, startTime);
+
+          noteGain.gain.setValueAtTime(0.0001, startTime);
+          noteGain.gain.exponentialRampToValueAtTime(0.95, startTime + 0.02);
+          noteGain.gain.exponentialRampToValueAtTime(0.001, endTime);
+
+          oscMain.connect(noteGain);
+          oscSub.connect(subGain);
+          subGain.connect(noteGain);
+          noteGain.connect(masterGain);
+
+          oscMain.start(startTime);
+          oscMain.stop(endTime + 0.02);
+          oscSub.start(startTime);
+          oscSub.stop(endTime + 0.02);
+
+          activeNodes.push(oscMain, oscSub);
+        });
+
+        eqStage.classList.add("playing");
+        playerStatus.textContent = "Đang phát nhạc dạo (3.0s)...";
+
+        const totalMs = 3000;
+        const startPerf = performance.now();
+
+        function tickProgress(ts) {
+          const elapsed = ts - startPerf;
+          const ratio = Math.min(1, elapsed / totalMs);
+          audioTimerFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+          if (ratio < 1) {
+            progressRafId = requestAnimationFrame(tickProgress);
+          }
+        }
+        progressRafId = requestAnimationFrame(tickProgress);
+
+        playTimerId = setTimeout(() => {
+          eqStage.classList.remove("playing");
+          audioTimerFill.style.transform = "scaleX(1)";
+          playerStatus.textContent = "Đã phát xong! Nhấn \"Nghe lại 3s\" nếu cần.";
+        }, totalMs);
+      }
+
+      function showScreen(target) {
+        [screenStart, screenQuiz, screenResult].forEach((s) => {
+          s.classList.toggle("active", s === target);
+        });
+      }
+
+      function renderQuestion() {
+        if (advanceTimeoutId) {
+          clearTimeout(advanceTimeoutId);
+          advanceTimeoutId = null;
+        }
+        answered = false;
+        const q = QUESTIONS[currentIndex];
+
+        stepBadge.textContent = `Câu ${currentIndex + 1} / ${QUESTIONS.length}`;
+        scoreBadge.textContent = `Đúng: ${score}`;
+        progressFill.style.transform = `scaleX(${(currentIndex + 1) / QUESTIONS.length})`;
+
+        optionsGrid.innerHTML = "";
+        const letters = ["A", "B", "C", "D"];
+
+        q.options.forEach((label, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${label}</span>`;
+          btn.addEventListener("click", () => handleAnswer(idx, btn));
+          optionsGrid.appendChild(btn);
+        });
+
+        playIntro3s(q);
+      }
+
+      function handleAnswer(selectedIdx, selectedBtn) {
+        if (answered) return;
+        answered = true;
+
+        const q = QUESTIONS[currentIndex];
+        const buttons = Array.from(optionsGrid.querySelectorAll(".option-btn"));
+        const isCorrect = selectedIdx === q.correctIndex;
+
+        if (isCorrect) {
+          score += 1;
+          scoreBadge.textContent = `Đúng: ${score}`;
+          selectedBtn.classList.add("correct");
+        } else {
+          selectedBtn.classList.add("wrong");
+          buttons[q.correctIndex].classList.add("correct");
+        }
+
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx !== selectedIdx && idx !== q.correctIndex) {
+            btn.classList.add("dimmed");
+          }
+        });
+
+        advanceTimeoutId = setTimeout(() => {
+          stopCurrentAudio();
+          if (currentIndex < QUESTIONS.length - 1) {
+            currentIndex += 1;
+            renderQuestion();
+          } else {
+            showResult();
+          }
+        }, 1250);
+      }
+
+      function showResult() {
+        stopCurrentAudio();
+        showScreen(screenResult);
+        copyFeedback.classList.remove("visible");
+
+        resultScore.textContent = `Bạn trả lời đúng ${score} / ${QUESTIONS.length} câu`;
+
+        if (score >= 4) {
+          resultEmoji.textContent = "🎉";
+          resultTitle.textContent = "Xin chúc mừng!";
+          voucherBox.classList.remove("hidden");
+          failBox.classList.add("hidden");
+        } else {
+          resultEmoji.textContent = "🎧";
+          resultTitle.textContent = "Suýt nữa rồi!";
+          voucherBox.classList.add("hidden");
+          failBox.classList.remove("hidden");
+        }
+      }
+
+      function startGame() {
+        ensureAudioContext();
+        currentIndex = 0;
+        score = 0;
+        showScreen(screenQuiz);
+        renderQuestion();
+      }
+
+      function copyVoucher() {
+        const code = voucherCodeEl.textContent.trim();
+        const showCopied = () => {
+          copyFeedback.classList.add("visible");
+          setTimeout(() => copyFeedback.classList.remove("visible"), 2200);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(showCopied).catch(() => fallbackCopy(code, showCopied));
+        } else {
+          fallbackCopy(code, showCopied);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onSuccess();
+        } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      btnStart.addEventListener("click", startGame);
+      btnRestart.addEventListener("click", startGame);
+      btnReplay.addEventListener("click", () => {
+        playIntro3s(QUESTIONS[currentIndex]);
+      });
+      btnCopy.addEventListener("click", copyVoucher);
+    })();
+  </script>
+</body>
+</html>

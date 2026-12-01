@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Thoát Khỏi Mê Cung Tối — Fog Maze</title>
+  <style>
+    :root {
+      --bg: #06080d;
+      --panel: rgba(14, 19, 30, 0.92);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --cyan: #22d3ee;
+      --danger: #f43f5e;
+      --emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Compact HUD */
+    #hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .pill.timer {
+      min-width: 70px;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      color: #e2e8f0;
+    }
+
+    .pill.timer.urgent {
+      color: #fff;
+      background: rgba(244, 63, 94, 0.28);
+      border-color: rgba(244, 63, 94, 0.65);
+      animation: pulseUrgent 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .pill.key-status {
+      color: var(--muted);
+    }
+
+    .pill.key-status.has-key {
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      touch-action: manipulation;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Canvas Stage */
+    #stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0c111d 0%, #05070b 100%);
+      border: 1px solid var(--border);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Mobile D-Pad */
+    #controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      padding: 2px 6px;
+    }
+
+    .hint-desktop {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .dpad-wrap {
+      margin: 0 auto;
+      position: relative;
+      width: 156px;
+      height: 156px;
+      touch-action: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: 26px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .dpad-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      font-size: 20px;
+      font-weight: 700;
+      pointer-events: none;
+      transition: background 0.08s, transform 0.08s, border-color 0.08s;
+    }
+
+    .dpad-btn.active {
+      background: rgba(251, 191, 36, 0.28);
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fef08a;
+      transform: scale(0.94);
+    }
+
+    .dpad-center {
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    @media (min-width: 768px) and (pointer: fine) {
+      .dpad-wrap {
+        width: 132px;
+        height: 132px;
+      }
+    }
+
+    /* Overlays */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 12, 0.84);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      z-index: 20;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.98) 0%, rgba(9, 13, 22, 0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .card h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.2;
+      color: #f8fafc;
+    }
+
+    .card p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .primary-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #090d16;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+      touch-action: manipulation;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      margin-top: 8px;
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.65);
+      touch-action: manipulation;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 0 0 18px;
+      font-size: 12px;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="hud-group">
+        <div id="timerPill" class="pill timer">⏱ 45.0s</div>
+        <div id="keyPill" class="pill key-status">🔑 Chưa có</div>
+      </div>
+      <div class="hud-group">
+        <div id="levelPill" class="pill">Màn 1 • 0đ</div>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Bật/Tắt âm thanh">🔊</button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <canvas id="gameCanvas"></canvas>
+    </main>
+
+    <footer id="controls">
+      <div class="dpad-wrap" id="dpad" aria-label="Điều khiển 4 hướng">
+        <div></div>
+        <div class="dpad-btn" data-dir="up">▲</div>
+        <div></div>
+        <div class="dpad-btn" data-dir="left">◀</div>
+        <div class="dpad-center">🔦</div>
+        <div class="dpad-btn" data-dir="right">▶</div>
+        <div></div>
+        <div class="dpad-btn" data-dir="down">▼</div>
+        <div></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="startOverlay" class="overlay">
+    <div class="card">
+      <div class="badge">Fog Maze • Đèn Pin</div>
+      <h1>Thoát Khỏi Mê Cung Tối</h1>
+      <p>Ánh đèn pin chỉ soi sáng một vùng nhỏ quanh bạn. Hãy tìm <strong>Chìa khóa</strong> để mở <strong>Cổng thoát</strong> trước khi hết <strong>45 giây</strong>!</p>
+      <div class="legend">
+        <span><i class="dot" style="background:#fbbf24;box-shadow:0 0 8px #fbbf24;"></i> Chìa khóa</span>
+        <span><i class="dot" style="background:#f43f5e;"></i> Cổng khóa</span>
+        <span><i class="dot" style="background:#22d3ee;box-shadow:0 0 8px #22d3ee;"></i> Cổng mở</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Kỷ lục điểm</div>
+          <div class="stat-val" id="startBestScore">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Thời gian nhanh nhất</div>
+          <div class="stat-val" id="startBestTime">--</div>
+        </div>
+      </div>
+      <button id="startBtn" class="primary-btn" type="button">Bắt đầu thám hiểm</button>
+      <p style="margin:12px 0 0;font-size:12px;">Vuốt/giữ D-pad hoặc dùng phím WASD / Mũi tên</p>
+    </div>
+  </div>
+
+  <!-- End / Win Screen -->
+  <div id="endOverlay" class="overlay hidden">
+    <div class="card">
+      <div id="endBadge" class="badge">Kết quả</div>
+      <h1 id="endTitle">Thoát thành công!</h1>
+      <p id="endDesc">Bạn đã vượt qua màn chơi.</p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Tổng điểm</div>
+          <div class="stat-val" id="endScore">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Kỷ lục</div>
+          <div class="stat-val" id="endBestScore">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Màn hiện tại</div>
+          <div class="stat-val" id="endLevel">1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Thời gian còn</div>
+          <div class="stat-val" id="endTimeLeft">0.0s</div>
+        </div>
+      </div>
+      <button id="nextBtn" class="primary-btn" type="button">Màn tiếp theo</button>
+      <button id="replayBtn" class="secondary-btn" type="button">Chơi lại từ đầu</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // --- Storage Keys ---
+      const LS_BEST_SCORE = "fog_maze_best_score_v1";
+      const LS_BEST_TIME = "fog_maze_best_time_v1";
+      const LS_MUTED = "fog_maze_muted_v1";
+
+      // --- DOM ---
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const fogCanvas = document.createElement("canvas");
+      const fogCtx = fogCanvas.getContext("2d");
+
+      const stageEl = document.getElementById("stage");
+      const timerPill = document.getElementById("timerPill");
+      const keyPill = document.getElementById("keyPill");
+      const levelPill = document.getElementById("levelPill");
+      const muteBtn = document.getElementById("muteBtn");
+
+      const startOverlay = document.getElementById("startOverlay");
+      const endOverlay = document.getElementById("endOverlay");
+      const startBestScoreEl = document.getElementById("startBestScore");
+      const startBestTimeEl = document.getElementById("startBestTime");
+
+      const endBadge = document.getElementById("endBadge");
+      const endTitle = document.getElementById("endTitle");
+      const endDesc = document.getElementById("endDesc");
+      const endScoreEl = document.getElementById("endScore");
+      const endBestScoreEl = document.getElementById("endBestScore");
+      const endLevelEl = document.getElementById("endLevel");
+      const endTimeLeftEl = document.getElementById("endTimeLeft");
+
+      const startBtn = document.getElementById("startBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const replayBtn = document.getElementById("replayBtn");
+
+      const dpad = document.getElementById("dpad");
+      const dpadBtns = {
+        up: dpad.querySelector('[data-dir="up"]'),
+        down: dpad.querySelector('[data-dir="down"]'),
+        left: dpad.querySelector('[data-dir="left"]'),
+        right: dpad.querySelector('[data-dir="right"]')
+      };
+
+      // --- Web Audio Synth ---
+      const AudioSys = {
+        ctx: null,
+        muted: localStorage.getItem(LS_MUTED) === "1",
+
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+
+        toggleMute() {
+          this.muted = !this.muted;
+          localStorage.setItem(LS_MUTED, this.muted ? "1" : "0");
+          updateMuteUI();
+        },
+
+        playTone(freq, duration, type = "sine", gainVal = 0.12, endFreq = null, delay = 0) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+
+        footstep() {
+          this.playTone(110 + Math.random() * 25, 0.055, "triangle", 0.045, 55);
+        },
+
+        keyPickup() {
+          this.playTone(659.25, 0.1, "sine", 0.14);
+          this.playTone(987.77, 0.12, "sine", 0.14, null, 0.07);
+          this.playTone(1318.5, 0.22, "triangle", 0.14, null, 0.14);
+        },
+
+        doorUnlock() {
+          this.playTone(220, 0.28, "triangle", 0.12, 440, 0.18);
+          this.playTone(330, 0.3, "sine", 0.1, 660, 0.22);
+        },
+
+        alarmTick() {
+          this.playTone(880, 0.045, "square", 0.035, 660);
+        },
+
+        win() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => {
+            this.playTone(n, 0.22, "triangle", 0.13, null, i * 0.09);
+          });
+        },
+
+        gameOver() {
+          this.playTone(300, 0.2, "sawtooth", 0.08, 220, 0);
+          this.playTone(210, 0.35, "sawtooth", 0.08, 110, 0.18);
+        }
+      };
+
+      function updateMuteUI() {
+        muteBtn.textContent = AudioSys.muted ? "🔇" : "🔊";
+      }
+      updateMuteUI();
+
+      // --- Game Constants & State ---
+      const ROUND_TIME = 45.0;
+      const WALL = 1;
+      const FLOOR = 0;
+
+      const state = {
+        mode: "start", // "start" | "playing" | "won" | "lost"
+        level: 1,
+        score: 0,
+        bestScore: parseInt(localStorage.getItem(LS_BEST_SCORE) || "0", 10) || 0,
+        bestTime: parseFloat(localStorage.getItem(LS_BEST_TIME) || "0") || 0, // fastest clear in seconds
+        timeLeft: ROUND_TIME,
+        lastWholeSecond: 45,
+
+        cols: 15,
+        rows: 15,
+        grid: [],
+
+        player: {
+          x: 1.5,
+          y: 1.5,
+          vx: 0,
+          vy: 0,
+          radius: 0.31,
+          speed: 4.3,
+          angle: 0,
+          stepTimer: 0
+        },
+
+        key: { x: 1.5, y: 1.5, collected: false },
+        exit: { x: 1.5, y: 1.5 },
+
+        dust: [],
+        particles: [],
+        elapsed: 0,
+
+        dpr: 1,
+        viewW: 0,
+        viewH: 0,
+        cellSize: 24,
+        offsetX: 0,
+        offsetY: 0
+      };
+
+      // --- Input State ---
+      const keysDown = new Set();
+      const dpadInput = { x: 0, y: 0, activeDir: null, pointerId: null };
+
+      function updateDpadVisual(dir) {
+        for (const k in dpadBtns) {
+          dpadBtns[k].classList.toggle("active", k === dir);
+        }
+      }
+
+      function handleDpadPointer(clientX, clientY) {
+        const rect = dpad.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 12) {
+          dpadInput.x = 0;
+          dpadInput.y = 0;
+          dpadInput.activeDir = null;
+          updateDpadVisual(null);
+          return;
+        }
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          if (dx > 0) {
+            dpadInput.x = 1; dpadInput.y = 0; dpadInput.activeDir = "right";
+          } else {
+            dpadInput.x = -1; dpadInput.y = 0; dpadInput.activeDir = "left";
+          }
+        } else {
+          if (dy > 0) {
+            dpadInput.x = 0; dpadInput.y = 1; dpadInput.activeDir = "down";
+          } else {
+            dpadInput.x = 0; dpadInput.y = -1; dpadInput.activeDir = "up";
+          }
+        }
+        updateDpadVisual(dpadInput.activeDir);
+      }
+
+      dpad.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        AudioSys.init();
+        dpadInput.pointerId = e.pointerId;
+        dpad.setPointerCapture(e.pointerId);
+        handleDpadPointer(e.clientX, e.clientY);
+      });
+
+      dpad.addEventListener("pointermove", (e) => {
+        if (dpadInput.pointerId !== e.pointerId) return;
+        e.preventDefault();
+        handleDpadPointer(e.clientX, e.clientY);
+      });
+
+      function releaseDpad(e) {
+        if (dpadInput.pointerId !== e.pointerId) return;
+        dpadInput.pointerId = null;
+        dpadInput.x = 0;
+        dpadInput.y = 0;
+        dpadInput.activeDir = null;
+        updateDpadVisual(null);
+      }
+      dpad.addEventListener("pointerup", releaseDpad);
+      dpad.addEventListener("pointercancel", releaseDpad);
+
+      window.addEventListener("keydown", (e) => {
+        const k = e.key.toLowerCase();
+        if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) {
+          e.preventDefault();
+          AudioSys.init();
+          keysDown.add(k);
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        keysDown.delete(e.key.toLowerCase());
+      });
+
+      function getMoveVector() {
+        let mx = dpadInput.x;
+        let my = dpadInput.y;
+
+        if (keysDown.has("arrowleft") || keysDown.has("a")) mx -= 1;
+        if (keysDown.has("arrowright") || keysDown.has("d")) mx += 1;
+        if (keysDown.has("arrowup") || keysDown.has("w")) my -= 1;
+        if (keysDown.has("arrowdown") || keysDown.has("s")) my += 1;
+
+        const len = Math.hypot(mx, my);
+        if (len > 1) {
+          mx /= len;
+          my /= len;
+        }
+        return { mx, my };
+      }
+
+      // --- Maze Generation (DFS + BFS placement) ---
+      function generateMaze(cols, rows) {
+        const grid = Array.from({ length: rows }, () => Array(cols).fill(WALL));
+        const dirs = [
+          [0, -2],
+          [2, 0],
+          [0, 2],
+          [-2, 0]
+        ];
+
+        function shuffle(arr) {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        }
+
+        const stack = [[1, 1]];
+        grid[1][1] = FLOOR;
+
+        while (stack.length > 0) {
+          const [cx, cy] = stack[stack.length - 1];
+          const candidates = shuffle(dirs.slice());
+          let carved = false;
+
+          for (const [dx, dy] of candidates) {
+            const nx = cx + dx;
+            const ny = cy + dy;
+            if (nx > 0 && nx < cols - 1 && ny > 0 && ny < rows - 1 && grid[ny][nx] === WALL) {
+              grid[cy + dy / 2][cx + dx / 2] = FLOOR;
+              grid[ny][nx] = FLOOR;
+              stack.push([nx, ny]);
+              carved = true;
+              break;
+            }
+          }
+
+          if (!carved) {
+            stack.pop();
+          }
+        }
+
+        // BFS from (1, 1) to place Exit at farthest cell and Key in a distinct distant branch
+        function bfsDistances(sx, sy) {
+          const dist = Array.from({ length: rows }, () => Array(cols).fill(-1));
+          const q = [[sx, sy]];
+          dist[sy][sx] = 0;
+          let head = 0;
+          const cardinals = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+          while (head < q.length) {
+            const [x, y] = q[head++];
+            for (const [dx, dy] of cardinals) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && grid[ny][nx] === FLOOR && dist[ny][nx] === -1) {
+                dist[ny][nx] = dist[y][x] + 1;
+                q.push([nx, ny]);
+              }
+            }
+          }
+          return dist;
+        }
+
+        const distStart = bfsDistances(1, 1);
+        let exitCell = [cols - 2, rows - 2];
+        let maxD = -1;
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            if (grid[y][x] === FLOOR && distStart[y][x] > maxD) {
+              maxD = distStart[y][x];
+              exitCell = [x, y];
+            }
+          }
+        }
+
+        const distExit = bfsDistances(exitCell[0], exitCell[1]);
+        let keyCell = [1, rows - 2];
+        let bestKeyScore = -1;
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            if (grid[y][x] === FLOOR && !(x === 1 && y === 1) && !(x === exitCell[0] && y === exitCell[1])) {
+              const ds = distStart[y][x];
+              const de = distExit[y][x];
+              const score = Math.min(ds, de) * 2 + (ds + de) * 0.2;
+              if (score > bestKeyScore) {
+                bestKeyScore = score;
+                keyCell = [x, y];
+              }
+            }
+          }
+        }
+
+        return { grid, exitCell, keyCell };
+      }
+
+      function initDust() {
+        state.dust = [];
+        for (let i = 0; i < 42; i++) {
+          state.dust.push({
+            x: Math.random() * state.cols,
+            y: Math.random() * state.rows,
+            vx: (Math.random() - 0.5) * 0.18,
+            vy: (Math.random() - 0.5) * 0.18,
+            size: 0.8 + Math.random() * 1.4,
+            alpha: 0.25 + Math.random() * 0.45
+          });
+        }
+      }
+
+      function spawnBurst(gx, gy, color, count = 16) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+          const spd = 1.2 + Math.random() * 2.5;
+          state.particles.push({
+            x: gx,
+            y: gy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+            color,
+            size: 2 + Math.random() * 2.5
+          });
+        }
+      }
+
+      function setupLevel(level) {
+        state.level = level;
+        // Odd dimensions: 15x15 -> 17x17 -> 19x19 -> 21x21 max
+        const dim = Math.min(21, 13 + level * 2);
+        state.cols = dim;
+        state.rows = dim;
+
+        const { grid, exitCell, keyCell } = generateMaze(state.cols, state.rows);
+        state.grid = grid;
+
+        state.player.x = 1.5;
+        state.player.y = 1.5;
+        state.player.angle = 0;
+        state.player.stepTimer = 0;
+
+        state.key.x = keyCell[0] + 0.5;
+        state.key.y = keyCell[1] + 0.5;
+        state.key.collected = false;
+
+        state.exit.x = exitCell[0] + 0.5;
+        state.exit.y = exitCell[1] + 0.5;
+
+        state.timeLeft = ROUND_TIME;
+        state.lastWholeSecond = Math.ceil(ROUND_TIME);
+        state.particles = [];
+        initDust();
+        resizeCanvas();
+        updateHUD();
+      }
+
+      // --- Responsive DPR Canvas ---
+      function resizeCanvas() {
+        const rect = stageEl.getBoundingClientRect();
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        state.viewW = Math.max(1, Math.floor(rect.width));
+        state.viewH = Math.max(1, Math.floor(rect.height));
+
+        canvas.width = Math.floor(state.viewW * state.dpr);
+        canvas.height = Math.floor(state.viewH * state.dpr);
+
+        fogCanvas.width = canvas.width;
+        fogCanvas.height = canvas.height;
+
+        const pad = 12;
+        const availW = Math.max(40, state.viewW - pad * 2);
+        const availH = Math.max(40, state.viewH - pad * 2);
+        state.cellSize = Math.floor(Math.min(availW / state.cols, availH / state.rows));
+        const mazeW = state.cellSize * state.cols;
+        const mazeH = state.cellSize * state.rows;
+        state.offsetX = Math.floor((state.viewW - mazeW) / 2);
+        state.offsetY = Math.floor((state.viewH - mazeH) / 2);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // --- Collision with Wall Sliding ---
+      function isWall(cx, cy) {
+        if (cx < 0 || cy < 0 || cx >= state.cols || cy >= state.rows) return true;
+        return state.grid[cy][cx] === WALL;
+      }
+
+      function resolveCircleGrid(px, py, r) {
+        let x = px;
+        let y = py;
+        const minCx = Math.floor(x - r);
+        const maxCx = Math.floor(x + r);
+        const minCy = Math.floor(y - r);
+        const maxCy = Math.floor(y + r);
+
+        for (let cy = minCy; cy <= maxCy; cy++) {
+          for (let cx = minCx; cx <= maxCx; cx++) {
+            if (!isWall(cx, cy)) continue;
+            const nearestX = Math.max(cx, Math.min(x, cx + 1));
+            const nearestY = Math.max(cy, Math.min(y, cy + 1));
+            const dx = x - nearestX;
+            const dy = y - nearestY;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < r * r) {
+              const dist = Math.sqrt(distSq);
+              if (dist > 0.0001) {
+                const overlap = r - dist;
+                x += (dx / dist) * overlap;
+                y += (dy / dist) * overlap;
+              } else {
+                x += r * 0.5;
+              }
+            }
+          }
+        }
+        return { x, y };
+      }
+
+      // --- HUD & Overlays ---
+      function updateHUD() {
+        const t = Math.max(0, state.timeLeft);
+        timerPill.textContent = `⏱ ${t.toFixed(1)}s`;
+        timerPill.classList.toggle("urgent", state.mode === "playing" && t <= 10);
+
+        if (state.key.collected) {
+          keyPill.textContent = "🔑 Đã mở cổng";
+          keyPill.classList.add("has-key");
+        } else {
+          keyPill.textContent = "🔑 Chưa có";
+          keyPill.classList.remove("has-key");
+        }
+
+        levelPill.textContent = `Màn ${state.level} • ${state.score}đ`;
+      }
+
+      function refreshStartStats() {
+        startBestScoreEl.textContent = state.bestScore;
+        startBestTimeEl.textContent = state.bestTime > 0 ? `${state.bestTime.toFixed(1)}s` : "--";
+      }
+
+      function showEndOverlay(won) {
+        state.mode = won ? "won" : "lost";
+        endOverlay.classList.remove("hidden");
+
+        if (won) {
+          endBadge.textContent = `Hoàn thành Màn ${state.level}`;
+          endBadge.style.color = "#34d399";
+          endBadge.style.borderColor = "rgba(52, 211, 153, 0.45)";
+          endBadge.style.background = "rgba(52, 211, 153, 0.14)";
+          endTitle.textContent = "Thoát khỏi mê cung!";
+          endDesc.textContent = "Bạn đã tìm thấy chìa khóa và mở cổng an toàn.";
+          nextBtn.style.display = "block";
+        } else {
+          endBadge.textContent = "Hết thời gian";
+          endBadge.style.color = "#f43f5e";
+          endBadge.style.borderColor = "rgba(244, 63, 94, 0.45)";
+          endBadge.style.background = "rgba(244, 63, 94, 0.14)";
+          endTitle.textContent = "Bóng tối nuốt chửng!";
+          endDesc.textContent = "Đèn pin đã tắt trước khi bạn kịp thoát ra ngoài.";
+          nextBtn.style.display = "none";
+        }
+
+        endScoreEl.textContent = state.score;
+        endBestScoreEl.textContent = state.bestScore;
+        endLevelEl.textContent = state.level;
+        endTimeLeftEl.textContent = `${Math.max(0, state.timeLeft).toFixed(1)}s`;
+      }
+
+      startBtn.addEventListener("click", () => {
+        AudioSys.init();
+        startOverlay.classList.add("hidden");
+        state.score = 0;
+        setupLevel(1);
+        state.mode = "playing";
+      });
+
+      nextBtn.addEventListener("click", () => {
+        AudioSys.init();
+        endOverlay.classList.add("hidden");
+        setupLevel(state.level + 1);
+        state.mode = "playing";
+      });
+
+      replayBtn.addEventListener("click", () => {
+        AudioSys.init();
+        endOverlay.classList.add("hidden");
+        state.score = 0;
+        setupLevel(1);
+        state.mode = "playing";
+      });
+
+      muteBtn.addEventListener("click", () => {
+        AudioSys.toggleMute();
+      });
+
+      // --- Update ---
+      function update(dt) {
+        state.elapsed += dt;
+
+        // Ambient dust
+        for (const d of state.dust) {
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          if (d.x < 0) d.x += state.cols;
+          if (d.x > state.cols) d.x -= state.cols;
+          if (d.y < 0) d.y += state.rows;
+          if (d.y > state.rows) d.y -= state.rows;
+        }
+
+        // Particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.94;
+          p.vy *= 0.94;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        if (state.mode !== "playing") return;
+
+        // Timer
+        state.timeLeft -= dt;
+        const wholeSec = Math.ceil(state.timeLeft);
+        if (wholeSec < state.lastWholeSecond && wholeSec > 0 && wholeSec <= 10) {
+          AudioSys.alarmTick();
+        }
+        state.lastWholeSecond = wholeSec;
+
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateHUD();
+          AudioSys.gameOver();
+          showEndOverlay(false);
+          return;
+        }
+
+        // Player Movement with Wall Sliding
+        const { mx, my } = getMoveVector();
+        const p = state.player;
+        if (mx !== 0 || my !== 0) {
+          p.angle = Math.atan2(my, mx);
+          const stepX = mx * p.speed * dt;
+          const stepY = my * p.speed * dt;
+
+          // Sub-step axis-aligned resolution for smooth wall sliding
+          let pos = resolveCircleGrid(p.x + stepX, p.y, p.radius);
+          pos = resolveCircleGrid(pos.x, pos.y + stepY, p.radius);
+          p.x = pos.x;
+          p.y = pos.y;
+
+          p.stepTimer += dt;
+          if (p.stepTimer >= 0.24) {
+            p.stepTimer = 0;
+            AudioSys.footstep();
+          }
+        } else {
+          p.stepTimer = 0.18;
+        }
+
+        // Key Pickup
+        if (!state.key.collected) {
+          const dk = Math.hypot(p.x - state.key.x, p.y - state.key.y);
+          if (dk < 0.56) {
+            state.key.collected = true;
+            AudioSys.keyPickup();
+            AudioSys.doorUnlock();
+            spawnBurst(state.key.x, state.key.y, "#fbbf24", 18);
+          }
+        }
+
+        // Exit Portal
+        if (state.key.collected) {
+          const de = Math.hypot(p.x - state.exit.x, p.y - state.exit.y);
+          if (de < 0.54) {
+            const clearTime = ROUND_TIME - state.timeLeft;
+            const levelBonus = 100 + Math.round(state.timeLeft * 12) + state.level * 50;
+            state.score += levelBonus;
+
+            if (state.score > state.bestScore) {
+              state.bestScore = state.score;
+              localStorage.setItem(LS_BEST_SCORE, String(state.bestScore));
+            }
+            if (state.bestTime === 0 || clearTime < state.bestTime) {
+              state.bestTime = clearTime;
+              localStorage.setItem(LS_BEST_TIME, clearTime.toFixed(2));
+            }
+
+            spawnBurst(state.exit.x, state.exit.y, "#22d3ee", 24);
+            AudioSys.win();
+            updateHUD();
+            showEndOverlay(true);
+            return;
+          }
+        }
+
+        updateHUD();
+      }
+
+      // --- Render ---
+      function render() {
+        const dpr = state.dpr;
+        const cs = state.cellSize;
+        const ox = state.offsetX;
+        const oy = state.offsetY;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = "#06080d";
+        ctx.fillRect(0, 0, state.viewW, state.viewH);
+
+        // Draw Maze Floor & Walls
+        for (let y = 0; y < state.rows; y++) {
+          for (let x = 0; x < state.cols; x++) {
+            const px = ox + x * cs;
+            const py = oy + y * cs;
+            if (state.grid[y][x] === WALL) {
+              ctx.fillStyle = "#1a2232";
+              ctx.fillRect(px, py, cs + 0.5, cs + 0.5);
+              ctx.fillStyle = "#263147";
+              ctx.fillRect(px + 1, py + 1, cs - 2, Math.max(2, cs * 0.16));
+            } else {
+              ctx.fillStyle = (x + y) % 2 === 0 ? "#0d121c" : "#0f1521";
+              ctx.fillRect(px, py, cs + 0.5, cs + 0.5);
+            }
+          }
+        }
+
+        // Draw Exit Portal
+        const ex = ox + state.exit.x * cs;
+        const ey = oy + state.exit.y * cs;
+        const pulse = 0.5 + 0.5 * Math.sin(state.elapsed * 4.5);
+        if (state.key.collected) {
+          const grad = ctx.createRadialGradient(ex, ey, cs * 0.05, ex, ey, cs * 0.65);
+          grad.addColorStop(0, "rgba(34, 211, 238, 0.95)");
+          grad.addColorStop(0.55, "rgba(16, 185, 129, 0.45)");
+          grad.addColorStop(1, "rgba(34, 211, 238, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(ex, ey, cs * (0.55 + pulse * 0.12), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#67e8f9";
+          ctx.lineWidth = Math.max(2, cs * 0.08);
+          ctx.beginPath();
+          ctx.arc(ex, ey, cs * 0.28, state.elapsed * 2, state.elapsed * 2 + Math.PI * 1.5);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "rgba(244, 63, 94, 0.22)";
+          ctx.beginPath();
+          ctx.arc(ex, ey, cs * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#f43f5e";
+          ctx.lineWidth = Math.max(1.5, cs * 0.07);
+          ctx.beginPath();
+          ctx.arc(ex, ey, cs * 0.28, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Lock bar
+          ctx.beginPath();
+          ctx.moveTo(ex - cs * 0.14, ey - cs * 0.14);
+          ctx.lineTo(ex + cs * 0.14, ey + cs * 0.14);
+          ctx.stroke();
+        }
+
+        // Draw Key
+        if (!state.key.collected) {
+          const kx = ox + state.key.x * cs;
+          const ky = oy + state.key.y * cs + Math.sin(state.elapsed * 3.8) * (cs * 0.07);
+
+          const kGrad = ctx.createRadialGradient(kx, ky, cs * 0.04, kx, ky, cs * 0.55);
+          kGrad.addColorStop(0, "rgba(251, 191, 36, 0.9)");
+          kGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+          ctx.fillStyle = kGrad;
+          ctx.beginPath();
+          ctx.arc(kx, ky, cs * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Key shape
+          ctx.strokeStyle = "#fde047";
+          ctx.fillStyle = "#f59e0b";
+          ctx.lineWidth = Math.max(1.8, cs * 0.08);
+          ctx.beginPath();
+          ctx.arc(kx - cs * 0.1, ky, cs * 0.13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(kx + cs * 0.03, ky);
+          ctx.lineTo(kx + cs * 0.24, ky);
+          ctx.lineTo(kx + cs * 0.24, ky + cs * 0.1);
+          ctx.moveTo(kx + cs * 0.15, ky);
+          ctx.lineTo(kx + cs * 0.15, ky + cs * 0.08);
+          ctx.stroke();
+        }
+
+        // Dust motes (drawn before fog so they shimmer inside the flashlight)
+        for (const d of state.dust) {
+          const dx = ox + d.x * cs;
+          const dy = oy + d.y * cs;
+          ctx.fillStyle = `rgba(226, 232, 240, ${d.alpha})`;
+          ctx.beginPath();
+          ctx.arc(dx, dy, d.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Particles
+        for (const pt of state.particles) {
+          const ppx = ox + pt.x * cs;
+          const ppy = oy + pt.y * cs;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(ppx, ppy, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Player
+        const plX = ox + state.player.x * cs;
+        const plY = oy + state.player.y * cs;
+        const plR = state.player.radius * cs;
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(plX, plY, plR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = Math.max(1.5, cs * 0.07);
+        ctx.stroke();
+
+        // Flashlight direction indicator
+        const dirX = plX + Math.cos(state.player.angle) * (plR * 0.7);
+        const dirY = plY + Math.sin(state.player.angle) * (plR * 0.7);
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(dirX, dirY, Math.max(2, plR * 0.28), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // --- Fog-of-War / Flashlight Mask ---
+        fogCtx.save();
+        fogCtx.setTransform(1, 0, 0, 1, 0, 0);
+        fogCtx.globalCompositeOperation = "source-over";
+        fogCtx.fillStyle = "rgba(4, 6, 11, 0.96)";
+        fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
+
+        fogCtx.scale(dpr, dpr);
+        fogCtx.globalCompositeOperation = "destination-out";
+
+        const flicker = 1 + Math.sin(state.elapsed * 9) * 0.015;
+        const lightRadius = cs * 3.45 * flicker;
+        const lightGrad = fogCtx.createRadialGradient(plX, plY, cs * 0.35, plX, plY, lightRadius);
+        lightGrad.addColorStop(0, "rgba(0, 0, 0, 1)");
+        lightGrad.addColorStop(0.55, "rgba(0, 0, 0, 0.85)");
+        lightGrad.addColorStop(0.85, "rgba(0, 0, 0, 0.25)");
+        lightGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+        fogCtx.fillStyle = lightGrad;
+        fogCtx.beginPath();
+        fogCtx.arc(plX, plY, lightRadius, 0, Math.PI * 2);
+        fogCtx.fill();
+
+        // Directional flashlight beam cone
+        const coneLen = cs * 4.4 * flicker;
+        const coneGrad = fogCtx.createRadialGradient(plX, plY, cs * 0.2, plX, plY, coneLen);
+        coneGrad.addColorStop(0, "rgba(0, 0, 0, 0.85)");
+        coneGrad.addColorStop(0.7, "rgba(0, 0, 0, 0.4)");
+        coneGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+        fogCtx.fillStyle = coneGrad;
+        fogCtx.beginPath();
+        fogCtx.moveTo(plX, plY);
+        fogCtx.arc(plX, plY, coneLen, state.player.angle - 0.48, state.player.angle + 0.48);
+        fogCtx.closePath();
+        fogCtx.fill();
+
+        fogCtx.restore();
+
+        // Composite fog mask onto main canvas
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(fogCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      // --- Main Loop ---
+      let lastTs = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+        lastTs = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      refreshStartStats();
+      setupLevel(1);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

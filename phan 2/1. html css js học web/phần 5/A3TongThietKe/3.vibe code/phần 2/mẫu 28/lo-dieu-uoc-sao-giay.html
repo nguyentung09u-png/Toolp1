@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lọ Thủy Tinh Điều Ước</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <style>
+    :root {
+      --bg-top: #0f1024;
+      --bg-mid: #1a1b3a;
+      --bg-bot: #271f3b;
+      --surface: rgba(255, 255, 255, 0.08);
+      --surface-border: rgba(255, 255, 255, 0.16);
+      --text-main: #f8f5ff;
+      --text-muted: #bfb8d6;
+      --accent: #ffd6e0;
+      --accent-text: #2a1a2e;
+      --shadow-soft: 0 20px 50px rgba(5, 4, 18, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at 50% 20%, #2b2654 0%, var(--bg-mid) 45%, var(--bg-top) 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px 24px;
+      position: relative;
+    }
+
+    /* Ambient background stars */
+    .sky-dots {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(1px 1px at 28% 72%, rgba(255, 230, 200, 0.35), transparent),
+        radial-gradient(2px 2px at 78% 22%, rgba(210, 230, 255, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 88% 64%, rgba(255, 210, 235, 0.35), transparent),
+        radial-gradient(1px 1px at 52% 12%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 38% 40%, rgba(255, 245, 210, 0.25), transparent);
+      z-index: 0;
+    }
+
+    .app-header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .app-title {
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff6e9 0%, #ffd6e0 55%, #cdb4db 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .app-subtitle {
+      margin-top: 4px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .star-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff3d6;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Jar Stage */
+    .jar-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      max-width: 360px;
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    .jar-glow {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 214, 224, 0.16) 0%, rgba(162, 210, 255, 0.08) 50%, transparent 72%);
+      pointer-events: none;
+      transform: translateY(16px);
+    }
+
+    .jar-svg {
+      width: min(74vw, 290px);
+      height: auto;
+      max-height: 46dvh;
+      overflow: visible;
+      filter: drop-shadow(0 18px 34px rgba(4, 3, 16, 0.6));
+      user-select: none;
+    }
+
+    .jar-star-item {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .jar-star-item:focus-visible .star-focus-ring {
+      opacity: 0.9;
+    }
+
+    .jar-empty-hint {
+      position: absolute;
+      bottom: 24%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      text-align: center;
+      width: 170px;
+      line-height: 1.35;
+      transition: opacity 0.25s ease;
+    }
+
+    .jar-empty-hint.is-hidden {
+      opacity: 0;
+    }
+
+    /* Controls Panel */
+    .controls-card {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--surface-border);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .wish-input {
+      flex: 1;
+      min-width: 0;
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--text-main);
+      background: rgba(12, 12, 30, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .wish-input::placeholder {
+      color: rgba(210, 204, 232, 0.55);
+    }
+
+    .wish-input:focus {
+      border-color: rgba(255, 214, 224, 0.7);
+      background: rgba(15, 15, 36, 0.78);
+    }
+
+    .wish-input.is-error {
+      border-color: #ff8fa3;
+    }
+
+    .fold-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 14px;
+      padding: 0 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      background: linear-gradient(135deg, #ffe5ec 0%, #ffc2d1 55%, #ffb3c6 100%);
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 179, 198, 0.3);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .fold-btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .fold-btn:active {
+      transform: scale(0.96);
+    }
+
+    .palette-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .palette-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      outline: none;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch-btn[aria-pressed="true"] {
+      transform: scale(1.14);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
+    }
+
+    .inline-hint {
+      font-size: 0.78rem;
+      color: #ffb3c1;
+      min-height: 16px;
+      margin-top: -4px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .inline-hint.is-visible {
+      opacity: 1;
+    }
+
+    /* Inline Wish Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(8, 7, 22, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(160deg, rgba(44, 39, 78, 0.96) 0%, rgba(27, 24, 52, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-star-preview {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .modal-wish-text {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: #fff9f2;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px 16px;
+      word-break: break-word;
+      max-height: 40dvh;
+      overflow-y: auto;
+    }
+
+    .modal-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .modal-btn:active {
+      transform: scale(0.96);
+    }
+
+    .modal-btn-close {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .modal-btn-delete {
+      background: rgba(255, 130, 150, 0.16);
+      color: #ffb3c1;
+      border: 1px solid rgba(255, 130, 150, 0.25);
+    }
+
+    @media (max-height: 640px) {
+      .jar-stage {
+        min-height: 230px;
+      }
+      .controls-card {
+        padding: 12px;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-dots" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <h1 class="app-title">Lọ Thủy Tinh Điều Ước</h1>
+    <p class="app-subtitle">
+      <span>Gấp một ngôi sao giấy cho riêng bạn</span>
+      <span class="star-counter" id="starCounter">0 ngôi sao</span>
+    </p>
+  </header>
+
+  <main class="jar-stage">
+    <div class="jar-glow" aria-hidden="true"></div>
+    <p class="jar-empty-hint" id="emptyHint">Chạm vào từng ngôi sao trong lọ để đọc lại điều ước</p>
+
+    <svg
+      id="jarSvg"
+      class="jar-svg"
+      viewBox="0 0 300 400"
+      role="img"
+      aria-label="Lọ thủy tinh chứa các ngôi sao giấy điều ước"
+    >
+      <defs>
+        <!-- Glass body gradient -->
+        <linearGradient id="glassBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.22)" />
+          <stop offset="18%" stop-color="rgba(255,255,255,0.06)" />
+          <stop offset="50%" stop-color="rgba(210,230,255,0.04)" />
+          <stop offset="84%" stop-color="rgba(255,255,255,0.08)" />
+          <stop offset="100%" stop-color="rgba(255,255,255,0.24)" />
+        </linearGradient>
+
+        <!-- Cork stopper gradient -->
+        <linearGradient id="corkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#9e6f47" />
+          <stop offset="35%" stop-color="#c99768" />
+          <stop offset="70%" stop-color="#b58052" />
+          <stop offset="100%" stop-color="#875c38" />
+        </linearGradient>
+
+        <!-- Rim gradient -->
+        <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.45)" />
+          <stop offset="50%" stop-color="rgba(220,235,255,0.22)" />
+          <stop offset="100%" stop-color="rgba(255,255,255,0.48)" />
+        </linearGradient>
+
+        <!-- Clip path for stars resting inside the jar -->
+        <clipPath id="jarInnerClip">
+          <path d="M 102 106 L 198 106 C 204 128, 246 138, 246 184 L 246 332 C 246 364, 224 374, 150 374 C 76 374, 54 364, 54 332 L 54 184 C 54 138, 96 128, 102 106 Z" />
+        </clipPath>
+      </defs>
+
+      <!-- Entire jar group for subtle landing wobble -->
+      <g id="jarWhole">
+        <!-- Back glass shadow/tint -->
+        <path
+          d="M 100 100 L 200 100 C 206 125, 252 135, 252 184 L 252 334 C 252 368, 228 380, 150 380 C 72 380, 48 368, 48 334 L 48 184 C 48 135, 94 125, 100 100 Z"
+          fill="url(#glassBodyGrad)"
+        />
+
+        <!-- Inner base glass thickness -->
+        <ellipse cx="150" cy="364" rx="84" ry="11" fill="rgba(255, 255, 255, 0.08)" />
+
+        <!-- Saved & resting stars layer clipped to jar interior -->
+        <g id="starsLayer" clip-path="url(#jarInnerClip)"></g>
+
+        <!-- Flying / falling star layer (not clipped at mouth so it enters smoothly) -->
+        <g id="fallingLayer"></g>
+
+        <!-- Glass specular highlights (front) -->
+        <path
+          d="M 66 188 C 66 160, 82 146, 98 132"
+          fill="none"
+          stroke="rgba(255,255,255,0.28)"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <path
+          d="M 66 208 L 66 326 C 66 346, 78 358, 104 364"
+          fill="none"
+          stroke="rgba(255,255,255,0.2)"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <path
+          d="M 234 196 L 234 322"
+          fill="none"
+          stroke="rgba(255,255,255,0.12)"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+
+        <!-- Outer glass contour -->
+        <path
+          d="M 100 100 L 200 100 C 206 125, 252 135, 252 184 L 252 334 C 252 368, 228 380, 150 380 C 72 380, 48 368, 48 334 L 48 184 C 48 135, 94 125, 100 100 Z"
+          fill="none"
+          stroke="rgba(255,255,255,0.36)"
+          stroke-width="2.5"
+        />
+
+        <!-- Jar neck rim -->
+        <rect x="92" y="88" width="116" height="14" rx="7" fill="url(#rimGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+
+        <!-- Cork stopper (slightly raised when star drops) -->
+        <g id="jarCork">
+          <path
+            d="M 108 56 C 108 52, 112 49, 116 49 L 184 49 C 188 49, 192 52, 192 56 L 186 90 L 114 90 Z"
+            fill="url(#corkGrad)"
+            stroke="rgba(74, 44, 22, 0.55)"
+            stroke-width="1.5"
+          />
+          <ellipse cx="150" cy="54" rx="34" ry="4" fill="rgba(255, 226, 195, 0.25)" />
+        </g>
+      </g>
+    </svg>
+  </main>
+
+  <section class="controls-card" aria-label="Tạo điều ước mới">
+    <div class="input-row">
+      <input
+        id="wishInput"
+        class="wish-input"
+        type="text"
+        maxlength="180"
+        placeholder="Viết điều ước của bạn..."
+        aria-label="Nội dung lời chúc"
+        autocomplete="off"
+      />
+      <button id="foldBtn" class="fold-btn" type="button">
+        <span>Gấp sao</span>
+      </button>
+    </div>
+    <p id="inlineHint" class="inline-hint" role="status" aria-live="polite"></p>
+    <div class="palette-row">
+      <span class="palette-label">Màu sao pastel</span>
+      <div class="swatches" id="swatchList" role="group" aria-label="Chọn màu sao pastel"></div>
+    </div>
+  </section>
+
+  <!-- Inline Wish Reader Modal -->
+  <div id="wishModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalDate">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-star-preview" id="modalStarPreview"></div>
+      <p class="modal-date" id="modalDate"></p>
+      <div class="modal-wish-text" id="modalWishText"></div>
+      <div class="modal-actions">
+        <button id="deleteWishBtn" class="modal-btn modal-btn-delete" type="button">Gỡ sao</button>
+        <button id="closeModalBtn" class="modal-btn modal-btn-close" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "star_jar_wishes_v1";
+
+      const PASTEL_COLORS = [
+        { id: "rose", name: "Hồng phấn", fill: "#ffb3c6", shade: "#f08ca6", highlight: "#ffe0e9" },
+        { id: "butter", name: "Vàng kem", fill: "#ffe599", shade: "#e6c365", highlight: "#fff6d6" },
+        { id: "mint", name: "Xanh bạc hà", fill: "#a8e6cf", shade: "#7ec8ac", highlight: "#dcf7ec" },
+        { id: "lavender", name: "Tím oải hương", fill: "#cdb4db", shade: "#a88ab8", highlight: "#eee2f5" },
+        { id: "sky", name: "Xanh trời", fill: "#a2d2ff", shade: "#76b0e8", highlight: "#dceeff" },
+        { id: "peach", name: "Đào dịu", fill: "#ffcab0", shade: "#e8a586", highlight: "#ffece2" }
+      ];
+
+      // Jar interior bounds in SVG coordinates (viewBox 0 0 300 400)
+      const JAR_BOUNDS = {
+        minX: 74,
+        maxX: 226,
+        floorY: 350,
+        ceilingY: 168
+      };
+
+      const wishInput = document.getElementById("wishInput");
+      const foldBtn = document.getElementById("foldBtn");
+      const swatchList = document.getElementById("swatchList");
+      const starsLayer = document.getElementById("starsLayer");
+      const fallingLayer = document.getElementById("fallingLayer");
+      const jarWhole = document.getElementById("jarWhole");
+      const jarCork = document.getElementById("jarCork");
+      const starCounter = document.getElementById("starCounter");
+      const emptyHint = document.getElementById("emptyHint");
+      const inlineHint = document.getElementById("inlineHint");
+
+      const wishModal = document.getElementById("wishModal");
+      const modalCard = document.getElementById("modalCard");
+      const modalStarPreview = document.getElementById("modalStarPreview");
+      const modalDate = document.getElementById("modalDate");
+      const modalWishText = document.getElementById("modalWishText");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const deleteWishBtn = document.getElementById("deleteWishBtn");
+
+      let selectedColorId = PASTEL_COLORS[0].id;
+      let wishes = [];
+      let activeWishId = null;
+      let isAnimatingDrop = false;
+      let prefersReducedMotion = false;
+
+      function getColorById(id) {
+        return PASTEL_COLORS.find((c) => c.id === id) || PASTEL_COLORS[0];
+      }
+
+      function loadWishes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveWishes() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes));
+        } catch {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      function updateMetaUI() {
+        const count = wishes.length;
+        starCounter.textContent = `${count} ngôi sao`;
+        emptyHint.classList.toggle("is-hidden", count === 0);
+      }
+
+      function showHint(msg) {
+        inlineHint.textContent = msg;
+        inlineHint.classList.add("is-visible");
+        wishInput.classList.add("is-error");
+        if (!prefersReducedMotion && window.gsap) {
+          gsap.fromTo(
+            wishInput,
+            { x: -6 },
+            { x: 0, duration: 0.35, ease: "elastic.out(1, 0.35)", clearProps: "x" }
+          );
+        }
+      }
+
+      function clearHint() {
+        inlineHint.textContent = "";
+        inlineHint.classList.remove("is-visible");
+        wishInput.classList.remove("is-error");
+      }
+
+      // Compute an organic resting position inside the jar based on existing stars
+      function computeSlotPosition(index) {
+        const layerHeight = 20;
+        const starsPerRow = 6;
+        const row = Math.floor(index / starsPerRow);
+        const col = index % starsPerRow;
+
+        const baseWidth = JAR_BOUNDS.maxX - JAR_BOUNDS.minX;
+        const stepX = baseWidth / starsPerRow;
+        const jitterX = (Math.random() - 0.5) * 14;
+        const jitterY = (Math.random() - 0.5) * 8;
+
+        const x = Math.min(
+          JAR_BOUNDS.maxX,
+          Math.max(JAR_BOUNDS.minX, JAR_BOUNDS.minX + stepX * (col + 0.5) + jitterX)
+        );
+        const y = Math.max(
+          JAR_BOUNDS.ceilingY,
+          JAR_BOUNDS.floorY - row * layerHeight + jitterY
+        );
+        const rotation = Math.round((Math.random() - 0.5) * 50);
+
+        return { x: Math.round(x), y: Math.round(y), rotation };
+      }
+
+      // Create a puffy 5-pointed origami paper star SVG <g> centered at (0,0)
+      function createStarElement(wish) {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const color = getColorById(wish.colorId);
+
+        const g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("class", "jar-star-item");
+        g.setAttribute("tabindex", "0");
+        g.setAttribute("role", "button");
+        g.setAttribute("aria-label", `Đọc điều ước: ${wish.text}`);
+        g.dataset.id = wish.id;
+
+        // Focus ring
+        const ring = document.createElementNS(SVG_NS, "circle");
+        ring.setAttribute("class", "star-focus-ring");
+        ring.setAttribute("r", "18");
+        ring.setAttribute("fill", "none");
+        ring.setAttribute("stroke", "#ffffff");
+        ring.setAttribute("stroke-width", "2");
+        ring.setAttribute("opacity", "0");
+        g.appendChild(ring);
+
+        // Puffy star outer path (centered at 0,0, ~28px wide)
+        const outer = document.createElementNS(SVG_NS, "path");
+        outer.setAttribute(
+          "d",
+          "M 0 -14 C 2.5 -9, 3.8 -5.2, 5.2 -4.5 C 9.2 -4.2, 13.5 -3.6, 14.2 -2.2 C 14.8 -0.6, 10.6 2.5, 7.6 5.2 C 8.2 9.4, 9.2 13.2, 7.8 14.2 C 6.2 15.2, 2.8 12.2, 0 10.2 C -2.8 12.2, -6.2 15.2, -7.8 14.2 C -9.2 13.2, -8.2 9.4, -7.6 5.2 C -10.6 2.5, -14.8 -0.6, -14.2 -2.2 C -13.5 -3.6, -9.2 -4.2, -5.2 -4.5 C -3.8 -5.2, -2.5 -9, 0 -14 Z"
+        );
+        outer.setAttribute("fill", color.fill);
+        outer.setAttribute("stroke", color.shade);
+        outer.setAttribute("stroke-width", "1.2");
+        g.appendChild(outer);
+
+        // Origami puff highlight facet
+        const puff = document.createElementNS(SVG_NS, "path");
+        puff.setAttribute(
+          "d",
+          "M 0 -9.5 C 1.8 -5.5, 3 -3.2, 7.5 -2.2 C 4.2 0.5, 3.2 2, 4 6.5 C 1.2 4.8, -1.2 4.8, -4 6.5 C -3.2 2, -4.2 0.5, -7.5 -2.2 C -3 -3.2, -1.8 -5.5, 0 -9.5 Z"
+        );
+        puff.setAttribute("fill", color.highlight);
+        puff.setAttribute("opacity", "0.55");
+        g.appendChild(puff);
+
+        // Subtle center crease dot
+        const center = document.createElementNS(SVG_NS, "circle");
+        center.setAttribute("cx", "0");
+        center.setAttribute("cy", "-0.5");
+        center.setAttribute("r", "2.2");
+        center.setAttribute("fill", "#ffffff");
+        center.setAttribute("opacity", "0.45");
+        g.appendChild(center);
+
+        const openHandler = () => openWishModal(wish.id);
+        g.addEventListener("click", openHandler);
+        g.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHandler();
+          }
+        });
+
+        g.addEventListener("pointerenter", () => {
+          if (!prefersReducedMotion && window.gsap) {
+            gsap.to(g, { scale: 1.18, duration: 0.2, ease: "back.out(2)" });
+          }
+        });
+        g.addEventListener("pointerleave", () => {
+          if (!prefersReducedMotion && window.gsap) {
+            gsap.to(g, { scale: 1, duration: 0.2, ease: "power2.out" });
+          }
+        });
+
+        return g;
+      }
+
+      function renderColorSwatches() {
+        swatchList.innerHTML = "";
+        PASTEL_COLORS.forEach((color) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "swatch-btn";
+          btn.style.backgroundColor = color.fill;
+          btn.setAttribute("aria-label", `Chọn màu ${color.name}`);
+          btn.setAttribute("aria-pressed", String(color.id === selectedColorId));
+
+          btn.addEventListener("click", () => {
+            selectedColorId = color.id;
+            Array.from(swatchList.children).forEach((el, idx) => {
+              el.setAttribute("aria-pressed", String(PASTEL_COLORS[idx].id === selectedColorId));
+            });
+          });
+
+          swatchList.appendChild(btn);
+        });
+      }
+
+      function renderAllSavedStars() {
+        starsLayer.innerHTML = "";
+        const elements = [];
+
+        wishes.forEach((wish) => {
+          const el = createStarElement(wish);
+          gsap.set(el, {
+            x: wish.x,
+            y: wish.y,
+            rotation: wish.rotation,
+            scale: 1,
+            opacity: 1,
+            transformOrigin: "50% 50%"
+          });
+          starsLayer.appendChild(el);
+          elements.push(el);
+        });
+
+        if (elements.length > 0 && !prefersReducedMotion) {
+          gsap.from(elements, {
+            scale: 0.3,
+            opacity: 0,
+            duration: 0.45,
+            stagger: { each: 0.03, from: "start" },
+            ease: "back.out(1.6)",
+            clearProps: "willChange"
+          });
+        }
+
+        updateMetaUI();
+      }
+
+      function dropNewStar(text) {
+        if (isAnimatingDrop) return;
+        isAnimatingDrop = true;
+
+        const slot = computeSlotPosition(wishes.length);
+        const newWish = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          text,
+          colorId: selectedColorId,
+          x: slot.x,
+          y: slot.y,
+          rotation: slot.rotation,
+          createdAt: Date.now()
+        };
+
+        wishes.push(newWish);
+        saveWishes();
+        updateMetaUI();
+
+        const starEl = createStarElement(newWish);
+
+        if (prefersReducedMotion) {
+          gsap.set(starEl, {
+            x: newWish.x,
+            y: newWish.y,
+            rotation: newWish.rotation,
+            scale: 1,
+            opacity: 1
+          });
+          starsLayer.appendChild(starEl);
+          isAnimatingDrop = false;
+          return;
+        }
+
+        // Start above jar mouth in fallingLayer so it isn't clipped before entering
+        fallingLayer.appendChild(starEl);
+        starEl.style.willChange = "transform, opacity";
+
+        const startX = 150 + (Math.random() - 0.5) * 24;
+        const startY = 24;
+
+        gsap.set(starEl, {
+          x: startX,
+          y: startY,
+          scale: 0.35,
+          rotation: newWish.rotation - 140,
+          opacity: 0,
+          transformOrigin: "50% 50%"
+        });
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            // Move into clipped starsLayer at exact resting coordinates
+            starsLayer.appendChild(starEl);
+            starEl.style.willChange = "auto";
+            isAnimatingDrop = false;
+          }
+        });
+
+        // 1. Cork pops slightly open + star appears above mouth
+        tl.to(jarCork, {
+          y: -18,
+          rotation: -6,
+          transformOrigin: "50% 100%",
+          duration: 0.22,
+          ease: "power2.out"
+        }, 0);
+
+        tl.to(starEl, {
+          opacity: 1,
+          scale: 1.2,
+          duration: 0.22,
+          ease: "back.out(1.8)"
+        }, 0);
+
+        // 2. Smooth 60fps fall into the jar (transform-only)
+        tl.to(starEl, {
+          x: newWish.x,
+          y: newWish.y,
+          scale: 1,
+          rotation: newWish.rotation,
+          duration: 0.85,
+          ease: "bounce.out"
+        }, 0.16);
+
+        // 3. Cork settles back
+        tl.to(jarCork, {
+          y: 0,
+          rotation: 0,
+          duration: 0.3,
+          ease: "bounce.out"
+        }, 0.42);
+
+        // 4. Subtle jar wobble when star lands
+        tl.fromTo(
+          jarWhole,
+          { rotation: 0 },
+          {
+            rotation: (newWish.x - 150) > 0 ? 1.5 : -1.5,
+            transformOrigin: "50% 85%",
+            duration: 0.12,
+            yoyo: true,
+            repeat: 1,
+            ease: "sine.inOut"
+          },
+          0.48
+        );
+      }
+
+      function handleFoldSubmit() {
+        const text = wishInput.value.trim();
+        if (!text) {
+          showHint("Hãy viết một lời chúc trước khi gấp sao nhé!");
+          wishInput.focus();
+          return;
+        }
+        clearHint();
+        wishInput.value = "";
+        dropNewStar(text);
+      }
+
+      function formatDate(ts) {
+        try {
+          return new Intl.DateTimeFormat("vi-VN", {
+            dateStyle: "medium",
+            timeStyle: "short"
+          }).format(new Date(ts));
+        } catch {
+          return "";
+        }
+      }
+
+      function renderModalStarPreview(colorId) {
+        const color = getColorById(colorId);
+        modalStarPreview.innerHTML = `
+          <svg viewBox="-18 -18 36 36" width="52" height="52" aria-hidden="true">
+            <path
+              d="M 0 -14 C 2.5 -9, 3.8 -5.2, 5.2 -4.5 C 9.2 -4.2, 13.5 -3.6, 14.2 -2.2 C 14.8 -0.6, 10.6 2.5, 7.6 5.2 C 8.2 9.4, 9.2 13.2, 7.8 14.2 C 6.2 15.2, 2.8 12.2, 0 10.2 C -2.8 12.2, -6.2 15.2, -7.8 14.2 C -9.2 13.2, -8.2 9.4, -7.6 5.2 C -10.6 2.5, -14.8 -0.6, -14.2 -2.2 C -13.5 -3.6, -9.2 -4.2, -5.2 -4.5 C -3.8 -5.2, -2.5 -9, 0 -14 Z"
+              fill="${color.fill}"
+              stroke="${color.shade}"
+              stroke-width="1.4"
+            />
+            <path
+              d="M 0 -9.5 C 1.8 -5.5, 3 -3.2, 7.5 -2.2 C 4.2 0.5, 3.2 2, 4 6.5 C 1.2 4.8, -1.2 4.8, -4 6.5 C -3.2 2, -4.2 0.5, -7.5 -2.2 C -3 -3.2, -1.8 -5.5, 0 -9.5 Z"
+              fill="${color.highlight}"
+              opacity="0.55"
+            />
+          </svg>
+        `;
+      }
+
+      function openWishModal(wishId) {
+        const wish = wishes.find((w) => w.id === wishId);
+        if (!wish) return;
+
+        activeWishId = wish.id;
+        renderModalStarPreview(wish.colorId);
+        modalDate.textContent = formatDate(wish.createdAt);
+        modalWishText.textContent = wish.text;
+
+        if (prefersReducedMotion) {
+          gsap.set(wishModal, { autoAlpha: 1 });
+          gsap.set(modalCard, { scale: 1, y: 0, opacity: 1 });
+        } else {
+          gsap.to(wishModal, { autoAlpha: 1, duration: 0.22, ease: "power2.out" });
+          gsap.fromTo(
+            modalCard,
+            { scale: 0.9, y: 16, opacity: 0 },
+            { scale: 1, y: 0, opacity: 1, duration: 0.28, ease: "back.out(1.6)" }
+          );
+        }
+        closeModalBtn.focus();
+      }
+
+      function closeWishModal() {
+        activeWishId = null;
+        if (prefersReducedMotion) {
+          gsap.set(wishModal, { autoAlpha: 0 });
+          return;
+        }
+        gsap.to(modalCard, { scale: 0.92, y: 10, opacity: 0, duration: 0.18, ease: "power2.in" });
+        gsap.to(wishModal, { autoAlpha: 0, duration: 0.2, ease: "power2.in" });
+      }
+
+      function deleteActiveWish() {
+        if (!activeWishId) return;
+        const targetId = activeWishId;
+        wishes = wishes.filter((w) => w.id !== targetId);
+        saveWishes();
+        closeWishModal();
+
+        const starNode = starsLayer.querySelector(`[data-id="${targetId}"]`);
+        if (starNode) {
+          if (prefersReducedMotion) {
+            starNode.remove();
+            updateMetaUI();
+          } else {
+            gsap.to(starNode, {
+              scale: 0,
+              opacity: 0,
+              duration: 0.22,
+              ease: "power2.in",
+              onComplete: () => {
+                starNode.remove();
+                updateMetaUI();
+              }
+            });
+          }
+        } else {
+          updateMetaUI();
+        }
+      }
+
+      function init() {
+        const mm = gsap.matchMedia();
+        mm.add("(prefers-reduced-motion: reduce)", () => {
+          prefersReducedMotion = true;
+          return () => {
+            prefersReducedMotion = false;
+          };
+        });
+
+        renderColorSwatches();
+        wishes = loadWishes();
+        renderAllSavedStars();
+
+        foldBtn.addEventListener("click", handleFoldSubmit);
+        wishInput.addEventListener("input", clearHint);
+        wishInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleFoldSubmit();
+          }
+        });
+
+        closeModalBtn.addEventListener("click", closeWishModal);
+        deleteWishBtn.addEventListener("click", deleteActiveWish);
+        wishModal.addEventListener("click", (e) => {
+          if (e.target === wishModal) closeWishModal();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && activeWishId) {
+            closeWishModal();
+          }
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>

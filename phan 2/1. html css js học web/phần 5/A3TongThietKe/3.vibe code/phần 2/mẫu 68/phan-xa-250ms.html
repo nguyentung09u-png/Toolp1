@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0F17" />
+  <title>Thử Thách Phản Xạ &lt; 250ms</title>
+  <style>
+    :root {
+      --bg-idle: #0B0F17;
+      --bg-wait: #991B1B;
+      --bg-wait-deep: #7F1D1D;
+      --bg-go: #10B981;
+      --bg-go-bright: #059669;
+      --bg-early: #B45309;
+      --bg-result: #0F172A;
+      --surface: rgba(255, 255, 255, 0.08);
+      --surface-strong: rgba(255, 255, 255, 0.14);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #F8FAFC;
+      --text-muted: rgba(248, 250, 252, 0.72);
+      --gold: #FBBF24;
+      --accent: #38BDF8;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-idle);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    /* Full-focus reaction arena */
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding:
+        calc(env(safe-area-inset-top, 12px) + 12px)
+        calc(env(safe-area-inset-right, 16px) + 16px)
+        calc(env(safe-area-inset-bottom, 16px) + 16px)
+        calc(env(safe-area-inset-left, 16px) + 16px);
+      cursor: pointer;
+      touch-action: manipulation;
+      background-color: var(--bg-idle);
+      isolation: isolate;
+    }
+
+    /* GPU-composited state tint layers (opacity only for 60fps transitions) */
+    .state-layer {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+      transition: opacity 140ms var(--ease-out);
+    }
+
+    .state-layer--wait {
+      background: radial-gradient(circle at 50% 42%, #DC2626 0%, #7F1D1D 78%, #450A0A 100%);
+    }
+
+    .state-layer--go {
+      background: radial-gradient(circle at 50% 42%, #34D399 0%, #10B981 55%, #047857 100%);
+      transition: none; /* Instant visual trigger when green appears */
+    }
+
+    .state-layer--early {
+      background: radial-gradient(circle at 50% 42%, #D97706 0%, #92400E 78%, #451A03 100%);
+    }
+
+    .state-layer--win {
+      background: radial-gradient(circle at 50% 30%, #065F46 0%, #0B1324 72%, #070B14 100%);
+    }
+
+    .state-layer--miss {
+      background: radial-gradient(circle at 50% 30%, #1E293B 0%, #0B0F17 75%);
+    }
+
+    .arena[data-state="waiting"] .state-layer--wait { opacity: 1; }
+    .arena[data-state="go"] .state-layer--go { opacity: 1; }
+    .arena[data-state="early"] .state-layer--early { opacity: 1; }
+    .arena[data-state="result-win"] .state-layer--win { opacity: 1; }
+    .arena[data-state="result-miss"] .state-layer--miss { opacity: 1; }
+
+    /* Top HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .arena[data-state="waiting"] .status-dot { background: #FCA5A5; }
+    .arena[data-state="go"] .status-dot { background: #ECFDF5; transform: scale(1.35); }
+    .arena[data-state="early"] .status-dot { background: #FDE68A; }
+
+    .best-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .best-pill strong {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    /* Center Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 4px;
+      z-index: 2;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .pulse-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      will-change: transform, opacity;
+      transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    .arena[data-state="waiting"] .pulse-ring {
+      animation: waitPulse 1.3s ease-in-out infinite;
+    }
+
+    .arena[data-state="go"] .pulse-ring {
+      transform: scale(1.12);
+      background: rgba(255, 255, 255, 0.24);
+      border-color: #FFFFFF;
+    }
+
+    @keyframes waitPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .pulse-ring svg {
+      width: 38px;
+      height: 38px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .headline {
+      margin: 0;
+      font-size: clamp(2rem, 8.5vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    .arena[data-state="go"] .headline {
+      color: #022C22;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .arena[data-state="go"] .subline {
+      color: #064E3B;
+      font-weight: 700;
+    }
+
+    .subline {
+      margin: 12px 0 0;
+      max-width: 34ch;
+      font-size: clamp(0.95rem, 3.8vw, 1.1rem);
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .metric-readout {
+      font-size: clamp(3.2rem, 15vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0 6px;
+    }
+
+    .metric-unit {
+      font-size: 0.42em;
+      font-weight: 700;
+      opacity: 0.8;
+      margin-left: 4px;
+      letter-spacing: 0;
+    }
+
+    /* Reward / Voucher Card (< 250ms) */
+    .reward-card {
+      width: 100%;
+      max-width: 380px;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(6, 78, 59, 0.65);
+      border: 1.5px solid rgba(52, 211, 153, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      text-align: left;
+      animation: popIn 260ms var(--ease-out) both;
+      cursor: default;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .reward-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6EE7B7;
+      margin-bottom: 10px;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(2, 44, 34, 0.72);
+      border: 1px dashed rgba(110, 231, 183, 0.55);
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #FFFFFF;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 120ms var(--ease-out), opacity 120ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-copy {
+      padding: 9px 14px;
+      min-height: 40px;
+      background: #10B981;
+      color: #022C22;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .btn-copy.copied {
+      background: #FBBF24;
+      color: #451A03;
+    }
+
+    .copy-feedback {
+      min-height: 18px;
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: #A7F3D0;
+      opacity: 0;
+      transform: translateY(-2px);
+      transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .copy-feedback.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .btn-retry {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Bottom History Panel */
+    .history-panel {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 2;
+      cursor: default;
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .arena[data-state="waiting"] .history-panel,
+    .arena[data-state="go"] .history-panel {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .btn-clear {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .history-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .history-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .history-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-chip--win {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6EE7B7;
+    }
+
+    .history-chip--best {
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .history-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main id="arena" class="arena" data-state="idle" role="application" aria-label="Game thử thách phản xạ dưới 250ms">
+    <div class="state-layer state-layer--wait" aria-hidden="true"></div>
+    <div class="state-layer state-layer--go" aria-hidden="true"></div>
+    <div class="state-layer state-layer--early" aria-hidden="true"></div>
+    <div class="state-layer state-layer--win" aria-hidden="true"></div>
+    <div class="state-layer state-layer--miss" aria-hidden="true"></div>
+
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="brand-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>PHẢN XẠ &lt; 250MS</span>
+      </div>
+      <div class="best-pill" id="bestPill">
+        <span>Kỷ lục:</span>
+        <strong id="bestDisplay">-- ms</strong>
+      </div>
+    </header>
+
+    <!-- Central Reaction Stage -->
+    <section class="stage" aria-live="polite">
+      <div class="stage-badge" id="stageBadge">MỤC TIÊU &lt; 250 MS</div>
+
+      <div class="pulse-ring" id="pulseRing" aria-hidden="true">
+        <svg id="stageIcon" viewBox="0 0 24 24">
+          <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+        </svg>
+      </div>
+
+      <div id="metricReadout" class="metric-readout hidden">
+        <span id="metricValue">0</span><span class="metric-unit">ms</span>
+      </div>
+
+      <h1 id="headline" class="headline">Chạm để bắt đầu</h1>
+      <p id="subline" class="subline">
+        Khi màn hình chuyển sang <strong>XANH LÁ</strong>, chạm nhanh nhất có thể. Đạt dưới <strong>250ms</strong> để mở khóa mã giảm giá!
+      </p>
+
+      <!-- Special Discount Code Card (shown when < 250ms) -->
+      <div id="rewardCard" class="reward-card hidden">
+        <div class="reward-label">
+          <span>Mở khóa ưu đãi đặc biệt</span>
+          <span>&lt; 250ms</span>
+        </div>
+        <div class="code-row">
+          <span class="voucher-code" id="voucherCode">PHANXA250</span>
+          <button type="button" class="btn btn-copy" id="copyBtn" aria-label="Sao chép mã PHANXA250">
+            Sao chép
+          </button>
+        </div>
+        <p id="copyFeedback" class="copy-feedback" role="status">Đã sao chép mã PHANXA250!</p>
+      </div>
+
+      <!-- Retry CTA -->
+      <div id="actionsRow" class="actions-row hidden">
+        <button type="button" class="btn btn-retry" id="retryBtn">Thử lại</button>
+      </div>
+    </section>
+
+    <!-- Best-Time & Attempt History -->
+    <footer class="history-panel" id="historyPanel">
+      <div class="history-header">
+        <span>Lịch sử gần đây</span>
+        <button type="button" class="btn btn-clear hidden" id="clearHistoryBtn">Xóa</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <span class="history-empty">Chưa có lượt đo nào. Chạm vào màn hình để thử sức!</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const TARGET_MS = 250;
+      const MIN_DELAY_MS = 1500;
+      const MAX_DELAY_MS = 4000;
+      const VOUCHER_CODE = 'PHANXA250';
+      const STORAGE_KEY = 'phanxa_250_stats_v1';
+      const MAX_HISTORY = 12;
+
+      const arena = document.getElementById('arena');
+      const stageBadge = document.getElementById('stageBadge');
+      const pulseRing = document.getElementById('pulseRing');
+      const stageIcon = document.getElementById('stageIcon');
+      const metricReadout = document.getElementById('metricReadout');
+      const metricValue = document.getElementById('metricValue');
+      const headline = document.getElementById('headline');
+      const subline = document.getElementById('subline');
+      const rewardCard = document.getElementById('rewardCard');
+      const copyBtn = document.getElementById('copyBtn');
+      const copyFeedback = document.getElementById('copyFeedback');
+      const actionsRow = document.getElementById('actionsRow');
+      const retryBtn = document.getElementById('retryBtn');
+      const bestDisplay = document.getElementById('bestDisplay');
+      const historyList = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const historyPanel = document.getElementById('historyPanel');
+
+      const ICONS = {
+        bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />',
+        wait: '<circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 2.5" />',
+        go: '<path d="M5 13l4 4L19 7" />',
+        early: '<path d="M12 9v4" /><path d="M12 17h.01" /><path d="M10.3 3.8L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z" />',
+        trophy: '<path d="M6 9H4a2 2 0 0 1-2-2V5h4" /><path d="M18 9h2a2 2 0 0 0 2-2V5h-4" /><path d="M6 4h12v6a6 6 0 0 1-12 0V4z" /><path d="M12 16v4" /><path d="M8 20h8" />'
+      };
+
+      let state = 'idle'; // 'idle' | 'waiting' | 'go' | 'early' | 'result-win' | 'result-miss'
+      let waitTimerId = null;
+      let copyTimerId = null;
+      let goTimestamp = 0;
+
+      let stats = loadStats();
+
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { best: null, history: [] };
+          const parsed = JSON.parse(raw);
+          const best = typeof parsed.best === 'number' && parsed.best > 0 ? parsed.best : null;
+          const history = Array.isArray(parsed.history)
+            ? parsed.history.filter((n) => typeof n === 'number' && n > 0).slice(0, MAX_HISTORY)
+            : [];
+          return { best, history };
+        } catch {
+          return { best: null, history: [] };
+        }
+      }
+
+      function saveStats() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+        } catch {
+          // Ignore storage quota / private mode restrictions
+        }
+      }
+
+      function clearWaitTimer() {
+        if (waitTimerId !== null) {
+          clearTimeout(waitTimerId);
+          waitTimerId = null;
+        }
+      }
+
+      function setIcon(name) {
+        stageIcon.innerHTML = ICONS[name] || ICONS.bolt;
+      }
+
+      function renderHistory() {
+        bestDisplay.textContent = stats.best !== null ? `${stats.best} ms` : '-- ms';
+        historyList.innerHTML = '';
+
+        if (stats.history.length === 0) {
+          clearHistoryBtn.classList.add('hidden');
+          const empty = document.createElement('span');
+          empty.className = 'history-empty';
+          empty.textContent = 'Chưa có lượt đo nào. Chạm vào màn hình để thử sức!';
+          historyList.appendChild(empty);
+          return;
+        }
+
+        clearHistoryBtn.classList.remove('hidden');
+        stats.history.forEach((ms, index) => {
+          const chip = document.createElement('span');
+          const isWin = ms < TARGET_MS;
+          const isBest = stats.best !== null && ms === stats.best;
+          chip.className = 'history-chip' +
+            (isWin ? ' history-chip--win' : '') +
+            (isBest ? ' history-chip--best' : '');
+          chip.textContent = (index === 0 ? 'Mới: ' : '') + `${ms} ms`;
+          historyList.appendChild(chip);
+        });
+      }
+
+      function startWaitingRound() {
+        clearWaitTimer();
+        state = 'waiting';
+        arena.dataset.state = 'waiting';
+
+        stageBadge.textContent = 'GIỮ TẬP TRUNG';
+        setIcon('wait');
+        pulseRing.classList.remove('hidden');
+        metricReadout.classList.add('hidden');
+        rewardCard.classList.add('hidden');
+        actionsRow.classList.add('hidden');
+        copyFeedback.classList.remove('visible');
+        copyBtn.classList.remove('copied');
+        copyBtn.textContent = 'Sao chép';
+
+        headline.textContent = 'Chờ màu xanh...';
+        subline.innerHTML = 'Đừng chạm vội! Chờ tín hiệu chuyển xanh rồi mới bấm.';
+
+        const delay = MIN_DELAY_MS + Math.random() * (MAX_DELAY_MS - MIN_DELAY_MS);
+        waitTimerId = setTimeout(triggerGoState, delay);
+      }
+
+      function triggerGoState() {
+        waitTimerId = null;
+        state = 'go';
+        arena.dataset.state = 'go';
+
+        stageBadge.textContent = 'PHẢN XẠ TỐI ĐA';
+        setIcon('go');
+        headline.textContent = 'BẤM NGAY!';
+        subline.textContent = 'Chạm ngay lập tức!';
+
+        // Measure right as the green cue is presented
+        goTimestamp = performance.now();
+      }
+
+      function handleEarlyTap() {
+        clearWaitTimer();
+        state = 'early';
+        arena.dataset.state = 'early';
+
+        stageBadge.textContent = 'PHẠM QUY';
+        setIcon('early');
+        pulseRing.classList.remove('hidden');
+        metricReadout.classList.add('hidden');
+        rewardCard.classList.add('hidden');
+        actionsRow.classList.remove('hidden');
+
+        headline.textContent = 'Bấm quá sớm!';
+        subline.textContent = 'Bạn đã chạm trước khi màn hình chuyển xanh. Chạm "Thử lại" để bắt đầu lại.';
+      }
+
+      function handleReactionResult(reactionMs) {
+        const roundedMs = Math.max(1, Math.round(reactionMs));
+        const isWin = roundedMs < TARGET_MS;
+
+        stats.history.unshift(roundedMs);
+        if (stats.history.length > MAX_HISTORY) {
+          stats.history.length = MAX_HISTORY;
+        }
+
+        const isNewBest = stats.best === null || roundedMs < stats.best;
+        if (isNewBest) {
+          stats.best = roundedMs;
+        }
+        saveStats();
+        renderHistory();
+
+        state = isWin ? 'result-win' : 'result-miss';
+        arena.dataset.state = state;
+
+        pulseRing.classList.toggle('hidden', isWin);
+        metricReadout.classList.remove('hidden');
+        metricValue.textContent = String(roundedMs);
+        actionsRow.classList.remove('hidden');
+
+        if (isWin) {
+          stageBadge.textContent = isNewBest ? 'KỶ LỤC MỚI & CHIẾN THẮNG' : 'XUẤT SẮC (< 250MS)';
+          headline.textContent = 'Phản xạ siêu tốc!';
+          subline.innerHTML = isNewBest
+            ? `Nhanh hơn mốc 250ms (${TARGET_MS - roundedMs}ms) và lập kỷ lục cá nhân mới!`
+            : `Nhanh hơn mục tiêu ${TARGET_MS - roundedMs}ms. Mã giảm giá đã mở khóa!`;
+          rewardCard.classList.remove('hidden');
+        } else {
+          stageBadge.textContent = 'CHƯA ĐẠT MỤC TIÊU';
+          setIcon('bolt');
+          headline.textContent = roundedMs < 320 ? 'Rất gần rồi!' : 'Thử thêm lần nữa!';
+          subline.textContent = `Cần dưới 250ms để nhận mã (còn thiếu ${roundedMs - TARGET_MS + 1}ms).`;
+          rewardCard.classList.add('hidden');
+        }
+      }
+
+      async function copyVoucherCode() {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(VOUCHER_CODE);
+            copied = true;
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = VOUCHER_CODE;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          tempInput.style.pointerEvents = 'none';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, VOUCHER_CODE.length);
+          try {
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          }
+          document.body.removeChild(tempInput);
+        }
+
+        copyBtn.classList.add('copied');
+        copyBtn.textContent = copied ? 'Đã chép' : 'Chọn mã';
+        copyFeedback.textContent = copied
+          ? `Đã sao chép mã ${VOUCHER_CODE} vào bộ nhớ tạm!`
+          : `Hãy giữ để sao chép mã: ${VOUCHER_CODE}`;
+        copyFeedback.classList.add('visible');
+
+        if (copyTimerId !== null) clearTimeout(copyTimerId);
+        copyTimerId = setTimeout(() => {
+          copyBtn.classList.remove('copied');
+          copyBtn.textContent = 'Sao chép';
+        }, 2200);
+      }
+
+      function isInteractiveChild(target) {
+        return Boolean(
+          target.closest('button') ||
+          target.closest('#rewardCard') ||
+          target.closest('#historyPanel')
+        );
+      }
+
+      // Use pointerdown for zero tap delay on mobile & desktop
+      arena.addEventListener('pointerdown', (event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+
+        if (state === 'go') {
+          const now = performance.now();
+          handleReactionResult(now - goTimestamp);
+          return;
+        }
+
+        if (state === 'waiting') {
+          handleEarlyTap();
+          return;
+        }
+
+        if (isInteractiveChild(event.target)) return;
+
+        if (state === 'idle' || state === 'early' || state === 'result-miss' || state === 'result-win') {
+          startWaitingRound();
+        }
+      });
+
+      retryBtn.addEventListener('pointerdown', (event) => {
+        event.stopPropagation();
+      });
+
+      retryBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        startWaitingRound();
+      });
+
+      copyBtn.addEventListener('pointerdown', (event) => {
+        event.stopPropagation();
+      });
+
+      copyBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        copyVoucherCode();
+      });
+
+      clearHistoryBtn.addEventListener('pointerdown', (event) => {
+        event.stopPropagation();
+      });
+
+      clearHistoryBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        stats = { best: null, history: [] };
+        saveStats();
+        renderHistory();
+      });
+
+      rewardCard.addEventListener('pointerdown', (event) => {
+        event.stopPropagation();
+      });
+
+      historyPanel.addEventListener('pointerdown', (event) => {
+        event.stopPropagation();
+      });
+
+      // Prevent space/enter accidental page scroll while supporting keyboard play
+      window.addEventListener('keydown', (event) => {
+        if (event.repeat) return;
+        if (event.code === 'Space' || event.code === 'Enter') {
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+          event.preventDefault();
+          if (state === 'go') {
+            handleReactionResult(performance.now() - goTimestamp);
+          } else if (state === 'waiting') {
+            handleEarlyTap();
+          } else {
+            startWaitingRound();
+          }
+        }
+      });
+
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>

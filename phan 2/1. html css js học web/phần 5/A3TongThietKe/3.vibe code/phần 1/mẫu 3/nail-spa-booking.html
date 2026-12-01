@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#F6F5F2" />
+  <title>MỘC LAN — Nail &amp; Spa Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F5F2;
+      --surface: #FFFFFF;
+      --surface-alt: #ECEAE3;
+      --ink: #1F2421;
+      --ink-muted: #666B67;
+      --border: #E2DFD7;
+      --accent: #3F5A4F;
+      --accent-soft: #EBF1EE;
+      --accent-ink: #FFFFFF;
+      --danger: #B42318;
+
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      min-height: 100dvh;
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--bg);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Sticky Header + Stepper */
+    .spa-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 245, 242, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1;
+    }
+
+    .brand-note {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      opacity: 0.55;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .step-item.is-active,
+    .step-item.is-done {
+      opacity: 1;
+    }
+
+    .step-bar {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .step-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 280ms var(--ease-out);
+    }
+
+    .step-item.is-active .step-bar::after,
+    .step-item.is-done .step-bar::after {
+      transform: scaleX(1);
+    }
+
+    .step-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .step-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface);
+    }
+
+    .step-item.is-active .step-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .step-item.is-done .step-num {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Main Step Container */
+    .main-stage {
+      padding: 20px 18px;
+    }
+
+    .step-panel {
+      display: none;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: transform 260ms var(--ease-out), opacity 220ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .step-panel.is-visible {
+      display: block;
+    }
+
+    .step-panel.is-entered {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .step-heading {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .step-sub {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    /* Step 1: Service Cards */
+    .service-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .service-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 120ms var(--ease-out), opacity 150ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .service-card:active {
+      transform: scale(0.98);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .service-card:hover {
+        opacity: 0.86;
+      }
+    }
+
+    .service-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .service-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .service-cat {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    .service-name {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .service-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .service-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .service-price {
+      font-size: 0.94rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      color: transparent;
+    }
+
+    .service-card[aria-pressed="true"] .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Step 2: Date & Time Slots */
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .box-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .date-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 440px) {
+      .date-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .date-btn {
+      padding: 10px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .date-btn:active {
+      transform: scale(0.95);
+    }
+
+    .date-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .date-dow {
+      font-size: 0.7rem;
+      opacity: 0.78;
+    }
+
+    .date-num {
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-month {
+      font-size: 0.68rem;
+      opacity: 0.78;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .slot-btn {
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .slot-btn:not(:disabled):active {
+      transform: scale(0.95);
+    }
+
+    .slot-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .slot-btn:disabled {
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      opacity: 0.55;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .slot-sub {
+      font-size: 0.66rem;
+      opacity: 0.8;
+      text-decoration: none;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-line span:first-child {
+      color: var(--ink-muted);
+    }
+
+    .summary-line strong {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Step 3: Form + VietQR Deposit */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 16px; /* prevents iOS Safari zoom */
+    }
+
+    .field-error {
+      font-size: 0.78rem;
+      color: var(--danger);
+      min-height: 1.1em;
+    }
+
+    .payment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .deposit-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #C8D9D0;
+    }
+
+    .deposit-banner small {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+
+    .deposit-amount {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qr-layout {
+      display: grid;
+      grid-template-columns: 168px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 500px) {
+      .qr-layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .qr-frame {
+      width: 168px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qr-brand {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #005BAC;
+    }
+
+    .qr-frame svg {
+      width: 144px;
+      height: 144px;
+      display: block;
+    }
+
+    .bank-details {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bank-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .bank-meta small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .bank-meta strong {
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .copy-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.93);
+    }
+
+    .success-card {
+      display: none;
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid #BBD3C7;
+      color: var(--accent);
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    .success-card.is-visible {
+      display: block;
+    }
+
+    .success-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    /* Pinned Bottom Action Bar */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 640px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dock-summary {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .dock-meta {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-total {
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .btn-ghost:active,
+    .btn-primary:not(:disabled):active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-ghost:hover,
+      .btn-primary:not(:disabled):hover,
+      .copy-btn:hover {
+        opacity: 0.84;
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      z-index: 60;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 0.82rem;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-50%, 10px, 0);
+      transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+      will-change: transform, opacity;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="spa-header">
+    <div class="brand-row">
+      <span class="brand-name">MỘC LAN</span>
+      <span class="brand-note">Nail &amp; Botanical Spa · Quận 3</span>
+    </div>
+    <nav class="stepper" aria-label="Tiến trình đặt lịch">
+      <button type="button" class="step-item is-active" data-step-nav="1" id="navStep1">
+        <span class="step-bar"></span>
+        <span class="step-label"><span class="step-num">1</span>Dịch vụ</span>
+      </button>
+      <button type="button" class="step-item" data-step-nav="2" id="navStep2">
+        <span class="step-bar"></span>
+        <span class="step-label"><span class="step-num">2</span>Ngày &amp; Giờ</span>
+      </button>
+      <button type="button" class="step-item" data-step-nav="3" id="navStep3">
+        <span class="step-bar"></span>
+        <span class="step-label"><span class="step-num">3</span>Đặt cọc</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="main-stage">
+    <!-- Step 1 -->
+    <section class="step-panel is-visible is-entered" id="step1" aria-labelledby="hStep1">
+      <h1 class="step-heading" id="hStep1">Chọn gói dịch vụ</h1>
+      <p class="step-sub">Có thể chọn nhiều dịch vụ kết hợp trong cùng một buổi hẹn.</p>
+      <div class="service-list" id="serviceList"></div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="step-panel" id="step2" aria-labelledby="hStep2">
+      <h1 class="step-heading" id="hStep2">Chọn ngày &amp; khung giờ</h1>
+      <p class="step-sub">Khung giờ gạch ngang đã kín chỗ, vui lòng chọn giờ trống.</p>
+
+      <div class="card-box">
+        <div class="box-title">
+          <span>Ngày hẹn</span>
+        </div>
+        <div class="date-strip" id="dateStrip"></div>
+      </div>
+
+      <div class="card-box">
+        <div class="box-title">
+          <span>Khung giờ trống</span>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background: var(--accent);"></i>Đang chọn</span>
+            <span><i class="legend-dot" style="background: #CFCBC2;"></i>Đã kín</span>
+          </div>
+        </div>
+        <div class="slot-grid" id="slotGrid"></div>
+      </div>
+
+      <div class="summary-card" id="step2Summary"></div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="step-panel" id="step3" aria-labelledby="hStep3">
+      <h1 class="step-heading" id="hStep3">Xác nhận &amp; Cọc 30%</h1>
+      <p class="step-sub">Giữ chỗ tự động sau khi hoàn tất chuyển khoản tiền cọc.</p>
+
+      <div class="card-box">
+        <div class="box-title"><span>Thông tin khách hàng</span></div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="custName">Họ và tên</label>
+            <input id="custName" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="custPhone">Số điện thoại</label>
+            <input id="custPhone" type="tel" inputmode="tel" placeholder="Ví dụ: 0909 123 456" autocomplete="tel" />
+          </div>
+          <div class="field-error" id="formError" role="alert"></div>
+        </div>
+      </div>
+
+      <div class="payment-card">
+        <div class="deposit-banner">
+          <div>
+            <small>Tiền cọc giữ lịch (30% tổng bill)</small>
+            <span style="font-size: 0.78rem; color: var(--ink-muted);" id="depositFullNote"></span>
+          </div>
+          <span class="deposit-amount" id="depositAmount">0 ₫</span>
+        </div>
+
+        <div class="qr-layout">
+          <div class="qr-frame">
+            <span class="qr-brand">VIETQR · NAPAS 247</span>
+            <div id="vietQrBox" aria-label="Mã VietQR thanh toán cọc"></div>
+          </div>
+
+          <div class="bank-details">
+            <div class="bank-row">
+              <div class="bank-meta">
+                <small>Ngân hàng</small>
+                <strong>Techcombank · CN Sài Gòn</strong>
+              </div>
+            </div>
+            <div class="bank-row">
+              <div class="bank-meta">
+                <small>Số tài khoản · Chủ TK: MOC LAN SPA</small>
+                <strong id="bankAccVal">1903 8868 2026 01</strong>
+              </div>
+              <button type="button" class="copy-btn" data-copy="19038868202601">Copy</button>
+            </div>
+            <div class="bank-row">
+              <div class="bank-meta">
+                <small>Nội dung chuyển khoản</small>
+                <strong id="memoVal">MOCLAN COC</strong>
+              </div>
+              <button type="button" class="copy-btn" id="copyMemoBtn" data-copy="MOCLAN COC">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="success-card" id="successCard" role="status"></div>
+    </section>
+  </main>
+
+  <footer class="bottom-dock">
+    <div class="dock-summary">
+      <span class="dock-meta" id="dockMeta">0 dịch vụ · 0 phút</span>
+      <span class="dock-total" id="dockTotal">0 ₫</span>
+    </div>
+    <div class="dock-actions">
+      <button type="button" class="btn-ghost" id="prevBtn" style="display: none;">Quay lại</button>
+      <button type="button" class="btn-primary" id="nextBtn" disabled>Tiếp tục</button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const SERVICES = [
+        { id: 's1', cat: 'Nail Care', name: 'Cắt Da & Sơn Gel Màu Trơn', duration: 45, price: 220000 },
+        { id: 's2', cat: 'Nail Art', name: 'Sơn Gel Mắt Mèo + Design Tối Giản', duration: 75, price: 380000 },
+        { id: 's3', cat: 'Hand & Foot', name: 'Chà Gót Chân & Ủ Dưỡng Thảo Mộc', duration: 50, price: 290000 },
+        { id: 's4', cat: 'Facial Spa', name: 'Chăm Sóc Da Cấp Ẩm B5 Chuyên Sâu', duration: 60, price: 490000 },
+        { id: 's5', cat: 'Body & Relax', name: 'Gội Đầu Dưỡng Sinh & Massage Cổ Vai Gáy', duration: 60, price: 320000 },
+        { id: 's6', cat: 'Removal', name: 'Tháo Gel Cũ & Phục Hồi Móng Keratin', duration: 30, price: 140000 }
+      ];
+
+      const TIME_SLOTS = ['09:30', '10:30', '11:30', '13:30', '14:30', '15:30', '16:30', '17:30', '19:00'];
+
+      function buildDates() {
+        const dows = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+        const base = new Date();
+        const list = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          const iso = d.toISOString().slice(0, 10);
+          // Deterministic booked slots per day index
+          const booked = i % 2 === 0 ? ['10:30', '15:30', '19:00'] : ['11:30', '16:30'];
+          list.push({
+            iso,
+            dow: i === 0 ? 'Hôm nay' : dows[d.getDay()],
+            day: String(d.getDate()).padStart(2, '0'),
+            month: 'Th' + (d.getMonth() + 1),
+            label: `${dows[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`,
+            booked
+          });
+        }
+        return list;
+      }
+
+      const DATES = buildDates();
+
+      const state = {
+        step: 1,
+        selectedIds: ['s1'],
+        selectedDateIso: DATES[0].iso,
+        selectedSlot: '13:30',
+        bookingCode: 'ML' + String(Math.floor(1000 + Math.random() * 9000)),
+        confirmed: false
+      };
+
+      function formatVND(n) {
+        return n.toLocaleString('vi-VN') + ' ₫';
+      }
+
+      function getSelectedServices() {
+        return SERVICES.filter((s) => state.selectedIds.includes(s.id));
+      }
+
+      function getTotals() {
+        const list = getSelectedServices();
+        const price = list.reduce((sum, s) => sum + s.price, 0);
+        const duration = list.reduce((sum, s) => sum + s.duration, 0);
+        const deposit = Math.round(price * 0.3);
+        return { count: list.length, price, duration, deposit };
+      }
+
+      // Deterministic crisp 25x25 VietQR-style SVG matrix
+      function generateQrSvg(payload) {
+        const size = 25;
+        const grid = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function drawFinder(r0, c0) {
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+              const border = r === 0 || r === 6 || c === 0 || c === 6;
+              const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              grid[r0 + r][c0 + c] = border || core;
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          grid[6][i] = i % 2 === 0;
+          grid[i][6] = i % 2 === 0;
+        }
+
+        // Alignment 5x5 at bottom-right (16, 16)
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            const on = r === 0 || r === 4 || c === 0 || c === 4 || (r === 2 && c === 2);
+            grid[16 + r][16 + c] = on;
+          }
+        }
+
+        let hash = 2166136261;
+        for (let i = 0; i < payload.length; i++) {
+          hash ^= payload.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        function reserved(r, c) {
+          if (r < 8 && c < 8) return true;
+          if (r < 8 && c >= size - 8) return true;
+          if (r >= size - 8 && c < 8) return true;
+          if (r === 6 || c === 6) return true;
+          if (r >= 16 && r <= 20 && c >= 16 && c <= 20) return true;
+          return false;
+        }
+
+        let seed = hash >>> 0;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!reserved(r, c)) {
+              seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+              grid[r][c] = ((seed >>> 24) & 1) === 1;
+            }
+          }
+        }
+
+        let rects = '';
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c]) {
+              rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
+            }
+          }
+        }
+
+        return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+          <rect width="${size}" height="${size}" fill="#FFFFFF"/>
+          <g fill="#1F2421">${rects}</g>
+        </svg>`;
+      }
+
+      const serviceListEl = document.getElementById('serviceList');
+      const dateStripEl = document.getElementById('dateStrip');
+      const slotGridEl = document.getElementById('slotGrid');
+      const step2SummaryEl = document.getElementById('step2Summary');
+      const custNameEl = document.getElementById('custName');
+      const custPhoneEl = document.getElementById('custPhone');
+      const formErrorEl = document.getElementById('formError');
+      const depositAmountEl = document.getElementById('depositAmount');
+      const depositFullNoteEl = document.getElementById('depositFullNote');
+      const vietQrBoxEl = document.getElementById('vietQrBox');
+      const memoValEl = document.getElementById('memoVal');
+      const copyMemoBtn = document.getElementById('copyMemoBtn');
+      const successCardEl = document.getElementById('successCard');
+
+      const dockMetaEl = document.getElementById('dockMeta');
+      const dockTotalEl = document.getElementById('dockTotal');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 1800);
+      }
+
+      function renderServices() {
+        serviceListEl.innerHTML = SERVICES.map((s) => {
+          const active = state.selectedIds.includes(s.id);
+          return `
+            <button type="button" class="service-card" data-service-id="${s.id}" aria-pressed="${active}">
+              <div class="service-info">
+                <span class="service-cat">${s.cat}</span>
+                <span class="service-name">${s.name}</span>
+                <span class="service-meta">${s.duration} phút</span>
+              </div>
+              <div class="service-right">
+                <span class="service-price">${formatVND(s.price)}</span>
+                <span class="check-circle" aria-hidden="true">✓</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderStep2() {
+        const activeDate = DATES.find((d) => d.iso === state.selectedDateIso) || DATES[0];
+
+        dateStripEl.innerHTML = DATES.map((d) => `
+          <button
+            type="button"
+            class="date-btn"
+            data-date-iso="${d.iso}"
+            aria-pressed="${d.iso === state.selectedDateIso}"
+          >
+            <span class="date-dow">${d.dow}</span>
+            <span class="date-num">${d.day}</span>
+            <span class="date-month">${d.month}</span>
+          </button>
+        `).join('');
+
+        slotGridEl.innerHTML = TIME_SLOTS.map((slot) => {
+          const isBooked = activeDate.booked.includes(slot);
+          const isSelected = !isBooked && state.selectedSlot === slot;
+          return `
+            <button
+              type="button"
+              class="slot-btn"
+              data-slot="${slot}"
+              aria-pressed="${isSelected}"
+              ${isBooked ? 'disabled' : ''}
+            >
+              <span>${slot}</span>
+              <span class="slot-sub">${isBooked ? 'Đã kín' : 'Trống'}</span>
+            </button>
+          `;
+        }).join('');
+
+        const { count, price, duration } = getTotals();
+        const names = getSelectedServices().map((s) => s.name).join(', ');
+        step2SummaryEl.innerHTML = `
+          <div class="summary-line"><span>Dịch vụ (${count})</span><strong>${names}</strong></div>
+          <div class="summary-line"><span>Thời gian dự kiến</span><strong>${duration} phút</strong></div>
+          <div class="summary-line"><span>Lịch hẹn</span><strong>${state.selectedSlot ? `${state.selectedSlot} · ${activeDate.label}` : 'Chưa chọn giờ'}</strong></div>
+          <div class="summary-line"><span>Tổng chi phí</span><strong>${formatVND(price)}</strong></div>
+        `;
+      }
+
+      function renderStep3() {
+        const { price, deposit } = getTotals();
+        const memo = `${state.bookingCode} COC 30%`;
+        depositAmountEl.textContent = formatVND(deposit);
+        depositFullNoteEl.textContent = `Tổng dịch vụ ${formatVND(price)}`;
+        memoValEl.textContent = memo;
+        copyMemoBtn.dataset.copy = memo;
+
+        const qrPayload = `VIETQR|TCB|19038868202601|${deposit}|${memo}`;
+        vietQrBoxEl.innerHTML = generateQrSvg(qrPayload);
+      }
+
+      function renderDockAndStepper() {
+        const { count, price, duration } = getTotals();
+        dockMetaEl.textContent = `${count} dịch vụ · ${duration} phút`;
+        dockTotalEl.textContent = formatVND(price);
+
+        [1, 2, 3].forEach((n) => {
+          const nav = document.getElementById(`navStep${n}`);
+          nav.classList.toggle('is-active', state.step === n);
+          nav.classList.toggle('is-done', state.step > n);
+        });
+
+        prevBtn.style.display = state.step > 1 && !state.confirmed ? 'inline-flex' : 'none';
+
+        if (state.step === 1) {
+          nextBtn.textContent = 'Chọn ngày & giờ';
+          nextBtn.disabled = count === 0;
+        } else if (state.step === 2) {
+          nextBtn.textContent = 'Tiếp tục đặt cọc';
+          nextBtn.disabled = !state.selectedSlot;
+        } else {
+          nextBtn.textContent = state.confirmed ? 'Đã xác nhận' : 'Xác nhận đã chuyển cọc';
+          nextBtn.disabled = state.confirmed;
+        }
+      }
+
+      function goToStep(targetStep) {
+        if (targetStep === state.step) return;
+        const currentPanel = document.getElementById(`step${state.step}`);
+        const nextPanel = document.getElementById(`step${targetStep}`);
+
+        currentPanel.classList.remove('is-entered', 'is-visible');
+        state.step = targetStep;
+
+        if (targetStep === 2) renderStep2();
+        if (targetStep === 3) renderStep3();
+
+        nextPanel.classList.add('is-visible');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            nextPanel.classList.add('is-entered');
+          });
+        });
+
+        renderDockAndStepper();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      serviceListEl.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-service-id]');
+        if (!card || state.confirmed) return;
+        const id = card.dataset.serviceId;
+        const idx = state.selectedIds.indexOf(id);
+        if (idx === -1) state.selectedIds.push(id);
+        else state.selectedIds.splice(idx, 1);
+
+        renderServices();
+        renderDockAndStepper();
+      });
+
+      dateStripEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-date-iso]');
+        if (!btn) return;
+        state.selectedDateIso = btn.dataset.dateIso;
+        const activeDate = DATES.find((d) => d.iso === state.selectedDateIso);
+        if (activeDate && activeDate.booked.includes(state.selectedSlot)) {
+          state.selectedSlot = TIME_SLOTS.find((s) => !activeDate.booked.includes(s)) || null;
+        }
+        renderStep2();
+        renderDockAndStepper();
+      });
+
+      slotGridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-slot]');
+        if (!btn || btn.disabled) return;
+        state.selectedSlot = btn.dataset.slot;
+        renderStep2();
+        renderDockAndStepper();
+      });
+
+      document.querySelectorAll('[data-step-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.confirmed) return;
+          const target = Number(btn.dataset.stepNav);
+          if (target === 2 && state.selectedIds.length === 0) return;
+          if (target === 3 && (state.selectedIds.length === 0 || !state.selectedSlot)) return;
+          goToStep(target);
+        });
+      });
+
+      prevBtn.addEventListener('click', () => {
+        if (state.step > 1) goToStep(state.step - 1);
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (state.step === 1 && state.selectedIds.length > 0) {
+          goToStep(2);
+        } else if (state.step === 2 && state.selectedSlot) {
+          goToStep(3);
+        } else if (state.step === 3 && !state.confirmed) {
+          const name = custNameEl.value.trim();
+          const phone = custPhoneEl.value.replace(/\s+/g, '');
+          if (name.length < 2) {
+            formErrorEl.textContent = 'Vui lòng nhập họ tên để giữ lịch.';
+            custNameEl.focus();
+            return;
+          }
+          if (!/^0\d{8,10}$/.test(phone)) {
+            formErrorEl.textContent = 'Số điện thoại chưa hợp lệ (bắt đầu bằng 0, 9–11 số).';
+            custPhoneEl.focus();
+            return;
+          }
+          formErrorEl.textContent = '';
+          state.confirmed = true;
+
+          const activeDate = DATES.find((d) => d.iso === state.selectedDateIso);
+          const { deposit, duration } = getTotals();
+
+          successCardEl.innerHTML = `
+            <h3>Đặt lịch thành công · #${state.bookingCode}</h3>
+            <p>Khách hàng: <strong>${name}</strong> (${phone})</p>
+            <p>Thời gian: <strong>${state.selectedSlot} · ${activeDate.label}</strong> (${duration} phút)</p>
+            <p>Đã ghi nhận tiền cọc <strong>${formatVND(deposit)}</strong>. Mộc Lan Spa sẽ gửi tin nhắn xác nhận trước giờ hẹn 30 phút.</p>
+          `;
+          successCardEl.classList.add('is-visible');
+          renderDockAndStepper();
+          successCardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-copy]');
+        if (!copyBtn) return;
+        const text = copyBtn.dataset.copy;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép: ' + text)).catch(() => showToast('Đã sao chép'));
+        } else {
+          showToast('Đã sao chép: ' + text);
+        }
+      });
+
+      renderServices();
+      renderDockAndStepper();
+    })();
+  </script>
+</body>
+</html>

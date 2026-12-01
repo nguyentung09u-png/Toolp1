@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Sổ Tiêm Phòng & Nhắc Lịch Thú Cưng</title>
+  <style>
+    :root {
+      --bg: #F3F7F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FBFA;
+      --border: #DCE6E1;
+      --border-strong: #B9CCC3;
+      --text: #122923;
+      --text-secondary: #48625A;
+      --text-muted: #6C847C;
+      --primary: #0F766E;
+      --primary-hover: #0D645D;
+      --primary-soft: #E6F6F3;
+      --primary-ring: rgba(15, 118, 110, 0.18);
+      --ok-bg: #E8F8F0;
+      --ok-text: #047857;
+      --warn-bg: #FEF3C7;
+      --warn-text: #B45309;
+      --danger-bg: #FEE2E2;
+      --danger-text: #B91C1C;
+      --info-bg: #E0F2FE;
+      --info-text: #0369A1;
+      --shadow-card: 0 2px 12px rgba(18, 41, 35, 0.05);
+      --shadow-elevated: 0 10px 28px rgba(18, 41, 35, 0.12);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      line-height: 1.5;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      touch-action: manipulation;
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    button, input, select, textarea, label, a {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      font-family: inherit;
+    }
+
+    input, select, textarea {
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 16px 24px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 2px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(15, 118, 110, 0.22);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 650;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Pet Switcher Bar */
+    .pet-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 12px;
+      scrollbar-width: none;
+    }
+
+    .pet-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease;
+    }
+
+    .pet-pill:active {
+      transform: scale(0.96);
+    }
+
+    .pet-pill.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+
+    .pet-pill.is-add {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    /* Hero Summary Card */
+    .hero-card {
+      background: linear-gradient(155deg, #0F766E 0%, #0D5E57 60%, #0A4944 100%);
+      color: #FFFFFF;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -45px;
+      top: -55px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pet-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .hero-pet-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hero-pet-name {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.8125rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-stat-label {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .hero-stat-date {
+      font-size: 1.0625rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      margin-bottom: 5px;
+    }
+
+    .hero-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 650;
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .hero-stat-pill.is-overdue {
+      background: #FCA5A5;
+      color: #7F1D1D;
+    }
+
+    .hero-stat-pill.is-soon {
+      background: #FDE68A;
+      color: #78350F;
+    }
+
+    .hero-stat-pill.is-ok {
+      background: #A7F3D0;
+      color: #064E3B;
+    }
+
+    /* Form Elements */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+    }
+
+    @media (min-width: 480px) {
+      .form-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 650;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease;
+    }
+
+    select.input-control {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2348625A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 38px;
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-ring);
+    }
+
+    .input-control.is-invalid {
+      border-color: #DC2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+
+    /* Species Segmented Control */
+    .species-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .species-option {
+      position: relative;
+    }
+
+    .species-option input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .species-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      font-weight: 650;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease;
+    }
+
+    .species-label:active {
+      transform: scale(0.97);
+    }
+
+    .species-option input:checked + .species-label {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-ring);
+    }
+
+    .species-option input:focus-visible + .species-label {
+      box-shadow: 0 0 0 3px var(--primary-ring);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.9375rem;
+      font-weight: 650;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      flex: 1 1 180px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(15, 118, 110, 0.18);
+      flex: 1 1 140px;
+    }
+
+    .btn-ghost {
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      border-color: var(--border);
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 0.8125rem;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: rgba(185, 28, 28, 0.18);
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 0.8125rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-info { background: var(--info-bg); color: var(--info-text); }
+
+    /* Highlight Schedule Box */
+    .schedule-highlight {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .schedule-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .schedule-date-big {
+      font-size: 1.1875rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .schedule-meta {
+      font-size: 0.84375rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .protocol-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      border: 1px dashed var(--border-strong);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Timeline List */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      transition: transform 0.2s var(--ease-out), opacity 0.2s ease;
+    }
+
+    .timeline-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .timeline-step {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 750;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .timeline-title {
+      font-size: 0.875rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .timeline-sub {
+      font-size: 0.78125rem;
+      color: var(--text-muted);
+    }
+
+    .timeline-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .timeline-date {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    /* Quick Chips & Time Slots */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .chip-btn.is-selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Inline Form Feedback */
+    .inline-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84375rem;
+      font-weight: 550;
+      margin-top: 10px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: transform 0.22s var(--ease-out), opacity 0.22s ease;
+    }
+
+    .inline-alert.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .inline-alert.is-error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .inline-alert.is-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .inline-alert[hidden] {
+      display: none;
+    }
+
+    /* Inline Booking Confirmation Ticket */
+    .booking-ticket {
+      border: 1.5px solid #99F6E4;
+      background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 100%);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      transition: transform 0.26s var(--ease-out), opacity 0.24s ease;
+    }
+
+    .booking-ticket.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .booking-ticket[hidden] {
+      display: none;
+    }
+
+    .ticket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border-strong);
+      margin-bottom: 12px;
+    }
+
+    .ticket-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .ticket-check {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #059669;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ticket-title {
+      margin: 0;
+      font-size: 0.96875rem;
+      font-weight: 750;
+      color: #065F46;
+    }
+
+    .ticket-code {
+      font-size: 0.78125rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #CCFBF1;
+      color: #0F766E;
+    }
+
+    .ticket-rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .ticket-cell-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .ticket-cell-val {
+      font-size: 0.875rem;
+      font-weight: 650;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .ticket-note {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 12px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    /* History Log */
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      font-size: 0.8125rem;
+    }
+
+    .log-item-main {
+      color: var(--text);
+      font-weight: 550;
+    }
+
+    .log-item-date {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: 0.75rem;
+    }
+
+    /* Floating Toast (60fps transform + opacity) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      background: #122923;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-elevated);
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      transition: transform 0.24s var(--ease-out), opacity 0.22s ease;
+    }
+
+    .toast.is-shown {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 8px 6px 4px;
+      line-height: 1.5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12h6"/>
+            <path d="M12 9v6"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Sổ Tiêm Phòng Thú Cưng</h1>
+          <p>Nhắc lịch vắc-xin &amp; tẩy giun tự động</p>
+        </div>
+      </div>
+      <span class="header-badge" id="saveIndicator" aria-live="polite">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Đã lưu
+      </span>
+    </header>
+
+    <!-- Multi-pet Switcher -->
+    <nav class="pet-bar" id="petBar" aria-label="Danh sách thú cưng"></nav>
+
+    <!-- Hero Summary Card -->
+    <section class="card hero-card" aria-label="Tóm tắt lịch sắp tới">
+      <div class="hero-top">
+        <div class="pet-avatar" id="heroAvatar" aria-hidden="true"></div>
+        <div class="hero-pet-info">
+          <h2 class="hero-pet-name" id="heroName">Chưa đặt tên</h2>
+          <div class="hero-meta">
+            <span class="hero-tag" id="heroSpeciesTag">Chó</span>
+            <span id="heroAgeText">Chưa có ngày sinh</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-stat">
+          <span class="hero-stat-label">Tiêm nhắc lại</span>
+          <div class="hero-stat-date" id="heroBoosterDate">--/--/----</div>
+          <span class="hero-stat-pill" id="heroBoosterBadge">Chờ nhập ngày</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-label">Tẩy giun kế tiếp</span>
+          <div class="hero-stat-date" id="heroDewormDate">--/--/----</div>
+          <span class="hero-stat-pill" id="heroDewormBadge">Chờ nhập ngày</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Pet Profile Form -->
+    <section class="card" aria-labelledby="profileHeading">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <div class="section-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title" id="profileHeading">Hồ Sơ Thú Cưng</h2>
+            <p class="card-subtitle">Tự động lưu vào thiết bị khi bạn nhập</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="deletePetBtn" title="Xóa hồ sơ hiện tại">Xóa bé</button>
+      </div>
+
+      <form id="petForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="petName">
+              <span>Tên thú cưng</span>
+              <span class="field-hint">Bắt buộc</span>
+            </label>
+            <input type="text" id="petName" class="input-control" placeholder="VD: Bơ, Milo, Miu..." maxlength="40" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <span class="field-label">Loài thú cưng</span>
+            <div class="species-group" role="radiogroup" aria-label="Loài thú cưng">
+              <div class="species-option">
+                <input type="radio" name="species" id="speciesDog" value="Chó" checked>
+                <label class="species-label" for="speciesDog">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"/>
+                    <path d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/>
+                    <path d="M8 14v.5"/>
+                    <path d="M16 14v.5"/>
+                    <path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/>
+                    <path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309"/>
+                  </svg>
+                  Chó
+                </label>
+              </div>
+              <div class="species-option">
+                <input type="radio" name="species" id="speciesCat" value="Mèo">
+                <label class="species-label" for="speciesCat">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3.1-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
+                    <path d="M8 14v.5"/>
+                    <path d="M16 14v.5"/>
+                    <path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/>
+                  </svg>
+                  Mèo
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid two-col">
+            <div class="field">
+              <label class="field-label" for="birthdate">
+                <span>Ngày sinh</span>
+              </label>
+              <input type="date" id="birthdate" class="input-control">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="lastVaccinationDate">
+                <span>Ngày tiêm gần nhất</span>
+              </label>
+              <input type="date" id="lastVaccinationDate" class="input-control">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="lastDewormDate">
+              <span>Ngày tẩy giun gần nhất</span>
+              <span class="field-hint">Tùy chọn</span>
+            </label>
+            <input type="date" id="lastDewormDate" class="input-control">
+          </div>
+        </div>
+
+        <div class="inline-alert is-warn" id="profileDateWarning" hidden role="status"></div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Lưu hồ sơ
+          </button>
+          <button type="button" class="btn btn-secondary" id="markVaccinatedTodayBtn">
+            Đã tiêm hôm nay
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Section 2: Next Booster Vaccine -->
+    <section class="card" aria-labelledby="vaccineHeading">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <div class="section-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m18 2 4 4"/>
+              <path d="m17 7 3-3"/>
+              <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/>
+              <path d="m9 11 4 4"/>
+              <path d="m5 19-3 3"/>
+              <path d="m14 4 6 6"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title" id="vaccineHeading">Lịch Tiêm Phòng Nhắc Lại</h2>
+            <p class="card-subtitle" id="vaccineProtocolSubtitle">Tính tự động theo độ tuổi và loài</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="vaccineContent"></div>
+    </section>
+
+    <!-- Section 3: Periodic Deworming Schedule -->
+    <section class="card" aria-labelledby="dewormHeading">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <div class="section-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <path d="m9 16 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title" id="dewormHeading">Lịch Tẩy Giun Định Kỳ</h2>
+            <p class="card-subtitle" id="dewormCycleSubtitle">Phác đồ định kỳ theo tháng tuổi</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="markDewormTodayBtn">Đã tẩy hôm nay</button>
+      </div>
+
+      <div id="dewormContent"></div>
+    </section>
+
+    <!-- Section 4: Inline Clinic Booking -->
+    <section class="card" id="bookingSection" aria-labelledby="bookingHeading">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <div class="section-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title" id="bookingHeading">Đặt Lịch Khám Phòng Khám</h2>
+            <p class="card-subtitle">Xác nhận lịch hẹn trực tiếp ngay trên trang</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Booking Form -->
+      <form id="bookingForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="bookingService">Dịch vụ khám / tiêm</label>
+            <select id="bookingService" class="input-control">
+              <option value="Tiêm vắc-xin nhắc lại">Tiêm vắc-xin nhắc lại</option>
+              <option value="Tẩy giun định kỳ">Tẩy giun định kỳ</option>
+              <option value="Tiêm phòng Dại">Tiêm phòng Dại</option>
+              <option value="Khám sức khỏe tổng quát">Khám sức khỏe tổng quát</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="bookingDate">
+              <span>Ngày hẹn khám</span>
+              <span class="field-hint">Chọn nhanh bên dưới</span>
+            </label>
+            <input type="date" id="bookingDate" class="input-control">
+            <div class="chip-row" id="bookingDateChips">
+              <button type="button" class="chip-btn" data-quick-date="booster">Theo lịch tiêm</button>
+              <button type="button" class="chip-btn" data-quick-date="deworm">Theo lịch tẩy giun</button>
+              <button type="button" class="chip-btn" data-quick-date="tomorrow">Ngày mai</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Khung giờ dự kiến</span>
+            <div class="chip-row" id="timeSlotGroup" role="radiogroup" aria-label="Khung giờ khám">
+              <button type="button" class="chip-btn is-selected" data-slot="08:30 - 10:00">08:30 - 10:00</button>
+              <button type="button" class="chip-btn" data-slot="10:00 - 11:30">10:00 - 11:30</button>
+              <button type="button" class="chip-btn" data-slot="14:30 - 16:00">14:30 - 16:00</button>
+              <button type="button" class="chip-btn" data-slot="16:30 - 18:00">16:30 - 18:00</button>
+            </div>
+          </div>
+
+          <div class="form-grid two-col">
+            <div class="field">
+              <label class="field-label" for="bookingPhone">Số điện thoại liên hệ</label>
+              <input type="tel" id="bookingPhone" class="input-control" placeholder="VD: 0912345678" inputmode="tel" autocomplete="tel">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="bookingBranch">Chi nhánh tiếp nhận</label>
+              <select id="bookingBranch" class="input-control">
+                <option value="PetCare Trung Tâm (Q.1)">PetCare Trung Tâm (Q.1)</option>
+                <option value="PetCare Thảo Điền (Q.2)">PetCare Thảo Điền (Q.2)</option>
+                <option value="PetCare Phú Mỹ Hưng (Q.7)">PetCare Phú Mỹ Hưng (Q.7)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="bookingNote">
+              <span>Ghi chú cho bác sĩ</span>
+              <span class="field-hint">Không bắt buộc</span>
+            </label>
+            <input type="text" id="bookingNote" class="input-control" placeholder="VD: Bé hơi nhát, cần kiểm tra cân nặng trước tiêm" maxlength="120">
+          </div>
+        </div>
+
+        <div class="inline-alert is-error" id="bookingError" hidden role="alert"></div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="submitBookingBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <path d="m9 15 2 2 4-4"/>
+            </svg>
+            Đặt lịch khám
+          </button>
+        </div>
+      </form>
+
+      <!-- Inline Confirmation Ticket -->
+      <div class="booking-ticket" id="bookingTicket" hidden aria-live="polite">
+        <div class="ticket-head">
+          <div class="ticket-status">
+            <div class="ticket-check" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="ticket-title">Đã xác nhận đặt lịch khám</h3>
+              <span class="card-subtitle" id="ticketBookedAt">Vừa xong</span>
+            </div>
+          </div>
+          <span class="ticket-code" id="ticketCode">#VET-0000</span>
+        </div>
+
+        <div class="ticket-rows" id="ticketDetails"></div>
+
+        <div class="ticket-note" id="ticketAdvice">
+          Lưu ý: Mang theo sổ tiêm hoặc mở trang này khi đến phòng khám. Cho bé uống đủ nước và tránh vận động mạnh sau tiêm 24 giờ.
+        </div>
+
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" class="btn btn-secondary" id="editBookingBtn">Thay đổi lịch</button>
+          <button type="button" class="btn btn-danger-soft" id="cancelBookingBtn">Hủy lịch hẹn</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Activity Log -->
+    <section class="card" aria-labelledby="historyHeading">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <div class="section-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title" id="historyHeading">Nhật Ký Chăm Sóc</h2>
+            <p class="card-subtitle">Các mốc tiêm, tẩy giun và lịch hẹn gần đây</p>
+          </div>
+        </div>
+      </div>
+      <div id="historyContent"></div>
+    </section>
+
+    <p class="footer-note">
+      Thông tin lịch tiêm phòng &amp; tẩy giun mang tính tham khảo theo khuyến cáo thú y phổ thông. Bác sĩ thú y có thể điều chỉnh tùy thể trạng thực tế của thú cưng.
+    </p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'pet_vaccine_book_v1';
+
+      // ---------- Date Utilities (Local midnight safe) ----------
+      function getToday() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      }
+
+      function parseLocalDate(str) {
+        if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+        const parts = str.split('-').map(Number);
+        const y = parts[0], m = parts[1], d = parts[2];
+        const dt = new Date(y, m - 1, d, 0, 0, 0, 0);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+        return dt;
+      }
+
+      function toISODate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function formatVNDate(date) {
+        if (!date) return '--/--/----';
+        const d = String(date.getDate()).padStart(2, '0');
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const y = date.getFullYear();
+        return d + '/' + m + '/' + y;
+      }
+
+      function addDays(date, days) {
+        const dt = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+        dt.setDate(dt.getDate() + days);
+        return dt;
+      }
+
+      function addMonths(date, months) {
+        const targetMonth = date.getMonth() + months;
+        const y = date.getFullYear() + Math.floor(targetMonth / 12);
+        const m = ((targetMonth % 12) + 12) % 12;
+        const maxDay = new Date(y, m + 1, 0).getDate();
+        const d = Math.min(date.getDate(), maxDay);
+        return new Date(y, m, d, 0, 0, 0, 0);
+      }
+
+      function diffDays(fromDate, toDate) {
+        const msPerDay = 86400000;
+        const utcFrom = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+        const utcTo = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+        return Math.round((utcTo - utcFrom) / msPerDay);
+      }
+
+      function calculateAgeInfo(birthdate, refDate) {
+        if (!birthdate) return null;
+        const days = diffDays(birthdate, refDate);
+        if (days < 0) return { invalidFuture: true, days: days };
+
+        let months = (refDate.getFullYear() - birthdate.getFullYear()) * 12 + (refDate.getMonth() - birthdate.getMonth());
+        if (refDate.getDate() < birthdate.getDate()) months -= 1;
+        if (months < 0) months = 0;
+
+        let label = '';
+        if (days < 30) {
+          label = days + ' ngày tuổi';
+        } else if (months < 4) {
+          const weeks = Math.floor(days / 7);
+          label = weeks + ' tuần tuổi';
+        } else if (months < 12) {
+          label = months + ' tháng tuổi';
+        } else {
+          const years = Math.floor(months / 12);
+          const remMonths = months % 12;
+          label = remMonths > 0 ? (years + ' tuổi ' + remMonths + ' tháng') : (years + ' tuổi');
+        }
+
+        return {
+          invalidFuture: false,
+          days: days,
+          months: months,
+          isYoung: months < 6,
+          isPrimaryPuppyKitten: days < 112,
+          label: label
+        };
+      }
+
+      function getStatusMeta(targetDate, today) {
+        const delta = diffDays(today, targetDate);
+        if (delta < 0) {
+          return {
+            delta: delta,
+            tone: 'danger',
+            heroClass: 'is-overdue',
+            badgeClass: 'badge-danger',
+            shortText: 'Quá hạn ' + Math.abs(delta) + ' ngày',
+            longText: 'Đã quá hạn ' + Math.abs(delta) + ' ngày'
+          };
+        }
+        if (delta === 0) {
+          return {
+            delta: 0,
+            tone: 'warn',
+            heroClass: 'is-soon',
+            badgeClass: 'badge-warn',
+            shortText: 'Hôm nay',
+            longText: 'Đến hạn hôm nay'
+          };
+        }
+        if (delta <= 14) {
+          return {
+            delta: delta,
+            tone: 'warn',
+            heroClass: 'is-soon',
+            badgeClass: 'badge-warn',
+            shortText: 'Còn ' + delta + ' ngày',
+            longText: 'Sắp đến hạn (' + delta + ' ngày nữa)'
+          };
+        }
+        return {
+          delta: delta,
+          tone: 'ok',
+          heroClass: 'is-ok',
+          badgeClass: 'badge-ok',
+          shortText: 'Còn ' + delta + ' ngày',
+          longText: 'Đúng lịch (' + delta + ' ngày nữa)'
+        };
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ---------- Seed & Persistence ----------
+      function createDefaultState() {
+        const today = getToday();
+        const sampleBirth = addMonths(today, -7);
+        const sampleVaccine = addDays(today, -335); // booster due in ~30 days
+        const sampleDeworm = addDays(today, -76);   // deworm due in ~14 days
+
+        const defaultId = 'pet_' + Date.now();
+        return {
+          activePetId: defaultId,
+          pets: [
+            {
+              id: defaultId,
+              name: 'Bé Bơ',
+              species: 'Chó',
+              birthdate: toISODate(sampleBirth),
+              lastVaccinationDate: toISODate(sampleVaccine),
+              lastDewormDate: toISODate(sampleDeworm),
+              booking: null,
+              logs: [
+                {
+                  date: toISODate(sampleVaccine),
+                  text: 'Tiêm vắc-xin 7 bệnh tổng hợp'
+                },
+                {
+                  date: toISODate(sampleDeworm),
+                  text: 'Tẩy giun định kỳ theo cân nặng'
+                }
+              ]
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const initial = createDefaultState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+            return initial;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.pets) || parsed.pets.length === 0) {
+            const initial = createDefaultState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+            return initial;
+          }
+          if (!parsed.pets.some(function (p) { return p.id === parsed.activePetId; })) {
+            parsed.activePetId = parsed.pets[0].id;
+          }
+          return parsed;
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let selectedSlot = '08:30 - 10:00';
+      let isEditingBooking = false;
+      let cancelConfirmPending = false;
+      let deleteConfirmPending = false;
+      let toastTimer = null;
+
+      function saveState(quiet) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors gracefully
+        }
+        if (!quiet) {
+          flashSaveIndicator();
+        }
+      }
+
+      function getActivePet() {
+        return state.pets.find(function (p) { return p.id === state.activePetId; }) || state.pets[0];
+      }
+
+      // ---------- Calculation Engine ----------
+      function computeSchedules(pet) {
+        const today = getToday();
+        const birthdate = parseLocalDate(pet.birthdate);
+        const lastVac = parseLocalDate(pet.lastVaccinationDate);
+        const lastDewormExplicit = parseLocalDate(pet.lastDewormDate);
+
+        const currentAge = calculateAgeInfo(birthdate, today);
+        const ageAtVaccine = (birthdate && lastVac) ? calculateAgeInfo(birthdate, lastVac) : null;
+
+        // Date validation warnings
+        const warnings = [];
+        if (currentAge && currentAge.invalidFuture) {
+          warnings.push('Ngày sinh đang nằm ở tương lai. Vui lòng kiểm tra lại.');
+        }
+        if (lastVac && diffDays(today, lastVac) > 0) {
+          warnings.push('Ngày tiêm gần nhất đang nằm ở tương lai.');
+        }
+        if (birthdate && lastVac && diffDays(birthdate, lastVac) < 0) {
+          warnings.push('Ngày tiêm gần nhất đang sớm hơn ngày sinh của bé.');
+        }
+
+        // 1. Booster Vaccine Calculation
+        let booster = null;
+        if (lastVac) {
+          // Determine protocol: < 16 weeks (112 days) at last shot => 21-day primary series; otherwise 365-day annual booster
+          const isPrimarySeries = ageAtVaccine && !ageAtVaccine.invalidFuture && ageAtVaccine.days < 112;
+          const intervalDays = isPrimarySeries ? 21 : 365;
+          const nextBoosterDate = addDays(lastVac, intervalDays);
+          const status = getStatusMeta(nextBoosterDate, today);
+
+          const isDog = pet.species === 'Chó';
+          const vaccineName = isDog
+            ? (isPrimarySeries ? 'Vắc-xin 5/7 bệnh (Mũi cơ bản tiếp theo)' : 'Vắc-xin 7 bệnh + Phòng Dại nhắc lại hằng năm')
+            : (isPrimarySeries ? 'Vắc-xin 4 bệnh mèo (Mũi cơ bản tiếp theo)' : 'Vắc-xin 4 bệnh + Phòng Dại nhắc lại hằng năm');
+
+          const rabiesMilestone = (birthdate && !currentAge.invalidFuture)
+            ? addDays(birthdate, 84) // 12 weeks
+            : null;
+
+          const followUpDate = isPrimarySeries
+            ? addDays(nextBoosterDate, 21)
+            : addDays(nextBoosterDate, 365);
+
+          booster = {
+            nextDate: nextBoosterDate,
+            intervalDays: intervalDays,
+            isPrimarySeries: isPrimarySeries,
+            vaccineName: vaccineName,
+            status: status,
+            rabiesDate: rabiesMilestone,
+            followUpDate: followUpDate,
+            protocolText: isPrimarySeries
+              ? 'Bé dưới 4 tháng tuổi tại lần tiêm trước: áp dụng phác đồ cơ bản nhắc lại sau 21 ngày.'
+              : 'Bé từ 4 tháng tuổi trở lên: áp dụng phác đồ nhắc lại định kỳ 12 tháng (365 ngày) một lần.'
+          };
+        }
+
+        // 2. Periodic Deworming Calculation
+        let deworm = null;
+        const anchorDeworm = lastDewormExplicit || lastVac || birthdate;
+        if (anchorDeworm) {
+          const intervalMonths = (currentAge && !currentAge.invalidFuture && currentAge.months < 6) ? 1 : 3;
+          const cycleLabel = intervalMonths === 1 ? 'Mỗi 1 tháng' : 'Mỗi 3 tháng';
+
+          // Advance anchor until we find the current/upcoming cycle around today (or at least 1 step after last confirmed date)
+          let nextDewormDate = addMonths(anchorDeworm, intervalMonths);
+          if (!lastDewormExplicit && !lastVac && birthdate) {
+            // If derived purely from birthdate, first deworming starts at ~4 weeks (30 days)
+            nextDewormDate = addDays(birthdate, 30);
+            while (diffDays(today, nextDewormDate) < -30) {
+              const ageAtStep = calculateAgeInfo(birthdate, nextDewormDate);
+              const stepInterval = (ageAtStep && ageAtStep.months < 6) ? 1 : 3;
+              nextDewormDate = addMonths(nextDewormDate, stepInterval);
+            }
+          }
+
+          const upcomingDates = [];
+          let cursor = nextDewormDate;
+          for (let i = 0; i < 4; i++) {
+            const stepAge = birthdate ? calculateAgeInfo(birthdate, cursor) : null;
+            const stepMonths = (stepAge && !stepAge.invalidFuture && stepAge.months < 6) ? 1 : 3;
+            upcomingDates.push({
+              index: i + 1,
+              date: cursor,
+              status: getStatusMeta(cursor, today),
+              cycleDesc: stepMonths === 1 ? 'Chu kỳ < 6 tháng (1 tháng/lần)' : 'Chu kỳ trưởng thành (3 tháng/lần)'
+            });
+            cursor = addMonths(cursor, stepMonths);
+          }
+
+          deworm = {
+            anchorDate: anchorDeworm,
+            usingExplicitDate: Boolean(lastDewormExplicit),
+            intervalMonths: intervalMonths,
+            cycleLabel: cycleLabel,
+            nextDate: upcomingDates[0].date,
+            nextStatus: upcomingDates[0].status,
+            schedule: upcomingDates
+          };
+        }
+
+        return {
+          today: today,
+          birthdate: birthdate,
+          lastVac: lastVac,
+          currentAge: currentAge,
+          warnings: warnings,
+          booster: booster,
+          deworm: deworm
+        };
+      }
+
+      // ---------- DOM References ----------
+      const dom = {
+        saveIndicator: document.getElementById('saveIndicator'),
+        petBar: document.getElementById('petBar'),
+        heroAvatar: document.getElementById('heroAvatar'),
+        heroName: document.getElementById('heroName'),
+        heroSpeciesTag: document.getElementById('heroSpeciesTag'),
+        heroAgeText: document.getElementById('heroAgeText'),
+        heroBoosterDate: document.getElementById('heroBoosterDate'),
+        heroBoosterBadge: document.getElementById('heroBoosterBadge'),
+        heroDewormDate: document.getElementById('heroDewormDate'),
+        heroDewormBadge: document.getElementById('heroDewormBadge'),
+        petForm: document.getElementById('petForm'),
+        petName: document.getElementById('petName'),
+        speciesDog: document.getElementById('speciesDog'),
+        speciesCat: document.getElementById('speciesCat'),
+        birthdate: document.getElementById('birthdate'),
+        lastVaccinationDate: document.getElementById('lastVaccinationDate'),
+        lastDewormDate: document.getElementById('lastDewormDate'),
+        profileDateWarning: document.getElementById('profileDateWarning'),
+        markVaccinatedTodayBtn: document.getElementById('markVaccinatedTodayBtn'),
+        markDewormTodayBtn: document.getElementById('markDewormTodayBtn'),
+        deletePetBtn: document.getElementById('deletePetBtn'),
+        vaccineProtocolSubtitle: document.getElementById('vaccineProtocolSubtitle'),
+        vaccineContent: document.getElementById('vaccineContent'),
+        dewormCycleSubtitle: document.getElementById('dewormCycleSubtitle'),
+        dewormContent: document.getElementById('dewormContent'),
+        bookingSection: document.getElementById('bookingSection'),
+        bookingForm: document.getElementById('bookingForm'),
+        bookingService: document.getElementById('bookingService'),
+        bookingDate: document.getElementById('bookingDate'),
+        bookingDateChips: document.getElementById('bookingDateChips'),
+        timeSlotGroup: document.getElementById('timeSlotGroup'),
+        bookingPhone: document.getElementById('bookingPhone'),
+        bookingBranch: document.getElementById('bookingBranch'),
+        bookingNote: document.getElementById('bookingNote'),
+        bookingError: document.getElementById('bookingError'),
+        bookingTicket: document.getElementById('bookingTicket'),
+        ticketBookedAt: document.getElementById('ticketBookedAt'),
+        ticketCode: document.getElementById('ticketCode'),
+        ticketDetails: document.getElementById('ticketDetails'),
+        editBookingBtn: document.getElementById('editBookingBtn'),
+        cancelBookingBtn: document.getElementById('cancelBookingBtn'),
+        historyContent: document.getElementById('historyContent'),
+        toast: document.getElementById('toast')
+      };
+
+      // ---------- UI Helpers ----------
+      function showToast(message) {
+        dom.toast.textContent = message;
+        dom.toast.classList.add('is-shown');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          dom.toast.classList.remove('is-shown');
+        }, 2500);
+      }
+
+      function flashSaveIndicator() {
+        dom.saveIndicator.style.opacity = '0.55';
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            dom.saveIndicator.style.opacity = '1';
+          }, 120);
+        });
+      }
+
+      function getPetSvg(species) {
+        if (species === 'Mèo') {
+          return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3.1-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/></svg>';
+        }
+        return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"/><path d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/><path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309"/></svg>';
+      }
+
+      // ---------- Renderers ----------
+      function renderPetBar() {
+        const active = getActivePet();
+        let html = '';
+        state.pets.forEach(function (pet) {
+          const isActive = pet.id === active.id;
+          const displayName = (pet.name && pet.name.trim()) ? pet.name.trim() : 'Thú cưng mới';
+          const speciesEmoji = pet.species === 'Mèo' ? 'Mèo' : 'Chó';
+          html += '<button type="button" class="pet-pill' + (isActive ? ' is-active' : '') + '" data-pet-id="' + escapeHtml(pet.id) + '">' +
+            '<span>' + escapeHtml(displayName) + '</span>' +
+            '<span style="opacity:0.75;font-weight:500;">· ' + speciesEmoji + '</span>' +
+            '</button>';
+        });
+        html += '<button type="button" class="pet-pill is-add" id="addPetBtn">+ Thêm bé</button>';
+        dom.petBar.innerHTML = html;
+      }
+
+      function syncFormInputs(pet) {
+        dom.petName.value = pet.name || '';
+        if (pet.species === 'Mèo') {
+          dom.speciesCat.checked = true;
+        } else {
+          dom.speciesDog.checked = true;
+        }
+        dom.birthdate.value = pet.birthdate || '';
+        dom.lastVaccinationDate.value = pet.lastVaccinationDate || '';
+        dom.lastDewormDate.value = pet.lastDewormDate || '';
+
+        // Reset delete button confirmation state
+        deleteConfirmPending = false;
+        dom.deletePetBtn.textContent = state.pets.length > 1 ? 'Xóa bé' : 'Đặt lại';
+        dom.deletePetBtn.classList.remove('btn-danger-soft');
+        dom.deletePetBtn.classList.add('btn-ghost');
+      }
+
+      function renderHero(pet, calc) {
+        const displayName = (pet.name && pet.name.trim()) ? pet.name.trim() : 'Chưa đặt tên thú cưng';
+        dom.heroAvatar.innerHTML = getPetSvg(pet.species);
+        dom.heroName.textContent = displayName;
+        dom.heroSpeciesTag.textContent = pet.species;
+
+        if (!calc.birthdate) {
+          dom.heroAgeText.textContent = 'Nhập ngày sinh để tính tuổi';
+        } else if (calc.currentAge && calc.currentAge.invalidFuture) {
+          dom.heroAgeText.textContent = 'Ngày sinh không hợp lệ';
+        } else {
+          const stage = calc.currentAge.isYoung ? 'Giai đoạn nhỏ' : 'Trưởng thành';
+          dom.heroAgeText.textContent = calc.currentAge.label + ' · ' + stage;
+        }
+
+        // Booster Hero Tile
+        if (calc.booster) {
+          dom.heroBoosterDate.textContent = formatVNDate(calc.booster.nextDate);
+          dom.heroBoosterBadge.textContent = calc.booster.status.shortText;
+          dom.heroBoosterBadge.className = 'hero-stat-pill ' + calc.booster.status.heroClass;
+        } else {
+          dom.heroBoosterDate.textContent = '--/--/----';
+          dom.heroBoosterBadge.textContent = 'Chờ ngày tiêm';
+          dom.heroBoosterBadge.className = 'hero-stat-pill';
+        }
+
+        // Deworm Hero Tile
+        if (calc.deworm) {
+          dom.heroDewormDate.textContent = formatVNDate(calc.deworm.nextDate);
+          dom.heroDewormBadge.textContent = calc.deworm.nextStatus.shortText;
+          dom.heroDewormBadge.className = 'hero-stat-pill ' + calc.deworm.nextStatus.heroClass;
+        } else {
+          dom.heroDewormDate.textContent = '--/--/----';
+          dom.heroDewormBadge.textContent = 'Chờ dữ liệu';
+          dom.heroDewormBadge.className = 'hero-stat-pill';
+        }
+
+        // Date warning
+        if (calc.warnings.length > 0) {
+          dom.profileDateWarning.hidden = false;
+          dom.profileDateWarning.textContent = calc.warnings[0];
+          requestAnimationFrame(function () {
+            dom.profileDateWarning.classList.add('is-visible');
+          });
+        } else {
+          dom.profileDateWarning.classList.remove('is-visible');
+          dom.profileDateWarning.hidden = true;
+        }
+      }
+
+      function renderVaccineSection(pet, calc) {
+        if (!calc.booster) {
+          dom.vaccineProtocolSubtitle.textContent = 'Nhập ngày tiêm gần nhất để tự động tính';
+          dom.vaccineContent.innerHTML =
+            '<div class="empty-state">' +
+              'Hãy nhập <strong>Ngày tiêm gần nhất</strong> ở mục Hồ sơ phía trên để hệ thống tính chính xác ngày tiêm mũi nhắc lại cho ' +
+              escapeHtml(pet.species.toLowerCase()) + '.' +
+            '</div>';
+          return;
+        }
+
+        const b = calc.booster;
+        dom.vaccineProtocolSubtitle.textContent = b.isPrimarySeries
+          ? 'Phác đồ cơ bản (< 4 tháng) · Cách 21 ngày'
+          : 'Phác đồ định kỳ · Nhắc lại mỗi 12 tháng';
+
+        let rabiesRow = '';
+        if (b.rabiesDate) {
+          const rabiesDone = calc.lastVac && diffDays(b.rabiesDate, calc.lastVac) >= 0 && !b.isPrimarySeries;
+          const rabiesStatus = getStatusMeta(b.rabiesDate, calc.today);
+          rabiesRow =
+            '<li class="timeline-item">' +
+              '<div class="timeline-left">' +
+                '<span class="timeline-step">D</span>' +
+                '<div>' +
+                  '<div class="timeline-title">Mốc tiêm phòng Dại (Rabies)</div>' +
+                  '<div class="timeline-sub">Khi bé đủ 12 tuần tuổi trở lên</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="timeline-right">' +
+                '<span class="timeline-date">' + formatVNDate(b.rabiesDate) + '</span>' +
+                '<span class="badge ' + (rabiesDone ? 'badge-ok' : 'badge-info') + '">' +
+                  (rabiesDone ? 'Đã đủ tuổi tiêm' : (rabiesStatus.delta <= 0 ? 'Đã đến mốc' : 'Mốc 12 tuần')) +
+                '</span>' +
+              '</div>' +
+            '</li>';
+        }
+
+        dom.vaccineContent.innerHTML =
+          '<div class="schedule-highlight">' +
+            '<div class="schedule-top">' +
+              '<div>' +
+                '<div class="field-hint">Mũi tiêm nhắc lại tiếp theo</div>' +
+                '<div class="schedule-date-big">' + formatVNDate(b.nextDate) + '</div>' +
+              '</div>' +
+              '<span class="badge ' + b.status.badgeClass + '">' + escapeHtml(b.status.longText) + '</span>' +
+            '</div>' +
+            '<div class="schedule-meta">' +
+              '<strong>Loại khuyến cáo:</strong> ' + escapeHtml(b.vaccineName) +
+            '</div>' +
+            '<div class="protocol-note">' + escapeHtml(b.protocolText) + '</div>' +
+            '<div class="btn-row" style="margin-top:12px;">' +
+              '<button type="button" class="btn btn-secondary" id="quickBookVaccineBtn">Đặt lịch mũi tiêm này</button>' +
+            '</div>' +
+          '</div>' +
+          '<ul class="timeline-list">' +
+            '<li class="timeline-item">' +
+              '<div class="timeline-left">' +
+                '<span class="timeline-step">1</span>' +
+                '<div>' +
+                  '<div class="timeline-title">Mũi nhắc kế tiếp</div>' +
+                  '<div class="timeline-sub">Tính từ lần tiêm ' + formatVNDate(calc.lastVac) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="timeline-right">' +
+                '<span class="timeline-date">' + formatVNDate(b.nextDate) + '</span>' +
+                '<span class="badge ' + b.status.badgeClass + '">' + escapeHtml(b.status.shortText) + '</span>' +
+              '</div>' +
+            '</li>' +
+            rabiesRow +
+            '<li class="timeline-item">' +
+              '<div class="timeline-left">' +
+                '<span class="timeline-step">2</span>' +
+                '<div>' +
+                  '<div class="timeline-title">Nhắc lại chu kỳ sau đó</div>' +
+                  '<div class="timeline-sub">' + (b.isPrimarySeries ? 'Mũi cơ bản tiếp theo (+21 ngày)' : 'Nhắc định kỳ năm kế tiếp') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="timeline-right">' +
+                '<span class="timeline-date">' + formatVNDate(b.followUpDate) + '</span>' +
+                '<span class="badge badge-info">Dự kiến</span>' +
+              '</div>' +
+            '</li>' +
+          '</ul>';
+      }
+
+      function renderDewormSection(pet, calc) {
+        if (!calc.deworm) {
+          dom.dewormCycleSubtitle.textContent = 'Nhập ngày sinh hoặc ngày tẩy giun để tự động tính';
+          dom.dewormContent.innerHTML =
+            '<div class="empty-state">' +
+              'Chưa đủ dữ liệu ngày. Hãy nhập <strong>Ngày sinh</strong> hoặc <strong>Ngày tẩy giun gần nhất</strong> để tạo lịch tẩy giun định kỳ 4 kỳ tiếp theo.' +
+            '</div>';
+          return;
+        }
+
+        const dw = calc.deworm;
+        const sourceNote = dw.usingExplicitDate
+          ? ('Tính từ ngày tẩy giun gần nhất (' + formatVNDate(dw.anchorDate) + ').')
+          : ('Tạm tính từ mốc ' + formatVNDate(dw.anchorDate) + '. Bạn có thể nhập riêng ngày tẩy giun gần nhất hoặc nhấn "Đã tẩy hôm nay".');
+
+        dom.dewormCycleSubtitle.textContent = 'Chu kỳ hiện tại: ' + dw.cycleLabel + ' / lần';
+
+        let listHtml = '';
+        dw.schedule.forEach(function (item) {
+          listHtml +=
+            '<li class="timeline-item">' +
+              '<div class="timeline-left">' +
+                '<span class="timeline-step">' + item.index + '</span>' +
+                '<div>' +
+                  '<div class="timeline-title">Đợt tẩy giun #' + item.index + '</div>' +
+                  '<div class="timeline-sub">' + escapeHtml(item.cycleDesc) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="timeline-right">' +
+                '<span class="timeline-date">' + formatVNDate(item.date) + '</span>' +
+                '<span class="badge ' + item.status.badgeClass + '">' + escapeHtml(item.status.shortText) + '</span>' +
+              '</div>' +
+            '</li>';
+        });
+
+        dom.dewormContent.innerHTML =
+          '<div class="schedule-highlight">' +
+            '<div class="schedule-top">' +
+              '<div>' +
+                '<div class="field-hint">Đợt tẩy giun sắp tới</div>' +
+                '<div class="schedule-date-big">' + formatVNDate(dw.nextDate) + '</div>' +
+              '</div>' +
+              '<span class="badge ' + dw.nextStatus.badgeClass + '">' + escapeHtml(dw.nextStatus.longText) + '</span>' +
+            '</div>' +
+            '<div class="schedule-meta">' + escapeHtml(sourceNote) + '</div>' +
+          '</div>' +
+          '<ul class="timeline-list">' + listHtml + '</ul>';
+      }
+
+      function renderBookingSection(pet, calc) {
+        const booking = pet.booking;
+        if (booking && !isEditingBooking) {
+          dom.bookingForm.hidden = true;
+          dom.bookingTicket.hidden = false;
+          dom.ticketCode.textContent = booking.code;
+          dom.ticketBookedAt.textContent = 'Đặt lúc ' + booking.bookedAtText;
+
+          const petDisplay = (pet.name && pet.name.trim()) ? pet.name.trim() : 'Thú cưng';
+          const dateObj = parseLocalDate(booking.date);
+          const dateDisplay = dateObj ? formatVNDate(dateObj) : booking.date;
+
+          dom.ticketDetails.innerHTML =
+            '<div><span class="ticket-cell-label">Thú cưng</span><span class="ticket-cell-val">' + escapeHtml(petDisplay) + ' (' + escapeHtml(pet.species) + ')</span></div>' +
+            '<div><span class="ticket-cell-label">Dịch vụ</span><span class="ticket-cell-val">' + escapeHtml(booking.service) + '</span></div>' +
+            '<div><span class="ticket-cell-label">Ngày &amp; Giờ hẹn</span><span class="ticket-cell-val">' + escapeHtml(dateDisplay) + ' · ' + escapeHtml(booking.timeSlot) + '</span></div>' +
+            '<div><span class="ticket-cell-label">Chi nhánh</span><span class="ticket-cell-val">' + escapeHtml(booking.branch) + '</span></div>' +
+            '<div><span class="ticket-cell-label">Số điện thoại</span><span class="ticket-cell-val">' + escapeHtml(booking.phone) + '</span></div>' +
+            '<div><span class="ticket-cell-label">Ghi chú</span><span class="ticket-cell-val">' + escapeHtml(booking.note || 'Không có') + '</span></div>';
+
+          cancelConfirmPending = false;
+          dom.cancelBookingBtn.textContent = 'Hủy lịch hẹn';
+
+          requestAnimationFrame(function () {
+            dom.bookingTicket.classList.add('is-visible');
+          });
+        } else {
+          dom.bookingTicket.classList.remove('is-visible');
+          dom.bookingTicket.hidden = true;
+          dom.bookingForm.hidden = false;
+
+          if (booking && isEditingBooking) {
+            dom.bookingService.value = booking.service;
+            dom.bookingDate.value = booking.date;
+            dom.bookingPhone.value = booking.phone;
+            dom.bookingBranch.value = booking.branch;
+            dom.bookingNote.value = booking.note || '';
+            selectedSlot = booking.timeSlot;
+          } else if (!dom.bookingDate.value) {
+            if (calc.booster) {
+              const target = diffDays(calc.today, calc.booster.nextDate) >= 0
+                ? calc.booster.nextDate
+                : addDays(calc.today, 1);
+              dom.bookingDate.value = toISODate(target);
+            } else {
+              dom.bookingDate.value = toISODate(addDays(calc.today, 1));
+            }
+          }
+
+          syncTimeSlotUI();
+        }
+      }
+
+      function syncTimeSlotUI() {
+        const buttons = dom.timeSlotGroup.querySelectorAll('[data-slot]');
+        buttons.forEach(function (btn) {
+          btn.classList.toggle('is-selected', btn.getAttribute('data-slot') === selectedSlot);
+        });
+      }
+
+      function renderHistory(pet) {
+        const logs = Array.isArray(pet.logs) ? pet.logs : [];
+        if (logs.length === 0) {
+          dom.historyContent.innerHTML = '<div class="empty-state">Chưa có nhật ký hoạt động nào cho bé.</div>';
+          return;
+        }
+        let html = '<ul class="log-list">';
+        logs.slice(0, 8).forEach(function (item) {
+          const dt = parseLocalDate(item.date);
+          html +=
+            '<li class="log-item">' +
+              '<span class="log-item-main">' + escapeHtml(item.text) + '</span>' +
+              '<span class="log-item-date">' + (dt ? formatVNDate(dt) : escapeHtml(item.date)) + '</span>' +
+            '</li>';
+        });
+        html += '</ul>';
+        dom.historyContent.innerHTML = html;
+      }
+
+      function renderAll(syncInputs) {
+        const pet = getActivePet();
+        const calc = computeSchedules(pet);
+        renderPetBar();
+        if (syncInputs) {
+          syncFormInputs(pet);
+        }
+        renderHero(pet, calc);
+        renderVaccineSection(pet, calc);
+        renderDewormSection(pet, calc);
+        renderBookingSection(pet, calc);
+        renderHistory(pet);
+      }
+
+      function pushLog(pet, dateStr, text) {
+        if (!Array.isArray(pet.logs)) pet.logs = [];
+        pet.logs.unshift({ date: dateStr, text: text });
+        if (pet.logs.length > 20) pet.logs.length = 20;
+      }
+
+      // ---------- Event Listeners ----------
+      function handleProfileFieldChange() {
+        const pet = getActivePet();
+        pet.name = dom.petName.value;
+        pet.species = dom.speciesCat.checked ? 'Mèo' : 'Chó';
+        pet.birthdate = dom.birthdate.value;
+        pet.lastVaccinationDate = dom.lastVaccinationDate.value;
+        pet.lastDewormDate = dom.lastDewormDate.value;
+        saveState(false);
+        renderAll(false);
+      }
+
+      dom.petName.addEventListener('input', handleProfileFieldChange);
+      dom.speciesDog.addEventListener('change', handleProfileFieldChange);
+      dom.speciesCat.addEventListener('change', handleProfileFieldChange);
+      dom.birthdate.addEventListener('change', handleProfileFieldChange);
+      dom.lastVaccinationDate.addEventListener('change', handleProfileFieldChange);
+      dom.lastDewormDate.addEventListener('change', handleProfileFieldChange);
+
+      dom.petForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        handleProfileFieldChange();
+        const pet = getActivePet();
+        const name = (pet.name && pet.name.trim()) ? pet.name.trim() : 'thú cưng';
+        showToast('Đã lưu hồ sơ của ' + name);
+      });
+
+      dom.markVaccinatedTodayBtn.addEventListener('click', function () {
+        const todayStr = toISODate(getToday());
+        const pet = getActivePet();
+        pet.lastVaccinationDate = todayStr;
+        dom.lastVaccinationDate.value = todayStr;
+        pushLog(pet, todayStr, 'Xác nhận đã tiêm vắc-xin (' + pet.species + ')');
+        saveState(false);
+        renderAll(false);
+        showToast('Đã cập nhật ngày tiêm là hôm nay!');
+      });
+
+      dom.markDewormTodayBtn.addEventListener('click', function () {
+        const todayStr = toISODate(getToday());
+        const pet = getActivePet();
+        pet.lastDewormDate = todayStr;
+        dom.lastDewormDate.value = todayStr;
+        pushLog(pet, todayStr, 'Xác nhận đã tẩy giun định kỳ');
+        saveState(false);
+        renderAll(false);
+        showToast('Đã cập nhật ngày tẩy giun là hôm nay!');
+      });
+
+      // Pet switcher & Add Pet
+      dom.petBar.addEventListener('click', function (e) {
+        const addBtn = e.target.closest('#addPetBtn');
+        if (addBtn) {
+          const newId = 'pet_' + Date.now();
+          const newPet = {
+            id: newId,
+            name: '',
+            species: 'Chó',
+            birthdate: '',
+            lastVaccinationDate: '',
+            lastDewormDate: '',
+            booking: null,
+            logs: []
+          };
+          state.pets.push(newPet);
+          state.activePetId = newId;
+          isEditingBooking = false;
+          saveState(false);
+          renderAll(true);
+          dom.petName.focus();
+          showToast('Đã tạo hồ sơ mới');
+          return;
+        }
+
+        const pill = e.target.closest('[data-pet-id]');
+        if (pill) {
+          const targetId = pill.getAttribute('data-pet-id');
+          if (targetId && targetId !== state.activePetId) {
+            state.activePetId = targetId;
+            isEditingBooking = false;
+            saveState(true);
+            renderAll(true);
+          }
+        }
+      });
+
+      // Two-step inline delete/reset (no confirm/alert)
+      dom.deletePetBtn.addEventListener('click', function () {
+        if (!deleteConfirmPending) {
+          deleteConfirmPending = true;
+          dom.deletePetBtn.textContent = state.pets.length > 1 ? 'Nhấn lại để xóa' : 'Nhấn lại để đặt lại';
+          dom.deletePetBtn.classList.remove('btn-ghost');
+          dom.deletePetBtn.classList.add('btn-danger-soft');
+          return;
+        }
+
+        if (state.pets.length > 1) {
+          state.pets = state.pets.filter(function (p) { return p.id !== state.activePetId; });
+          state.activePetId = state.pets[0].id;
+          showToast('Đã xóa hồ sơ thú cưng');
+        } else {
+          const id = state.pets[0].id;
+          state.pets[0] = {
+            id: id,
+            name: '',
+            species: 'Chó',
+            birthdate: '',
+            lastVaccinationDate: '',
+            lastDewormDate: '',
+            booking: null,
+            logs: []
+          };
+          showToast('Đã làm mới hồ sơ');
+        }
+        isEditingBooking = false;
+        saveState(false);
+        renderAll(true);
+      });
+
+      // Quick book button inside Vaccine card
+      dom.vaccineContent.addEventListener('click', function (e) {
+        const btn = e.target.closest('#quickBookVaccineBtn');
+        if (!btn) return;
+        const pet = getActivePet();
+        const calc = computeSchedules(pet);
+        isEditingBooking = true;
+        renderBookingSection(pet, calc);
+
+        dom.bookingService.value = 'Tiêm vắc-xin nhắc lại';
+        if (calc.booster) {
+          const target = diffDays(calc.today, calc.booster.nextDate) >= 0
+            ? calc.booster.nextDate
+            : addDays(calc.today, 1);
+          dom.bookingDate.value = toISODate(target);
+        }
+        dom.bookingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Đã điền sẵn ngày tiêm vào lịch hẹn');
+      });
+
+      // Booking quick date chips
+      dom.bookingDateChips.addEventListener('click', function (e) {
+        const chip = e.target.closest('[data-quick-date]');
+        if (!chip) return;
+        const type = chip.getAttribute('data-quick-date');
+        const pet = getActivePet();
+        const calc = computeSchedules(pet);
+
+        if (type === 'booster' && calc.booster) {
+          const dt = diffDays(calc.today, calc.booster.nextDate) >= 0 ? calc.booster.nextDate : calc.today;
+          dom.bookingDate.value = toISODate(dt);
+          dom.bookingService.value = 'Tiêm vắc-xin nhắc lại';
+        } else if (type === 'deworm' && calc.deworm) {
+          const dt = diffDays(calc.today, calc.deworm.nextDate) >= 0 ? calc.deworm.nextDate : calc.today;
+          dom.bookingDate.value = toISODate(dt);
+          dom.bookingService.value = 'Tẩy giun định kỳ';
+        } else {
+          dom.bookingDate.value = toISODate(addDays(calc.today, 1));
+        }
+        hideBookingError();
+      });
+
+      // Time slot selection
+      dom.timeSlotGroup.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-slot]');
+        if (!btn) return;
+        selectedSlot = btn.getAttribute('data-slot');
+        syncTimeSlotUI();
+      });
+
+      function showBookingError(msg, fieldEl) {
+        dom.bookingError.textContent = msg;
+        dom.bookingError.hidden = false;
+        requestAnimationFrame(function () {
+          dom.bookingError.classList.add('is-visible');
+        });
+        if (fieldEl) {
+          fieldEl.classList.add('is-invalid');
+          fieldEl.focus();
+        }
+      }
+
+      function hideBookingError() {
+        dom.bookingError.classList.remove('is-visible');
+        dom.bookingError.hidden = true;
+        dom.bookingDate.classList.remove('is-invalid');
+        dom.bookingPhone.classList.remove('is-invalid');
+        dom.petName.classList.remove('is-invalid');
+      }
+
+      dom.bookingDate.addEventListener('input', hideBookingError);
+      dom.bookingPhone.addEventListener('input', hideBookingError);
+
+      // Submit inline clinic booking
+      dom.bookingForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideBookingError();
+
+        const pet = getActivePet();
+        const today = getToday();
+        const petDisplayName = (pet.name && pet.name.trim()) ? pet.name.trim() : '';
+
+        if (!petDisplayName) {
+          showBookingError('Vui lòng nhập Tên thú cưng ở mục Hồ sơ trước khi đặt lịch khám.', dom.petName);
+          return;
+        }
+
+        const dateVal = dom.bookingDate.value;
+        const parsedDate = parseLocalDate(dateVal);
+        if (!parsedDate) {
+          showBookingError('Vui lòng chọn ngày hẹn khám hợp lệ.', dom.bookingDate);
+          return;
+        }
+        if (diffDays(today, parsedDate) < 0) {
+          showBookingError('Ngày hẹn khám không thể nằm trong quá khứ.', dom.bookingDate);
+          return;
+        }
+
+        const phoneClean = dom.bookingPhone.value.replace(/\s+/g, '');
+        if (!/^[0-9+]{8,13}$/.test(phoneClean)) {
+          showBookingError('Vui lòng nhập số điện thoại liên hệ hợp lệ (8–13 chữ số).', dom.bookingPhone);
+          return;
+        }
+
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const codeNum = String(Math.floor(1000 + Math.random() * 9000));
+
+        pet.booking = {
+          code: '#VET-' + codeNum,
+          service: dom.bookingService.value,
+          date: dateVal,
+          timeSlot: selectedSlot,
+          branch: dom.bookingBranch.value,
+          phone: dom.bookingPhone.value.trim(),
+          note: dom.bookingNote.value.trim(),
+          bookedAtText: hh + ':' + mm + ' · ' + formatVNDate(today)
+        };
+
+        pushLog(pet, dateVal, 'Đặt lịch: ' + pet.booking.service + ' (' + pet.booking.code + ')');
+        isEditingBooking = false;
+        saveState(false);
+        renderAll(false);
+        showToast('Đặt lịch khám thành công!');
+      });
+
+      dom.editBookingBtn.addEventListener('click', function () {
+        isEditingBooking = true;
+        const pet = getActivePet();
+        renderBookingSection(pet, computeSchedules(pet));
+      });
+
+      dom.cancelBookingBtn.addEventListener('click', function () {
+        if (!cancelConfirmPending) {
+          cancelConfirmPending = true;
+          dom.cancelBookingBtn.textContent = 'Nhấn lần nữa để hủy';
+          return;
+        }
+        const pet = getActivePet();
+        const oldCode = pet.booking ? pet.booking.code : '';
+        pet.booking = null;
+        if (oldCode) {
+          pushLog(pet, toISODate(getToday()), 'Đã hủy lịch hẹn ' + oldCode);
+        }
+        isEditingBooking = false;
+        cancelConfirmPending = false;
+        saveState(false);
+        renderAll(false);
+        showToast('Đã hủy lịch hẹn khám');
+      });
+
+      // Boot
+      renderAll(true);
+    })();
+  </script>
+</body>
+</html>

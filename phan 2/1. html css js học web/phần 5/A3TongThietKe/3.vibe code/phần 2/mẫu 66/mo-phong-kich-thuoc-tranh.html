@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mô phỏng kích thước tranh treo tường — Tỷ lệ chuẩn Sofa 2m</title>
+  <style>
+    :root {
+      --bg-page: #f6f4ef;
+      --bg-card: #ffffff;
+      --bg-subtle: #efece4;
+      --text-primary: #1d1c1a;
+      --text-secondary: #625f58;
+      --text-muted: #8b867d;
+      --accent: #2c4a3e;
+      --accent-hover: #21382f;
+      --accent-soft: #e6ede9;
+      --terracotta: #b85d3b;
+      --border: #e3ded4;
+      --border-strong: #cdc6b8;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-card: 0 10px 30px -12px rgba(28, 25, 20, 0.12);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --painting-scale: 0.75;
+      --frame-color: #1f2024;
+      --frame-highlight: #3a3c42;
+      --frame-inner: #121316;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding:
+        var(--safe-top)
+        var(--safe-right)
+        calc(88px + var(--safe-bottom))
+        var(--safe-left);
+      min-height: 100dvh;
+      background: linear-gradient(180deg, #f8f6f2 0%, #f2efe7 100%);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 246, 242, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(44, 74, 62, 0.22);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .scale-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .scale-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--terracotta);
+    }
+
+    /* Main Layout */
+    .workspace {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Stage Card */
+    .stage-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-readout {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .ratio-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .ruler-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ruler-toggle[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: #fff;
+      border-color: var(--text-primary);
+    }
+
+    .ruler-toggle:active {
+      transform: scale(0.96);
+    }
+
+    /* Living Room Aspect Stage (360cm x 270cm = 4:3 exact) */
+    .room-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ece7dd;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .room-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* SVG Measurement Guides: 60fps opacity only */
+    .measure-group {
+      opacity: 0;
+      transition: opacity 0.26s ease;
+      pointer-events: none;
+    }
+
+    .room-stage.show-guides .measure-group.is-active,
+    .room-stage.show-guides .sofa-guide {
+      opacity: 1;
+    }
+
+    .sofa-guide {
+      opacity: 0;
+      transition: opacity 0.26s ease;
+      pointer-events: none;
+    }
+
+    /* Scaled Framed Painting Layer:
+       Base dimensions correspond to exact 80cm x 120cm inside 360cm x 270cm room:
+       width = 80 / 360 = 22.2222%
+       height = 120 / 270 = 44.4444%
+       top = 28 / 270 = 10.3704%
+       left = 50%, transform-origin = 50% 80%
+       scale(0.5) => 40x60cm | scale(0.75) => 60x90cm | scale(1) => 80x120cm
+    */
+    .painting-anchor {
+      position: absolute;
+      left: 50%;
+      top: 10.3704%;
+      width: 22.2222%;
+      height: 44.4444%;
+      transform-origin: 50% 80%;
+      transform: translateX(-50%) scale(var(--painting-scale));
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .painting-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 5.5%;
+      background: var(--frame-color);
+      border-radius: 1.5px;
+      box-shadow:
+        0 14px 26px -6px rgba(24, 20, 15, 0.34),
+        0 4px 10px -2px rgba(24, 20, 15, 0.18),
+        inset 0 0 0 1px var(--frame-highlight);
+      transition: background-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .painting-mat {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 6.5%;
+      background: #f9f7f2;
+      box-shadow:
+        inset 0 1.5px 4px rgba(0, 0, 0, 0.24),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .painting-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f5f2eb;
+      box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+    }
+
+    .painting-art-slot {
+      width: 100%;
+      height: 100%;
+      opacity: 1;
+      transition: opacity 0.18s ease;
+    }
+
+    .painting-art-slot.is-fading {
+      opacity: 0;
+    }
+
+    .painting-art-slot svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle museum glass reflection */
+    .painting-glass {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.06) 28%,
+        rgba(255, 255, 255, 0) 52%
+      );
+      pointer-events: none;
+    }
+
+    .stage-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 4px 2px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .stage-tip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Size Selector */
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .size-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 11px 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      text-align: left;
+      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .size-btn:active {
+      transform: scale(0.97);
+    }
+
+    .size-btn.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .size-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--terracotta);
+    }
+
+    .size-btn.is-selected .size-tag {
+      color: var(--accent);
+    }
+
+    .size-dim {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .size-price {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .size-btn.is-selected .size-price {
+      color: var(--accent);
+    }
+
+    /* Artwork Selector (4 SVG Art Options) */
+    .art-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .art-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 6px 8px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .art-btn:active {
+      transform: scale(0.96);
+    }
+
+    .art-btn.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .art-thumb {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+      background: #fff;
+    }
+
+    .art-thumb svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .art-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Frame Color Selector */
+    .frame-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .frame-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 4px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      background: var(--bg-page);
+      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .frame-btn:active {
+      transform: scale(0.95);
+    }
+
+    .frame-btn.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .frame-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 2px 5px rgba(0, 0, 0, 0.12);
+    }
+
+    .frame-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .frame-btn.is-selected .frame-label {
+      color: var(--text-primary);
+    }
+
+    /* Desktop Purchase Card (hidden on mobile because sticky bar handles it) */
+    .desktop-buy-card {
+      display: none;
+    }
+
+    /* Mobile Fixed Bottom Purchase Bar */
+    .mobile-buy-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px calc(16px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .buy-summary {
+      min-width: 0;
+    }
+
+    .buy-meta {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .buy-price {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .buy-cta {
+      flex-shrink: 0;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(44, 74, 62, 0.28);
+      transition: transform 0.16s ease, background-color 0.2s ease;
+    }
+
+    .buy-cta:hover {
+      background: var(--accent-hover);
+    }
+
+    .buy-cta:active {
+      transform: scale(0.97);
+    }
+
+    /* Inline Order Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20, 19, 17, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: calc(100dvh - var(--safe-top) - 16px);
+      overflow-y: auto;
+      background: var(--bg-card);
+      border-radius: 22px 22px 0 0;
+      padding: 16px calc(18px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(18px + var(--safe-left));
+      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.2);
+      transform: translateY(28px);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      color: var(--text-primary);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .modal-close:active {
+      transform: scale(0.92);
+    }
+
+    .order-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .order-thumb-frame {
+      width: 52px;
+      height: 78px;
+      padding: 4px;
+      border-radius: 2px;
+      background: var(--frame-color);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
+    .order-thumb-mat {
+      width: 100%;
+      height: 100%;
+      padding: 3px;
+      background: #f9f7f2;
+    }
+
+    .order-thumb-mat svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .order-specs {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .order-specs h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .order-specs p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .order-specs .order-total {
+      margin-top: 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .field-input {
+      width: 100%;
+      font-size: 16px; /* Prevents iOS auto-zoom */
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+    }
+
+    .form-error {
+      display: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #b42318;
+      background: #fef3f2;
+      border: 1px solid #fecdca;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    .modal-submit {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 0.16s ease, background-color 0.2s ease;
+    }
+
+    .modal-submit:hover {
+      background: var(--accent-hover);
+    }
+
+    .modal-submit:active {
+      transform: scale(0.98);
+    }
+
+    /* Inline Success State */
+    .order-success {
+      display: none;
+      text-align: center;
+      padding: 8px 4px 4px;
+    }
+
+    .order-success.is-visible {
+      display: block;
+    }
+
+    .success-icon {
+      width: 54px;
+      height: 54px;
+      margin: 4px auto 12px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .order-success h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .order-code {
+      display: inline-block;
+      margin: 4px 0 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .success-details {
+      text-align: left;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .success-details strong {
+      color: var(--text-primary);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--text-primary);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      transition: transform 0.16s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Desktop & Tablet Responsive */
+    @media (min-width: 900px) {
+      body {
+        padding-bottom: calc(36px + var(--safe-bottom));
+      }
+
+      .workspace {
+        padding: 20px 24px 36px;
+        grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
+        gap: 22px;
+      }
+
+      .stage-card {
+        position: sticky;
+        top: 76px;
+        padding: 14px;
+      }
+
+      .mobile-buy-bar {
+        display: none;
+      }
+
+      .desktop-buy-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal-sheet {
+        border-radius: 22px;
+        padding: 20px 22px 22px;
+        transform: translateY(16px) scale(0.98);
+      }
+
+      .modal-backdrop.is-open .modal-sheet {
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <rect x="7" y="7" width="10" height="10" rx="1" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Mô phỏng kích thước tranh treo tường</h1>
+          <p>Ướm tỷ lệ thực tế trên tường phòng khách</p>
+        </div>
+      </div>
+      <div class="scale-pill" title="Tỷ lệ chuẩn 1:1 theo sofa dài 2 mét">
+        <span class="scale-dot" aria-hidden="true"></span>
+        <span>Chuẩn Sofa 2m</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Living Room Preview Stage -->
+    <section class="stage-card" aria-label="Không gian phòng khách mô phỏng">
+      <div class="stage-toolbar">
+        <div class="stage-readout">
+          <span class="dim-badge" id="stageDimBadge">60 × 90 cm</span>
+          <span class="ratio-note" id="stageRatioNote">Chiếm 30% bề ngang sofa 2m</span>
+        </div>
+        <button type="button" class="ruler-toggle" id="rulerToggleBtn" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" />
+            <path d="m14.5 12.5 2-2" />
+            <path d="m11.5 9.5 2-2" />
+            <path d="m8.5 6.5 2-2" />
+            <path d="m17.5 15.5 2-2" />
+          </svg>
+          <span>Thước tỷ lệ</span>
+        </button>
+      </div>
+
+      <!-- 360cm x 270cm exact room coordinate space (1 SVG unit = 1 cm) -->
+      <div class="room-stage show-guides" id="roomStage">
+        <svg class="room-svg" viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Phòng khách với sofa dài 2 mét làm mốc tỷ lệ">
+          <defs>
+            <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f5f2eb" />
+              <stop offset="65%" stop-color="#ede8de" />
+              <stop offset="100%" stop-color="#e3ddd1" />
+            </linearGradient>
+            <radialGradient id="sunLight" cx="0.18" cy="0.12" r="0.78">
+              <stop offset="0%" stop-color="#fffdf8" stop-opacity="0.72" />
+              <stop offset="60%" stop-color="#fffaf0" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#fffaf0" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d5bea0" />
+              <stop offset="100%" stop-color="#c3a783" />
+            </linearGradient>
+            <linearGradient id="sofaBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ded7cb" />
+              <stop offset="100%" stop-color="#c9c0b2" />
+            </linearGradient>
+            <linearGradient id="sofaCushion" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e7e1d6" />
+              <stop offset="100%" stop-color="#d5cdc0" />
+            </linearGradient>
+            <linearGradient id="sofaShadow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b3024" stop-opacity="0.26" />
+              <stop offset="100%" stop-color="#3b3024" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Wall -->
+          <rect x="0" y="0" width="360" height="246" fill="url(#wallGrad)" />
+          <rect x="0" y="0" width="360" height="246" fill="url(#sunLight)" />
+
+          <!-- Subtle architectural wall molding -->
+          <rect x="0" y="8" width="360" height="2" fill="#e2dcd0" opacity="0.7" />
+          <rect x="0" y="238" width="360" height="8" fill="#faf8f3" />
+          <line x1="0" y1="238" x2="360" y2="238" stroke="#d9d2c4" stroke-width="0.8" />
+
+          <!-- Oak Wood Floor -->
+          <rect x="0" y="246" width="360" height="24" fill="url(#floorGrad)" />
+          <line x1="0" y1="246" x2="360" y2="246" stroke="#b39a78" stroke-width="0.9" />
+          <g stroke="#b69b79" stroke-width="0.5" opacity="0.5">
+            <line x1="0" y1="254" x2="360" y2="254" />
+            <line x1="0" y1="262" x2="360" y2="262" />
+            <line x1="48" y1="246" x2="40" y2="254" />
+            <line x1="138" y1="246" x2="134" y2="254" />
+            <line x1="236" y1="246" x2="240" y2="254" />
+            <line x1="316" y1="246" x2="322" y2="254" />
+            <line x1="92" y1="254" x2="86" y2="262" />
+            <line x1="192" y1="254" x2="194" y2="262" />
+            <line x1="286" y1="254" x2="292" y2="262" />
+          </g>
+
+          <!-- Left Side: Minimalist Floor Lamp & Side Table (x=16..62, clear of sofa) -->
+          <g opacity="0.94">
+            <ellipse cx="42" cy="247.5" rx="14" ry="2.2" fill="#5b4a36" opacity="0.2" />
+            <!-- Brass Floor Lamp -->
+            <rect x="33" y="243" width="18" height="3" rx="1.2" fill="#3a3732" />
+            <line x1="42" y1="96" x2="42" y2="243" stroke="#9e8253" stroke-width="1.6" />
+            <path d="M42 96 Q42 82 54 84" fill="none" stroke="#9e8253" stroke-width="1.6" />
+            <path d="M46 86 L62 86 L65 102 L43 102 Z" fill="#f7f3ea" stroke="#d7cfc0" stroke-width="0.7" />
+            <ellipse cx="54" cy="102" rx="10" ry="2" fill="#f7e2b6" opacity="0.45" />
+          </g>
+
+          <!-- Right Side: Potted Olive/Ficus Plant (x=298..346, clear of sofa) -->
+          <g>
+            <ellipse cx="322" cy="247.5" rx="16" ry="2.5" fill="#5b4a36" opacity="0.22" />
+            <!-- Pot -->
+            <path d="M310 218 L334 218 L330 245 Q322 247 314 245 Z" fill="#c98566" />
+            <path d="M308 216 Q322 214 336 216 L335 220 Q322 218 309 220 Z" fill="#d59476" />
+            <!-- Stems & Leaves -->
+            <path d="M322 216 Q320 185 316 158" fill="none" stroke="#5b4b3a" stroke-width="1.4" />
+            <path d="M322 216 Q326 190 331 168" fill="none" stroke="#5b4b3a" stroke-width="1.2" />
+            <ellipse cx="310" cy="176" rx="9" ry="5" transform="rotate(-25 310 176)" fill="#5a7a63" />
+            <ellipse cx="323" cy="166" rx="10" ry="5.5" transform="rotate(18 323 166)" fill="#4d6d56" />
+            <ellipse cx="314" cy="154" rx="8.5" ry="4.8" transform="rotate(-12 314 154)" fill="#6d8f75" />
+            <ellipse cx="334" cy="178" rx="9.5" ry="5" transform="rotate(28 334 178)" fill="#62846b" />
+            <ellipse cx="328" cy="193" rx="8.5" ry="4.5" transform="rotate(-18 328 193)" fill="#55755e" />
+            <ellipse cx="312" cy="196" rx="9" ry="4.8" transform="rotate(22 312 196)" fill="#6d8f75" />
+          </g>
+
+          <!-- ========================================================
+               EXACT 2m-WIDE SOFA: x = 80 to x = 280 (200cm exact!)
+               ======================================================== -->
+          <g id="sofa-2m">
+            <!-- Floor Contact Shadow -->
+            <ellipse cx="180" cy="247" rx="102" ry="3.8" fill="url(#sofaShadow)" />
+
+            <!-- Tapered Walnut Legs -->
+            <path d="M88 234 L92 234 L90 246 L87 246 Z" fill="#5c412d" />
+            <path d="M268 234 L272 234 L273 246 L270 246 Z" fill="#5c412d" />
+            <rect x="178.5" y="234" width="3" height="10" fill="#4e3726" />
+
+            <!-- Backrest Frame (y=166..218) -->
+            <rect x="82" y="166" width="196" height="52" rx="7" fill="#cbc2b4" />
+            <!-- Left & Right Back Cushions -->
+            <rect x="92" y="167" width="87" height="44" rx="6" fill="url(#sofaCushion)" stroke="#c2b9aa" stroke-width="0.6" />
+            <rect x="181" y="167" width="87" height="44" rx="6" fill="url(#sofaCushion)" stroke="#c2b9aa" stroke-width="0.6" />
+
+            <!-- Sofa Base Deck (y=216..234, exact outer width 80..280 = 200cm) -->
+            <rect x="80" y="216" width="200" height="18" rx="4" fill="url(#sofaBody)" />
+            <line x1="82" y1="226" x2="278" y2="226" stroke="#b9b0a1" stroke-width="0.7" />
+
+            <!-- 3 Seat Cushions -->
+            <rect x="92" y="201" width="58" height="17" rx="4.5" fill="url(#sofaCushion)" stroke="#c2b8a8" stroke-width="0.6" />
+            <rect x="151" y="201" width="58" height="17" rx="4.5" fill="url(#sofaCushion)" stroke="#c2b8a8" stroke-width="0.6" />
+            <rect x="210" y="201" width="58" height="17" rx="4.5" fill="url(#sofaCushion)" stroke="#c2b8a8" stroke-width="0.6" />
+
+            <!-- Left & Right Armrests (outer edges at exact x=80 and x=280) -->
+            <rect x="80" y="186" width="14" height="48" rx="5" fill="#d3cabe" stroke="#bfb6a7" stroke-width="0.6" />
+            <rect x="266" y="186" width="14" height="48" rx="5" fill="#d3cabe" stroke="#bfb6a7" stroke-width="0.6" />
+
+            <!-- Accent Throw Pillows -->
+            <rect x="96" y="179" width="22" height="22" rx="4" transform="rotate(-7 107 190)" fill="#b96d4e" />
+            <rect x="109" y="183" width="18" height="18" rx="3.5" transform="rotate(6 118 192)" fill="#e8e1d3" stroke="#d0c8b8" stroke-width="0.5" />
+            <rect x="242" y="179" width="22" height="22" rx="4" transform="rotate(8 253 190)" fill="#4b6b5d" />
+          </g>
+
+          <!-- ========================================================
+               SCALE GUIDES (pure opacity transitions)
+               ======================================================== -->
+          <!-- Sofa 2m Reference Bar -->
+          <g class="sofa-guide">
+            <line x1="80" y1="236" x2="80" y2="262" stroke="#2c4a3e" stroke-width="0.7" stroke-dasharray="2 1.5" opacity="0.75" />
+            <line x1="280" y1="236" x2="280" y2="262" stroke="#2c4a3e" stroke-width="0.7" stroke-dasharray="2 1.5" opacity="0.75" />
+            <line x1="80" y1="258" x2="280" y2="258" stroke="#2c4a3e" stroke-width="1" />
+            <line x1="80" y1="255" x2="80" y2="261" stroke="#2c4a3e" stroke-width="1.1" />
+            <line x1="280" y1="255" x2="280" y2="261" stroke="#2c4a3e" stroke-width="1.1" />
+            <rect x="136" y="251.5" width="88" height="13" rx="6.5" fill="#2c4a3e" />
+            <text x="180" y="260.2" text-anchor="middle" fill="#ffffff" font-size="7.2" font-weight="700" font-family="system-ui, sans-serif">
+              Sofa chuẩn: 200 cm (2m)
+            </text>
+          </g>
+
+          <!-- Guide for 40x60cm (x=160..200, y=76..136) -->
+          <g class="measure-group" data-size-guide="40x60">
+            <!-- Width top -->
+            <line x1="160" y1="68" x2="200" y2="68" stroke="#b85d3b" stroke-width="0.9" />
+            <line x1="160" y1="65.5" x2="160" y2="73" stroke="#b85d3b" stroke-width="0.8" />
+            <line x1="200" y1="65.5" x2="200" y2="73" stroke="#b85d3b" stroke-width="0.8" />
+            <rect x="167" y="55.5" width="26" height="10" rx="5" fill="#b85d3b" />
+            <text x="180" y="62.5" text-anchor="middle" fill="#fff" font-size="6.4" font-weight="700" font-family="system-ui, sans-serif">40 cm</text>
+            <!-- Height right -->
+            <line x1="207" y1="76" x2="207" y2="136" stroke="#b85d3b" stroke-width="0.9" />
+            <line x1="204.5" y1="76" x2="209.5" y2="76" stroke="#b85d3b" stroke-width="0.8" />
+            <line x1="204.5" y1="136" x2="209.5" y2="136" stroke="#b85d3b" stroke-width="0.8" />
+            <rect x="210" y="101" width="25" height="10" rx="5" fill="#b85d3b" />
+            <text x="222.5" y="108" text-anchor="middle" fill="#fff" font-size="6.4" font-weight="700" font-family="system-ui, sans-serif">60 cm</text>
+          </g>
+
+          <!-- Guide for 60x90cm (x=150..210, y=52..142) -->
+          <g class="measure-group is-active" data-size-guide="60x90">
+            <!-- Width top -->
+            <line x1="150" y1="44" x2="210" y2="44" stroke="#b85d3b" stroke-width="0.9" />
+            <line x1="150" y1="41.5" x2="150" y2="49" stroke="#b85d3b" stroke-width="0.8" />
+            <line x1="210" y1="41.5" x2="210" y2="49" stroke="#b85d3b" stroke-width="0.8" />
+            <rect x="167" y="31.5" width="26" height="10" rx="5" fill="#b85d3b" />
+            <text x="180" y="38.5" text-anchor="middle" fill="#fff" font-size="6.4" font-weight="700" font-family="system-ui, sans-serif">60 cm</text>
+            <!-- Height right -->
+            <line x1="217" y1="52" x2="217" y2="142" stroke="#b85d3b" stroke-width="0.9" />
+            <line x1="214.5" y1="52" x2="219.5" y2="52" stroke="#b85d3b" stroke-width="0.8" />
+            <line x1="214.5" y1="142" x2="219.5" y2="142" stroke="#b85d3b" stroke-width="0.8" />
+            <rect x="220" y="92" width="25" height="10" rx="5" fill="#b85d3b" />
+            <text x="232.5" y="99" text-anchor="middle" fill="#fff" font-size="6.4" font-weight="700" font-family="system-ui, sans-serif">90 cm</text>
+          </g>
+
+          <!-- Guide for 80x120cm (x=140..220, y=28..148) -->
+          <g class="measure-group" data-size-guide="80x120">
+            <!-- Width top -->
+            <line x1="140" y1="20" x2="220" y2="20" stroke="#b85d3b" stroke-width="0.9" />
+            <line x1="140" y1="17.5" x2="140" y2="25" stroke="#b85d3b" stroke-width="0.8" />
+            <line x1="220" y1="17.5" x2="220" y2="25" stroke="#b85d3b" stroke-width="0.8" />
+            <rect x="166" y="7.5" width="28" height="10" rx="5" fill="#b85d3b" />
+            <text x="180" y="14.5" text-anchor="middle" fill="#fff" font-size="6.4" font-weight="700" font-family="system-ui, sans-serif">80 cm</text>
+            <!-- Height right -->
+            <line x1="227" y1="28" x2="227" y2="148" stroke="#b85d3b" stroke-width="0.9" />
+            <line x1="224.5" y1="28" x2="229.5" y2="28" stroke="#b85d3b" stroke-width="0.8" />
+            <line x1="224.5" y1="148" x2="229.5" y2="148" stroke="#b85d3b" stroke-width="0.8" />
+            <rect x="230" y="83" width="28" height="10" rx="5" fill="#b85d3b" />
+            <text x="244" y="90" text-anchor="middle" fill="#fff" font-size="6.4" font-weight="700" font-family="system-ui, sans-serif">120 cm</text>
+          </g>
+        </svg>
+
+        <!-- Exact Scaled Framed Painting Overlay -->
+        <div class="painting-anchor" id="paintingAnchor">
+          <div class="painting-frame" id="paintingFrame">
+            <div class="painting-mat">
+              <div class="painting-canvas">
+                <div class="painting-art-slot" id="paintingArtSlot"></div>
+                <div class="painting-glass"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-caption">
+        <span class="stage-tip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          <span id="stageAdviceText">Cân đối cho phòng khách chung cư, dễ phối ánh sáng ấm.</span>
+        </span>
+        <span>Tường cao 2.7m • Sofa 2.0m</span>
+      </div>
+    </section>
+
+    <!-- Controls Column -->
+    <section class="controls-panel" aria-label="Tùy chỉnh tranh">
+      <!-- 1. Size Selector -->
+      <div class="control-card">
+        <div class="section-head">
+          <h2 class="section-title">1. Chọn kích thước tranh</h2>
+          <span class="section-sub">Rộng × Cao</span>
+        </div>
+        <div class="size-grid" role="radiogroup" aria-label="Kích thước tranh">
+          <button type="button" class="size-btn" data-size="40x60" role="radio" aria-checked="false">
+            <span class="size-tag">Gọn tinh tế</span>
+            <span class="size-dim">40×60cm</span>
+            <span class="size-price">590.000₫</span>
+          </button>
+          <button type="button" class="size-btn is-selected" data-size="60x90" role="radio" aria-checked="true">
+            <span class="size-tag">Phổ biến</span>
+            <span class="size-dim">60×90cm</span>
+            <span class="size-price">1.190.000₫</span>
+          </button>
+          <button type="button" class="size-btn" data-size="80x120" role="radio" aria-checked="false">
+            <span class="size-tag">Tâm điểm</span>
+            <span class="size-dim">80×120cm</span>
+            <span class="size-price">1.890.000₫</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Artwork Selector (4 SVG Options) -->
+      <div class="control-card">
+        <div class="section-head">
+          <h2 class="section-title">2. Chọn mẫu tác phẩm</h2>
+          <span class="section-sub" id="selectedArtLabel">Bauhaus Hình khối</span>
+        </div>
+        <div class="art-grid" id="artGrid" role="radiogroup" aria-label="Mẫu tác phẩm"></div>
+      </div>
+
+      <!-- 3. Frame Color Selector -->
+      <div class="control-card">
+        <div class="section-head">
+          <h2 class="section-title">3. Chọn màu khung viền</h2>
+          <span class="section-sub" id="selectedFrameLabel">Đen nhám</span>
+        </div>
+        <div class="frame-list" id="frameList" role="radiogroup" aria-label="Màu khung viền"></div>
+      </div>
+
+      <!-- Desktop CTA Card -->
+      <div class="desktop-buy-card">
+        <div class="buy-summary">
+          <div class="buy-meta" id="desktopBuyMeta">60×90cm • Bauhaus Hình khối • Khung Đen nhám</div>
+          <div class="buy-price" id="desktopBuyPrice">1.190.000₫</div>
+        </div>
+        <button type="button" class="buy-cta" id="desktopBuyBtn">
+          <span>Mua kích thước này</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Sticky Bottom Purchase Bar -->
+  <div class="mobile-buy-bar">
+    <div class="buy-summary">
+      <div class="buy-meta" id="mobileBuyMeta">60×90cm • Đen nhám</div>
+      <div class="buy-price" id="mobileBuyPrice">1.190.000₫</div>
+    </div>
+    <button type="button" class="buy-cta" id="mobileBuyBtn">
+      <span>Mua kích thước này</span>
+    </button>
+  </div>
+
+  <!-- Inline Order Confirmation Modal -->
+  <div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Xác nhận đặt tranh</h2>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Đóng hộp thoại">✕</button>
+      </div>
+
+      <div id="orderFormView">
+        <div class="order-preview">
+          <div class="order-thumb-frame" id="modalThumbFrame">
+            <div class="order-thumb-mat" id="modalThumbArt"></div>
+          </div>
+          <div class="order-specs">
+            <h3 id="modalArtTitle">Bauhaus Hình khối</h3>
+            <p id="modalSpecsText">Kích thước: 60×90cm • Khung: Đen nhám</p>
+            <p>Kèm bo viền bảo tàng &amp; bộ đinh treo thông minh</p>
+            <div class="order-total" id="modalPriceText">1.190.000₫</div>
+          </div>
+        </div>
+
+        <form class="form-grid" id="orderForm" novalidate>
+          <div class="field-group">
+            <label for="customerName">Họ và tên người nhận</label>
+            <input class="field-input" id="customerName" name="customerName" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required />
+          </div>
+          <div class="field-group">
+            <label for="customerPhone">Số điện thoại</label>
+            <input class="field-input" id="customerPhone" name="customerPhone" type="tel" inputmode="tel" placeholder="Ví dụ: 0901 234 567" autocomplete="tel" required />
+          </div>
+          <div class="field-group">
+            <label for="customerAddress">Địa chỉ giao tranh</label>
+            <input class="field-input" id="customerAddress" name="customerAddress" type="text" placeholder="Số nhà, đường, phường/xã, quận/huyện" autocomplete="street-address" required />
+          </div>
+          <div class="form-error" id="formError" role="status"></div>
+          <button type="submit" class="modal-submit">Xác nhận đặt kích thước này</button>
+        </form>
+      </div>
+
+      <div class="order-success" id="orderSuccessView">
+        <div class="success-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <h3>Đặt tranh thành công!</h3>
+        <div class="order-code" id="orderCodeText">Mã đơn: #TR-6090</div>
+        <div class="success-details" id="orderSuccessDetails"></div>
+        <button type="button" class="btn-secondary" id="doneOrderBtn">Tiếp tục xem mô phỏng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SIZES = {
+        "40x60": {
+          key: "40x60",
+          label: "40×60cm",
+          scale: 0.5,
+          price: 590000,
+          priceText: "590.000₫",
+          ratioPct: "20%",
+          advice: "Gọn nhẹ, thích hợp treo đơn lẻ góc nhỏ hoặc ghép bộ 2–3 bức."
+        },
+        "60x90": {
+          key: "60x90",
+          label: "60×90cm",
+          scale: 0.75,
+          price: 1190000,
+          priceText: "1.190.000₫",
+          ratioPct: "30%",
+          advice: "Cân đối cho phòng khách chung cư, dễ phối ánh sáng ấm."
+        },
+        "80x120": {
+          key: "80x120",
+          label: "80×120cm",
+          scale: 1,
+          price: 1890000,
+          priceText: "1.890.000₫",
+          ratioPct: "40%",
+          advice: "Kích thước lớn tạo điểm nhấn bề thế ngay trung tâm sofa 2m."
+        }
+      };
+
+      const ARTWORKS = [
+        {
+          id: "bauhaus",
+          name: "Bauhaus Hình khối",
+          shortName: "Bauhaus",
+          svg: `
+            <svg viewBox="0 0 240 360" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="360" fill="#f5efe4" />
+              <circle cx="152" cy="108" r="50" fill="#c85a32" />
+              <path d="M36 296 L36 168 A68 68 0 0 1 172 168 L172 296 Z" fill="#1e3a4c" />
+              <path d="M110 318 L110 226 A46 46 0 0 1 202 226 L202 318 Z" fill="#dfa248" opacity="0.92" />
+              <circle cx="90" cy="176" r="24" fill="#f5efe4" />
+              <path d="M36 244 Q120 212 204 248" fill="none" stroke="#f5efe4" stroke-width="5" stroke-linecap="round" />
+              <line x1="36" y1="62" x2="104" y2="62" stroke="#1d1c1a" stroke-width="3.5" />
+              <line x1="36" y1="74" x2="80" y2="74" stroke="#1d1c1a" stroke-width="2" />
+            </svg>
+          `
+        },
+        {
+          id: "mountain",
+          name: "Sơn thủy Tĩnh lặng",
+          shortName: "Sơn thủy",
+          svg: `
+            <svg viewBox="0 0 240 360" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="360" fill="#edf0ec" />
+              <circle cx="164" cy="96" r="26" fill="#d9a84e" opacity="0.9" />
+              <path d="M0 198 Q56 150 112 178 Q170 205 240 154 L240 360 L0 360 Z" fill="#99aca4" />
+              <path d="M0 242 Q76 190 142 224 Q194 252 240 208 L240 360 L0 360 Z" fill="#637b74" />
+              <path d="M0 286 Q88 244 164 276 Q204 292 240 264 L240 360 L0 360 Z" fill="#2f4540" />
+              <rect x="0" y="218" width="240" height="24" fill="#edf0ec" opacity="0.34" />
+              <path d="M62 118 Q68 112 74 118 Q80 112 86 118" fill="none" stroke="#3c4d49" stroke-width="2" stroke-linecap="round" />
+              <path d="M90 102 Q95 97 100 102 Q105 97 110 102" fill="none" stroke="#3c4d49" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          `
+        },
+        {
+          id: "botanical",
+          name: "Thực vật Bắc Âu",
+          shortName: "Bắc Âu",
+          svg: `
+            <svg viewBox="0 0 240 360" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="360" fill="#f3efe6" />
+              <path d="M44 316 L44 148 A76 76 0 0 1 196 148 L196 316 Z" fill="#dfb398" opacity="0.58" />
+              <path d="M122 326 Q116 218 142 84" fill="none" stroke="#2d4939" stroke-width="4" stroke-linecap="round" />
+              <path d="M126 244 Q74 226 56 174 Q102 184 126 244 Z" fill="#466954" />
+              <path d="M127 210 Q176 190 192 138 Q146 150 127 210 Z" fill="#5e8269" />
+              <path d="M132 162 Q82 142 68 92 Q114 104 132 162 Z" fill="#6f9379" />
+              <path d="M136 126 Q178 108 188 64 Q148 78 136 126 Z" fill="#3a5946" />
+              <path d="M124 278 Q170 264 184 222 Q144 232 124 278 Z" fill="#7c9d84" />
+              <ellipse cx="142" cy="72" rx="11" ry="18" transform="rotate(14 142 72)" fill="#4c6f59" />
+            </svg>
+          `
+        },
+        {
+          id: "sunset",
+          name: "Hoàng hôn Biển lặng",
+          shortName: "Hoàng hôn",
+          svg: `
+            <svg viewBox="0 0 240 360" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sunsetSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f2c9a6" />
+                  <stop offset="52%" stop-color="#df8261" />
+                  <stop offset="100%" stop-color="#684958" />
+                </linearGradient>
+              </defs>
+              <rect width="240" height="360" fill="#f7f2ea" />
+              <path d="M24 336 L24 124 A96 96 0 0 1 216 124 L216 336 Z" fill="url(#sunsetSkyGrad)" />
+              <circle cx="120" cy="182" r="34" fill="#fbe2aa" />
+              <rect x="24" y="216" width="192" height="120" fill="#2c485a" />
+              <rect x="76" y="226" width="88" height="4" rx="2" fill="#f9d48b" opacity="0.88" />
+              <rect x="90" y="238" width="60" height="3.5" rx="1.75" fill="#f9d48b" opacity="0.72" />
+              <rect x="98" y="250" width="44" height="3" rx="1.5" fill="#f9d48b" opacity="0.56" />
+              <rect x="106" y="262" width="28" height="2.5" rx="1.25" fill="#f9d48b" opacity="0.4" />
+              <path d="M24 278 Q72 268 120 278 Q168 288 216 276" fill="none" stroke="#4d6d82" stroke-width="2.5" opacity="0.6" />
+            </svg>
+          `
+        }
+      ];
+
+      const FRAMES = [
+        { id: "black", name: "Đen nhám", color: "#1f2024", highlight: "#3b3d44", swatch: "#1f2024" },
+        { id: "oak", name: "Gỗ sồi", color: "#b68854", highlight: "#d3aa77", swatch: "linear-gradient(135deg, #c99c68, #9c6e3d)" },
+        { id: "walnut", name: "Gỗ óc chó", color: "#4d3324", highlight: "#6e4b37", swatch: "linear-gradient(135deg, #624230, #3a2418)" },
+        { id: "gold", name: "Vàng đồng", color: "#c29f5a", highlight: "#e2c785", swatch: "linear-gradient(135deg, #dfc07c, #a78440)" },
+        { id: "white", name: "Trắng sứ", color: "#f3f1eb", highlight: "#dad5c9", swatch: "#f5f3ee" }
+      ];
+
+      const state = {
+        size: "60x90",
+        artId: "bauhaus",
+        frameId: "black",
+        showGuides: true
+      };
+
+      const rootStyle = document.documentElement.style;
+      const roomStage = document.getElementById("roomStage");
+      const rulerToggleBtn = document.getElementById("rulerToggleBtn");
+      const paintingArtSlot = document.getElementById("paintingArtSlot");
+      const stageDimBadge = document.getElementById("stageDimBadge");
+      const stageRatioNote = document.getElementById("stageRatioNote");
+      const stageAdviceText = document.getElementById("stageAdviceText");
+      const selectedArtLabel = document.getElementById("selectedArtLabel");
+      const selectedFrameLabel = document.getElementById("selectedFrameLabel");
+      const desktopBuyMeta = document.getElementById("desktopBuyMeta");
+      const desktopBuyPrice = document.getElementById("desktopBuyPrice");
+      const mobileBuyMeta = document.getElementById("mobileBuyMeta");
+      const mobileBuyPrice = document.getElementById("mobileBuyPrice");
+
+      const sizeButtons = Array.from(document.querySelectorAll(".size-btn"));
+      const measureGroups = Array.from(document.querySelectorAll(".measure-group"));
+      const artGrid = document.getElementById("artGrid");
+      const frameList = document.getElementById("frameList");
+
+      // Modal elements
+      const orderModal = document.getElementById("orderModal");
+      const modalCloseBtn = document.getElementById("modalCloseBtn");
+      const desktopBuyBtn = document.getElementById("desktopBuyBtn");
+      const mobileBuyBtn = document.getElementById("mobileBuyBtn");
+      const modalThumbFrame = document.getElementById("modalThumbFrame");
+      const modalThumbArt = document.getElementById("modalThumbArt");
+      const modalArtTitle = document.getElementById("modalArtTitle");
+      const modalSpecsText = document.getElementById("modalSpecsText");
+      const modalPriceText = document.getElementById("modalPriceText");
+      const orderFormView = document.getElementById("orderFormView");
+      const orderSuccessView = document.getElementById("orderSuccessView");
+      const orderForm = document.getElementById("orderForm");
+      const formError = document.getElementById("formError");
+      const orderCodeText = document.getElementById("orderCodeText");
+      const orderSuccessDetails = document.getElementById("orderSuccessDetails");
+      const doneOrderBtn = document.getElementById("doneOrderBtn");
+
+      function renderArtworkOptions() {
+        artGrid.innerHTML = ARTWORKS.map((art) => {
+          const isSelected = art.id === state.artId;
+          return `
+            <button type="button" class="art-btn ${isSelected ? "is-selected" : ""}" data-art="${art.id}" role="radio" aria-checked="${isSelected}">
+              <div class="art-thumb">${art.svg}</div>
+              <span class="art-name">${art.shortName}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function renderFrameOptions() {
+        frameList.innerHTML = FRAMES.map((frame) => {
+          const isSelected = frame.id === state.frameId;
+          return `
+            <button type="button" class="frame-btn ${isSelected ? "is-selected" : ""}" data-frame="${frame.id}" role="radio" aria-checked="${isSelected}">
+              <span class="frame-swatch" style="background: ${frame.swatch};"></span>
+              <span class="frame-label">${frame.name}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function getCurrentSelection() {
+        return {
+          sizeObj: SIZES[state.size],
+          artObj: ARTWORKS.find((a) => a.id === state.artId) || ARTWORKS[0],
+          frameObj: FRAMES.find((f) => f.id === state.frameId) || FRAMES[0]
+        };
+      }
+
+      let artSwapTimer = null;
+
+      function updateView(animateArt = false) {
+        const { sizeObj, artObj, frameObj } = getCurrentSelection();
+
+        // 1. Scale framed painting via CSS transform: scale() (60fps GPU-composited)
+        rootStyle.setProperty("--painting-scale", String(sizeObj.scale));
+
+        // 2. Frame color tokens
+        rootStyle.setProperty("--frame-color", frameObj.color);
+        rootStyle.setProperty("--frame-highlight", frameObj.highlight);
+
+        // 3. Measurement guides opacity
+        measureGroups.forEach((group) => {
+          group.classList.toggle("is-active", group.dataset.sizeGuide === state.size);
+        });
+
+        // 4. Artwork SVG (with smooth opacity fade when changing artwork)
+        if (animateArt) {
+          clearTimeout(artSwapTimer);
+          paintingArtSlot.classList.add("is-fading");
+          artSwapTimer = setTimeout(() => {
+            paintingArtSlot.innerHTML = artObj.svg;
+            paintingArtSlot.classList.remove("is-fading");
+          }, 140);
+        } else {
+          paintingArtSlot.innerHTML = artObj.svg;
+        }
+
+        // 5. Update active states on buttons
+        sizeButtons.forEach((btn) => {
+          const selected = btn.dataset.size === state.size;
+          btn.classList.toggle("is-selected", selected);
+          btn.setAttribute("aria-checked", String(selected));
+        });
+
+        Array.from(artGrid.querySelectorAll(".art-btn")).forEach((btn) => {
+          const selected = btn.dataset.art === state.artId;
+          btn.classList.toggle("is-selected", selected);
+          btn.setAttribute("aria-checked", String(selected));
+        });
+
+        Array.from(frameList.querySelectorAll(".frame-btn")).forEach((btn) => {
+          const selected = btn.dataset.frame === state.frameId;
+          btn.classList.toggle("is-selected", selected);
+          btn.setAttribute("aria-checked", String(selected));
+        });
+
+        // 6. Labels & Pricing
+        stageDimBadge.textContent = sizeObj.label.replace("cm", " cm").replace("×", " × ");
+        stageRatioNote.textContent = `Chiếm ${sizeObj.ratioPct} bề ngang sofa 2m`;
+        stageAdviceText.textContent = sizeObj.advice;
+        selectedArtLabel.textContent = artObj.name;
+        selectedFrameLabel.textContent = frameObj.name;
+
+        desktopBuyMeta.textContent = `${sizeObj.label} • ${artObj.name} • Khung ${frameObj.name}`;
+        desktopBuyPrice.textContent = sizeObj.priceText;
+        mobileBuyMeta.textContent = `${sizeObj.label} • ${artObj.shortName} • ${frameObj.name}`;
+        mobileBuyPrice.textContent = sizeObj.priceText;
+      }
+
+      // Event Listeners
+      sizeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.size === btn.dataset.size) return;
+          state.size = btn.dataset.size;
+          updateView(false);
+        });
+      });
+
+      artGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".art-btn");
+        if (!btn || state.artId === btn.dataset.art) return;
+        state.artId = btn.dataset.art;
+        updateView(true);
+      });
+
+      frameList.addEventListener("click", (e) => {
+        const btn = e.target.closest(".frame-btn");
+        if (!btn || state.frameId === btn.dataset.frame) return;
+        state.frameId = btn.dataset.frame;
+        updateView(false);
+      });
+
+      rulerToggleBtn.addEventListener("click", () => {
+        state.showGuides = !state.showGuides;
+        roomStage.classList.toggle("show-guides", state.showGuides);
+        rulerToggleBtn.setAttribute("aria-pressed", String(state.showGuides));
+      });
+
+      // Modal open/close & inline order confirmation
+      function openOrderModal() {
+        const { sizeObj, artObj, frameObj } = getCurrentSelection();
+        modalThumbFrame.style.backgroundColor = frameObj.color;
+        modalThumbArt.innerHTML = artObj.svg;
+        modalArtTitle.textContent = artObj.name;
+        modalSpecsText.textContent = `Kích thước: ${sizeObj.label} • Khung: ${frameObj.name}`;
+        modalPriceText.textContent = sizeObj.priceText;
+
+        formError.classList.remove("is-visible");
+        formError.textContent = "";
+        orderFormView.style.display = "block";
+        orderSuccessView.classList.remove("is-visible");
+
+        orderModal.classList.add("is-open");
+        orderModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeOrderModal() {
+        orderModal.classList.remove("is-open");
+        orderModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+
+      desktopBuyBtn.addEventListener("click", openOrderModal);
+      mobileBuyBtn.addEventListener("click", openOrderModal);
+      modalCloseBtn.addEventListener("click", closeOrderModal);
+      doneOrderBtn.addEventListener("click", closeOrderModal);
+
+      orderModal.addEventListener("click", (e) => {
+        if (e.target === orderModal) closeOrderModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && orderModal.classList.contains("is-open")) {
+          closeOrderModal();
+        }
+      });
+
+      orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("customerName").value.trim();
+        const phone = document.getElementById("customerPhone").value.trim();
+        const address = document.getElementById("customerAddress").value.trim();
+
+        if (!name || !phone || !address) {
+          formError.textContent = "Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ giao tranh.";
+          formError.classList.add("is-visible");
+          return;
+        }
+
+        const digits = phone.replace(/\D/g, "");
+        if (digits.length < 9 || digits.length > 12) {
+          formError.textContent = "Số điện thoại chưa hợp lệ (cần 9–12 chữ số).";
+          formError.classList.add("is-visible");
+          return;
+        }
+
+        formError.classList.remove("is-visible");
+
+        const { sizeObj, artObj, frameObj } = getCurrentSelection();
+        const randomCode = Math.floor(1000 + Math.random() * 9000);
+        orderCodeText.textContent = `Mã đơn: #TR-${sizeObj.key.replace("x", "")}-${randomCode}`;
+
+        orderSuccessDetails.innerHTML = `
+          <div><strong>Tác phẩm:</strong> ${artObj.name}</div>
+          <div><strong>Kích thước:</strong> ${sizeObj.label} (Khung ${frameObj.name})</div>
+          <div><strong>Thành tiền:</strong> ${sizeObj.priceText} (Miễn phí giao hàng)</div>
+          <div><strong>Người nhận:</strong> ${escapeHtml(name)} • ${escapeHtml(phone)}</div>
+          <div><strong>Địa chỉ:</strong> ${escapeHtml(address)}</div>
+        `;
+
+        orderFormView.style.display = "none";
+        orderSuccessView.classList.add("is-visible");
+      });
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Initialize
+      renderArtworkOptions();
+      renderFrameOptions();
+      updateView(false);
+    })();
+  </script>
+</body>
+</html>

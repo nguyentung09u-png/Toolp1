@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b0c10" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0c10" />
+  <meta name="color-scheme" content="dark" />
+  <title>Thử Thách Tiêu Hết 100 Tỷ Trong 30 Giây</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --surface: #14161e;
+      --surface-2: #1c1f2b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f7fa;
+      --text-muted: #9ca3af;
+      --gold: #f5c542;
+      --gold-dim: rgba(245, 197, 66, 0.14);
+      --green: #22c55e;
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(120% 60% at 50% 0%, rgba(245, 197, 66, 0.08) 0%, transparent 60%),
+        var(--bg);
+      color: var(--text);
+      overscroll-behavior: none;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    button, a, [role="button"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    /* Sticky Top HUD */
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 12, 16, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    }
+
+    .hud-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .balance-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .balance-value {
+      font-size: clamp(22px, 5.5vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out);
+    }
+
+    .timer-pill.urgent {
+      background: var(--red-dim);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .timer-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      transition: background-color 200ms var(--ease-out);
+    }
+
+    .timer-pill.waiting .timer-dot {
+      background: var(--gold);
+    }
+
+    .timer-pill.urgent .timer-dot {
+      background: var(--red);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold), #fde047);
+      transform-origin: left center;
+      transform: scaleX(1);
+      transition: transform 80ms linear;
+      will-change: transform;
+    }
+
+    .hud-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    .intro-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--gold-dim);
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      margin-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .intro-banner strong {
+      color: var(--gold);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover {
+        border-color: var(--border-strong);
+      }
+    }
+
+    .card.disabled {
+      opacity: 0.45;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .item-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      line-height: 1.25;
+    }
+
+    .item-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .qty-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #111;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .qty-badge.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .buy-btn {
+      position: relative;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #111318;
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out), filter 150ms var(--ease-out), opacity 150ms var(--ease-out);
+      will-change: transform;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .buy-btn:not(:disabled):hover {
+        filter: brightness(1.06);
+      }
+    }
+
+    .buy-btn:not(:disabled):active {
+      transform: scale(0.95);
+    }
+
+    .buy-btn:disabled {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      border: 1px solid var(--border);
+    }
+
+    /* Floating spend feedback */
+    .float-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .float-tag {
+      position: fixed;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fde047;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      font-variant-numeric: tabular-nums;
+      will-change: transform, opacity;
+      transform: translate3d(-50%, 0, 0);
+      opacity: 1;
+    }
+
+    /* End / Plot-twist Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 6, 10, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: grid;
+      place-items: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      transform: scale(0.95);
+      opacity: 0;
+      transition: transform 260ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      line-height: 1.25;
+    }
+
+    .modal-spent {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0 10px;
+    }
+
+    .modal-roast {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #d1d5db;
+      margin: 0 0 14px;
+    }
+
+    .receipt-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      max-height: 130px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Plot twist offer card */
+    .twist-card {
+      background: linear-gradient(145deg, rgba(245, 197, 66, 0.14), rgba(34, 197, 94, 0.08));
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .twist-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #111;
+      background: var(--gold);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .twist-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      line-height: 1.3;
+    }
+
+    .twist-desc {
+      font-size: 13.5px;
+      color: #e5e7eb;
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .price-now {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-old {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .order-form {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .order-form.visible {
+      display: flex;
+    }
+
+    .field {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(11, 12, 16, 0.85);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 150ms var(--ease-out);
+    }
+
+    .field:focus {
+      border-color: var(--gold);
+    }
+
+    .form-error {
+      font-size: 13px;
+      color: #fca5a5;
+      margin: 0;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    .order-success {
+      display: none;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .order-success.visible {
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 15.5px;
+      font-weight: 800;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), filter 150ms var(--ease-out);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover { filter: brightness(1.06); }
+      .btn-secondary:hover { background: #262a3a; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress-fill,
+      .buy-btn,
+      .modal-backdrop,
+      .modal,
+      .qty-badge {
+        transition: opacity 0.15s ease;
+      }
+      .buy-btn:active,
+      .btn-primary:active,
+      .btn-secondary:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hud" aria-label="Thanh số dư và thời gian">
+    <div class="hud-inner">
+      <div class="hud-top">
+        <div class="balance-wrap">
+          <div class="balance-label">Số dư còn lại</div>
+          <div class="balance-value" id="balanceDisplay">100.000.000.000đ</div>
+        </div>
+        <div class="timer-pill waiting" id="timerPill">
+          <span class="timer-dot"></span>
+          <span id="timerDisplay">30.0s</span>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="hud-meta">
+        <span>Đã tiêu: <strong id="spentDisplay">0đ</strong></span>
+        <span id="statusHint">Chạm "Mua" để bấm giờ 30s!</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="intro-banner">
+      <div>
+        <strong>Thử thách 100 tỷ trong 30 giây:</strong> Bấm <strong>Mua</strong> liên tục để đốt sạch gia tài trước khi hết giờ. Không giới hạn số lượng!
+      </div>
+    </div>
+
+    <section class="grid" id="itemsGrid" aria-label="Danh sách món đồ xa xỉ"></section>
+  </main>
+
+  <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+  <div class="modal-backdrop" id="endModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <span class="modal-badge" id="modalBadge">HẾT GIỜ!</span>
+      <h2 class="modal-title" id="modalTitle">Tổng kết phi vụ đốt tiền</h2>
+      <div class="modal-spent" id="modalSpent">0đ</div>
+      <p class="modal-roast" id="modalRoast"></p>
+
+      <div class="receipt-box" id="receiptBox"></div>
+
+      <div class="twist-card">
+        <span class="twist-tag">CÚ LẬT KÈO THỰC TẾ</span>
+        <h3 class="twist-title">100 tỷ là ảo, nhưng deal hời này là thật!</h3>
+        <p class="twist-desc">
+          Tỉnh giấc mộng tỷ phú thôi nào! Nâng cấp góc làm việc &amp; phong cách sống thật với
+          <strong>Bộ Quà Tặng Sống Chất + E-book Quản Lý Tài Chính Cá Nhân</strong> — giá chỉ bằng 1/1.000.000 ly cà phê tỷ phú.
+        </p>
+        <div class="price-row">
+          <span class="price-now">99.000đ</span>
+          <span class="price-old">499.000đ</span>
+        </div>
+
+        <button type="button" class="btn-primary" id="openOrderBtn">Đặt mua ngay — 99.000đ</button>
+
+        <form class="order-form" id="orderForm" novalidate>
+          <input class="field" type="text" id="customerName" placeholder="Họ và tên của bạn" autocomplete="name" enterkeyhint="next" required />
+          <input class="field" type="tel" id="customerPhone" placeholder="Số điện thoại nhận hàng" inputmode="tel" autocomplete="tel" enterkeyhint="done" required />
+          <p class="form-error" id="formError">Vui lòng nhập đầy đủ họ tên và số điện thoại hợp lệ.</p>
+          <button type="submit" class="btn-primary">Xác nhận đặt mua 99.000đ</button>
+        </form>
+
+        <div class="order-success" id="orderSuccess"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="playAgainBtn">Chơi lại (Nạp lại 100 tỷ)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const INITIAL_BALANCE = 100_000_000_000;
+      const DURATION_MS = 30_000;
+
+      const ITEMS = [
+        { id: "island", name: "Đảo riêng nhiệt đới", desc: "Kèm bãi biển riêng & cầu cảng trực thăng", price: 25_000_000_000, icon: "🏝️" },
+        { id: "jet", name: "Chuyên cơ Gulfstream G650", desc: "Bay thẳng không cần xếp hàng check-in", price: 18_000_000_000, icon: "🛩️" },
+        { id: "yacht", name: "Siêu du thuyền 60m", desc: "Có hồ bơi vô cực & đội ngũ 12 thủy thủ", price: 15_000_000_000, icon: "🛥️" },
+        { id: "villa", name: "Biệt thự Thảo Điền ven sông", desc: "Sân vườn 2.000m² & hầm rượu vang", price: 12_000_000_000, icon: "🏰" },
+        { id: "hypercar", name: "Siêu xe Bugatti Tourbillon", desc: "Tăng tốc 0-100km/h trong 2 giây", price: 8_500_000_000, icon: "🏎️" },
+        { id: "watch", name: "Đồng hồ Patek Philippe Grandmaster", desc: "Phiên bản giới hạn, vỏ vàng hồng 18k", price: 4_200_000_000, icon: "⌚" },
+        { id: "diamond", name: "Nhẫn kim cương 10 Carat", desc: "Độ tinh khiết IF, giấy kiểm định GIA", price: 2_800_000_000, icon: "💎" },
+        { id: "art", name: "Tranh sơn dầu đương đại", desc: "Tác phẩm độc bản treo phòng khách", price: 1_500_000_000, icon: "🖼️" },
+        { id: "rolex", name: "Rolex Daytona Rainbow", desc: "Nạm đá quý 7 sắc cầu vồng", price: 950_000_000, icon: "🕰️" },
+        { id: "bag", name: "Túi Hermès Birkin da cá sấu", desc: "Khóa vàng trắng đính kim cương", price: 650_000_000, icon: "👜" },
+        { id: "party", name: "Bao trọn bar rooftop tối nay", desc: "Mời 200 anh em tới bến không nhìn bill", price: 300_000_000, icon: "🍾" },
+        { id: "iphone", name: "iPhone mạ vàng 24K cho cả xóm", desc: "Combo 10 chiếc tặng mỗi nhà một cái", price: 150_000_000, icon: "📱" }
+      ];
+
+      let balance = INITIAL_BALANCE;
+      let displayedBalance = INITIAL_BALANCE;
+      let spent = 0;
+      let displayedSpent = 0;
+      let gameState = "idle"; // idle | running | ended
+      let startTime = 0;
+      let timerRaf = 0;
+      let numberRaf = 0;
+      const counts = Object.create(null);
+
+      const balanceEl = document.getElementById("balanceDisplay");
+      const spentEl = document.getElementById("spentDisplay");
+      const timerEl = document.getElementById("timerDisplay");
+      const timerPill = document.getElementById("timerPill");
+      const progressFill = document.getElementById("progressFill");
+      const statusHint = document.getElementById("statusHint");
+      const gridEl = document.getElementById("itemsGrid");
+      const floatLayer = document.getElementById("floatLayer");
+
+      const endModal = document.getElementById("endModal");
+      const modalBadge = document.getElementById("modalBadge");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSpent = document.getElementById("modalSpent");
+      const modalRoast = document.getElementById("modalRoast");
+      const receiptBox = document.getElementById("receiptBox");
+
+      const openOrderBtn = document.getElementById("openOrderBtn");
+      const orderForm = document.getElementById("orderForm");
+      const customerName = document.getElementById("customerName");
+      const customerPhone = document.getElementById("customerPhone");
+      const formError = document.getElementById("formError");
+      const orderSuccess = document.getElementById("orderSuccess");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+
+      const vnd = (n) => Math.round(n).toLocaleString("vi-VN") + "đ";
+      const shortPrice = (n) => {
+        if (n >= 1_000_000_000) {
+          const ty = n / 1_000_000_000;
+          return (Number.isInteger(ty) ? ty : ty.toFixed(1)) + " tỷ";
+        }
+        return (n / 1_000_000) + " triệu";
+      };
+
+      const cardRefs = new Map();
+
+      function renderGrid() {
+        const frag = document.createDocumentFragment();
+        ITEMS.forEach((item) => {
+          counts[item.id] = 0;
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+            <span class="qty-badge" data-qty>x0</span>
+            <div class="card-head">
+              <div class="item-icon" aria-hidden="true">${item.icon}</div>
+              <div class="item-info">
+                <h2 class="item-name">${item.name}</h2>
+                <p class="item-desc">${item.desc}</p>
+              </div>
+            </div>
+            <div class="card-foot">
+              <div class="item-price">${vnd(item.price)}</div>
+              <button type="button" class="buy-btn" data-id="${item.id}">Mua</button>
+            </div>
+          `;
+          const btn = card.querySelector(".buy-btn");
+          const qtyEl = card.querySelector("[data-qty]");
+
+          btn.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0 && e.pointerType === "mouse") return;
+            handleBuy(item, e.clientX, e.clientY);
+          });
+
+          // Keyboard accessibility (Enter / Space)
+          btn.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              const rect = btn.getBoundingClientRect();
+              handleBuy(item, rect.left + rect.width / 2, rect.top);
+            }
+          });
+
+          cardRefs.set(item.id, { card, btn, qtyEl });
+          frag.appendChild(card);
+        });
+        gridEl.appendChild(frag);
+      }
+
+      function animateNumbers() {
+        const diffBal = balance - displayedBalance;
+        const diffSpent = spent - displayedSpent;
+
+        if (Math.abs(diffBal) < 1000 && Math.abs(diffSpent) < 1000) {
+          displayedBalance = balance;
+          displayedSpent = spent;
+          balanceEl.textContent = vnd(displayedBalance);
+          spentEl.textContent = vnd(displayedSpent);
+          numberRaf = 0;
+          return;
+        }
+
+        displayedBalance += diffBal * 0.28;
+        displayedSpent += diffSpent * 0.28;
+        balanceEl.textContent = vnd(displayedBalance);
+        spentEl.textContent = vnd(displayedSpent);
+        numberRaf = requestAnimationFrame(animateNumbers);
+      }
+
+      function scheduleNumberAnimation() {
+        if (!numberRaf) {
+          numberRaf = requestAnimationFrame(animateNumbers);
+        }
+      }
+
+      function spawnFloat(x, y, price) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const el = document.createElement("div");
+        el.className = "float-tag";
+        el.textContent = "-" + shortPrice(price);
+        el.style.left = x + "px";
+        el.style.top = (y - 12) + "px";
+        floatLayer.appendChild(el);
+
+        const anim = el.animate(
+          [
+            { transform: "translate3d(-50%, 0, 0) scale(0.95)", opacity: 1 },
+            { transform: "translate3d(-50%, -46px, 0) scale(1.06)", opacity: 0 }
+          ],
+          { duration: 520, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" }
+        );
+        anim.onfinish = () => el.remove();
+      }
+
+      function updateAffordability() {
+        ITEMS.forEach((item) => {
+          const ref = cardRefs.get(item.id);
+          const canBuy = gameState !== "ended" && balance >= item.price;
+          ref.btn.disabled = !canBuy;
+          ref.card.classList.toggle("disabled", !canBuy && gameState !== "ended");
+        });
+      }
+
+      function startTimer() {
+        gameState = "running";
+        startTime = performance.now();
+        timerPill.classList.remove("waiting");
+        statusHint.textContent = "Đang đếm ngược — bấm nhanh lên!";
+
+        const tick = (now) => {
+          if (gameState !== "running") return;
+          const elapsed = now - startTime;
+          const remaining = Math.max(0, DURATION_MS - elapsed);
+          const sec = (remaining / 1000).toFixed(1);
+          timerEl.textContent = sec + "s";
+          progressFill.style.transform = `scaleX(${remaining / DURATION_MS})`;
+
+          if (remaining <= 7000) {
+            timerPill.classList.add("urgent");
+          }
+
+          if (remaining <= 0) {
+            finishGame(false);
+            return;
+          }
+          timerRaf = requestAnimationFrame(tick);
+        };
+        timerRaf = requestAnimationFrame(tick);
+      }
+
+      function handleBuy(item, x, y) {
+        if (gameState === "ended") return;
+        if (balance < item.price) return;
+
+        if (gameState === "idle") {
+          startTimer();
+        }
+
+        balance -= item.price;
+        spent += item.price;
+        counts[item.id] += 1;
+
+        const ref = cardRefs.get(item.id);
+        ref.qtyEl.textContent = "x" + counts[item.id];
+        ref.qtyEl.classList.add("visible");
+
+        scheduleNumberAnimation();
+        updateAffordability();
+        spawnFloat(x, y, item.price);
+
+        if (balance === 0) {
+          finishGame(true);
+        }
+      }
+
+      function getRoast(spentAmount, clearedAll) {
+        const pct = (spentAmount / INITIAL_BALANCE) * 100;
+        if (clearedAll) {
+          return "Không thể tin nổi! Bạn đã đốt sạch 100 tỷ trước khi hết giờ. Elon Musk chắc phải gọi bạn bằng sư phụ tốc độ!";
+        }
+        if (pct >= 85) {
+          return `Quá khét! Bạn đã tiêu ${pct.toFixed(1)}% gia tài chỉ trong 30 giây. Tốc độ quẹt thẻ của bạn nhanh hơn cả tốc độ ánh sáng.`;
+        }
+        if (pct >= 50) {
+          return `Ổn áp đấy! Tiêu ${pct.toFixed(1)}% trong 30 giây là đạt chuẩn "chủ tịch ngầm", nhưng vẫn còn dư tiền mua thêm vài chiếc siêu xe.`;
+        }
+        if (pct > 0) {
+          return `Bạn mới tiêu được ${pct.toFixed(1)}% thôi! Sống quá tiết kiệm rồi, 100 tỷ kiểu này chắc phải 3 ngày mới hết.`;
+        }
+        return "Bạn chưa kịp mua món nào đã hết giờ! 100 tỷ vẫn nằm nguyên trong két sắt.";
+      }
+
+      function finishGame(clearedAll) {
+        if (gameState === "ended") return;
+        gameState = "ended";
+        cancelAnimationFrame(timerRaf);
+        updateAffordability();
+
+        modalBadge.textContent = clearedAll ? "PHÁ ĐẢO 100 TỶ!" : "HẾT 30 GIÂY!";
+        modalTitle.textContent = clearedAll ? "Bạn đã tiêu sạch 100 tỷ!" : "Tổng kết phi vụ đốt tiền";
+        modalSpent.textContent = vnd(spent);
+        modalRoast.textContent = getRoast(spent, clearedAll);
+
+        const bought = ITEMS.filter((it) => counts[it.id] > 0);
+        if (bought.length === 0) {
+          receiptBox.innerHTML = `<div class="receipt-row"><span>Giỏ hàng trống trơn</span><span>0đ</span></div>`;
+        } else {
+          receiptBox.innerHTML = bought
+            .map(
+              (it) =>
+                `<div class="receipt-row"><span>${it.icon} ${it.name} <strong>x${counts[it.id]}</strong></span><span>${vnd(it.price * counts[it.id])}</span></div>`
+            )
+            .join("");
+        }
+
+        endModal.classList.add("open");
+      }
+
+      function resetGame() {
+        cancelAnimationFrame(timerRaf);
+        cancelAnimationFrame(numberRaf);
+        numberRaf = 0;
+
+        balance = INITIAL_BALANCE;
+        displayedBalance = INITIAL_BALANCE;
+        spent = 0;
+        displayedSpent = 0;
+        gameState = "idle";
+
+        balanceEl.textContent = vnd(INITIAL_BALANCE);
+        spentEl.textContent = "0đ";
+        timerEl.textContent = "30.0s";
+        progressFill.style.transform = "scaleX(1)";
+        timerPill.className = "timer-pill waiting";
+        statusHint.textContent = 'Chạm "Mua" để bấm giờ 30s!';
+
+        ITEMS.forEach((item) => {
+          counts[item.id] = 0;
+          const ref = cardRefs.get(item.id);
+          ref.qtyEl.textContent = "x0";
+          ref.qtyEl.classList.remove("visible");
+          ref.btn.disabled = false;
+          ref.card.classList.remove("disabled");
+        });
+
+        // Reset plot-twist form state
+        openOrderBtn.style.display = "block";
+        orderForm.classList.remove("visible");
+        orderSuccess.classList.remove("visible");
+        formError.classList.remove("visible");
+        orderForm.reset();
+
+        endModal.classList.remove("open");
+      }
+
+      openOrderBtn.addEventListener("click", () => {
+        openOrderBtn.style.display = "none";
+        orderForm.classList.add("visible");
+        customerName.focus();
+      });
+
+      orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = customerName.value.trim();
+        const phone = customerPhone.value.trim();
+
+        if (name.length < 2 || phone.length < 8) {
+          formError.classList.add("visible");
+          return;
+        }
+        formError.classList.remove("visible");
+        orderForm.classList.remove("visible");
+
+        const code = "DEAL99-" + Math.floor(1000 + Math.random() * 9000);
+        orderSuccess.innerHTML = `
+          <strong>Đặt hàng thành công!</strong><br/>
+          Mã đơn: <strong>${code}</strong> — Khách hàng: <strong>${name.replace(/</g, "&lt;")}</strong> (${phone.replace(/</g, "&lt;")}).<br/>
+          Ưu đãi <strong>99.000đ</strong> đã được giữ chỗ thành công!
+        `;
+        orderSuccess.classList.add("visible");
+      });
+
+      playAgainBtn.addEventListener("click", resetGame);
+
+      renderGrid();
+      updateAffordability();
+    })();
+  </script>
+</body>
+</html>

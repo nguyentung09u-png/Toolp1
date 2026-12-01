@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0f14" />
+  <title>Bảng Xếp Hạng Tier List</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #151922;
+      --surface-2: #1c222e;
+      --surface-3: #252d3d;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f5f8;
+      --text-muted: #98a2b3;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+
+      --tier-s: #ff595e;
+      --tier-a: #ff924c;
+      --tier-b: #ffca3a;
+      --tier-c: #8ac926;
+      --tier-d: #1982c4;
+
+      --card-size: 72px;
+      --radius: 12px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      min-height: 100dvh;
+      touch-action: manipulation;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+    }
+
+    button, input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    textarea {
+      font-size: 16px;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-wrap {
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .title-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 6px 8px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .title-input:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .title-input:focus {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s var(--ease-out), opacity 0.12s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    /* Tier Board */
+    .board {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tier-row {
+      display: flex;
+      min-height: 84px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .tier-row:last-child {
+      border-bottom: none;
+    }
+
+    .tier-label {
+      width: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      user-select: none;
+      color: #111318;
+    }
+
+    .tier-label[data-tier="S"] { background: var(--tier-s); color: #ffffff; }
+    .tier-label[data-tier="A"] { background: var(--tier-a); color: #111318; }
+    .tier-label[data-tier="B"] { background: var(--tier-b); color: #111318; }
+    .tier-label[data-tier="C"] { background: var(--tier-c); color: #111318; }
+    .tier-label[data-tier="D"] { background: var(--tier-d); color: #ffffff; }
+
+    .tier-dropzone {
+      flex: 1;
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+      min-height: 84px;
+      position: relative;
+      transition: background-color 0.15s ease;
+    }
+
+    .tier-dropzone::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 8px;
+      border: 2px dashed var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .tier-dropzone.is-over::after {
+      opacity: 1;
+    }
+
+    .tier-dropzone.is-over {
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    /* Controls & Unranked Pool */
+    .pool-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pool-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pool-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0;
+    }
+
+    .pool-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .add-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .add-input {
+      flex: 1 1 180px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .add-input:focus {
+      border-color: var(--accent);
+    }
+
+    .add-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .add-buttons {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pool-dropzone {
+      min-height: 92px;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+      position: relative;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pool-dropzone.is-over {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .pool-empty {
+      width: 100%;
+      text-align: center;
+      padding: 20px 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Item Cards */
+    .card {
+      width: var(--card-size);
+      height: var(--card-size);
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      flex-shrink: 0;
+      will-change: transform, opacity;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease;
+    }
+
+    .card:active {
+      cursor: grabbing;
+    }
+
+    .card.is-primed {
+      transform: scale(1.06);
+    }
+
+    .card.is-dragging-source {
+      opacity: 0.25;
+      transform: scale(0.95);
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .card-text {
+      padding: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text);
+      word-break: break-word;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      line-height: 1.25;
+      pointer-events: none;
+    }
+
+    .card-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      pointer-events: none;
+    }
+
+    /* Floating Drag Clone */
+    .drag-clone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--card-size);
+      height: var(--card-size);
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 2px solid var(--accent);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 9999;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      will-change: transform, opacity;
+      opacity: 0.94;
+    }
+
+    .drag-clone img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .drag-clone .card-text {
+      padding: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    /* Tap-to-Assign Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 901;
+      background: var(--surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 18px 18px 0 0;
+      padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+      transform: translate3d(0, 100%, 0);
+      transition: transform 0.24s var(--ease-out);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .sheet.is-open {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+    }
+
+    .sheet-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      padding: 3px;
+    }
+
+    .sheet-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sheet-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sheet-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sheet-tiers {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tier-pick-btn {
+      height: 46px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s var(--ease-out), opacity 0.12s ease;
+    }
+
+    .tier-pick-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tier-pick-btn[data-tier="S"] { background: var(--tier-s); color: #fff; }
+    .tier-pick-btn[data-tier="A"] { background: var(--tier-a); color: #111318; }
+    .tier-pick-btn[data-tier="B"] { background: var(--tier-b); color: #111318; }
+    .tier-pick-btn[data-tier="C"] { background: var(--tier-c); color: #111318; }
+    .tier-pick-btn[data-tier="D"] { background: var(--tier-d); color: #fff; }
+
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translate3d(-50%, 16px, 0);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1000;
+      transition: transform 0.2s var(--ease-out), opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    @media (min-width: 640px) {
+      :root {
+        --card-size: 78px;
+      }
+      .tier-label {
+        width: 82px;
+        font-size: 28px;
+      }
+      .tier-row, .tier-dropzone {
+        min-height: 92px;
+      }
+      .title-input {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <input
+          id="boardTitle"
+          class="title-input"
+          type="text"
+          value="Bảng Xếp Hạng Món Ngon Việt Nam"
+          aria-label="Tiêu đề bảng xếp hạng"
+          maxlength="80"
+        />
+      </div>
+      <div class="header-actions">
+        <button id="resetBtn" class="btn btn-ghost" type="button" title="Đưa tất cả thẻ về kho">
+          Đặt lại
+        </button>
+        <button id="exportBtn" class="btn btn-primary" type="button">
+          Lưu ảnh PNG
+        </button>
+      </div>
+    </header>
+
+    <section class="board" id="tierBoard" aria-label="Bảng xếp hạng S đến D">
+      <div class="tier-row" data-tier="S">
+        <div class="tier-label" data-tier="S">S</div>
+        <div class="tier-dropzone" data-zone="S"></div>
+      </div>
+      <div class="tier-row" data-tier="A">
+        <div class="tier-label" data-tier="A">A</div>
+        <div class="tier-dropzone" data-zone="A"></div>
+      </div>
+      <div class="tier-row" data-tier="B">
+        <div class="tier-label" data-tier="B">B</div>
+        <div class="tier-dropzone" data-zone="B"></div>
+      </div>
+      <div class="tier-row" data-tier="C">
+        <div class="tier-label" data-tier="C">C</div>
+        <div class="tier-dropzone" data-zone="C"></div>
+      </div>
+      <div class="tier-row" data-tier="D">
+        <div class="tier-label" data-tier="D">D</div>
+        <div class="tier-dropzone" data-zone="D"></div>
+      </div>
+    </section>
+
+    <section class="pool-section" aria-label="Kho thẻ chưa xếp hạng">
+      <div class="pool-header">
+        <h2 class="pool-title">Kho thẻ chưa xếp hạng</h2>
+        <span class="pool-hint">Kéo thả hoặc chạm vào thẻ để xếp hạng</span>
+      </div>
+
+      <div class="add-bar">
+        <input
+          id="textCardInput"
+          class="add-input"
+          type="text"
+          placeholder="Nhập tên thẻ chữ mới..."
+          maxlength="48"
+        />
+        <div class="add-buttons">
+          <button id="addTextBtn" class="btn" type="button">Thêm thẻ</button>
+          <label class="btn" for="imageUploadInput">
+            Thêm ảnh
+            <input
+              id="imageUploadInput"
+              class="sr-only"
+              type="file"
+              multiple
+              accept="image/*"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="pool-dropzone" id="poolZone" data-zone="pool">
+        <div class="pool-empty" id="poolEmpty">Tất cả thẻ đã được xếp hạng!</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tap-to-assign bottom sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="assignSheet" role="dialog" aria-modal="true" aria-label="Xếp hạng nhanh">
+    <div class="sheet-handle"></div>
+    <div class="sheet-preview">
+      <div class="sheet-thumb" id="sheetThumb"></div>
+      <div style="min-width: 0; flex: 1;">
+        <div class="sheet-label" id="sheetLabel">Thẻ</div>
+        <div class="sheet-sub">Chọn hạng muốn chuyển tới</div>
+      </div>
+    </div>
+    <div class="sheet-tiers">
+      <button class="tier-pick-btn" data-tier="S" type="button">S</button>
+      <button class="tier-pick-btn" data-tier="A" type="button">A</button>
+      <button class="tier-pick-btn" data-tier="B" type="button">B</button>
+      <button class="tier-pick-btn" data-tier="C" type="button">C</button>
+      <button class="tier-pick-btn" data-tier="D" type="button">D</button>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn" id="sheetToPoolBtn" type="button">Về kho thẻ</button>
+      <button class="btn btn-danger" id="sheetDeleteBtn" type="button">Xoá thẻ</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const TIERS = [
+        { id: "S", bg: "#ff595e", fg: "#ffffff" },
+        { id: "A", bg: "#ff924c", fg: "#111318" },
+        { id: "B", bg: "#ffca3a", fg: "#111318" },
+        { id: "C", bg: "#8ac926", fg: "#111318" },
+        { id: "D", bg: "#1982c4", fg: "#ffffff" }
+      ];
+
+      const ACCENT_COLORS = [
+        "#ff595e", "#ff924c", "#ffca3a", "#8ac926", "#1982c4", "#a855f7"
+      ];
+
+      const SAMPLE_ITEMS = [
+        { label: "🍜 Phở Bò", color: "#ff595e" },
+        { label: "🥖 Bánh Mì", color: "#ff924c" },
+        { label: "☕ Cà Phê Sữa", color: "#ffca3a" },
+        { label: "🍢 Bún Chả", color: "#8ac926" },
+        { label: "🧋 Trà Sữa", color: "#1982c4" },
+        { label: "🥬 Gỏi Cuốn", color: "#a855f7" }
+      ];
+
+      const state = {
+        items: new Map(), // id -> { id, type: 'text'|'image', label, src, color, imgEl }
+        nextId: 1,
+        activeSheetId: null
+      };
+
+      const boardTitleEl = document.getElementById("boardTitle");
+      const resetBtn = document.getElementById("resetBtn");
+      const exportBtn = document.getElementById("exportBtn");
+      const textCardInput = document.getElementById("textCardInput");
+      const addTextBtn = document.getElementById("addTextBtn");
+      const imageUploadInput = document.getElementById("imageUploadInput");
+      const poolZone = document.getElementById("poolZone");
+      const poolEmpty = document.getElementById("poolEmpty");
+      const toastEl = document.getElementById("toast");
+
+      const sheetBackdrop = document.getElementById("sheetBackdrop");
+      const assignSheet = document.getElementById("assignSheet");
+      const sheetThumb = document.getElementById("sheetThumb");
+      const sheetLabel = document.getElementById("sheetLabel");
+      const sheetToPoolBtn = document.getElementById("sheetToPoolBtn");
+      const sheetDeleteBtn = document.getElementById("sheetDeleteBtn");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 2400);
+      }
+
+      function getZoneEl(zoneId) {
+        return document.querySelector(`[data-zone="${zoneId}"]`);
+      }
+
+      function updatePoolEmptyState() {
+        const hasCards = poolZone.querySelector(".card") !== null;
+        poolEmpty.style.display = hasCards ? "none" : "block";
+      }
+
+      function createCardElement(item) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.dataset.id = item.id;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", item.label || "Thẻ hình ảnh");
+
+        if (item.type === "image") {
+          const img = document.createElement("img");
+          img.src = item.src;
+          img.alt = item.label || "Hình ảnh";
+          img.draggable = false;
+          card.appendChild(img);
+        } else {
+          const bar = document.createElement("div");
+          bar.className = "card-accent-bar";
+          bar.style.backgroundColor = item.color;
+          const span = document.createElement("span");
+          span.className = "card-text";
+          span.textContent = item.label;
+          card.appendChild(bar);
+          card.appendChild(span);
+        }
+
+        attachPointerHandlers(card);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openAssignSheet(item.id);
+          }
+        });
+
+        return card;
+      }
+
+      function addTextCard(text) {
+        const clean = text.trim();
+        if (!clean) {
+          showToast("Vui lòng nhập nội dung thẻ");
+          textCardInput.focus();
+          return;
+        }
+        const id = "card-" + state.nextId++;
+        const color = ACCENT_COLORS[(state.nextId - 2) % ACCENT_COLORS.length];
+        const item = { id, type: "text", label: clean, color };
+        state.items.set(id, item);
+        poolZone.appendChild(createCardElement(item));
+        updatePoolEmptyState();
+      }
+
+      function addImageFile(file) {
+        return new Promise((resolve) => {
+          if (!file.type.startsWith("image/")) {
+            resolve(false);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              // Downscale large images to max 280px for fast rendering & low memory
+              const maxDim = 280;
+              let w = img.naturalWidth || 200;
+              let h = img.naturalHeight || 200;
+              if (w > maxDim || h > maxDim) {
+                const scale = maxDim / Math.max(w, h);
+                w = Math.round(w * scale);
+                h = Math.round(h * scale);
+              }
+              const c = document.createElement("canvas");
+              c.width = w;
+              c.height = h;
+              const ctx = c.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = c.toDataURL("image/png");
+
+              const cachedImg = new Image();
+              cachedImg.src = dataUrl;
+
+              const id = "card-" + state.nextId++;
+              const label = file.name.replace(/\.[^/.]+$/, "") || "Ảnh";
+              const item = {
+                id,
+                type: "image",
+                label,
+                src: dataUrl,
+                imgEl: cachedImg
+              };
+              state.items.set(id, item);
+              poolZone.appendChild(createCardElement(item));
+              updatePoolEmptyState();
+              resolve(true);
+            };
+            img.onerror = () => resolve(false);
+            img.src = reader.result;
+          };
+          reader.onerror = () => resolve(false);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // PointerEvents Drag & Drop + Tap-to-Assign
+      let dragState = null;
+
+      function attachPointerHandlers(card) {
+        card.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const pointerId = e.pointerId;
+          const isTouch = e.pointerType === "touch";
+          const rect = card.getBoundingClientRect();
+
+          let holdTimer = null;
+          let started = false;
+          let cancelled = false;
+
+          const beginDrag = (curX, curY) => {
+            if (started || cancelled) return;
+            started = true;
+            card.classList.remove("is-primed");
+            card.classList.add("is-dragging-source");
+
+            const clone = card.cloneNode(true);
+            clone.className = "drag-clone";
+            clone.style.width = rect.width + "px";
+            clone.style.height = rect.height + "px";
+            document.body.appendChild(clone);
+
+            dragState = {
+              card,
+              clone,
+              pointerId,
+              offsetX: curX - rect.left,
+              offsetY: curY - rect.top,
+              curX,
+              curY,
+              activeZone: null,
+              rafId: null
+            };
+
+            positionClone(curX, curY);
+            updateDropTarget(curX, curY);
+
+            try {
+              card.setPointerCapture(pointerId);
+            } catch (_) {}
+          };
+
+          if (isTouch) {
+            holdTimer = setTimeout(() => {
+              card.classList.add("is-primed");
+              beginDrag(startX, startY);
+            }, 130);
+          }
+
+          const onMove = (ev) => {
+            if (ev.pointerId !== pointerId || cancelled) return;
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            const dist = Math.hypot(dx, dy);
+
+            if (!started) {
+              if (isTouch) {
+                // User is scrolling before long-press completes
+                if (dist > 8) {
+                  cancelled = true;
+                  clearTimeout(holdTimer);
+                  cleanupListeners();
+                }
+              } else if (dist > 5) {
+                beginDrag(ev.clientX, ev.clientY);
+              }
+              return;
+            }
+
+            ev.preventDefault();
+            dragState.curX = ev.clientX;
+            dragState.curY = ev.clientY;
+
+            if (!dragState.rafId) {
+              dragState.rafId = requestAnimationFrame(() => {
+                if (!dragState) return;
+                dragState.rafId = null;
+                positionClone(dragState.curX, dragState.curY);
+                updateDropTarget(dragState.curX, dragState.curY);
+                autoScroll(dragState.curY);
+              });
+            }
+          };
+
+          const onUpOrCancel = (ev) => {
+            if (ev.pointerId !== pointerId) return;
+            clearTimeout(holdTimer);
+            card.classList.remove("is-primed");
+            cleanupListeners();
+
+            if (!started && !cancelled && ev.type === "pointerup") {
+              openAssignSheet(card.dataset.id);
+              return;
+            }
+
+            if (started && dragState) {
+              finishDrag();
+            }
+          };
+
+          const cleanupListeners = () => {
+            window.removeEventListener("pointermove", onMove, { passive: false });
+            window.removeEventListener("pointerup", onUpOrCancel);
+            window.removeEventListener("pointercancel", onUpOrCancel);
+          };
+
+          window.addEventListener("pointermove", onMove, { passive: false });
+          window.addEventListener("pointerup", onUpOrCancel);
+          window.addEventListener("pointercancel", onUpOrCancel);
+        });
+      }
+
+      function positionClone(clientX, clientY) {
+        if (!dragState) return;
+        const x = clientX - dragState.offsetX;
+        const y = clientY - dragState.offsetY;
+        dragState.clone.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.06)`;
+      }
+
+      function updateDropTarget(clientX, clientY) {
+        if (!dragState) return;
+        const zones = document.querySelectorAll("[data-zone]");
+        let hitZone = null;
+
+        for (const z of zones) {
+          const r = z.getBoundingClientRect();
+          if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+            hitZone = z;
+            break;
+          }
+        }
+
+        if (dragState.activeZone && dragState.activeZone !== hitZone) {
+          dragState.activeZone.classList.remove("is-over");
+        }
+        if (hitZone) {
+          hitZone.classList.add("is-over");
+        }
+        dragState.activeZone = hitZone;
+      }
+
+      function autoScroll(clientY) {
+        const edge = 56;
+        if (clientY < edge) {
+          window.scrollBy(0, -8);
+        } else if (clientY > window.innerHeight - edge) {
+          window.scrollBy(0, 8);
+        }
+      }
+
+      function getInsertBeforeElement(zone, clientX, clientY, draggedCard) {
+        const cards = [...zone.querySelectorAll(".card")].filter((c) => c !== draggedCard);
+        for (const c of cards) {
+          const r = c.getBoundingClientRect();
+          const sameRow = clientY >= r.top - 8 && clientY <= r.bottom + 8;
+          if (sameRow && clientX < r.left + r.width / 2) {
+            return c;
+          }
+          if (clientY < r.top - 8) {
+            return c;
+          }
+        }
+        return null;
+      }
+
+      function finishDrag() {
+        const { card, clone, activeZone, curX, curY, rafId } = dragState;
+        if (rafId) cancelAnimationFrame(rafId);
+
+        if (activeZone) {
+          activeZone.classList.remove("is-over");
+          const beforeEl = getInsertBeforeElement(activeZone, curX, curY, card);
+          if (beforeEl) {
+            activeZone.insertBefore(card, beforeEl);
+          } else {
+            activeZone.appendChild(card);
+          }
+        }
+
+        card.classList.remove("is-dragging-source");
+        clone.remove();
+        dragState = null;
+        updatePoolEmptyState();
+      }
+
+      // Tap-to-Assign Bottom Sheet
+      function openAssignSheet(cardId) {
+        const item = state.items.get(cardId);
+        if (!item) return;
+        state.activeSheetId = cardId;
+
+        sheetThumb.innerHTML = "";
+        if (item.type === "image") {
+          const img = document.createElement("img");
+          img.src = item.src;
+          img.alt = item.label;
+          sheetThumb.appendChild(img);
+        } else {
+          sheetThumb.textContent = item.label;
+        }
+        sheetLabel.textContent = item.label || "Thẻ hình ảnh";
+
+        sheetBackdrop.classList.add("is-open");
+        assignSheet.classList.add("is-open");
+      }
+
+      function closeAssignSheet() {
+        sheetBackdrop.classList.remove("is-open");
+        assignSheet.classList.remove("is-open");
+        state.activeSheetId = null;
+      }
+
+      sheetBackdrop.addEventListener("click", closeAssignSheet);
+
+      assignSheet.querySelectorAll(".tier-pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!state.activeSheetId) return;
+          const card = document.querySelector(`.card[data-id="${state.activeSheetId}"]`);
+          const zone = getZoneEl(btn.dataset.tier);
+          if (card && zone) {
+            zone.appendChild(card);
+            updatePoolEmptyState();
+          }
+          closeAssignSheet();
+        });
+      });
+
+      sheetToPoolBtn.addEventListener("click", () => {
+        if (!state.activeSheetId) return;
+        const card = document.querySelector(`.card[data-id="${state.activeSheetId}"]`);
+        if (card) {
+          poolZone.appendChild(card);
+          updatePoolEmptyState();
+        }
+        closeAssignSheet();
+      });
+
+      sheetDeleteBtn.addEventListener("click", () => {
+        if (!state.activeSheetId) return;
+        const card = document.querySelector(`.card[data-id="${state.activeSheetId}"]`);
+        if (card) card.remove();
+        state.items.delete(state.activeSheetId);
+        updatePoolEmptyState();
+        closeAssignSheet();
+        showToast("Đã xoá thẻ");
+      });
+
+      // Add controls
+      addTextBtn.addEventListener("click", () => {
+        addTextCard(textCardInput.value);
+        textCardInput.value = "";
+      });
+
+      textCardInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addTextCard(textCardInput.value);
+          textCardInput.value = "";
+        }
+      });
+
+      imageUploadInput.addEventListener("change", async (e) => {
+        const files = [...(e.target.files || [])];
+        if (!files.length) return;
+        let added = 0;
+        for (const f of files) {
+          const ok = await addImageFile(f);
+          if (ok) added++;
+        }
+        imageUploadInput.value = "";
+        if (added > 0) {
+          showToast(`Đã thêm ${added} ảnh`);
+        } else {
+          showToast("Không đọc được tệp ảnh đã chọn");
+        }
+      });
+
+      resetBtn.addEventListener("click", () => {
+        const rankedCards = document.querySelectorAll("#tierBoard .card");
+        if (rankedCards.length === 0) {
+          showToast("Chưa có thẻ nào được xếp hạng");
+          return;
+        }
+        rankedCards.forEach((card) => poolZone.appendChild(card));
+        updatePoolEmptyState();
+        showToast("Đã đưa toàn bộ thẻ về kho");
+      });
+
+      // Canvas 2D Export
+      function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = "";
+
+        for (const word of words) {
+          const test = current ? current + " " + word : word;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            current = word;
+            if (lines.length === maxLines - 1) break;
+          }
+        }
+        if (current && lines.length < maxLines) {
+          lines.push(current);
+        }
+        if (lines.length === maxLines) {
+          let last = lines[maxLines - 1];
+          while (ctx.measureText(last + "…").width > maxWidth && last.length > 1) {
+            last = last.slice(0, -1);
+          }
+          if (words.join(" ").length > lines.join(" ").length) {
+            lines[maxLines - 1] = last + "…";
+          }
+        }
+        return lines;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawCoverImage(ctx, img, x, y, w, h) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return;
+        const scale = Math.max(w / iw, h / ih);
+        const sw = w / scale;
+        const sh = h / scale;
+        const sx = (iw - sw) / 2;
+        const sy = (ih - sh) / 2;
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      }
+
+      async function exportTierListPNG() {
+        const title = boardTitleEl.value.trim() || "Bảng Xếp Hạng Tier List";
+        const width = 960;
+        const pad = 24;
+        const headerH = 64;
+        const labelW = 96;
+        const cardSize = 84;
+        const cardGap = 10;
+        const rowPad = 12;
+        const minRowH = cardSize + rowPad * 2;
+        const zoneW = width - pad * 2 - labelW;
+        const cols = Math.floor((zoneW - rowPad * 2 + cardGap) / (cardSize + cardGap));
+
+        const rowsData = TIERS.map((tier) => {
+          const zone = getZoneEl(tier.id);
+          const cards = [...zone.querySelectorAll(".card")].map((el) =>
+            state.items.get(el.dataset.id)
+          ).filter(Boolean);
+          const numRows = Math.max(1, Math.ceil(cards.length / cols));
+          const rowH = Math.max(minRowH, rowPad * 2 + numRows * cardSize + (numRows - 1) * cardGap);
+          return { tier, cards, rowH };
+        });
+
+        const boardH = rowsData.reduce((sum, r) => sum + r.rowH, 0);
+        const totalH = pad + headerH + boardH + pad + 26;
+
+        const dpr = 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = width * dpr;
+        canvas.height = totalH * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        // Background
+        ctx.fillStyle = "#0d0f14";
+        ctx.fillRect(0, 0, width, totalH);
+
+        // Title
+        ctx.fillStyle = "#f3f5f8";
+        ctx.font = "700 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(title, pad, pad + 26, width - pad * 2);
+
+        // Board container
+        const boardX = pad;
+        const boardY = pad + headerH;
+        const boardW = width - pad * 2;
+
+        ctx.save();
+        drawRoundedRect(ctx, boardX, boardY, boardW, boardH, 14);
+        ctx.clip();
+
+        ctx.fillStyle = "#151922";
+        ctx.fillRect(boardX, boardY, boardW, boardH);
+
+        let curY = boardY;
+        for (let i = 0; i < rowsData.length; i++) {
+          const { tier, cards, rowH } = rowsData[i];
+
+          // Tier label box
+          ctx.fillStyle = tier.bg;
+          ctx.fillRect(boardX, curY, labelW, rowH);
+
+          ctx.fillStyle = tier.fg;
+          ctx.font = "800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tier.id, boardX + labelW / 2, curY + rowH / 2);
+
+          // Cards
+          cards.forEach((item, idx) => {
+            const col = idx % cols;
+            const row = Math.floor(idx / cols);
+            const cx = boardX + labelW + rowPad + col * (cardSize + cardGap);
+            const cy = curY + rowPad + row * (cardSize + cardGap);
+
+            ctx.save();
+            drawRoundedRect(ctx, cx, cy, cardSize, cardSize, 10);
+            ctx.clip();
+
+            ctx.fillStyle = "#1c222e";
+            ctx.fillRect(cx, cy, cardSize, cardSize);
+
+            if (item.type === "image" && item.imgEl) {
+              drawCoverImage(ctx, item.imgEl, cx, cy, cardSize, cardSize);
+            } else {
+              // Top color accent bar
+              ctx.fillStyle = item.color || "#3b82f6";
+              ctx.fillRect(cx, cy, cardSize, 4);
+
+              ctx.fillStyle = "#f3f5f8";
+              ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              const lines = wrapCanvasText(ctx, item.label, cardSize - 12, 3);
+              const lineH = 16;
+              const startTextY = cy + cardSize / 2 - ((lines.length - 1) * lineH) / 2 + 1;
+              lines.forEach((line, li) => {
+                ctx.fillText(line, cx + cardSize / 2, startTextY + li * lineH);
+              });
+            }
+
+            ctx.restore();
+
+            // Card border
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+            ctx.lineWidth = 1;
+            drawRoundedRect(ctx, cx, cy, cardSize, cardSize, 10);
+            ctx.stroke();
+          });
+
+          // Row divider
+          if (i < rowsData.length - 1) {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+            ctx.fillRect(boardX, curY + rowH - 1, boardW, 1);
+          }
+
+          curY += rowH;
+        }
+
+        ctx.restore();
+
+        // Outer board border
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+        ctx.lineWidth = 1;
+        drawRoundedRect(ctx, boardX, boardY, boardW, boardH, 14);
+        ctx.stroke();
+
+        // Footer caption
+        ctx.fillStyle = "#64748b";
+        ctx.font = "500 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Tạo bởi Bảng Xếp Hạng Tier List", width - pad, totalH - 14);
+
+        // Download PNG
+        const fileName =
+          title
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "") || "tier-list";
+
+        canvas.toBlob((blob) => {
+          const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL("image/png");
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${fileName}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (blob) setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast("Đã lưu ảnh PNG!");
+        }, "image/png");
+      }
+
+      exportBtn.addEventListener("click", exportTierListPNG);
+
+      // Preload 6 sample items
+      SAMPLE_ITEMS.forEach((sample) => addTextCard(sample.label));
+    })();
+  </script>
+</body>
+</html>

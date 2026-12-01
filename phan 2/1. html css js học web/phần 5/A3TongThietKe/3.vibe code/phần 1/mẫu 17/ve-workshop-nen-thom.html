@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Workshop Làm Nến Thơm Thủ Công — Đặt Vé &amp; E-Ticket</title>
+  <style>
+    :root {
+      --bg-page: #faf6f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f5efe6;
+      --border-hairline: #ebded0;
+      --border-strong: #d8c6b4;
+      --text-primary: #29221e;
+      --text-secondary: #5c5048;
+      --text-muted: #8a7b70;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      font-size: 16px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .serif {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 12px 18px;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--text-primary);
+    }
+
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .price-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    /* Main 2-Column Layout */
+    .main-grid {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 16px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(41, 34, 30, 0.04);
+    }
+
+    /* Left: Event Info */
+    .event-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .event-title {
+      margin: 0 0 10px;
+      font-size: clamp(23px, 3vw, 28px);
+      line-height: 1.24;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .event-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border-strong);
+      margin-bottom: 16px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .meta-row svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+
+    .info-subhead {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .include-list {
+      margin: 0 0 18px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .include-list li {
+      display: flex;
+      gap: 8px;
+    }
+
+    .include-list li::before {
+      content: "•";
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .schedule-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .schedule-item {
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      font-size: 13px;
+    }
+
+    .schedule-time {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Right: Multi-step Booking Flow */
+    .step-panel {
+      display: none;
+      will-change: transform, opacity;
+      transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    .step-panel.is-active {
+      display: block;
+    }
+
+    .step-panel.is-entering {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .step-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .step-sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Slot Grid */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .slot-card {
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-surface);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out), border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .slot-card:active {
+      transform: scale(0.97);
+    }
+
+    .slot-card.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .slot-day {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .slot-hour {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 2px 0 5px;
+    }
+
+    .slot-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-ok {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .badge-low {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Quantity & Total Row */
+    .qty-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      margin-bottom: 16px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .step-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .step-qty {
+      min-width: 34px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .total-preview {
+      text-align: right;
+    }
+
+    .total-preview span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .total-preview strong {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Inputs */
+    .field-stack {
+      display: grid;
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .form-error {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+    }
+
+    /* Step 2: QR Payment */
+    .qr-card-inner {
+      text-align: center;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      margin-bottom: 14px;
+    }
+
+    .qr-amount {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 2px 0 10px;
+    }
+
+    .qr-box {
+      width: 184px;
+      height: 184px;
+      margin: 0 auto 12px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px;
+      border: 1px solid var(--border-hairline);
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-box img,
+    .qr-box canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    .copy-row strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .btn-copy-sm {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 0;
+      background: var(--text-primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-copy-sm.is-copied {
+      background: var(--teal);
+    }
+
+    .pay-actions {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 10px;
+    }
+
+    /* Step 3: Screenshot-ready E-Ticket */
+    .eticket {
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      max-width: 390px;
+      margin: 0 auto 14px;
+      box-shadow: 0 10px 26px rgba(41, 34, 30, 0.08);
+    }
+
+    .eticket-top {
+      background: #29221e;
+      color: #faf6f0;
+      padding: 16px 18px;
+      text-align: center;
+    }
+
+    .eticket-tag {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fcd34d;
+      font-weight: 700;
+    }
+
+    .eticket-top h3 {
+      margin: 4px 0 2px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .eticket-top p {
+      margin: 0;
+      font-size: 12px;
+      color: #d6ccc2;
+    }
+
+    .eticket-body {
+      padding: 16px 18px;
+      position: relative;
+      border-bottom: 2px dashed var(--border-strong);
+    }
+
+    .eticket-body::before,
+    .eticket-body::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .eticket-body::before {
+      left: -10px;
+    }
+
+    .eticket-body::after {
+      right: -10px;
+    }
+
+    .ticket-kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 10px;
+    }
+
+    .tk-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tk-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 1px;
+      word-break: break-word;
+    }
+
+    .eticket-bottom {
+      padding: 16px 18px;
+      text-align: center;
+      background: #fffdf9;
+    }
+
+    .eticket-qr {
+      width: 132px;
+      height: 132px;
+      margin: 0 auto 8px;
+      padding: 6px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .eticket-qr canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .eticket-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .eticket-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    @media (max-width: 820px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        padding-top: 16px;
+      }
+      .card {
+        padding: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c1 3 4 5 4 8a4 4 0 1 1-8 0c0-3 3-5 4-8z"/>
+            <rect x="7" y="14" width="10" height="8" rx="2"/>
+          </svg>
+        </span>
+        <span>Tiệm Nến Mộc</span>
+      </div>
+      <span class="price-tag tabular">320.000đ / vé</span>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- Left Column: Event Details -->
+    <section class="card" aria-label="Thông tin workshop">
+      <div class="event-eyebrow">Workshop Cuối Tuần</div>
+      <h1 class="event-title serif">Làm Nến Thơm Thủ Công — Hương Rừng &amp; Thảo Mộc</h1>
+
+      <div class="event-meta">
+        <div class="meta-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Lầu 2, Tiệm Gốm &amp; Nến Mộc — 42 Ngô Thời Nhiệm, Q.3, TP.HCM</span>
+        </div>
+        <div class="meta-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Thời lượng: 90 phút • Hướng dẫn 1-1 cho người mới bắt đầu</span>
+        </div>
+      </div>
+
+      <h2 class="info-subhead">Nguyên liệu đã bao gồm trong vé</h2>
+      <ul class="include-list">
+        <li>200g sáp đậu nành thiên nhiên &amp; hũ thủy tinh nắp gỗ mang về.</li>
+        <li>Tự phối 12+ tinh dầu: Tuyết tùng, Cam Bergamot, Oải hương, Sả chanh.</li>
+        <li>Bấc cotton, hoa khô trang trí, nhãn dán tên riêng &amp; hộp quà.</li>
+        <li>Miễn phí 01 phần trà hoa cúc ấm và bánh quy bơ.</li>
+      </ul>
+
+      <h2 class="info-subhead">Lịch trình ngắn</h2>
+      <div class="schedule-list">
+        <div class="schedule-item">
+          <span class="schedule-time tabular">00 – 15p</span>
+          <span>Làm quen tầng hương (Top / Heart / Base) &amp; chọn tinh dầu.</span>
+        </div>
+        <div class="schedule-item">
+          <span class="schedule-time tabular">15 – 45p</span>
+          <span>Đo nhiệt độ nấu sáp, pha tinh dầu và rót nến vào hũ.</span>
+        </div>
+        <div class="schedule-item">
+          <span class="schedule-time tabular">45 – 90p</span>
+          <span>Trang trí hoa khô bề mặt, đóng hộp và thưởng trà.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: 3-Step Booking -> QR -> E-Ticket -->
+    <section class="card" aria-label="Đặt vé workshop">
+      <!-- STEP 1: Booking Form -->
+      <div class="step-panel is-active" id="stepBooking">
+        <h2 class="step-title">Chọn khung giờ &amp; số vé</h2>
+        <p class="step-sub">Giữ chỗ ngay, nhận vé điện tử sau khi xác nhận thanh toán.</p>
+
+        <div class="slots-grid" id="slotsGrid" role="radiogroup" aria-label="Khung giờ tham gia"></div>
+
+        <div class="qty-bar">
+          <div>
+            <div style="font-size:13px;font-weight:700;">Số lượng vé</div>
+            <div style="font-size:11.5px;color:var(--text-muted);" id="maxSeatHint">Tối đa 8 vé</div>
+          </div>
+
+          <div class="stepper">
+            <button type="button" class="step-btn" id="btnMinus" aria-label="Giảm vé">−</button>
+            <span class="step-qty tabular" id="qtyVal">1</span>
+            <button type="button" class="step-btn" id="btnPlus" aria-label="Tăng vé">+</button>
+          </div>
+
+          <div class="total-preview">
+            <span>Tổng tiền</span>
+            <strong class="tabular" id="totalPreview">320.000đ</strong>
+          </div>
+        </div>
+
+        <form id="bookingForm" novalidate>
+          <div class="field-stack">
+            <div>
+              <label class="field-label" for="guestName">Họ và tên</label>
+              <input type="text" id="guestName" class="text-input" placeholder="Ví dụ: Trần Thảo Vy" autocomplete="name" />
+            </div>
+            <div>
+              <label class="field-label" for="guestEmail">Email nhận vé điện tử</label>
+              <input type="email" id="guestEmail" class="text-input" placeholder="thaovy@example.com" autocomplete="email" />
+            </div>
+          </div>
+
+          <div class="form-error" id="formError" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Tiếp tục thanh toán
+          </button>
+        </form>
+      </div>
+
+      <!-- STEP 2: QR Payment -->
+      <div class="step-panel" id="stepPayment">
+        <h2 class="step-title">Thanh toán chuyển khoản</h2>
+        <p class="step-sub">Quét mã QR hoặc chuyển khoản đúng nội dung bên dưới.</p>
+
+        <div class="qr-card-inner">
+          <div style="font-size:12px;color:var(--text-muted);">Tổng số tiền cần thanh toán</div>
+          <div class="qr-amount tabular" id="payAmount">320.000đ</div>
+
+          <div class="qr-box">
+            <img id="payQrImg" alt="Mã QR thanh toán" />
+            <canvas id="payQrFallback" width="168" height="168" style="display:none;"></canvas>
+          </div>
+
+          <div class="copy-row">
+            <div>
+              <span style="color:var(--text-muted);">MB Bank • Chủ TK: TIEM NEN MOC</span>
+              <strong class="tabular" id="bankAccText">0909888666</strong>
+            </div>
+            <button type="button" class="btn-copy-sm" data-copy-target="bankAccText">Copy STK</button>
+          </div>
+
+          <div class="copy-row">
+            <div>
+              <span style="color:var(--text-muted);">Nội dung chuyển khoản</span>
+              <strong class="tabular" id="transferNoteText">WSNEN 1024</strong>
+            </div>
+            <button type="button" class="btn-copy-sm" data-copy-target="transferNoteText">Copy nội dung</button>
+          </div>
+        </div>
+
+        <div class="pay-actions">
+          <button type="button" class="btn btn-outline" id="btnBackBooking">Quay lại</button>
+          <button type="button" class="btn btn-primary" id="btnConfirmPay">Xác nhận thanh toán</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Screenshot-ready E-Ticket -->
+      <div class="step-panel" id="stepTicket">
+        <div class="eticket" aria-label="Thẻ vé điện tử E-Ticket">
+          <div class="eticket-top">
+            <div class="eticket-tag">E-TICKET • VÉ THAM GIA WORKSHOP</div>
+            <h3 class="serif">Nến Thơm Hương Rừng</h3>
+            <p>42 Ngô Thời Nhiệm, Q.3, TP.HCM</p>
+          </div>
+
+          <div class="eticket-body">
+            <div class="ticket-kv-grid">
+              <div>
+                <div class="tk-lbl">Khách tham gia</div>
+                <div class="tk-val" id="tkName">—</div>
+              </div>
+              <div>
+                <div class="tk-lbl">Số lượng</div>
+                <div class="tk-val tabular" id="tkQty">1 vé</div>
+              </div>
+              <div>
+                <div class="tk-lbl">Khung giờ</div>
+                <div class="tk-val" id="tkSlot">—</div>
+              </div>
+              <div>
+                <div class="tk-lbl">Tổng đã trả</div>
+                <div class="tk-val tabular" id="tkTotal">320.000đ</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="eticket-bottom">
+            <div class="eticket-qr">
+              <canvas id="ticketQrCanvas" width="120" height="120"></canvas>
+            </div>
+            <div class="eticket-code tabular" id="tkCode">WS-8492</div>
+            <div class="eticket-hint">Chụp màn hình vé này để check-in tại quầy</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-outline" id="btnBookAnother" style="width: 100%;">
+          Đặt thêm vé khác
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const TICKET_PRICE = 320000;
+      const BANK_ID = "MB";
+      const BANK_ACC = "0909888666";
+
+      const SLOTS = [
+        { id: "s1", day: "Thứ 7, 05/12", hour: "09:30 – 11:00", seats: 8, status: "Còn 8 chỗ", low: false },
+        { id: "s2", day: "Thứ 7, 05/12", hour: "14:30 – 16:00", seats: 2, status: "Sắp hết (2 chỗ)", low: true },
+        { id: "s3", day: "Chủ nhật, 06/12", hour: "09:30 – 11:00", seats: 6, status: "Còn 6 chỗ", low: false },
+        { id: "s4", day: "Chủ nhật, 06/12", hour: "15:00 – 16:30", seats: 1, status: "Sắp hết (1 chỗ)", low: true }
+      ];
+
+      let selectedSlot = SLOTS[0];
+      let qty = 1;
+      let ticketCode = "WS-" + Math.floor(1000 + Math.random() * 9000);
+
+      const slotsGrid = document.getElementById("slotsGrid");
+      const qtyVal = document.getElementById("qtyVal");
+      const totalPreview = document.getElementById("totalPreview");
+      const maxSeatHint = document.getElementById("maxSeatHint");
+      const formError = document.getElementById("formError");
+
+      const stepBooking = document.getElementById("stepBooking");
+      const stepPayment = document.getElementById("stepPayment");
+      const stepTicket = document.getElementById("stepTicket");
+
+      function formatVND(n) {
+        return n.toLocaleString("vi-VN") + "đ";
+      }
+
+      function renderSlots() {
+        slotsGrid.innerHTML = SLOTS.map((s) => `
+          <button type="button" class="slot-card${s.id === selectedSlot.id ? " is-selected" : ""}" data-slot-id="${s.id}" aria-pressed="${s.id === selectedSlot.id}">
+            <div class="slot-day">${s.day}</div>
+            <div class="slot-hour tabular">${s.hour}</div>
+            <span class="slot-badge ${s.low ? "badge-low" : "badge-ok"}">${s.status}</span>
+          </button>
+        `).join("");
+      }
+
+      function updatePricing() {
+        if (qty > selectedSlot.seats) qty = selectedSlot.seats;
+        qtyVal.textContent = qty;
+        maxSeatHint.textContent = `Còn ${selectedSlot.seats} chỗ`;
+        totalPreview.textContent = formatVND(qty * TICKET_PRICE);
+      }
+
+      function switchStep(targetPanel) {
+        [stepBooking, stepPayment, stepTicket].forEach((p) => {
+          p.classList.remove("is-active", "is-entering");
+        });
+        targetPanel.classList.add("is-active", "is-entering");
+        requestAnimationFrame(() => {
+          targetPanel.classList.remove("is-entering");
+        });
+      }
+
+      function drawDeterministicQR(canvas, seedText) {
+        const ctx = canvas.getContext("2d");
+        const size = canvas.width;
+        const cells = 21;
+        const cellSize = Math.floor((size - 12) / cells);
+        const offset = Math.floor((size - cells * cellSize) / 2);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#29221e";
+
+        let h = 2166136261;
+        for (let i = 0; i < seedText.length; i++) {
+          h ^= seedText.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+
+        function finder(r0, c0) {
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+              if (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) {
+                ctx.fillRect(offset + (c0 + c) * cellSize, offset + (r0 + r) * cellSize, cellSize, cellSize);
+              }
+            }
+          }
+        }
+        finder(0, 0);
+        finder(0, cells - 7);
+        finder(cells - 7, 0);
+
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            if ((r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8)) continue;
+            h ^= (r * 37 + c * 13);
+            h = Math.imul(h, 16777619);
+            if ((h >>> 0) % 2 === 0) {
+              ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+            }
+          }
+        }
+      }
+
+      slotsGrid.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-slot-id]");
+        if (!card) return;
+        const found = SLOTS.find((s) => s.id === card.dataset.slotId);
+        if (!found) return;
+        selectedSlot = found;
+        renderSlots();
+        updatePricing();
+      });
+
+      document.getElementById("btnMinus").addEventListener("click", () => {
+        if (qty > 1) {
+          qty--;
+          updatePricing();
+        }
+      });
+
+      document.getElementById("btnPlus").addEventListener("click", () => {
+        if (qty < selectedSlot.seats) {
+          qty++;
+          updatePricing();
+        }
+      });
+
+      // Step 1 -> Step 2
+      document.getElementById("bookingForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("guestName").value.trim();
+        const email = document.getElementById("guestEmail").value.trim();
+
+        if (!name) {
+          formError.textContent = "Vui lòng nhập họ và tên để in lên vé.";
+          formError.classList.add("is-visible");
+          document.getElementById("guestName").focus();
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          formError.textContent = "Email chưa đúng định dạng.";
+          formError.classList.add("is-visible");
+          document.getElementById("guestEmail").focus();
+          return;
+        }
+        formError.classList.remove("is-visible");
+
+        const total = qty * TICKET_PRICE;
+        const note = ticketCode.replace("-", " ");
+        document.getElementById("payAmount").textContent = formatVND(total);
+        document.getElementById("transferNoteText").textContent = note;
+
+        const qrImg = document.getElementById("payQrImg");
+        const qrFallback = document.getElementById("payQrFallback");
+        qrImg.style.display = "block";
+        qrFallback.style.display = "none";
+        qrImg.onerror = () => {
+          qrImg.style.display = "none";
+          qrFallback.style.display = "block";
+          drawDeterministicQR(qrFallback, `${BANK_ID}-${BANK_ACC}-${total}-${note}`);
+        };
+        qrImg.src = `https://img.vietqr.io/image/${BANK_ID}-${BANK_ACC}-compact2.png?amount=${total}&addInfo=${encodeURIComponent(note)}&accountName=TIEM%20NEN%20MOC`;
+
+        switchStep(stepPayment);
+      });
+
+      // Copy buttons
+      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const text = document.getElementById(btn.dataset.copyTarget).textContent;
+          const markCopied = () => {
+            const old = btn.textContent;
+            btn.textContent = "Đã copy!";
+            btn.classList.add("is-copied");
+            setTimeout(() => {
+              btn.textContent = old;
+              btn.classList.remove("is-copied");
+            }, 1500);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(() => {});
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+            markCopied();
+          }
+        });
+      });
+
+      document.getElementById("btnBackBooking").addEventListener("click", () => {
+        switchStep(stepBooking);
+      });
+
+      // Step 2 -> Step 3 (E-Ticket)
+      document.getElementById("btnConfirmPay").addEventListener("click", () => {
+        const name = document.getElementById("guestName").value.trim();
+        const total = qty * TICKET_PRICE;
+
+        document.getElementById("tkName").textContent = name;
+        document.getElementById("tkQty").textContent = `${qty} vé`;
+        document.getElementById("tkSlot").textContent = `${selectedSlot.day} (${selectedSlot.hour})`;
+        document.getElementById("tkTotal").textContent = formatVND(total);
+        document.getElementById("tkCode").textContent = ticketCode;
+
+        drawDeterministicQR(
+          document.getElementById("ticketQrCanvas"),
+          `CHECKIN|${ticketCode}|${name}|${selectedSlot.id}|${qty}`
+        );
+
+        switchStep(stepTicket);
+      });
+
+      document.getElementById("btnBookAnother").addEventListener("click", () => {
+        ticketCode = "WS-" + Math.floor(1000 + Math.random() * 9000);
+        qty = 1;
+        updatePricing();
+        switchStep(stepBooking);
+      });
+
+      renderSlots();
+      updatePricing();
+    })();
+  </script>
+</body>
+</html>

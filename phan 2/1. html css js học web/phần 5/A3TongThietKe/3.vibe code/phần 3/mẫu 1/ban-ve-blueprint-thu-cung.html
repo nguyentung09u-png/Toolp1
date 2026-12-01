@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#071a36">
+  <title>Bản vẽ Blueprint cho Thú cưng</title>
+  <style>
+    :root {
+      --bg-app: #041024;
+      --bg-panel: #092044;
+      --bg-card: #0d2a57;
+      --bg-input: #061836;
+      --border-subtle: rgba(125, 211, 252, 0.22);
+      --border-strong: rgba(125, 211, 252, 0.55);
+      --accent: #38bdf8;
+      --accent-bright: #e0f2fe;
+      --accent-amber: #fbbf24;
+      --text-main: #f0f9ff;
+      --text-muted: #93c5fd;
+      --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --radius: 14px;
+      --shadow-card: 0 12px 32px rgba(2, 8, 23, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.1), transparent 45%),
+        var(--bg-app);
+      padding-top: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select, label {
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    select,
+    textarea {
+      font-size: 16px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(4, 16, 36, 0.86);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent);
+      background: linear-gradient(135deg, #0b3975, #07224a);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--accent-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .header-code {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.08);
+      white-space: nowrap;
+      display: none;
+    }
+
+    @media (min-width: 480px) {
+      .header-code { display: inline-flex; }
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .workspace {
+        padding: 20px 24px 36px;
+        grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+        gap: 24px;
+      }
+    }
+
+    /* Blueprint Stage */
+    .stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 960px) {
+      .stage-card {
+        position: sticky;
+        top: 78px;
+        padding: 16px;
+      }
+    }
+
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-hint {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0b3a75;
+      box-shadow: inset 0 0 0 1px rgba(224, 242, 254, 0.25), 0 10px 28px rgba(0, 0, 0, 0.45);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #blueprintCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Interactive Drag Overlay */
+    .drag-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .drag-handle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      will-change: transform;
+      transition: opacity 0.18s ease;
+    }
+
+    .drag-handle:active,
+    .drag-handle.is-dragging {
+      cursor: grabbing;
+    }
+
+    .drag-handle-ring {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(251, 191, 36, 0.85);
+      background: rgba(251, 191, 36, 0.14);
+      box-shadow: 0 0 0 2px rgba(4, 16, 36, 0.35);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .drag-handle.is-anchor .drag-handle-ring {
+      width: 32px;
+      height: 26px;
+      border-radius: 6px;
+      border-color: rgba(56, 189, 248, 0.78);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .drag-handle:hover .drag-handle-ring,
+    .drag-handle.is-dragging .drag-handle-ring {
+      transform: scale(1.22);
+      background: rgba(251, 191, 36, 0.3);
+    }
+
+    .drag-handle.is-anchor:hover .drag-handle-ring,
+    .drag-handle.is-anchor.is-dragging .drag-handle-ring {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .drag-overlay.is-hidden .drag-handle {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .drag-tag {
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(4, 16, 36, 0.85);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .drag-handle.is-anchor .drag-tag {
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    /* Controls Column */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-chip {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #041024;
+      background: var(--accent);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* Segmented / Sample Buttons */
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      transition: transform 0.14s ease, opacity 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.is-active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-upload {
+      width: 100%;
+      border-style: dashed;
+      border-color: var(--border-strong);
+      background: rgba(14, 165, 233, 0.08);
+      color: var(--accent-bright);
+    }
+
+    .btn-upload:hover {
+      background: rgba(14, 165, 233, 0.15);
+    }
+
+    .btn-ghost {
+      padding: 6px 10px;
+      min-height: 36px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      border: none;
+      border-radius: 12px;
+      color: #03152c;
+      background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 55%, #0ea5e9 100%);
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    /* Filter & Theme Options */
+    .option-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field-label code {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      min-height: 38px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.is-active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+      color: #ffffff;
+    }
+
+    /* Inputs */
+    .text-input,
+    .select-input {
+      width: 100%;
+      font-size: 16px;
+      color: #ffffff;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 44px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input:focus,
+    .select-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .range-input {
+      width: 100%;
+      height: 32px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Callout Editors */
+    .callout-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .callout-item {
+      background: rgba(6, 24, 54, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .callout-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .callout-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+
+    .callout-code {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(251, 191, 36, 0.15);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 60;
+      transform: translate3d(-50%, 24px, 0);
+      opacity: 0;
+      pointer-events: none;
+      background: #062147;
+      color: #f0f9ff;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(2, 8, 23, 0.65);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    .hidden-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .photo-controls {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .photo-controls.is-visible {
+      display: flex;
+    }
+
+    .export-preview-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(6, 24, 54, 0.8);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .export-preview-box.is-visible {
+      display: block;
+    }
+
+    .export-preview-box img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      margin-top: 8px;
+    }
+
+    .export-preview-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M3 9h18M9 3v18"/>
+            <circle cx="15" cy="15" r="2.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Bản vẽ Blueprint cho Thú cưng</h1>
+          <p>PET CAD STUDIO · PROTOTYPE 09</p>
+        </div>
+      </div>
+      <span class="header-code">REV 2.6 // TCVN-BOSS</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left / Top: Live Blueprint Canvas -->
+    <section class="stage-card" aria-label="Bản xem trước Blueprint">
+      <div class="stage-toolbar">
+        <div class="stage-hint">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Kéo vòng vàng (điểm chỉ) hoặc hộp xanh (nhãn)</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-ghost" id="toggleHandlesBtn" aria-pressed="true">Ẩn tay cầm</button>
+          <button type="button" class="btn btn-ghost" id="resetLayoutBtn">Đặt lại vị trí</button>
+        </div>
+      </div>
+
+      <div class="canvas-shell" id="canvasShell">
+        <canvas id="blueprintCanvas" aria-label="Bản vẽ kỹ thuật thú cưng"></canvas>
+        <div class="drag-overlay" id="dragOverlay"></div>
+      </div>
+    </section>
+
+    <!-- Right / Bottom: Controls -->
+    <section class="controls-stack" aria-label="Bảng điều khiển thiết kế">
+      <!-- 1. Source & Blueprint Backdrop -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-chip">01</span> Mẫu thú cưng &amp; Nền lưới</h2>
+        </div>
+
+        <div class="sample-grid">
+          <button type="button" class="btn is-active" id="sampleDogBtn" data-sample="dog">
+            <span>🐶</span> Chó Corgi (SVG)
+          </button>
+          <button type="button" class="btn" id="sampleCatBtn" data-sample="cat">
+            <span>🐱</span> Mèo Mướp (SVG)
+          </button>
+        </div>
+
+        <input type="file" id="photoInput" class="hidden-input" accept="image/*">
+        <button type="button" class="btn btn-upload" id="uploadTriggerBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Tải ảnh thú cưng của bạn
+        </button>
+
+        <div class="photo-controls" id="photoControls">
+          <div class="field-group">
+            <span class="field-label">Chế độ chuyển đổi ảnh <code>CAD FILTER</code></span>
+            <div class="pill-row" role="group" aria-label="Chế độ xử lý ảnh">
+              <button type="button" class="pill-btn is-active" data-filter="edge">Nét kỹ thuật</button>
+              <button type="button" class="pill-btn" data-filter="cyanotype">Cyanotype</button>
+              <button type="button" class="pill-btn" data-filter="original">Ảnh gốc</button>
+            </div>
+          </div>
+
+          <div class="field-group" id="sensitivityGroup">
+            <label class="field-label" for="edgeSensitivity">
+              <span>Độ chi tiết nét vẽ</span>
+              <code id="sensitivityVal">55%</code>
+            </label>
+            <input type="range" id="edgeSensitivity" class="range-input" min="15" max="90" value="55">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="photoZoom">
+              <span>Thu phóng ảnh</span>
+              <code id="zoomVal">100%</code>
+            </label>
+            <input type="range" id="photoZoom" class="range-input" min="70" max="170" value="100">
+          </div>
+        </div>
+
+        <div class="option-row">
+          <div class="field-group">
+            <span class="field-label">Màu giấy Blueprint <code>GRID THEME</code></span>
+            <div class="pill-row" role="group" aria-label="Màu giấy Blueprint">
+              <button type="button" class="pill-btn is-active" data-theme="classic">Xanh Cổ điển</button>
+              <button type="button" class="pill-btn" data-theme="navy">Navy Đậm</button>
+              <button type="button" class="pill-btn" data-theme="architect">Đen CAD</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Funny Callout Labels -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-chip">02</span> Chú thích bộ phận hài hước</h2>
+          <button type="button" class="btn btn-ghost" id="randomJokesBtn">🎲 Gợi ý hài hước</button>
+        </div>
+
+        <div class="callout-list">
+          <div class="callout-item">
+            <div class="callout-head">
+              <label class="callout-name" for="labelEars">👂 Tai (Ears)</label>
+              <span class="callout-code">POS-01</span>
+            </div>
+            <input type="text" id="labelEars" class="text-input" maxlength="48" placeholder="Nhập chú thích cho tai...">
+          </div>
+
+          <div class="callout-item">
+            <div class="callout-head">
+              <label class="callout-name" for="labelNose">👃 Mũi (Nose)</label>
+              <span class="callout-code">POS-02</span>
+            </div>
+            <input type="text" id="labelNose" class="text-input" maxlength="48" placeholder="Nhập chú thích cho mũi...">
+          </div>
+
+          <div class="callout-item">
+            <div class="callout-head">
+              <label class="callout-name" for="labelTail">🌀 Đuôi (Tail)</label>
+              <span class="callout-code">POS-03</span>
+            </div>
+            <input type="text" id="labelTail" class="text-input" maxlength="48" placeholder="Nhập chú thích cho đuôi...">
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Title Block & Export -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-chip">03</span> Khung tên &amp; Xuất bản vẽ</h2>
+        </div>
+
+        <div class="field-group" style="margin-bottom: 10px;">
+          <label class="field-label" for="petNameInput">Tên "Boss" trên khung tên</label>
+          <input type="text" id="petNameInput" class="text-input" maxlength="28" value="BÉ MỠ // BOSS-01" placeholder="Ví dụ: BÉ MỠ // BOSS-01">
+        </div>
+
+        <div class="field-group" style="margin-bottom: 14px;">
+          <label class="field-label" for="petSpecInput">Ghi chú kỹ thuật</label>
+          <input type="text" id="petSpecInput" class="text-input" maxlength="36" value="VẬT LIỆU: LÔNG MỀM 100% · CƯNG XỈU" placeholder="Ví dụ: CHẠY BẰNG PATE">
+        </div>
+
+        <button type="button" class="btn-primary" id="exportPngBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Xuất ảnh thiết kế PNG
+        </button>
+
+        <div class="export-preview-box" id="exportPreviewBox">
+          <p class="export-preview-note">Ảnh PNG đã sẵn sàng (nhấn giữ ảnh nếu trình duyệt chặn tự tải):</p>
+          <img id="exportPreviewImg" alt="Ảnh Blueprint vừa xuất">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Ensure roundRect works on older mobile WebViews as well
+      if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), Math.abs(w) / 2, Math.abs(h) / 2);
+          this.moveTo(x + rad, y);
+          this.arcTo(x + w, y, x + w, y + h, rad);
+          this.arcTo(x + w, y + h, x, y + h, rad);
+          this.arcTo(x, y + h, x, y, rad);
+          this.arcTo(x, y, x + w, y, rad);
+          this.closePath();
+          return this;
+        };
+      }
+
+      // =========================================================
+      // Built-in SVG Dog & Cat Blueprint Samples (800x800)
+      // =========================================================
+      const SVG_SAMPLES = {
+        dog: {
+          name: 'Corgi Mẫu',
+          defaultCallouts: {
+            ears:  { label: 'RADAR BẮT SÓNG TÚI BÁNH', target: { x: 0.30, y: 0.22 }, anchor: { x: 0.62, y: 0.14 } },
+            nose:  { label: 'CẢM BIẾN ĐÁNH HƠI PATE 5.0', target: { x: 0.17, y: 0.37 }, anchor: { x: 0.24, y: 0.14 } },
+            tail:  { label: 'QUẠT TẢN NHIỆT ĐỘ VUI', target: { x: 0.80, y: 0.35 }, anchor: { x: 0.77, y: 0.23 } }
+          },
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+            <g fill="none" stroke="#e0f2fe" stroke-linecap="round" stroke-linejoin="round">
+              <!-- CAD Construction Guides -->
+              <circle cx="242" cy="282" r="96" stroke="#7dd3fc" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.55"/>
+              <circle cx="520" cy="422" r="115" stroke="#7dd3fc" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.45"/>
+              <line x1="90" y1="635" x2="710" y2="635" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="10 5" opacity="0.65"/>
+              <line x1="242" y1="110" x2="242" y2="655" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.4"/>
+              <line x1="120" y1="295" x2="690" y2="390" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="8 6" opacity="0.4"/>
+
+              <!-- Back Ear -->
+              <path d="M 258 214 L 288 142 C 296 124 316 130 314 156 L 304 228" stroke-width="3.2" fill="rgba(224,242,254,0.06)"/>
+              <!-- Front Ear -->
+              <path d="M 205 224 L 228 134 C 236 112 262 118 262 146 L 254 222" stroke-width="4" fill="rgba(14,165,233,0.14)"/>
+              <path d="M 220 212 L 236 150 L 248 208" stroke="#7dd3fc" stroke-width="1.8" opacity="0.8"/>
+
+              <!-- Fluffy Tail -->
+              <path d="M 594 356 C 632 342 664 304 656 266 C 650 240 622 244 612 270 C 600 298 602 328 588 352" stroke-width="4" fill="rgba(224,242,254,0.09)"/>
+              <path d="M 606 346 C 632 324 642 292 636 270" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="4 4"/>
+
+              <!-- Far Legs -->
+              <path d="M 326 490 L 332 618 C 332 630 302 632 298 620 L 296 485" stroke-width="3" opacity="0.82"/>
+              <path d="M 538 490 L 548 618 C 548 630 518 632 514 620 L 504 494" stroke-width="3" opacity="0.82"/>
+
+              <!-- Main Body & Head Silhouette -->
+              <path d="M 205 224
+                       C 182 232 164 252 154 274
+                       L 124 282
+                       C 112 286 112 316 132 324
+                       L 172 330
+                       C 184 352 204 370 228 380
+                       C 234 420 246 462 276 486
+                       L 272 620
+                       C 272 633 306 633 306 620
+                       L 310 502
+                       C 374 514 454 512 518 496
+                       L 542 560
+                       L 534 620
+                       C 534 633 568 633 568 620
+                       L 578 552
+                       C 604 516 618 456 608 394
+                       C 604 370 596 356 588 352
+                       C 526 340 422 346 336 338
+                       C 314 316 308 266 304 228"
+                    stroke-width="4.2" fill="rgba(14,165,233,0.12)"/>
+
+              <!-- Cute Nose & Mouth -->
+              <path d="M 118 286 C 128 282 140 288 138 299 C 135 307 120 306 116 297 Z" fill="#e0f2fe" stroke-width="2"/>
+              <path d="M 136 312 C 148 318 158 316 166 308" stroke-width="2.4"/>
+
+              <!-- Eye -->
+              <circle cx="196" cy="264" r="9.5" fill="#e0f2fe" stroke-width="2"/>
+              <circle cx="193" cy="261" r="3" fill="#0b3a75" stroke="none"/>
+
+              <!-- Collar & Tag -->
+              <path d="M 222 372 C 254 388 294 386 322 362" stroke="#fbbf24" stroke-width="4.5"/>
+              <circle cx="238" cy="396" r="10" stroke="#fbbf24" stroke-width="2.4" fill="rgba(251,191,36,0.2)"/>
+
+              <!-- Chest Ruff & Rib Hatching -->
+              <path d="M 248 398 C 254 428 272 456 296 472" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="5 5"/>
+              <path d="M 378 388 L 408 358 M 404 394 L 436 362 M 432 396 L 464 364" stroke="#7dd3fc" stroke-width="1.5" opacity="0.5"/>
+
+              <!-- CAD Dimension Lines -->
+              <g stroke="#7dd3fc" stroke-width="1.5" opacity="0.8">
+                <line x1="116" y1="684" x2="656" y2="684"/>
+                <line x1="116" y1="670" x2="116" y2="698"/>
+                <line x1="656" y1="670" x2="656" y2="698"/>
+                <line x1="715" y1="130" x2="715" y2="635"/>
+                <line x1="701" y1="130" x2="729" y2="130"/>
+                <line x1="701" y1="635" x2="729" y2="635"/>
+              </g>
+              <text x="386" y="712" fill="#bae6fd" stroke="none" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle">L = 540 MM (DÀI MŨM MĨM)</text>
+              <text x="734" y="388" fill="#bae6fd" stroke="none" font-family="monospace" font-size="17" font-weight="bold" text-anchor="middle" transform="rotate(-90 734 388)">H = 505 MM</text>
+            </g>
+          </svg>`
+        },
+
+        cat: {
+          name: 'Mèo Mẫu',
+          defaultCallouts: {
+            ears:  { label: 'ĂNG-TEN THU SÓNG GIỜ ĂN', target: { x: 0.31, y: 0.20 }, anchor: { x: 0.62, y: 0.14 } },
+            nose:  { label: 'NÚT BẤM RESET HOÀNG THƯỢNG', target: { x: 0.25, y: 0.36 }, anchor: { x: 0.23, y: 0.16 } },
+            tail:  { label: 'CẦN CÂN BẰNG KHI PHÁ ĐỒ', target: { x: 0.80, y: 0.56 }, anchor: { x: 0.77, y: 0.33 } }
+          },
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+            <g fill="none" stroke="#e0f2fe" stroke-linecap="round" stroke-linejoin="round">
+              <!-- CAD Construction Guides -->
+              <circle cx="294" cy="272" r="92" stroke="#7dd3fc" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.55"/>
+              <ellipse cx="380" cy="495" rx="115" ry="155" stroke="#7dd3fc" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.45"/>
+              <line x1="120" y1="650" x2="700" y2="650" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="10 5" opacity="0.65"/>
+              <line x1="294" y1="100" x2="294" y2="665" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.4"/>
+
+              <!-- Back Ear -->
+              <path d="M 318 192 L 352 118 L 372 214" stroke-width="3.4" fill="rgba(224,242,254,0.06)"/>
+              <!-- Front Ear -->
+              <path d="M 218 214 L 234 114 L 292 184" stroke-width="4" fill="rgba(14,165,233,0.14)"/>
+              <path d="M 232 198 L 242 138 L 274 182" stroke="#7dd3fc" stroke-width="1.8" opacity="0.8"/>
+
+              <!-- Graceful S-Curve Tail -->
+              <path d="M 484 624 C 578 626 654 574 662 490 C 668 424 624 382 628 344 C 630 326 650 326 656 346 C 666 382 694 434 686 508 C 676 604 590 650 472 650" stroke-width="4" fill="rgba(14,165,233,0.1)"/>
+              <path d="M 498 637 C 584 636 672 586 674 494" stroke="#7dd3fc" stroke-width="1.4" stroke-dasharray="5 5"/>
+
+              <!-- Main Sitting Cat Body & Head -->
+              <path d="M 218 214
+                       C 198 238 192 272 200 302
+                       L 184 316
+                       C 184 334 202 344 218 346
+                       C 232 362 254 374 276 380
+                       C 256 436 250 518 264 614
+                       L 254 634
+                       C 252 648 286 650 294 636
+                       L 304 534
+                       L 312 634
+                       C 312 648 348 650 352 636
+                       L 360 568
+                       C 388 614 428 648 472 650
+                       C 510 650 512 584 484 522
+                       C 464 474 430 404 374 356
+                       C 386 322 390 264 372 214"
+                    stroke-width="4.2" fill="rgba(14,165,233,0.12)"/>
+
+              <!-- Tabby Forehead Stripes -->
+              <path d="M 274 196 L 280 222 M 292 192 L 292 224 M 310 196 L 304 222" stroke="#7dd3fc" stroke-width="2.2"/>
+
+              <!-- Cute Nose & Mouth -->
+              <polygon points="196,282 210,282 203,292" fill="#e0f2fe" stroke-width="1.6"/>
+              <path d="M 203 292 L 203 302 M 194 306 C 200 310 206 310 214 305" stroke-width="2.2"/>
+
+              <!-- Cat Eye -->
+              <ellipse cx="244" cy="264" rx="11" ry="13" fill="#e0f2fe" stroke-width="2"/>
+              <ellipse cx="243" cy="264" rx="4" ry="9" fill="#0b3a75" stroke="none"/>
+
+              <!-- Whiskers (Extension Lines) -->
+              <g stroke="#bae6fd" stroke-width="1.6" opacity="0.85">
+                <line x1="184" y1="292" x2="122" y2="282"/>
+                <line x1="184" y1="300" x2="118" y2="302"/>
+                <line x1="186" y1="308" x2="128" y2="322"/>
+                <line x1="238" y1="296" x2="304" y2="286"/>
+                <line x1="238" y1="304" x2="306" y2="306"/>
+              </g>
+
+              <!-- Collar & Bell -->
+              <path d="M 262 366 C 296 382 342 378 372 356" stroke="#fbbf24" stroke-width="4.5"/>
+              <circle cx="272" cy="388" r="9" stroke="#fbbf24" stroke-width="2.4" fill="rgba(251,191,36,0.2)"/>
+
+              <!-- CAD Dimension Lines -->
+              <g stroke="#7dd3fc" stroke-width="1.5" opacity="0.8">
+                <line x1="184" y1="692" x2="686" y2="692"/>
+                <line x1="184" y1="678" x2="184" y2="706"/>
+                <line x1="686" y1="678" x2="686" y2="706"/>
+                <line x1="724" y1="114" x2="724" y2="650"/>
+                <line x1="710" y1="114" x2="738" y2="114"/>
+                <line x1="710" y1="650" x2="738" y2="650"/>
+              </g>
+              <text x="435" y="720" fill="#bae6fd" stroke="none" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle">L = 502 MM (ĐỘ SANG CHẢNH)</text>
+              <text x="744" y="386" fill="#bae6fd" stroke="none" font-family="monospace" font-size="17" font-weight="bold" text-anchor="middle" transform="rotate(-90 744 386)">H = 536 MM</text>
+            </g>
+          </svg>`
+        }
+      };
+
+      const FUNNY_PRESETS = [
+        {
+          ears: 'RADAR BẮT SÓNG TÚI BÁNH',
+          nose: 'CẢM BIẾN ĐÁNH HƠI PATE 5.0',
+          tail: 'QUẠT TẢN NHIỆT ĐỘ VUI'
+        },
+        {
+          ears: 'CHẢO PARABOL NGHE LỆNH (GIẢ VỜ)',
+          nose: 'ĐẦU DÒ XÚC XÍCH HẠNG NẶNG',
+          tail: 'MÁY ĐO NHỊP TIM KHI CHỦ VỀ'
+        },
+        {
+          ears: 'BỘ LỌC ÂM THANH KHI BỊ MẮNG',
+          nose: 'CỔNG SẠC HÔN MŨI CƯỠNG CHẾ',
+          tail: 'CẦN GẠT NĂNG LƯỢNG QUẬY PHÁ'
+        },
+        {
+          ears: 'TAI NGHE CHỐNG ỒN CHỦ ĐỘNG',
+          nose: 'NÚT BẤM BOOP CẤP ĐỘ VŨ TRỤ',
+          tail: 'ĐỘNG CƠ PHẢN LỰC ĐUỔI BƯỚM'
+        },
+        {
+          ears: 'ĂNG-TEN THU SÓNG GIỜ ĂN',
+          nose: 'MÁY QUÉT MÙI ĐỒ ĂN VỤNG',
+          tail: 'THANH CÂN BẰNG KHI PHÁ ĐỒ'
+        }
+      ];
+
+      const THEMES = {
+        classic: {
+          bgTop: '#0d478f',
+          bgBottom: '#08326b',
+          gridMinor: 'rgba(186, 230, 253, 0.10)',
+          gridMajor: 'rgba(186, 230, 253, 0.24)',
+          border: '#e0f2fe',
+          subBorder: 'rgba(224, 242, 254, 0.55)',
+          textMain: '#f0f9ff',
+          textMuted: '#bae6fd',
+          calloutBg: 'rgba(6, 36, 78, 0.88)',
+          calloutBorder: '#7dd3fc',
+          accent: '#fbbf24'
+        },
+        navy: {
+          bgTop: '#07224d',
+          bgBottom: '#041430',
+          gridMinor: 'rgba(125, 211, 252, 0.08)',
+          gridMajor: 'rgba(125, 211, 252, 0.21)',
+          border: '#bae6fd',
+          subBorder: 'rgba(125, 211, 252, 0.45)',
+          textMain: '#e0f2fe',
+          textMuted: '#7dd3fc',
+          calloutBg: 'rgba(4, 18, 44, 0.90)',
+          calloutBorder: '#38bdf8',
+          accent: '#fde047'
+        },
+        architect: {
+          bgTop: '#111827',
+          bgBottom: '#090d16',
+          gridMinor: 'rgba(148, 163, 184, 0.09)',
+          gridMajor: 'rgba(56, 189, 248, 0.20)',
+          border: '#f8fafc',
+          subBorder: 'rgba(203, 213, 225, 0.45)',
+          textMain: '#f8fafc',
+          textMuted: '#94a3b8',
+          calloutBg: 'rgba(15, 23, 42, 0.92)',
+          calloutBorder: '#38bdf8',
+          accent: '#38bdf8'
+        }
+      };
+
+      // =========================================================
+      // Application State
+      // =========================================================
+      const state = {
+        mode: 'sample', // 'sample' | 'photo'
+        sampleKey: 'dog',
+        theme: 'classic',
+        photoFilter: 'edge', // 'edge' | 'cyanotype' | 'original'
+        edgeSensitivity: 55,
+        photoZoom: 100,
+        showHandles: true,
+        petName: 'BÉ MỠ // BOSS-01',
+        petSpec: 'VẬT LIỆU: LÔNG MỀM 100% · CƯNG XỈU',
+        jokeIndex: 0,
+        callouts: {
+          ears:  { code: '01', name: 'TAI',  label: SVG_SAMPLES.dog.defaultCallouts.ears.label,  target: { ...SVG_SAMPLES.dog.defaultCallouts.ears.target },  anchor: { ...SVG_SAMPLES.dog.defaultCallouts.ears.anchor } },
+          nose:  { code: '02', name: 'MŨI',  label: SVG_SAMPLES.dog.defaultCallouts.nose.label,  target: { ...SVG_SAMPLES.dog.defaultCallouts.nose.target },  anchor: { ...SVG_SAMPLES.dog.defaultCallouts.nose.anchor } },
+          tail:  { code: '03', name: 'ĐUÔI', label: SVG_SAMPLES.dog.defaultCallouts.tail.label,  target: { ...SVG_SAMPLES.dog.defaultCallouts.tail.target },  anchor: { ...SVG_SAMPLES.dog.defaultCallouts.tail.anchor } }
+        },
+        sampleImages: {},
+        uploadedImage: null,
+        processedPhotoCanvas: null,
+        processedKey: ''
+      };
+
+      // =========================================================
+      // DOM Elements
+      // =========================================================
+      const canvas = document.getElementById('blueprintCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasShell = document.getElementById('canvasShell');
+      const dragOverlay = document.getElementById('dragOverlay');
+      const toggleHandlesBtn = document.getElementById('toggleHandlesBtn');
+      const resetLayoutBtn = document.getElementById('resetLayoutBtn');
+      const sampleDogBtn = document.getElementById('sampleDogBtn');
+      const sampleCatBtn = document.getElementById('sampleCatBtn');
+      const photoInput = document.getElementById('photoInput');
+      const uploadTriggerBtn = document.getElementById('uploadTriggerBtn');
+      const photoControls = document.getElementById('photoControls');
+      const sensitivityGroup = document.getElementById('sensitivityGroup');
+      const edgeSensitivity = document.getElementById('edgeSensitivity');
+      const sensitivityVal = document.getElementById('sensitivityVal');
+      const photoZoom = document.getElementById('photoZoom');
+      const zoomVal = document.getElementById('zoomVal');
+      const randomJokesBtn = document.getElementById('randomJokesBtn');
+      const labelEars = document.getElementById('labelEars');
+      const labelNose = document.getElementById('labelNose');
+      const labelTail = document.getElementById('labelTail');
+      const petNameInput = document.getElementById('petNameInput');
+      const petSpecInput = document.getElementById('petSpecInput');
+      const exportPngBtn = document.getElementById('exportPngBtn');
+      const exportPreviewBox = document.getElementById('exportPreviewBox');
+      const exportPreviewImg = document.getElementById('exportPreviewImg');
+      const toastEl = document.getElementById('toast');
+
+      // =========================================================
+      // Helpers & Toast
+      // =========================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      // Compute the drawing viewport box inside any W x H blueprint sheet
+      function getDrawBox(W, H) {
+        const margin = W * 0.045;
+        const innerLeft = margin + W * 0.022;
+        const innerTop = margin + W * 0.022;
+        const innerW = W - innerLeft * 2;
+        const titleH = H * 0.145;
+        const innerH = H - innerTop - margin - W * 0.022 - titleH - W * 0.015;
+        return { x: innerLeft, y: innerTop, w: innerW, h: innerH, margin, titleH };
+      }
+
+      // =========================================================
+      // Load Built-in SVG Samples into Image objects
+      // =========================================================
+      function loadSvgSample(key) {
+        return new Promise((resolve) => {
+          if (state.sampleImages[key]) {
+            resolve(state.sampleImages[key]);
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            state.sampleImages[key] = img;
+            resolve(img);
+          };
+          img.onerror = () => resolve(null);
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG_SAMPLES[key].svg);
+        });
+      }
+
+      // =========================================================
+      // Photo Blueprint Processing (Cached Offscreen Canvas)
+      // =========================================================
+      function getProcessedPhotoCanvas(targetW, targetH) {
+        if (!state.uploadedImage) return null;
+
+        // Use a consistent internal resolution (max 900px wide) for crispness & speed
+        const procW = Math.min(900, Math.round(targetW));
+        const procH = Math.round((procW / targetW) * targetH);
+        const cacheKey = `${state.uploadedImage.src}|${state.photoFilter}|${state.edgeSensitivity}|${state.photoZoom}|${state.theme}|${procW}x${procH}`;
+
+        if (state.processedPhotoCanvas && state.processedKey === cacheKey) {
+          return state.processedPhotoCanvas;
+        }
+
+        const off = document.createElement('canvas');
+        off.width = procW;
+        off.height = procH;
+        const octx = off.getContext('2d');
+
+        // Fit image nicely inside drawing box with zoom factor
+        const img = state.uploadedImage;
+        const scaleBase = Math.min((procW * 0.88) / img.width, (procH * 0.88) / img.height);
+        const scale = scaleBase * (state.photoZoom / 100);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        const dx = (procW - dw) / 2;
+        const dy = (procH - dh) / 2;
+
+        if (state.photoFilter === 'original') {
+          octx.save();
+          octx.beginPath();
+          octx.roundRect(dx, dy, dw, dh, 14);
+          octx.clip();
+          octx.drawImage(img, dx, dy, dw, dh);
+          octx.restore();
+          octx.strokeStyle = 'rgba(224, 242, 254, 0.75)';
+          octx.lineWidth = Math.max(2, procW * 0.004);
+          octx.beginPath();
+          octx.roundRect(dx, dy, dw, dh, 14);
+          octx.stroke();
+
+          state.processedPhotoCanvas = off;
+          state.processedKey = cacheKey;
+          return off;
+        }
+
+        // Draw raw image to read pixels
+        octx.drawImage(img, dx, dy, dw, dh);
+        const imgData = octx.getImageData(0, 0, procW, procH);
+        const data = imgData.data;
+
+        if (state.photoFilter === 'cyanotype') {
+          const contrast = 1.35;
+          for (let i = 0; i < data.length; i += 4) {
+            const a = data[i + 3];
+            if (a < 10) continue;
+            let lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+            lum = clamp((lum - 0.5) * contrast + 0.52, 0, 1);
+            // Map dark -> transparent navy, light -> crisp cyan-white
+            data[i] = Math.round(110 + lum * 135);
+            data[i + 1] = Math.round(190 + lum * 62);
+            data[i + 2] = Math.round(240 + lum * 15);
+            data[i + 3] = Math.round(lum * 225);
+          }
+          octx.putImageData(imgData, 0, 0);
+        } else {
+          // Sobel edge-sketch blueprint effect
+          const gray = new Float32Array(procW * procH);
+          const alphaMask = new Uint8Array(procW * procH);
+          for (let p = 0; p < procW * procH; p++) {
+            const idx = p * 4;
+            alphaMask[p] = data[idx + 3];
+            gray[p] = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          }
+
+          // Sensitivity controls threshold (higher sensitivity = lower threshold = more lines)
+          const threshold = 115 - state.edgeSensitivity; // ~25 to 100
+          const out = octx.createImageData(procW, procH);
+          const odata = out.data;
+
+          for (let y = 1; y < procH - 1; y++) {
+            for (let x = 1; x < procW - 1; x++) {
+              const p = y * procW + x;
+              if (alphaMask[p] < 20) continue;
+
+              const tl = gray[(y - 1) * procW + (x - 1)];
+              const tc = gray[(y - 1) * procW + x];
+              const tr = gray[(y - 1) * procW + (x + 1)];
+              const ml = gray[y * procW + (x - 1)];
+              const mr = gray[y * procW + (x + 1)];
+              const bl = gray[(y + 1) * procW + (x - 1)];
+              const bc = gray[(y + 1) * procW + x];
+              const br = gray[(y + 1) * procW + (x + 1)];
+
+              const gx = -tl - 2 * ml - bl + tr + 2 * mr + br;
+              const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+              const mag = Math.sqrt(gx * gx + gy * gy);
+
+              const idx = p * 4;
+              if (mag > threshold) {
+                const strength = clamp((mag - threshold) / 90, 0.25, 1);
+                odata[idx] = 224;
+                odata[idx + 1] = 244;
+                odata[idx + 2] = 255;
+                odata[idx + 3] = Math.round(strength * 255);
+              } else {
+                // Faint blueprint silhouette fill
+                const lum = gray[p] / 255;
+                odata[idx] = 125;
+                odata[idx + 1] = 211;
+                odata[idx + 2] = 252;
+                odata[idx + 3] = Math.round(lum * 38);
+              }
+            }
+          }
+          octx.putImageData(out, 0, 0);
+        }
+
+        // Subtle CAD bounding box around uploaded image
+        octx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+        octx.lineWidth = Math.max(1.5, procW * 0.0025);
+        octx.setLineDash([6, 6]);
+        octx.strokeRect(dx, dy, dw, dh);
+        octx.setLineDash([]);
+
+        state.processedPhotoCanvas = off;
+        state.processedKey = cacheKey;
+        return off;
+      }
+
+      // =========================================================
+      // Text Wrapping Helper for Canvas 2D
+      // =========================================================
+      function wrapLines(context, text, maxWidth) {
+        const clean = (text || '').trim().toUpperCase() || '...';
+        const words = clean.split(/\s+/);
+        const lines = [];
+        let current = '';
+
+        for (let i = 0; i < words.length; i++) {
+          const test = current ? current + ' ' + words[i] : words[i];
+          if (context.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            current = words[i];
+          }
+        }
+        if (current) lines.push(current);
+        return lines.slice(0, 3);
+      }
+
+      // =========================================================
+      // Master Blueprint Renderer (Shared by Live Preview & Export)
+      // =========================================================
+      function renderBlueprint(targetCtx, W, H) {
+        const theme = THEMES[state.theme] || THEMES.classic;
+        const box = getDrawBox(W, H);
+        const u = W / 1000; // Scale unit relative to 1000px width
+
+        targetCtx.save();
+
+        // 1. Blueprint Paper Gradient Background
+        const bgGrad = targetCtx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, theme.bgTop);
+        bgGrad.addColorStop(1, theme.bgBottom);
+        targetCtx.fillStyle = bgGrad;
+        targetCtx.fillRect(0, 0, W, H);
+
+        // 2. Technical Engineering Grid
+        const minorStep = 25 * u;
+        const majorEvery = 4;
+
+        targetCtx.lineWidth = Math.max(0.75, 0.9 * u);
+        targetCtx.strokeStyle = theme.gridMinor;
+        targetCtx.beginPath();
+        for (let x = 0, i = 0; x <= W; x += minorStep, i++) {
+          if (i % majorEvery !== 0) {
+            targetCtx.moveTo(x, 0);
+            targetCtx.lineTo(x, H);
+          }
+        }
+        for (let y = 0, j = 0; y <= H; y += minorStep, j++) {
+          if (j % majorEvery !== 0) {
+            targetCtx.moveTo(0, y);
+            targetCtx.lineTo(W, y);
+          }
+        }
+        targetCtx.stroke();
+
+        targetCtx.lineWidth = Math.max(1, 1.4 * u);
+        targetCtx.strokeStyle = theme.gridMajor;
+        targetCtx.beginPath();
+        for (let x = 0, i = 0; x <= W; x += minorStep, i++) {
+          if (i % majorEvery === 0) {
+            targetCtx.moveTo(x, 0);
+            targetCtx.lineTo(x, H);
+          }
+        }
+        for (let y = 0, j = 0; y <= H; y += minorStep, j++) {
+          if (j % majorEvery === 0) {
+            targetCtx.moveTo(0, y);
+            targetCtx.lineTo(W, y);
+          }
+        }
+        targetCtx.stroke();
+
+        // 3. Double CAD Frame Border + Edge Coordinate Index
+        const outerM = box.margin;
+        const innerM = outerM + 14 * u;
+
+        targetCtx.strokeStyle = theme.border;
+        targetCtx.lineWidth = 2.6 * u;
+        targetCtx.strokeRect(outerM, outerM, W - outerM * 2, H - outerM * 2);
+
+        targetCtx.strokeStyle = theme.subBorder;
+        targetCtx.lineWidth = 1.4 * u;
+        targetCtx.strokeRect(innerM, innerM, W - innerM * 2, H - innerM * 2);
+
+        // Coordinate letters & numbers
+        targetCtx.fillStyle = theme.textMuted;
+        targetCtx.font = `700 ${Math.round(13 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+
+        const cols = ['A', 'B', 'C', 'D'];
+        for (let c = 0; c < cols.length; c++) {
+          const cx = innerM + ((c + 0.5) / cols.length) * (W - innerM * 2);
+          targetCtx.fillText(cols[c], cx, outerM + 7 * u);
+          targetCtx.fillText(cols[c], cx, H - outerM - 7 * u);
+        }
+        const rows = ['1', '2', '3', '4', '5'];
+        for (let r = 0; r < rows.length; r++) {
+          const ry = innerM + ((r + 0.5) / rows.length) * (H - innerM * 2);
+          targetCtx.fillText(rows[r], outerM + 7 * u, ry);
+          targetCtx.fillText(rows[r], W - outerM - 7 * u, ry);
+        }
+
+        // Corner Registration Crosshairs
+        const markLen = 14 * u;
+        targetCtx.strokeStyle = theme.border;
+        targetCtx.lineWidth = 1.6 * u;
+        [[box.x, box.y], [box.x + box.w, box.y], [box.x, box.y + box.h], [box.x + box.w, box.y + box.h]].forEach(([px, py]) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(px - markLen, py);
+          targetCtx.lineTo(px + markLen, py);
+          targetCtx.moveTo(px, py - markLen);
+          targetCtx.lineTo(px, py + markLen);
+          targetCtx.stroke();
+        });
+
+        // 4. Pet Subject (Built-in SVG Sample or Uploaded Photo)
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(box.x, box.y, box.w, box.h);
+        targetCtx.clip();
+
+        if (state.mode === 'sample') {
+          const svgImg = state.sampleImages[state.sampleKey];
+          if (svgImg) {
+            const side = Math.min(box.w, box.h) * 0.94;
+            const sx = box.x + (box.w - side) / 2;
+            const sy = box.y + (box.h - side) / 2 + 12 * u;
+            targetCtx.drawImage(svgImg, sx, sy, side, side);
+          }
+        } else if (state.uploadedImage) {
+          const processed = getProcessedPhotoCanvas(box.w, box.h);
+          if (processed) {
+            targetCtx.drawImage(processed, box.x, box.y, box.w, box.h);
+          }
+        }
+        targetCtx.restore();
+
+        // 5. Callouts (Ears, Nose, Tail) with CAD Leader Lines & Elbow Bends
+        const calloutKeys = ['ears', 'nose', 'tail'];
+        targetCtx.font = `700 ${Math.round(17 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+
+        calloutKeys.forEach((key) => {
+          const item = state.callouts[key];
+          const tx = box.x + item.target.x * box.w;
+          const ty = box.y + item.target.y * box.h;
+          const ax = box.x + item.anchor.x * box.w;
+          const ay = box.y + item.anchor.y * box.h;
+
+          // Determine side of label relative to target
+          const isRight = ax >= tx;
+          const maxTextW = Math.min(265 * u, box.w * 0.36);
+          const lines = wrapLines(targetCtx, item.label, maxTextW);
+          const lineH = 22 * u;
+          const padX = 12 * u;
+          const padY = 9 * u;
+
+          let textMaxW = 0;
+          lines.forEach((ln) => {
+            textMaxW = Math.max(textMaxW, targetCtx.measureText(ln).width);
+          });
+
+          const badgeText = `${item.code}·${item.name}`;
+          const badgeW = 66 * u;
+          const boxW = Math.max(textMaxW + padX * 2, badgeW + padX * 2);
+          const boxH = lines.length * lineH + padY * 2 + 18 * u;
+
+          // Keep callout label safely inside draw box
+          const rectX = clamp(ax - boxW / 2, box.x + 8 * u, box.x + box.w - boxW - 8 * u);
+          const rectY = clamp(ay - boxH / 2, box.y + 8 * u, box.y + box.h - boxH - 8 * u);
+
+          // Leader attachment point on label box edge
+          const edgeX = isRight ? rectX : rectX + boxW;
+          const edgeY = rectY + boxH * 0.5;
+          const elbowX = isRight ? edgeX - 24 * u : edgeX + 24 * u;
+          const elbowY = edgeY;
+
+          // Glow backdrop behind leader line
+          targetCtx.strokeStyle = 'rgba(4, 16, 36, 0.55)';
+          targetCtx.lineWidth = 5 * u;
+          targetCtx.beginPath();
+          targetCtx.moveTo(tx, ty);
+          targetCtx.lineTo(elbowX, elbowY);
+          targetCtx.lineTo(edgeX, edgeY);
+          targetCtx.stroke();
+
+          // Crisp CAD leader line
+          targetCtx.strokeStyle = theme.accent;
+          targetCtx.lineWidth = 2.2 * u;
+          targetCtx.beginPath();
+          targetCtx.moveTo(tx, ty);
+          targetCtx.lineTo(elbowX, elbowY);
+          targetCtx.lineTo(edgeX, edgeY);
+          targetCtx.stroke();
+
+          // Target Crosshair & Ring
+          targetCtx.fillStyle = theme.accent;
+          targetCtx.beginPath();
+          targetCtx.arc(tx, ty, 5.5 * u, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.strokeStyle = theme.border;
+          targetCtx.lineWidth = 1.8 * u;
+          targetCtx.beginPath();
+          targetCtx.arc(tx, ty, 12 * u, 0, Math.PI * 2);
+          targetCtx.stroke();
+
+          // Callout Label Card
+          targetCtx.fillStyle = theme.calloutBg;
+          targetCtx.strokeStyle = theme.calloutBorder;
+          targetCtx.lineWidth = 1.8 * u;
+          targetCtx.beginPath();
+          targetCtx.roundRect(rectX, rectY, boxW, boxH, 6 * u);
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          // Top spec badge inside callout card
+          targetCtx.fillStyle = theme.accent;
+          targetCtx.font = `700 ${Math.round(12 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+          targetCtx.textAlign = 'left';
+          targetCtx.textBaseline = 'top';
+          targetCtx.fillText(badgeText, rectX + padX, rectY + 7 * u);
+
+          // Main funny label text
+          targetCtx.fillStyle = theme.textMain;
+          targetCtx.font = `700 ${Math.round(16.5 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+          lines.forEach((ln, idx) => {
+            targetCtx.fillText(ln, rectX + padX, rectY + 24 * u + idx * lineH);
+          });
+        });
+
+        // 6. CAD Title Block (Bottom Engineering Spec Table)
+        const tbX = innerM + 10 * u;
+        const tbW = W - (innerM + 10 * u) * 2;
+        const tbH = box.titleH;
+        const tbY = H - innerM - 10 * u - tbH;
+
+        targetCtx.fillStyle = 'rgba(4, 22, 52, 0.78)';
+        targetCtx.fillRect(tbX, tbY, tbW, tbH);
+
+        targetCtx.strokeStyle = theme.border;
+        targetCtx.lineWidth = 2.2 * u;
+        targetCtx.strokeRect(tbX, tbY, tbW, tbH);
+
+        // Split Title Block into Left (Metadata) & Right (Project Title + Stamp)
+        const splitX = tbX + tbW * 0.42;
+        targetCtx.lineWidth = 1.5 * u;
+        targetCtx.beginPath();
+        targetCtx.moveTo(splitX, tbY);
+        targetCtx.lineTo(splitX, tbY + tbH);
+        targetCtx.moveTo(tbX, tbY + tbH * 0.5);
+        targetCtx.lineTo(tbX + tbW, tbY + tbH * 0.5);
+        targetCtx.moveTo(splitX + tbW * 0.36, tbY + tbH * 0.5);
+        targetCtx.lineTo(splitX + tbW * 0.36, tbY + tbH);
+        targetCtx.stroke();
+
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+
+        // Top-Left Cell: Standard & Drawing ID
+        targetCtx.fillStyle = theme.textMuted;
+        targetCtx.font = `600 ${Math.round(12 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.fillText('TIÊU CHUẨN KỸ THUẬT', tbX + 14 * u, tbY + tbH * 0.16);
+        targetCtx.fillStyle = theme.textMain;
+        targetCtx.font = `700 ${Math.round(16 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.fillText('TCVN-BOSS-2026 // REV.09', tbX + 14 * u, tbY + tbH * 0.36);
+
+        // Bottom-Left Cell: Custom Spec Note
+        targetCtx.fillStyle = theme.textMuted;
+        targetCtx.font = `600 ${Math.round(12 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.fillText('THÔNG SỐ ĐẶC BIỆT', tbX + 14 * u, tbY + tbH * 0.66);
+        targetCtx.fillStyle = theme.textMain;
+        targetCtx.font = `700 ${Math.round(14.5 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        const specText = (state.petSpec || 'VẬT LIỆU: LÔNG MỀM 100%').toUpperCase();
+        targetCtx.fillText(specText.slice(0, 34), tbX + 14 * u, tbY + tbH * 0.85);
+
+        // Top-Right Cell: Main Title & Pet Name
+        targetCtx.fillStyle = theme.textMuted;
+        targetCtx.font = `600 ${Math.round(12 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.fillText('DỰ ÁN: BẢN VẼ BLUEPRINT THÚ CƯNG', splitX + 14 * u, tbY + tbH * 0.16);
+        targetCtx.fillStyle = theme.accent;
+        targetCtx.font = `800 ${Math.round(23 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        const petTitle = (state.petName || 'BOSS-01').toUpperCase();
+        targetCtx.fillText(petTitle.slice(0, 26), splitX + 14 * u, tbY + tbH * 0.36);
+
+        // Bottom-Middle Cell: Scale & Unit
+        targetCtx.fillStyle = theme.textMuted;
+        targetCtx.font = `600 ${Math.round(12 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.fillText('TỶ LỆ / ĐƠN VỊ', splitX + 14 * u, tbY + tbH * 0.66);
+        targetCtx.fillStyle = theme.textMain;
+        targetCtx.font = `700 ${Math.round(16 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.fillText('1:1 (CUTE) · MM', splitX + 14 * u, tbY + tbH * 0.85);
+
+        // Bottom-Right Cell: Approval Stamp
+        const stampX = splitX + tbW * 0.36 + (tbX + tbW - (splitX + tbW * 0.36)) * 0.5;
+        const stampY = tbY + tbH * 0.75;
+        targetCtx.save();
+        targetCtx.translate(stampX, stampY);
+        targetCtx.rotate(-0.14);
+        targetCtx.strokeStyle = theme.accent;
+        targetCtx.lineWidth = 2 * u;
+        targetCtx.beginPath();
+        targetCtx.roundRect(-64 * u, -22 * u, 128 * u, 44 * u, 6 * u);
+        targetCtx.stroke();
+        targetCtx.fillStyle = theme.accent;
+        targetCtx.textAlign = 'center';
+        targetCtx.font = `800 ${Math.round(13.5 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.fillText('ĐÃ KIỂM ĐỊNH', 0, -6 * u);
+        targetCtx.font = `700 ${Math.round(11 * u)}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.fillText('★ QUÁ ĐÁNG YÊU ★', 0, 11 * u);
+        targetCtx.restore();
+
+        targetCtx.restore();
+      }
+
+      // =========================================================
+      // Live Preview Sizing & Redraw Scheduling (60fps rAF)
+      // =========================================================
+      let rafPending = false;
+
+      function syncCanvasResolution() {
+        const rect = canvasShell.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const w = Math.max(300, Math.round(rect.width * dpr));
+        const h = Math.max(375, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+      }
+
+      function scheduleRender() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          syncCanvasResolution();
+          renderBlueprint(ctx, canvas.width, canvas.height);
+          positionDragHandles();
+        });
+      }
+
+      // =========================================================
+      // Interactive 60fps Drag Handles (Target Pins + Label Anchors)
+      // =========================================================
+      const handleMap = new Map();
+
+      function createDragHandles() {
+        dragOverlay.innerHTML = '';
+        handleMap.clear();
+
+        ['ears', 'nose', 'tail'].forEach((key) => {
+          const item = state.callouts[key];
+
+          // Target handle (on Ear / Nose / Tail)
+          const tHandle = document.createElement('div');
+          tHandle.className = 'drag-handle is-target';
+          tHandle.setAttribute('aria-label', `Vị trí điểm chỉ ${item.name}`);
+          tHandle.innerHTML = `<div class="drag-handle-ring"></div><span class="drag-tag">${item.name}</span>`;
+          dragOverlay.appendChild(tHandle);
+          bindDragEvents(tHandle, key, 'target');
+          handleMap.set(`${key}:target`, tHandle);
+
+          // Label anchor handle
+          const aHandle = document.createElement('div');
+          aHandle.className = 'drag-handle is-anchor';
+          aHandle.setAttribute('aria-label', `Vị trí nhãn ${item.name}`);
+          aHandle.innerHTML = `<div class="drag-handle-ring"></div><span class="drag-tag">NHÃN ${item.code}</span>`;
+          dragOverlay.appendChild(aHandle);
+          bindDragEvents(aHandle, key, 'anchor');
+          handleMap.set(`${key}:anchor`, aHandle);
+        });
+
+        positionDragHandles();
+      }
+
+      function positionDragHandles() {
+        const rect = canvasShell.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const box = getDrawBox(rect.width, rect.height);
+
+        ['ears', 'nose', 'tail'].forEach((key) => {
+          const item = state.callouts[key];
+          const tEl = handleMap.get(`${key}:target`);
+          const aEl = handleMap.get(`${key}:anchor`);
+
+          if (tEl) {
+            const tx = box.x + item.target.x * box.w;
+            const ty = box.y + item.target.y * box.h;
+            tEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+          }
+          if (aEl) {
+            const ax = box.x + item.anchor.x * box.w;
+            const ay = box.y + item.anchor.y * box.h;
+            aEl.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0)`;
+          }
+        });
+      }
+
+      function bindDragEvents(el, key, part) {
+        let dragging = false;
+
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          dragging = true;
+          el.classList.add('is-dragging');
+          el.setPointerCapture(e.pointerId);
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const rect = canvasShell.getBoundingClientRect();
+          const box = getDrawBox(rect.width, rect.height);
+          const nx = clamp((e.clientX - rect.left - box.x) / box.w, 0.04, 0.96);
+          const ny = clamp((e.clientY - rect.top - box.y) / box.h, 0.04, 0.96);
+          state.callouts[key][part].x = nx;
+          state.callouts[key][part].y = ny;
+          scheduleRender();
+        });
+
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          el.classList.remove('is-dragging');
+        };
+
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+      }
+
+      // =========================================================
+      // UI Event Wiring
+      // =========================================================
+      function syncInputsFromState() {
+        labelEars.value = state.callouts.ears.label;
+        labelNose.value = state.callouts.nose.label;
+        labelTail.value = state.callouts.tail.label;
+        petNameInput.value = state.petName;
+        petSpecInput.value = state.petSpec;
+      }
+
+      function applySampleDefaults(key, keepLabels) {
+        const defaults = SVG_SAMPLES[key].defaultCallouts;
+        ['ears', 'nose', 'tail'].forEach((part) => {
+          state.callouts[part].target = { ...defaults[part].target };
+          state.callouts[part].anchor = { ...defaults[part].anchor };
+          if (!keepLabels) {
+            state.callouts[part].label = defaults[part].label;
+          }
+        });
+        syncInputsFromState();
+      }
+
+      function setActiveSampleButton(activeKey) {
+        sampleDogBtn.classList.toggle('is-active', state.mode === 'sample' && activeKey === 'dog');
+        sampleCatBtn.classList.toggle('is-active', state.mode === 'sample' && activeKey === 'cat');
+      }
+
+      sampleDogBtn.addEventListener('click', async () => {
+        state.mode = 'sample';
+        state.sampleKey = 'dog';
+        photoControls.classList.remove('is-visible');
+        setActiveSampleButton('dog');
+        applySampleDefaults('dog', false);
+        await loadSvgSample('dog');
+        scheduleRender();
+        showToast('Đã chọn mẫu Chó Corgi Blueprint');
+      });
+
+      sampleCatBtn.addEventListener('click', async () => {
+        state.mode = 'sample';
+        state.sampleKey = 'cat';
+        photoControls.classList.remove('is-visible');
+        setActiveSampleButton('cat');
+        applySampleDefaults('cat', false);
+        await loadSvgSample('cat');
+        scheduleRender();
+        showToast('Đã chọn mẫu Mèo Mướp Blueprint');
+      });
+
+      uploadTriggerBtn.addEventListener('click', () => {
+        photoInput.click();
+      });
+
+      photoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.uploadedImage = img;
+            state.processedPhotoCanvas = null;
+            state.mode = 'photo';
+            setActiveSampleButton('');
+            photoControls.classList.add('is-visible');
+            // Position default callouts comfortably on uploaded photo
+            state.callouts.ears.target = { x: 0.42, y: 0.25 };
+            state.callouts.ears.anchor = { x: 0.78, y: 0.16 };
+            state.callouts.nose.target = { x: 0.34, y: 0.46 };
+            state.callouts.nose.anchor = { x: 0.22, y: 0.18 };
+            state.callouts.tail.target = { x: 0.74, y: 0.68 };
+            state.callouts.tail.anchor = { x: 0.78, y: 0.46 };
+            scheduleRender();
+            showToast('Đã tải ảnh thú cưng! Hãy kéo điểm chỉ vào Tai, Mũi, Đuôi');
+          };
+          img.onerror = () => {
+            showToast('Không thể đọc ảnh này. Vui lòng chọn tệp PNG/JPG khác.');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        photoInput.value = '';
+      });
+
+      // Photo filter buttons
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-filter]').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          state.photoFilter = btn.dataset.filter;
+          sensitivityGroup.style.display = state.photoFilter === 'edge' ? 'flex' : 'none';
+          scheduleRender();
+        });
+      });
+
+      // Theme buttons
+      document.querySelectorAll('[data-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-theme]').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          state.theme = btn.dataset.theme;
+          scheduleRender();
+        });
+      });
+
+      edgeSensitivity.addEventListener('input', () => {
+        state.edgeSensitivity = Number(edgeSensitivity.value);
+        sensitivityVal.textContent = `${state.edgeSensitivity}%`;
+        scheduleRender();
+      });
+
+      photoZoom.addEventListener('input', () => {
+        state.photoZoom = Number(photoZoom.value);
+        zoomVal.textContent = `${state.photoZoom}%`;
+        scheduleRender();
+      });
+
+      // Callout label text inputs
+      labelEars.addEventListener('input', () => {
+        state.callouts.ears.label = labelEars.value;
+        scheduleRender();
+      });
+      labelNose.addEventListener('input', () => {
+        state.callouts.nose.label = labelNose.value;
+        scheduleRender();
+      });
+      labelTail.addEventListener('input', () => {
+        state.callouts.tail.label = labelTail.value;
+        scheduleRender();
+      });
+
+      petNameInput.addEventListener('input', () => {
+        state.petName = petNameInput.value;
+        scheduleRender();
+      });
+      petSpecInput.addEventListener('input', () => {
+        state.petSpec = petSpecInput.value;
+        scheduleRender();
+      });
+
+      // Funny presets cycler
+      randomJokesBtn.addEventListener('click', () => {
+        state.jokeIndex = (state.jokeIndex + 1) % FUNNY_PRESETS.length;
+        const preset = FUNNY_PRESETS[state.jokeIndex];
+        state.callouts.ears.label = preset.ears;
+        state.callouts.nose.label = preset.nose;
+        state.callouts.tail.label = preset.tail;
+        syncInputsFromState();
+        scheduleRender();
+        showToast('Đã áp dụng bộ chú thích hài hước mới!');
+      });
+
+      // Toggle drag handles visibility
+      toggleHandlesBtn.addEventListener('click', () => {
+        state.showHandles = !state.showHandles;
+        dragOverlay.classList.toggle('is-hidden', !state.showHandles);
+        toggleHandlesBtn.textContent = state.showHandles ? 'Ẩn tay cầm' : 'Hiện tay cầm';
+        toggleHandlesBtn.setAttribute('aria-pressed', String(state.showHandles));
+      });
+
+      // Reset callout positions
+      resetLayoutBtn.addEventListener('click', () => {
+        if (state.mode === 'sample') {
+          applySampleDefaults(state.sampleKey, true);
+        } else {
+          state.callouts.ears.target = { x: 0.42, y: 0.25 };
+          state.callouts.ears.anchor = { x: 0.78, y: 0.16 };
+          state.callouts.nose.target = { x: 0.34, y: 0.46 };
+          state.callouts.nose.anchor = { x: 0.22, y: 0.18 };
+          state.callouts.tail.target = { x: 0.74, y: 0.68 };
+          state.callouts.tail.anchor = { x: 0.78, y: 0.46 };
+        }
+        scheduleRender();
+        showToast('Đã đặt lại vị trí các mũi tên');
+      });
+
+      // =========================================================
+      // High-Resolution PNG Export via Canvas 2D API
+      // =========================================================
+      exportPngBtn.addEventListener('click', () => {
+        exportPngBtn.disabled = true;
+        try {
+          const exportW = 1600;
+          const exportH = 2000;
+          const exportCanvas = document.createElement('canvas');
+          exportCanvas.width = exportW;
+          exportCanvas.height = exportH;
+          const ectx = exportCanvas.getContext('2d');
+
+          renderBlueprint(ectx, exportW, exportH);
+
+          const slug = (state.petName || 'thu-cung')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || 'thu-cung';
+          const filename = `blueprint-${slug}.png`;
+
+          exportCanvas.toBlob((blob) => {
+            if (blob) {
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = filename;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+
+              // Also show inline preview image for mobile/WebView convenience
+              exportPreviewImg.src = url;
+              exportPreviewBox.classList.add('is-visible');
+              setTimeout(() => URL.revokeObjectURL(url), 60000);
+              showToast('Đã xuất bản vẽ PNG 1600×2000px sắc nét!');
+            } else {
+              const dataUrl = exportCanvas.toDataURL('image/png');
+              exportPreviewImg.src = dataUrl;
+              exportPreviewBox.classList.add('is-visible');
+              showToast('Đã tạo ảnh PNG bên dưới!');
+            }
+            exportPngBtn.disabled = false;
+          }, 'image/png');
+        } catch (err) {
+          exportPngBtn.disabled = false;
+          showToast('Lỗi xuất ảnh: ' + (err && err.message ? err.message : 'Không xác định'));
+        }
+      });
+
+      // =========================================================
+      // Initialization & Resize Observer
+      // =========================================================
+      const ro = new ResizeObserver(() => {
+        scheduleRender();
+      });
+      ro.observe(canvasShell);
+
+      (async function init() {
+        syncInputsFromState();
+        createDragHandles();
+        await Promise.all([loadSvgSample('dog'), loadSvgSample('cat')]);
+        scheduleRender();
+      })();
+    })();
+  </script>
+</body>
+</html>

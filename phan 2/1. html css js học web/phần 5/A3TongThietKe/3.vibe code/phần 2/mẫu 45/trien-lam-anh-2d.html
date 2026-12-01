@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F1EA" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141312" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Phòng Triển Lãm Ảnh Kỷ Niệm 2D</title>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+      --bg-wall: #F4F1EA;
+      --bg-wall-subtle: #EAE5DA;
+      --bg-surface: rgba(255, 253, 249, 0.88);
+      --bg-card: #FFFFFF;
+      --bg-plaque: #FAF8F3;
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #8C857B;
+      --border-subtle: rgba(28, 25, 23, 0.1);
+      --border-strong: rgba(28, 25, 23, 0.18);
+      --accent: #9A3412;
+      --accent-soft: rgba(154, 52, 18, 0.1);
+      --shadow-frame: 0 22px 48px -12px rgba(28, 25, 23, 0.22), 0 4px 14px -2px rgba(28, 25, 23, 0.1);
+      --shadow-ui: 0 8px 24px -6px rgba(28, 25, 23, 0.12), 0 2px 6px rgba(28, 25, 23, 0.06);
+      --spotlight: radial-gradient(ellipse 65% 55% at 50% 35%, rgba(255, 250, 238, 0.9), transparent 75%);
+      --wainscot: rgba(28, 25, 23, 0.05);
+    }
+
+    html[data-theme="dark"] {
+      --bg-wall: #141312;
+      --bg-wall-subtle: #1D1B19;
+      --bg-surface: rgba(29, 27, 25, 0.88);
+      --bg-card: #22201D;
+      --bg-plaque: #1C1A18;
+      --text-primary: #F5F2EB;
+      --text-secondary: #B8B2A6;
+      --text-muted: #7C766C;
+      --border-subtle: rgba(245, 242, 235, 0.1);
+      --border-strong: rgba(245, 242, 235, 0.2);
+      --accent: #E07A5F;
+      --accent-soft: rgba(224, 122, 95, 0.16);
+      --shadow-frame: 0 28px 60px -12px rgba(0, 0, 0, 0.72), 0 6px 18px rgba(0, 0, 0, 0.45);
+      --shadow-ui: 0 10px 30px -6px rgba(0, 0, 0, 0.55);
+      --spotlight: radial-gradient(ellipse 55% 50% at 50% 32%, rgba(255, 236, 199, 0.11), transparent 72%);
+      --wainscot: rgba(255, 255, 255, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-wall);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 260ms var(--ease-out), color 260ms var(--ease-out);
+    }
+
+    button, a, [role="button"], .tappable {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    /* App Shell */
+    .app-header {
+      position: relative;
+      z-index: 20;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) clamp(14px, 3vw, 28px) 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-icon {
+      width: 38px;
+      padding: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover {
+        border-color: var(--border-strong);
+        background: var(--bg-wall-subtle);
+      }
+      .btn-primary:hover {
+        background: var(--accent);
+        filter: brightness(1.08);
+      }
+      .btn-ghost:hover {
+        background: var(--bg-wall-subtle);
+      }
+      .btn[aria-pressed="true"]:hover {
+        background: var(--accent-soft);
+      }
+    }
+
+    /* Audio Equalizer Bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+      width: 14px;
+    }
+
+    .eq-bars span {
+      display: block;
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: height 180ms var(--ease-out);
+    }
+
+    .is-playing .eq-bars span:nth-child(1) { animation: eq 0.9s ease-in-out infinite alternate; }
+    .is-playing .eq-bars span:nth-child(2) { animation: eq 0.65s ease-in-out 0.2s infinite alternate; }
+    .is-playing .eq-bars span:nth-child(3) { animation: eq 0.8s ease-in-out 0.4s infinite alternate; }
+
+    @keyframes eq {
+      from { height: 4px; }
+      to { height: 13px; }
+    }
+
+    /* Audio Popover */
+    .audio-wrap {
+      position: relative;
+    }
+
+    .audio-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 260px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-ui);
+      z-index: 40;
+      transform-origin: top right;
+      opacity: 0;
+      transform: scale(0.95) translateY(-4px);
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .audio-popover.open {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    .popover-label {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .track-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), transform 100ms var(--ease-out);
+    }
+
+    .track-opt:active {
+      transform: scale(0.98);
+    }
+
+    .track-opt.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .track-opt:hover:not(.active) {
+        background: var(--bg-wall-subtle);
+      }
+    }
+
+    /* Gallery Stage */
+    .gallery-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background-image: var(--spotlight);
+    }
+
+    /* Subtle museum wainscoting line */
+    .gallery-stage::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 84px;
+      height: 1px;
+      background: var(--wainscot);
+      pointer-events: none;
+    }
+
+    .gallery-track {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 16px 0 12px;
+      gap: 0;
+    }
+
+    .gallery-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px clamp(16px, 6vw, 84px);
+      gap: 16px;
+    }
+
+    /* 2D Museum Frame */
+    .artwork-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: min(680px, 86vw);
+      max-height: calc(100% - 108px);
+      transition: transform 280ms var(--ease-out), opacity 280ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .slide:not(.is-active) .artwork-wrap {
+      transform: scale(0.95);
+      opacity: 0.72;
+    }
+
+    .frame-outer {
+      position: relative;
+      padding: clamp(10px, 2vw, 18px);
+      border-radius: 4px;
+      background: #3A2A1E;
+      box-shadow: var(--shadow-frame);
+      transition: background-color 200ms var(--ease-out);
+    }
+
+    /* Frame material variants */
+    .frame-outer[data-frame="oak"] {
+      background: linear-gradient(135deg, #8B6342 0%, #6E4B2F 50%, #593B23 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .frame-outer[data-frame="gold"] {
+      background: linear-gradient(135deg, #C9A659 0%, #9E7B34 52%, #7D5E22 100%);
+      border: 1px solid rgba(255, 245, 200, 0.3);
+    }
+    .frame-outer[data-frame="ebony"] {
+      background: linear-gradient(135deg, #2B2927 0%, #191817 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .frame-outer[data-frame="gallery"] {
+      background: linear-gradient(135deg, #FFFFFF 0%, #ECE8DF 100%);
+      border: 1px solid rgba(28, 25, 23, 0.12);
+    }
+
+    .frame-mat {
+      background: #FBF9F4;
+      padding: clamp(10px, 2.2vw, 22px);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .frame-canvas {
+      position: relative;
+      overflow: hidden;
+      background: #EFECE4;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .frame-canvas img,
+    .frame-canvas svg {
+      display: block;
+      max-width: min(560px, 72vw);
+      max-height: clamp(220px, 48dvh, 460px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .frame-canvas svg {
+      width: min(460px, 68vw);
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+
+    /* Museum Plaque */
+    .plaque {
+      max-width: min(520px, 88vw);
+      background: var(--bg-plaque);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      text-align: center;
+      transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+    }
+
+    .plaque-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .plaque-caption {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    /* Left / Right Navigation Arrows */
+    .nav-arrow {
+      position: absolute;
+      top: 44%;
+      transform: translateY(-50%);
+      z-index: 15;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-ui);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), opacity 180ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .nav-arrow.prev { left: clamp(10px, 2vw, 24px); }
+    .nav-arrow.next { right: clamp(10px, 2vw, 24px); }
+
+    .nav-arrow:active:not(:disabled) {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    .nav-arrow:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .nav-arrow:hover:not(:disabled) {
+        background: var(--bg-card);
+        transform: translateY(-50%) scale(1.05);
+      }
+    }
+
+    /* Bottom Gallery Dock */
+    .gallery-dock {
+      position: relative;
+      z-index: 20;
+      padding: 8px clamp(14px, 3vw, 28px) calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .counter-pill {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      min-width: 56px;
+    }
+
+    .dots-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0;
+    }
+
+    .dots-nav::-webkit-scrollbar { display: none; }
+
+    .dot-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .dot-btn::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: width 220ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .dot-btn[aria-current="true"]::before {
+      width: 22px;
+      background: var(--accent);
+    }
+
+    /* Curator Drawer / Sheet */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 13, 11, 0.48);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms var(--ease-out);
+    }
+
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      background: var(--bg-card);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 340ms var(--ease-drawer);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    @media (max-width: 600px) {
+      .drawer {
+        top: auto;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 88dvh;
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+        border-radius: 18px 18px 0 0;
+        transform: translateY(100%);
+      }
+      .drawer.open {
+        transform: translateY(0);
+      }
+    }
+
+    .drawer-header {
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .drawer-header {
+        padding-top: 16px;
+      }
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Upload Dropzone */
+    .upload-box {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      background: var(--bg-wall);
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .upload-box:active {
+      transform: scale(0.985);
+    }
+
+    .upload-box.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .upload-box input[type="file"] {
+      display: none;
+    }
+
+    .upload-title {
+      margin: 6px 0 2px;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .upload-hint {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Item List in Drawer */
+    .curator-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .curator-item {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-plaque);
+    }
+
+    .curator-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-wall-subtle);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .curator-thumb img,
+    .curator-thumb svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .curator-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .caption-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 16px;
+      line-height: 1.35;
+      resize: vertical;
+    }
+
+    .caption-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    .curator-row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .frame-select {
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 16px;
+    }
+
+    .btn-danger-text {
+      color: #DC2626;
+      border-color: transparent;
+      background: transparent;
+      height: 34px;
+      padding: 0 8px;
+      font-size: 13px;
+    }
+
+    html[data-theme="dark"] .btn-danger-text {
+      color: #F87171;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(12, 11, 10, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-inner {
+      max-width: 92vw;
+      max-height: 82dvh;
+      transform: scale(0.95);
+      transition: transform 240ms var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lightbox.open .lightbox-inner {
+      transform: scale(1);
+    }
+
+    .lightbox-media img,
+    .lightbox-media svg {
+      max-width: 90vw;
+      max-height: 70dvh;
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-media svg {
+      width: min(680px, 88vw);
+    }
+
+    .lightbox-caption {
+      color: #F5F2EB;
+      font-size: 16px;
+      text-align: center;
+      max-width: 560px;
+      margin: 0;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      right: 16px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* Toast (No alert()) */
+    .toast-region {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(92vw, 380px);
+    }
+
+    .toast {
+      background: var(--text-primary);
+      color: var(--bg-card);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-ui);
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .hide-sm { display: inline; }
+    @media (max-width: 560px) {
+      .hide-sm { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Phòng Triển Lãm Kỷ Niệm</h1>
+        <p class="brand-sub" id="gallerySummary">6 tác phẩm · Lướt ngang để thưởng lãm</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="audio-wrap">
+        <button type="button" class="btn" id="audioToggleBtn" aria-pressed="false" aria-label="Bật hoặc tắt nhạc nền">
+          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="hide-sm" id="audioBtnLabel">Nhạc nền</span>
+        </button>
+        <button type="button" class="btn btn-icon" id="audioMenuBtn" aria-label="Chọn giai điệu nhạc nền" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </button>
+        <div class="audio-popover" id="audioPopover" role="menu">
+          <p class="popover-label">Nhạc nền Web Audio (Offline)</p>
+          <div class="track-list" id="trackList">
+            <button type="button" class="track-opt active" data-track="museum">
+              <span>Sáng sớm Bảo tàng</span>
+              <span>432Hz</span>
+            </button>
+            <button type="button" class="track-opt" data-track="rain">
+              <span>Chiều mưa Phố cổ</span>
+              <span>Êm dịu</span>
+            </button>
+            <button type="button" class="track-opt" data-track="night">
+              <span>Đêm tĩnh lặng</span>
+              <span>Ambient</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-icon" id="themeBtn" aria-label="Đổi ánh sáng phòng tranh">
+        <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </button>
+
+      <button type="button" class="btn btn-primary" id="openCuratorBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span>Thêm ảnh</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 2D Exhibition Stage -->
+  <main class="gallery-stage">
+    <button type="button" class="nav-arrow prev" id="prevBtn" aria-label="Khung tranh trước">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+
+    <div class="gallery-track" id="galleryTrack" role="region" aria-label="Dãy khung tranh triển lãm"></div>
+
+    <button type="button" class="nav-arrow next" id="nextBtn" aria-label="Khung tranh tiếp theo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+  </main>
+
+  <!-- Bottom Dock -->
+  <footer class="gallery-dock">
+    <div class="counter-pill" id="counterPill">01 / 06</div>
+    <nav class="dots-nav" id="dotsNav" aria-label="Chọn nhanh khung tranh"></nav>
+    <button type="button" class="btn btn-ghost" id="editCurrentBtn" style="font-size: 13px; height: 34px; padding: 0 10px;">
+      Sửa chú thích
+    </button>
+  </footer>
+
+  <!-- Curator Drawer -->
+  <div class="backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="curatorDrawer" aria-hidden="true" aria-label="Quản lý ảnh triển lãm">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Quản lý triển lãm (<span id="slotCount">6</span>/8 ảnh)</h2>
+      <button type="button" class="btn btn-icon btn-ghost" id="closeDrawerBtn" aria-label="Đóng">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <label class="upload-box" id="uploadDropzone">
+        <input type="file" id="fileInput" accept="image/*" multiple />
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <p class="upload-title">Chọn ảnh kỷ niệm từ thiết bị</p>
+        <p class="upload-hint">Tối đa 8 khung tranh · Hỗ trợ JPG, PNG, WebP</p>
+      </label>
+
+      <div class="curator-list" id="curatorList"></div>
+
+      <button type="button" class="btn" id="resetDefaultsBtn" style="width: 100%; margin-top: 4px;">
+        Khôi phục bộ tranh SVG mẫu mặc định
+      </button>
+    </div>
+  </aside>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Đóng xem phóng to">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+    <div class="lightbox-inner">
+      <div class="lightbox-media" id="lightboxMedia"></div>
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const MAX_ITEMS = 8;
+
+      // 6 Default 2D SVG Sample Artworks
+      const DEFAULT_SAMPLES = [
+        {
+          id: 'svg-1',
+          type: 'svg',
+          frame: 'oak',
+          caption: 'Bình minh trên đồi thông — Buổi sáng se lạnh đầu tiên của chuyến đi.',
+          svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F7DFC2"/>
+                <stop offset="65%" stop-color="#F2B880"/>
+                <stop offset="100%" stop-color="#E78F6B"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#sky1)"/>
+            <circle cx="290" cy="96" r="38" fill="#FFF3D6" opacity="0.92"/>
+            <path d="M0 190 Q95 145 200 185 T400 175 L400 300 L0 300 Z" fill="#5B7B6F" opacity="0.65"/>
+            <path d="M0 225 Q120 175 245 220 T400 210 L400 300 L0 300 Z" fill="#355248"/>
+            <path d="M0 260 Q140 230 280 258 T400 250 L400 300 L0 300 Z" fill="#1F362E"/>
+            <g fill="#1F362E">
+              <polygon points="56,248 68,200 80,248"/>
+              <polygon points="78,252 92,192 106,252"/>
+              <polygon points="325,244 337,196 349,244"/>
+            </g>
+            <path d="M130 78 Q138 72 146 78 M152 68 Q159 63 166 68" stroke="#6E4B3A" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'svg-2',
+          type: 'svg',
+          frame: 'ebony',
+          caption: 'Quán cà phê góc phố — Ánh đèn vàng ấm áp sau cơn mưa chiều.',
+          svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#1F2430"/>
+            <circle cx="76" cy="64" r="18" fill="#F9E5A7"/>
+            <circle cx="83" cy="60" r="16" fill="#1F2430"/>
+            <rect x="65" y="105" width="270" height="155" rx="4" fill="#2E3445"/>
+            <rect x="95" y="135" width="96" height="82" rx="4" fill="#F4B860"/>
+            <line x1="143" y1="135" x2="143" y2="217" stroke="#2E3445" stroke-width="4"/>
+            <line x1="95" y1="176" x2="191" y2="176" stroke="#2E3445" stroke-width="4"/>
+            <rect x="225" y="140" width="76" height="120" rx="3" fill="#46332B"/>
+            <rect x="239" y="156" width="48" height="44" rx="2" fill="#F4B860" opacity="0.85"/>
+            <rect x="0" y="260" width="400" height="40" fill="#161922"/>
+            <ellipse cx="143" cy="276" rx="64" ry="8" fill="#F4B860" opacity="0.22"/>
+          </svg>`
+        },
+        {
+          id: 'svg-3',
+          type: 'svg',
+          frame: 'gold',
+          caption: 'Biển lặng chiều thu — Cánh buồm nhỏ trôi chậm về phía chân trời.',
+          svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="seaSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8FAEC4"/>
+                <stop offset="100%" stop-color="#F6D5B0"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="185" fill="url(#seaSky)"/>
+            <circle cx="200" cy="150" r="28" fill="#FFF2D1"/>
+            <rect y="185" width="400" height="115" fill="#3A6B82"/>
+            <g fill="#F6D5B0" opacity="0.45">
+              <rect x="172" y="196" width="56" height="4" rx="2"/>
+              <rect x="182" y="210" width="36" height="3" rx="1.5"/>
+              <rect x="190" y="224" width="20" height="3" rx="1.5"/>
+            </g>
+            <polygon points="248,180 248,118 286,174" fill="#FAF6EE"/>
+            <polygon points="244,180 244,132 218,176" fill="#E6DEC8"/>
+            <path d="M214 182 L292 182 L280 194 L224 194 Z" fill="#2A3F4D"/>
+          </svg>`
+        },
+        {
+          id: 'svg-4',
+          type: 'svg',
+          frame: 'gallery',
+          caption: 'Khu vườn sau mưa — Những tán lá xanh mát đọng giọt sương mai.',
+          svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#EAE6DC"/>
+            <circle cx="200" cy="150" r="98" fill="#DCE3D5"/>
+            <path d="M200 250 Q198 160 155 95" stroke="#3D614B" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="145" cy="115" rx="34" ry="18" transform="rotate(-30 145 115)" fill="#588167"/>
+            <ellipse cx="195" cy="145" rx="38" ry="20" transform="rotate(25 195 145)" fill="#4A7058"/>
+            <ellipse cx="152" cy="182" rx="32" ry="16" transform="rotate(-20 152 182)" fill="#6C967B"/>
+            <path d="M235 250 Q242 180 268 120" stroke="#355441" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="268" cy="135" rx="28" ry="15" transform="rotate(35 268 135)" fill="#7AA389"/>
+            <circle cx="132" cy="84" r="5" fill="#9BBEC7"/>
+            <circle cx="250" cy="96" r="4" fill="#9BBEC7"/>
+          </svg>`
+        },
+        {
+          id: 'svg-5',
+          type: 'svg',
+          frame: 'oak',
+          caption: 'Chuyến tàu hoàng hôn — Ánh đèn toa tàu lướt qua cây cầu cũ.',
+          svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3F3756"/>
+                <stop offset="60%" stop-color="#9A5B6B"/>
+                <stop offset="100%" stop-color="#E6A16B"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#dusk)"/>
+            <rect y="185" width="400" height="18" fill="#252130"/>
+            <path d="M35 300 L35 203 L75 203 L75 300 M125 300 L125 203 L165 203 L165 300 M215 300 L215 203 L255 203 L255 300 M305 300 L305 203 L345 203 L345 300" fill="#252130"/>
+            <rect x="52" y="153" width="290" height="32" rx="6" fill="#2D283A"/>
+            <g fill="#FFE194">
+              <rect x="68" y="162" width="22" height="12" rx="2"/>
+              <rect x="100" y="162" width="22" height="12" rx="2"/>
+              <rect x="132" y="162" width="22" height="12" rx="2"/>
+              <rect x="176" y="162" width="22" height="12" rx="2"/>
+              <rect x="208" y="162" width="22" height="12" rx="2"/>
+              <rect x="240" y="162" width="22" height="12" rx="2"/>
+              <rect x="284" y="162" width="22" height="12" rx="2"/>
+            </g>
+          </svg>`
+        },
+        {
+          id: 'svg-6',
+          type: 'svg',
+          frame: 'gallery',
+          caption: 'Góc sách ngày mưa — Tách trà ấm và những trang viết còn dang dở.',
+          svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#F2EBE1"/>
+            <rect x="0" y="218" width="400" height="82" fill="#C9A882"/>
+            <rect x="88" y="176" width="110" height="20" rx="3" fill="#8C4A3B"/>
+            <rect x="96" y="156" width="96" height="20" rx="3" fill="#4E6B66"/>
+            <rect x="104" y="138" width="84" height="18" rx="3" fill="#D4A359"/>
+            <path d="M242 158 H292 V192 A22 22 0 0 1 242 192 Z" fill="#FFFFFF"/>
+            <path d="M292 166 A10 10 0 0 1 292 184" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+            <path d="M258 142 Q252 128 262 116 M274 142 Q268 126 278 114" fill="none" stroke="#B5ABA0" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+        }
+      ];
+
+      let items = DEFAULT_SAMPLES.map(item => ({ ...item }));
+      let currentIndex = 0;
+
+      // DOM Elements
+      const galleryTrack = document.getElementById('galleryTrack');
+      const dotsNav = document.getElementById('dotsNav');
+      const counterPill = document.getElementById('counterPill');
+      const gallerySummary = document.getElementById('gallerySummary');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const slotCount = document.getElementById('slotCount');
+
+      const curatorDrawer = document.getElementById('curatorDrawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const openCuratorBtn = document.getElementById('openCuratorBtn');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      const editCurrentBtn = document.getElementById('editCurrentBtn');
+      const fileInput = document.getElementById('fileInput');
+      const uploadDropzone = document.getElementById('uploadDropzone');
+      const curatorList = document.getElementById('curatorList');
+      const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
+
+      const lightbox = document.getElementById('lightbox');
+      const lightboxMedia = document.getElementById('lightboxMedia');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+
+      const themeBtn = document.getElementById('themeBtn');
+      const toastRegion = document.getElementById('toastRegion');
+
+      // Toast helper (replaces alert)
+      function showToast(message) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        toastRegion.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 240);
+        }, 2600);
+      }
+
+      // Render Gallery
+      function renderGallery() {
+        galleryTrack.innerHTML = '';
+        dotsNav.innerHTML = '';
+
+        items.forEach((item, index) => {
+          const slide = document.createElement('article');
+          slide.className = 'slide' + (index === currentIndex ? ' is-active' : '');
+          slide.dataset.index = index;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'artwork-wrap';
+
+          const frameOuter = document.createElement('div');
+          frameOuter.className = 'frame-outer';
+          frameOuter.dataset.frame = item.frame || 'oak';
+
+          const frameMat = document.createElement('div');
+          frameMat.className = 'frame-mat';
+
+          const frameCanvas = document.createElement('div');
+          frameCanvas.className = 'frame-canvas';
+          frameCanvas.setAttribute('role', 'button');
+          frameCanvas.setAttribute('tabindex', '0');
+          frameCanvas.setAttribute('aria-label', `Phóng to tác phẩm ${index + 1}`);
+
+          if (item.type === 'svg') {
+            frameCanvas.innerHTML = item.svg;
+          } else {
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.alt = item.caption || `Ảnh kỷ niệm ${index + 1}`;
+            img.loading = 'eager';
+            frameCanvas.appendChild(img);
+          }
+
+          frameCanvas.addEventListener('click', () => openLightbox(item));
+          frameCanvas.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openLightbox(item);
+            }
+          });
+
+          frameMat.appendChild(frameCanvas);
+          frameOuter.appendChild(frameMat);
+          wrap.appendChild(frameOuter);
+
+          const plaque = document.createElement('div');
+          plaque.className = 'plaque';
+
+          const meta = document.createElement('div');
+          meta.className = 'plaque-meta';
+          meta.textContent = `Tác phẩm ${String(index + 1).padStart(2, '0')} · ${item.type === 'svg' ? 'Minh họa SVG' : 'Ảnh kỷ niệm'}`;
+
+          const cap = document.createElement('p');
+          cap.className = 'plaque-caption';
+          cap.textContent = item.caption || 'Khoảnh khắc chưa đặt chú thích';
+
+          plaque.appendChild(meta);
+          plaque.appendChild(cap);
+
+          slide.appendChild(wrap);
+          slide.appendChild(plaque);
+          galleryTrack.appendChild(slide);
+
+          // Dot button
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'dot-btn';
+          dot.setAttribute('aria-label', `Chuyển đến tác phẩm ${index + 1}`);
+          if (index === currentIndex) dot.setAttribute('aria-current', 'true');
+          dot.addEventListener('click', () => goToSlide(index));
+          dotsNav.appendChild(dot);
+        });
+
+        gallerySummary.textContent = `${items.length} tác phẩm · Lướt ngang để thưởng lãm`;
+        slotCount.textContent = items.length;
+        updateControls();
+        renderCuratorList();
+      }
+
+      function updateControls() {
+        const total = items.length;
+        counterPill.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+        prevBtn.disabled = currentIndex <= 0;
+        nextBtn.disabled = currentIndex >= total - 1;
+
+        const slides = galleryTrack.querySelectorAll('.slide');
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === currentIndex));
+
+        const dots = dotsNav.querySelectorAll('.dot-btn');
+        dots.forEach((d, i) => {
+          if (i === currentIndex) d.setAttribute('aria-current', 'true');
+          else d.removeAttribute('aria-current');
+        });
+      }
+
+      function goToSlide(index) {
+        const clamped = Math.max(0, Math.min(items.length - 1, index));
+        currentIndex = clamped;
+        const targetX = clamped * galleryTrack.clientWidth;
+        galleryTrack.scrollTo({ left: targetX, behavior: 'smooth' });
+        updateControls();
+      }
+
+      prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+      nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      // Sync scroll-snap index at 60fps with rAF debounce
+      let scrollRaf = null;
+      galleryTrack.addEventListener('scroll', () => {
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = null;
+          const width = galleryTrack.clientWidth || 1;
+          const idx = Math.round(galleryTrack.scrollLeft / width);
+          if (idx !== currentIndex && idx >= 0 && idx < items.length) {
+            currentIndex = idx;
+            updateControls();
+          }
+        });
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        galleryTrack.scrollTo({ left: currentIndex * galleryTrack.clientWidth, behavior: 'auto' });
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if (lightbox.classList.contains('open')) {
+          if (e.key === 'Escape') closeLightbox();
+          return;
+        }
+        if (curatorDrawer.classList.contains('open')) {
+          if (e.key === 'Escape') closeDrawer();
+          return;
+        }
+        if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+        if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+      });
+
+      // Curator Drawer
+      function openDrawer(focusIndex = null) {
+        curatorDrawer.classList.add('open');
+        drawerBackdrop.classList.add('open');
+        curatorDrawer.setAttribute('aria-hidden', 'false');
+        if (focusIndex !== null) {
+          setTimeout(() => {
+            const target = curatorList.querySelector(`[data-caption-index="${focusIndex}"]`);
+            if (target) target.focus();
+          }, 260);
+        }
+      }
+
+      function closeDrawer() {
+        curatorDrawer.classList.remove('open');
+        drawerBackdrop.classList.remove('open');
+        curatorDrawer.setAttribute('aria-hidden', 'true');
+      }
+
+      openCuratorBtn.addEventListener('click', () => openDrawer());
+      editCurrentBtn.addEventListener('click', () => openDrawer(currentIndex));
+      closeDrawerBtn.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+
+      function renderCuratorList() {
+        curatorList.innerHTML = '';
+        items.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'curator-item';
+
+          const thumb = document.createElement('div');
+          thumb.className = 'curator-thumb';
+          thumb.title = 'Xem trong triển lãm';
+          if (item.type === 'svg') {
+            thumb.innerHTML = item.svg;
+          } else {
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.alt = '';
+            thumb.appendChild(img);
+          }
+          thumb.addEventListener('click', () => {
+            goToSlide(idx);
+            closeDrawer();
+          });
+
+          const fields = document.createElement('div');
+          fields.className = 'curator-fields';
+
+          const textarea = document.createElement('textarea');
+          textarea.className = 'caption-input';
+          textarea.rows = 2;
+          textarea.placeholder = 'Nhập chú thích kỷ niệm...';
+          textarea.value = item.caption;
+          textarea.dataset.captionIndex = idx;
+          textarea.addEventListener('input', (e) => {
+            items[idx].caption = e.target.value;
+            const plaqueCap = galleryTrack.querySelectorAll('.plaque-caption')[idx];
+            if (plaqueCap) {
+              plaqueCap.textContent = e.target.value || 'Khoảnh khắc chưa đặt chú thích';
+            }
+          });
+
+          const rowActions = document.createElement('div');
+          rowActions.className = 'curator-row-actions';
+
+          const frameSelect = document.createElement('select');
+          frameSelect.className = 'frame-select';
+          frameSelect.setAttribute('aria-label', 'Chọn kiểu khung tranh');
+          [
+            { val: 'oak', label: 'Khung Gỗ Sồi' },
+            { val: 'gold', label: 'Khung Vàng Cổ Điển' },
+            { val: 'ebony', label: 'Khung Đen Mun' },
+            { val: 'gallery', label: 'Khung Trắng Bảo Tàng' }
+          ].forEach(opt => {
+            const o = document.createElement('option');
+            o.value = opt.val;
+            o.textContent = opt.label;
+            if ((item.frame || 'oak') === opt.val) o.selected = true;
+            frameSelect.appendChild(o);
+          });
+          frameSelect.addEventListener('change', (e) => {
+            items[idx].frame = e.target.value;
+            const frameEl = galleryTrack.querySelectorAll('.frame-outer')[idx];
+            if (frameEl) frameEl.dataset.frame = e.target.value;
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger-text';
+          delBtn.textContent = 'Xóa';
+          delBtn.addEventListener('click', () => {
+            if (items.length <= 1) {
+              showToast('Cần giữ lại ít nhất 1 tác phẩm trong phòng triển lãm.');
+              return;
+            }
+            items.splice(idx, 1);
+            if (currentIndex >= items.length) currentIndex = items.length - 1;
+            renderGallery();
+            goToSlide(currentIndex);
+            showToast('Đã gỡ khung tranh khỏi triển lãm.');
+          });
+
+          rowActions.appendChild(frameSelect);
+          rowActions.appendChild(delBtn);
+
+          fields.appendChild(textarea);
+          fields.appendChild(rowActions);
+
+          row.appendChild(thumb);
+          row.appendChild(fields);
+          curatorList.appendChild(row);
+        });
+      }
+
+      // File Upload Handler (Max 8 items)
+      function handleFiles(fileList) {
+        const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+        if (!files.length) {
+          showToast('Vui lòng chọn tệp hình ảnh hợp lệ.');
+          return;
+        }
+
+        const remaining = MAX_ITEMS - items.length;
+        if (remaining <= 0) {
+          showToast('Đã đạt tối đa 8 ảnh. Hãy xóa bớt ảnh cũ để tải thêm.');
+          return;
+        }
+
+        const toAdd = files.slice(0, remaining);
+        if (files.length > remaining) {
+          showToast(`Chỉ thêm được ${remaining} ảnh nữa (tối đa ${MAX_ITEMS} ảnh).`);
+        }
+
+        let loadedCount = 0;
+        const firstNewIndex = items.length;
+
+        toAdd.forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
+            items.push({
+              id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+              type: 'image',
+              src: ev.target.result,
+              frame: 'oak',
+              caption: cleanName || 'Kỷ niệm mới tải lên'
+            });
+            loadedCount++;
+            if (loadedCount === toAdd.length) {
+              renderGallery();
+              goToSlide(firstNewIndex);
+              showToast(`Đã thêm ${toAdd.length} ảnh vào phòng triển lãm.`);
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+        fileInput.value = '';
+      }
+
+      fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+      uploadDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.add('drag-over');
+      });
+      uploadDropzone.addEventListener('dragleave', () => {
+        uploadDropzone.classList.remove('drag-over');
+      });
+      uploadDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.remove('drag-over');
+        handleFiles(e.dataTransfer.files);
+      });
+
+      resetDefaultsBtn.addEventListener('click', () => {
+        items = DEFAULT_SAMPLES.map(item => ({ ...item }));
+        currentIndex = 0;
+        renderGallery();
+        goToSlide(0);
+        showToast('Đã khôi phục bộ tranh SVG mẫu mặc định.');
+      });
+
+      // Lightbox
+      function openLightbox(item) {
+        lightboxMedia.innerHTML = '';
+        if (item.type === 'svg') {
+          lightboxMedia.innerHTML = item.svg;
+        } else {
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.caption || '';
+          lightboxMedia.appendChild(img);
+        }
+        lightboxCaption.textContent = item.caption || '';
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+      }
+
+      lightboxCloseBtn.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      // Theme Toggle
+      const sunSvg = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>`;
+      const moonSvg = `<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`;
+      const themeIcon = document.getElementById('themeIcon');
+
+      function applyTheme(dark) {
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        themeIcon.innerHTML = dark ? sunSvg : moonSvg;
+      }
+
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
+
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        applyTheme(!isDark);
+      });
+
+      // 100% Offline Web Audio API Ambient Synthesizer
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const audioBtnLabel = document.getElementById('audioBtnLabel');
+      const audioMenuBtn = document.getElementById('audioMenuBtn');
+      const audioPopover = document.getElementById('audioPopover');
+      const trackList = document.getElementById('trackList');
+
+      let audioCtx = null;
+      let masterGain = null;
+      let schedulerTimer = null;
+      let isPlaying = false;
+      let activeTrack = 'museum';
+      let stepIdx = 0;
+
+      const TRACKS = {
+        museum: {
+          tempoMs: 1850,
+          wave: 'sine',
+          // Warm Cmaj9 / Fmaj7 pentatonic voicings
+          chords: [
+            [261.63, 329.63, 392.00, 493.88],
+            [220.00, 261.63, 329.63, 392.00],
+            [174.61, 220.00, 261.63, 329.63],
+            [196.00, 246.94, 293.66, 392.00]
+          ],
+          melody: [523.25, 587.33, 659.25, 783.99, 659.25, 587.33]
+        },
+        rain: {
+          tempoMs: 1350,
+          wave: 'triangle',
+          chords: [
+            [293.66, 349.23, 440.00, 523.25],
+            [246.94, 293.66, 392.00, 440.00],
+            [261.63, 329.63, 392.00, 493.88],
+            [220.00, 261.63, 329.63, 392.00]
+          ],
+          melody: [659.25, 587.33, 523.25, 440.00, 523.25, 587.33]
+        },
+        night: {
+          tempoMs: 2400,
+          wave: 'sine',
+          chords: [
+            [196.00, 246.94, 293.66, 369.99],
+            [164.81, 196.00, 246.94, 293.66],
+            [146.83, 196.00, 220.00, 293.66],
+            [164.81, 220.00, 246.94, 329.63]
+          ],
+          melody: [392.00, 493.88, 587.33, 440.00]
+        }
+      };
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.0001;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, durationSec, gainPeak, waveType, delaySec = 0) {
+        if (!audioCtx || !masterGain) return;
+        const now = audioCtx.currentTime + delaySec;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+
+        osc.type = waveType;
+        osc.frequency.setValueAtTime(freq, now);
+
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.exponentialRampToValueAtTime(gainPeak, now + 0.18);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+        osc.connect(env);
+        env.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + durationSec + 0.05);
+      }
+
+      function scheduleStep() {
+        if (!isPlaying) return;
+        const cfg = TRACKS[activeTrack];
+        const chord = cfg.chords[stepIdx % cfg.chords.length];
+        const dur = cfg.tempoMs / 1000;
+
+        chord.forEach((f, i) => {
+          playTone(f, dur * 1.15, 0.055, cfg.wave, i * 0.07);
+        });
+
+        const melFreq = cfg.melody[(stepIdx * 2 + (stepIdx % 3)) % cfg.melody.length];
+        playTone(melFreq, dur * 0.8, 0.045, 'sine', dur * 0.35);
+
+        stepIdx++;
+      }
+
+      function startAudio() {
+        ensureAudioCtx();
+        isPlaying = true;
+        audioToggleBtn.setAttribute('aria-pressed', 'true');
+        audioToggleBtn.classList.add('is-playing');
+        audioBtnLabel.textContent = 'Đang phát';
+
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.setTargetAtTime(0.75, audioCtx.currentTime, 0.25);
+
+        clearInterval(schedulerTimer);
+        scheduleStep();
+        schedulerTimer = setInterval(scheduleStep, TRACKS[activeTrack].tempoMs);
+      }
+
+      function stopAudio() {
+        isPlaying = false;
+        audioToggleBtn.setAttribute('aria-pressed', 'false');
+        audioToggleBtn.classList.remove('is-playing');
+        audioBtnLabel.textContent = 'Nhạc nền';
+        clearInterval(schedulerTimer);
+        if (audioCtx && masterGain) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
+        }
+      }
+
+      audioToggleBtn.addEventListener('click', () => {
+        if (isPlaying) stopAudio();
+        else startAudio();
+      });
+
+      audioMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = audioPopover.classList.toggle('open');
+        audioMenuBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!audioPopover.contains(e.target) && e.target !== audioMenuBtn) {
+          audioPopover.classList.remove('open');
+          audioMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      trackList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.track-opt');
+        if (!btn) return;
+        activeTrack = btn.dataset.track;
+        trackList.querySelectorAll('.track-opt').forEach(b => b.classList.toggle('active', b === btn));
+        audioPopover.classList.remove('open');
+        audioMenuBtn.setAttribute('aria-expanded', 'false');
+        stepIdx = 0;
+        if (isPlaying) {
+          clearInterval(schedulerTimer);
+          scheduleStep();
+          schedulerTimer = setInterval(scheduleStep, TRACKS[activeTrack].tempoMs);
+        } else {
+          startAudio();
+        }
+        showToast(`Đã chọn giai điệu: ${btn.querySelector('span').textContent}`);
+      });
+
+      // Init
+      renderGallery();
+    })();
+  </script>
+</body>
+</html>

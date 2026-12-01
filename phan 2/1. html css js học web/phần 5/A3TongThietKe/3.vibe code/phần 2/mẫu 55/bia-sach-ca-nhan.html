@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F1EA">
+  <title>Tạo Bìa Sách Cá Nhân Hóa</title>
+  <style>
+    :root {
+      --bg: #F4F1EA;
+      --surface: #FFFDF9;
+      --surface-muted: #ECE7DC;
+      --ink: #191815;
+      --ink-soft: #5C574E;
+      --ink-faint: #8C857A;
+      --line: #DFD9CC;
+      --accent: #9B3D26;
+      --accent-ink: #FFFDF9;
+      --focus: #191815;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+      --font-serif: Georgia, "Times New Roman", "Noto Serif", serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(155, 61, 38, 0.05), transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(28, 56, 52, 0.05), transparent 45%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    button, input, textarea, label {
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 241, 234, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: var(--surface);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 11px;
+      color: var(--ink-soft);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .spec-pill {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--ink-soft);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
+
+    /* Main Workspace */
+    .studio {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stage-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stage-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2D7A4D;
+    }
+
+    .stage-ratio {
+      font-size: 12px;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .book-mockup {
+      position: relative;
+      width: min(100%, 300px);
+      aspect-ratio: 2 / 3;
+      border-radius: 3px 10px 10px 3px;
+      box-shadow:
+        0 22px 44px -18px rgba(25, 24, 21, 0.38),
+        0 8px 18px -8px rgba(25, 24, 21, 0.2),
+        6px 0 0 -1px #E8E2D5,
+        8px 2px 0 -1px rgba(25, 24, 21, 0.12);
+      overflow: hidden;
+      background: #1B2028;
+      transform: translateZ(0);
+    }
+
+    .book-mockup::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(0, 0, 0, 0.16) 2.2%,
+        rgba(255, 255, 255, 0.1) 4.2%,
+        rgba(0, 0, 0, 0) 8%
+      );
+      border-radius: inherit;
+    }
+
+    #previewCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-actions {
+      width: 100%;
+      display: none;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink);
+    }
+
+    .card-hint {
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    /* Layout Segmented Cards */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .layout-btn {
+      appearance: none;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      text-align: center;
+      transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+    }
+
+    .layout-btn:active {
+      transform: scale(0.97);
+    }
+
+    .layout-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .layout-thumb {
+      width: 34px;
+      height: 48px;
+      border-radius: 3px;
+      border: 1px solid currentColor;
+      opacity: 0.85;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .layout-thumb span {
+      display: block;
+      background: currentColor;
+      border-radius: 1px;
+    }
+
+    .layout-name {
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.2;
+    }
+
+    .layout-desc {
+      font-size: 11px;
+      opacity: 0.72;
+      line-height: 1.2;
+    }
+
+    /* Palette Row */
+    .palette-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .palette-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .swatch-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      outline: 1.5px solid var(--line);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.18s var(--ease-out);
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.92);
+    }
+
+    .swatch-btn[aria-pressed="true"] {
+      outline: 2px solid var(--ink);
+      transform: scale(1.08);
+    }
+
+    /* Photo Upload Card */
+    .upload-box {
+      border: 1.5px dashed #C7BFA9;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+    }
+
+    .upload-box.is-dragover {
+      border-color: var(--accent);
+      opacity: 0.88;
+      transform: scale(0.99);
+    }
+
+    .art-thumb {
+      width: 52px;
+      height: 76px;
+      border-radius: 6px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      background: #232A34;
+      display: grid;
+      place-items: center;
+    }
+
+    .art-thumb svg,
+    .art-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .upload-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .upload-status {
+      margin: 0 0 2px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .upload-sub {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .upload-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost[hidden] {
+      display: none;
+    }
+
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .photo-adjust {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .photo-adjust[hidden] {
+      display: none;
+    }
+
+    .range-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    .range-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink);
+      margin: 0;
+      height: 28px;
+    }
+
+    /* Form Fields */
+    .fields-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .char-count {
+      font-size: 11px;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-input,
+    .text-area {
+      width: 100%;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .text-input:focus,
+    .text-area:focus {
+      border-color: var(--focus);
+      background: var(--surface);
+    }
+
+    .text-area {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* Primary CTA */
+    .btn-download {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 10px 24px -10px rgba(155, 61, 38, 0.55);
+      transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+    }
+
+    .btn-download:active {
+      transform: scale(0.98);
+    }
+
+    .btn-download:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Mobile Fixed Bottom Action Bar */
+    .mobile-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      z-index: 50;
+      transform: translate3d(-50%, 16px, 0);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.24s var(--ease-out), opacity 0.24s var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* Desktop Layout */
+    @media (min-width: 860px) {
+      body {
+        padding-bottom: 32px;
+      }
+
+      .studio {
+        grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+        gap: 28px;
+        padding: 26px 24px 40px;
+      }
+
+      .preview-stage {
+        position: sticky;
+        top: 80px;
+        padding: 22px 24px;
+      }
+
+      .book-mockup {
+        width: min(100%, 340px);
+      }
+
+      .stage-actions {
+        display: block;
+      }
+
+      .mobile-dock {
+        display: none;
+      }
+
+      .toast {
+        bottom: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Xưởng Bìa Sách Cá Nhân</h1>
+          <p class="brand-sub">Thiết kế trực tiếp · Xuất HD 2:3</p>
+        </div>
+      </div>
+      <span class="spec-pill">1200 × 1800 px</span>
+    </div>
+  </header>
+
+  <main class="studio">
+    <!-- Live 2:3 Book Cover Preview -->
+    <section class="preview-stage" aria-label="Xem trước bìa sách">
+      <div class="stage-topbar">
+        <span class="stage-label"><span class="live-dot" aria-hidden="true"></span>Xem trước trực tiếp</span>
+        <span class="stage-ratio">Tỷ lệ 2:3 · PNG HD</span>
+      </div>
+
+      <div class="book-mockup">
+        <canvas id="previewCanvas" width="800" height="1200" aria-label="Bản xem trước bìa sách tỷ lệ 2:3"></canvas>
+      </div>
+
+      <div class="stage-actions">
+        <button type="button" class="btn-download" data-export-btn>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Tải ảnh bìa sách HD PNG</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls-panel" aria-label="Tùy chỉnh nội dung bìa sách">
+      <!-- 1. Layout & Palette -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">1. Chọn bố cục thể loại</h2>
+          <span class="card-hint">3 phong cách biên tập</span>
+        </div>
+
+        <div class="layout-grid" role="group" aria-label="Bố cục bìa sách">
+          <button type="button" class="layout-btn" data-layout="novel" aria-pressed="true">
+            <div class="layout-thumb" aria-hidden="true">
+              <span style="height:3px;width:55%;margin:0 auto;"></span>
+              <span style="height:10px;width:85%;margin:0 auto;"></span>
+              <span style="height:4px;width:70%;margin:0 auto;opacity:.6;"></span>
+            </div>
+            <span class="layout-name">Tiểu thuyết</span>
+            <span class="layout-desc">Tràn viền · Trữ tình</span>
+          </button>
+
+          <button type="button" class="layout-btn" data-layout="business" aria-pressed="false">
+            <div class="layout-thumb" aria-hidden="true">
+              <span style="height:10px;width:90%;"></span>
+              <span style="height:3px;width:50%;"></span>
+              <span style="height:14px;width:100%;opacity:.55;"></span>
+            </div>
+            <span class="layout-name">Kinh doanh</span>
+            <span class="layout-desc">Kiến trúc · Hiện đại</span>
+          </button>
+
+          <button type="button" class="layout-btn" data-layout="essay" aria-pressed="false">
+            <div class="layout-thumb" aria-hidden="true">
+              <span style="height:16px;width:72%;margin:2px auto 0;opacity:.65;"></span>
+              <span style="height:6px;width:80%;margin:0 auto;"></span>
+              <span style="height:3px;width:45%;margin:0 auto;opacity:.6;"></span>
+            </div>
+            <span class="layout-name">Tản văn</span>
+            <span class="layout-desc">Khung giấy · Tối giản</span>
+          </button>
+        </div>
+
+        <div class="palette-row">
+          <span class="palette-label">Sắc độ bìa:</span>
+          <div class="swatch-list" role="group" aria-label="Bảng màu bìa">
+            <button type="button" class="swatch-btn" data-palette="midnight" aria-label="Đêm thẫm" aria-pressed="true" style="background: linear-gradient(135deg, #162238 55%, #E8B86D 55%);"></button>
+            <button type="button" class="swatch-btn" data-palette="terracotta" aria-label="Đất nung" aria-pressed="false" style="background: linear-gradient(135deg, #7A2E20 55%, #F2DEC0 55%);"></button>
+            <button type="button" class="swatch-btn" data-palette="forest" aria-label="Rừng thông" aria-pressed="false" style="background: linear-gradient(135deg, #17342D 55%, #D9C49E 55%);"></button>
+            <button type="button" class="swatch-btn" data-palette="ivory" aria-label="Giấy cổ" aria-pressed="false" style="background: linear-gradient(135deg, #EFE9DC 55%, #23201B 55%);"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Cover Image -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. Ảnh bìa minh họa</h2>
+          <span class="card-hint">Hỗ trợ JPG, PNG, WebP</span>
+        </div>
+
+        <div class="upload-box" id="dropZone">
+          <div class="art-thumb" id="thumbPreview" aria-hidden="true">
+            <!-- Built-in artistic SVG miniature preview -->
+            <svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="miniSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#132238"/>
+                  <stop offset="65%" stop-color="#364F6B"/>
+                  <stop offset="100%" stop-color="#E6A567"/>
+                </linearGradient>
+              </defs>
+              <rect width="100" height="150" fill="url(#miniSky)"/>
+              <circle cx="68" cy="38" r="13" fill="#FBE4A8" opacity="0.92"/>
+              <path d="M0 102 Q26 78 52 94 T100 88 L100 150 L0 150 Z" fill="#1D3247"/>
+              <path d="M0 118 Q38 100 66 116 T100 112 L100 150 L0 150 Z" fill="#0F1B29"/>
+            </svg>
+          </div>
+
+          <div class="upload-info">
+            <p class="upload-status" id="photoStatus">Tranh nghệ thuật mặc định</p>
+            <p class="upload-sub" id="photoSub">Tự động hòa phối theo bố cục &amp; sắc độ</p>
+            <div class="upload-btns">
+              <label for="photoInput" class="btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>Tải ảnh lên</span>
+              </label>
+              <button type="button" class="btn-ghost" id="resetPhotoBtn" hidden>Dùng tranh mặc định</button>
+            </div>
+            <input type="file" id="photoInput" class="file-input" accept="image/*">
+          </div>
+        </div>
+
+        <div class="photo-adjust" id="photoAdjust" hidden>
+          <div class="range-field">
+            <label for="zoomRange"><span>Thu phóng ảnh</span><span id="zoomVal">100%</span></label>
+            <input type="range" id="zoomRange" min="100" max="175" value="100">
+          </div>
+          <div class="range-field">
+            <label for="panYRange"><span>Canh dọc</span><span id="panYVal">50%</span></label>
+            <input type="range" id="panYRange" min="0" max="100" value="50">
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Text Fields -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">3. Nội dung trên bìa</h2>
+          <span class="card-hint">Cập nhật tức thì</span>
+        </div>
+
+        <div class="fields-stack">
+          <div class="field">
+            <div class="field-top">
+              <label for="titleInput">Tên sách</label>
+              <span class="char-count" id="titleCount">0/60</span>
+            </div>
+            <input type="text" id="titleInput" class="text-input" maxlength="60" placeholder="Nhập tên sách..." value="Những Mùa Trăng Thức Giấc">
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="authorInput">Tên tác giả</label>
+              <span class="char-count" id="authorCount">0/40</span>
+            </div>
+            <input type="text" id="authorInput" class="text-input" maxlength="40" placeholder="Nhập tên tác giả..." value="Nguyễn Minh An">
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="quoteInput">Trích dẫn / Lời đề tựa</label>
+              <span class="char-count" id="quoteCount">0/140</span>
+            </div>
+            <textarea id="quoteInput" class="text-area" rows="2" maxlength="140" placeholder="Một câu trích dẫn lắng đọng cho bìa sách...">Có những đêm rất tĩnh, ta nghe rõ cả tiếng thời gian gõ nhẹ lên từng trang ký ức chưa kịp khép.</textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Sticky Export Dock -->
+  <div class="mobile-dock">
+    <button type="button" class="btn-download" data-export-btn>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      <span>Tải ảnh bìa sách HD PNG</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DESIGN_W = 1200;
+      const DESIGN_H = 1800;
+
+      const PALETTES = {
+        midnight: {
+          name: "Đêm thẫm",
+          bg: "#121C2B",
+          bgSecondary: "#23364D",
+          paper: "#141D29",
+          ink: "#F6EFE2",
+          inkMuted: "rgba(246, 239, 226, 0.78)",
+          accent: "#E3B261",
+          skyTop: "#0E1726",
+          skyMid: "#2A4365",
+          skyGlow: "#D9925B",
+          hillBack: "#1C3047",
+          hillFront: "#0D1622"
+        },
+        terracotta: {
+          name: "Đất nung",
+          bg: "#5D2419",
+          bgSecondary: "#8C3B28",
+          paper: "#F6EBDD",
+          ink: "#FFF8EE",
+          inkPaper: "#2B1813",
+          inkMuted: "rgba(255, 248, 238, 0.82)",
+          accent: "#F2B679",
+          skyTop: "#3B1813",
+          skyMid: "#8D3E2B",
+          skyGlow: "#F0B27A",
+          hillBack: "#59221A",
+          hillFront: "#2B110D"
+        },
+        forest: {
+          name: "Rừng thông",
+          bg: "#132924",
+          bgSecondary: "#21443B",
+          paper: "#F1EFE7",
+          ink: "#F4F1E8",
+          inkPaper: "#162620",
+          inkMuted: "rgba(244, 241, 232, 0.8)",
+          accent: "#D4B97B",
+          skyTop: "#0E201C",
+          skyMid: "#254C42",
+          skyGlow: "#DEC48D",
+          hillBack: "#18372F",
+          hillFront: "#0C1C18"
+        },
+        ivory: {
+          name: "Giấy cổ",
+          bg: "#EFE9DC",
+          bgSecondary: "#DFD5C3",
+          paper: "#F8F4EB",
+          ink: "#1E1B18",
+          inkPaper: "#1E1B18",
+          inkMuted: "rgba(30, 27, 24, 0.72)",
+          accent: "#9E3E26",
+          skyTop: "#D9CCB8",
+          skyMid: "#E9DFCE",
+          skyGlow: "#C76B45",
+          hillBack: "#8A7763",
+          hillFront: "#433930"
+        }
+      };
+
+      const state = {
+        layout: "novel",
+        palette: "midnight",
+        title: "Những Mùa Trăng Thức Giấc",
+        author: "Nguyễn Minh An",
+        quote: "Có những đêm rất tĩnh, ta nghe rõ cả tiếng thời gian gõ nhẹ lên từng trang ký ức chưa kịp khép.",
+        customImage: null,
+        customImageName: "",
+        customThumbUrl: "",
+        zoom: 1,
+        panY: 0.5
+      };
+
+      const previewCanvas = document.getElementById("previewCanvas");
+      const previewCtx = previewCanvas.getContext("2d");
+
+      const titleInput = document.getElementById("titleInput");
+      const authorInput = document.getElementById("authorInput");
+      const quoteInput = document.getElementById("quoteInput");
+      const titleCount = document.getElementById("titleCount");
+      const authorCount = document.getElementById("authorCount");
+      const quoteCount = document.getElementById("quoteCount");
+
+      const photoInput = document.getElementById("photoInput");
+      const dropZone = document.getElementById("dropZone");
+      const thumbPreview = document.getElementById("thumbPreview");
+      const photoStatus = document.getElementById("photoStatus");
+      const photoSub = document.getElementById("photoSub");
+      const resetPhotoBtn = document.getElementById("resetPhotoBtn");
+      const photoAdjust = document.getElementById("photoAdjust");
+      const zoomRange = document.getElementById("zoomRange");
+      const panYRange = document.getElementById("panYRange");
+      const zoomVal = document.getElementById("zoomVal");
+      const panYVal = document.getElementById("panYVal");
+
+      const layoutBtns = Array.from(document.querySelectorAll("[data-layout]"));
+      const swatchBtns = Array.from(document.querySelectorAll("[data-palette]"));
+      const exportBtns = Array.from(document.querySelectorAll("[data-export-btn]"));
+      const toastEl = document.getElementById("toast");
+
+      const DEFAULT_THUMB_SVG = thumbPreview.innerHTML;
+      let grainPattern = null;
+      let rafPending = false;
+      let toastTimer = null;
+
+      function createGrainCanvas() {
+        const c = document.createElement("canvas");
+        c.width = 180;
+        c.height = 180;
+        const g = c.getContext("2d");
+        const imgData = g.createImageData(c.width, c.height);
+        const d = imgData.data;
+        let seed = 4219;
+        for (let i = 0; i < d.length; i += 4) {
+          seed = (seed * 16807) % 2147483647;
+          const v = (seed & 255);
+          d[i] = v;
+          d[i + 1] = v;
+          d[i + 2] = v;
+          d[i + 3] = 13;
+        }
+        g.putImageData(imgData, 0, 0);
+        return c;
+      }
+
+      const grainCanvas = createGrainCanvas();
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 2800);
+      }
+
+      function updateCounters() {
+        titleCount.textContent = titleInput.value.length + "/60";
+        authorCount.textContent = authorInput.value.length + "/40";
+        quoteCount.textContent = quoteInput.value.length + "/140";
+      }
+
+      function scheduleRender() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          renderBookCover(previewCtx, previewCanvas.width, previewCanvas.height);
+        });
+      }
+
+      /* Text wrapping helper with explicit newline + long-token fallback */
+      function wrapText(ctx, text, maxWidth) {
+        const clean = (text || "").trim();
+        if (!clean) return [];
+        const paragraphs = clean.split(/\r?\n/);
+        const lines = [];
+
+        for (const para of paragraphs) {
+          const words = para.trim().split(/\s+/).filter(Boolean);
+          if (words.length === 0) continue;
+
+          let current = "";
+          for (const word of words) {
+            const candidate = current ? current + " " + word : word;
+            if (ctx.measureText(candidate).width <= maxWidth) {
+              current = candidate;
+            } else {
+              if (current) lines.push(current);
+              if (ctx.measureText(word).width <= maxWidth) {
+                current = word;
+              } else {
+                // Break ultra-long word by characters
+                let chunk = "";
+                for (const ch of word) {
+                  if (ctx.measureText(chunk + ch).width <= maxWidth) {
+                    chunk += ch;
+                  } else {
+                    if (chunk) lines.push(chunk);
+                    chunk = ch;
+                  }
+                }
+                current = chunk;
+              }
+            }
+          }
+          if (current) lines.push(current);
+        }
+        return lines;
+      }
+
+      function fitWrappedText(ctx, text, maxWidth, maxLines, startSize, minSize, fontBuilder) {
+        let size = startSize;
+        let lines = [];
+        while (size >= minSize) {
+          ctx.font = fontBuilder(size);
+          lines = wrapText(ctx, text, maxWidth);
+          if (lines.length <= maxLines) {
+            return { size, lines };
+          }
+          size -= 4;
+        }
+        ctx.font = fontBuilder(minSize);
+        lines = wrapText(ctx, text, maxWidth);
+        if (lines.length > maxLines) {
+          lines = lines.slice(0, maxLines);
+          lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S{0,3}$/, "") + "…";
+        }
+        return { size: minSize, lines };
+      }
+
+      function drawTrackedText(ctx, text, x, y, tracking, align) {
+        const chars = Array.from(text);
+        if (!chars.length) return;
+        const widths = chars.map((ch) => ctx.measureText(ch).width);
+        const totalWidth = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
+        let cursor = x;
+        if (align === "center") cursor = x - totalWidth / 2;
+        else if (align === "right") cursor = x - totalWidth;
+
+        const prevAlign = ctx.textAlign;
+        ctx.textAlign = "left";
+        for (let i = 0; i < chars.length; i++) {
+          ctx.fillText(chars[i], cursor, y);
+          cursor += widths[i] + tracking;
+        }
+        ctx.textAlign = prevAlign;
+      }
+
+      function drawImageCover(ctx, img, dx, dy, dw, dh, zoom, panY) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return;
+
+        const targetRatio = dw / dh;
+        const imgRatio = iw / ih;
+        let sw, sh;
+
+        if (imgRatio > targetRatio) {
+          sh = ih;
+          sw = ih * targetRatio;
+        } else {
+          sw = iw;
+          sh = iw / targetRatio;
+        }
+
+        sw = sw / zoom;
+        sh = sh / zoom;
+
+        const sx = Math.max(0, (iw - sw) * 0.5);
+        const sy = Math.max(0, (ih - sh) * panY);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(dx, dy, dw, dh);
+        ctx.clip();
+        ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      /* Built-in Artistic Vector Illustrations (100% Canvas 2D, crisp at 1200x1800) */
+      function drawBuiltInIllustration(ctx, layout, pal, x, y, w, h) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+
+        if (layout === "novel") {
+          // Atmospheric moonlit mountain & reflective water
+          const sky = ctx.createLinearGradient(x, y, x, y + h * 0.72);
+          sky.addColorStop(0, pal.skyTop);
+          sky.addColorStop(0.58, pal.skyMid);
+          sky.addColorStop(1, pal.skyGlow);
+          ctx.fillStyle = sky;
+          ctx.fillRect(x, y, w, h);
+
+          // Soft stars
+          let s = 9183;
+          ctx.fillStyle = "rgba(255, 250, 236, 0.72)";
+          for (let i = 0; i < 42; i++) {
+            s = (s * 48271) % 2147483647;
+            const sx = x + ((s % 1000) / 1000) * w;
+            s = (s * 48271) % 2147483647;
+            const sy = y + ((s % 1000) / 1000) * (h * 0.42);
+            const sr = (i % 4 === 0) ? 2.4 : 1.3;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Moon & warm halo
+          const mx = x + w * 0.68;
+          const my = y + h * 0.34;
+          const halo = ctx.createRadialGradient(mx, my, 10, mx, my, w * 0.36);
+          halo.addColorStop(0, "rgba(255, 239, 196, 0.52)");
+          halo.addColorStop(0.45, "rgba(255, 224, 166, 0.16)");
+          halo.addColorStop(1, "rgba(255, 224, 166, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(mx, my, w * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#FDF0C9";
+          ctx.beginPath();
+          ctx.arc(mx, my, w * 0.088, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Distant mountain ridge
+          ctx.fillStyle = pal.hillBack;
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(x, y + h * 0.62);
+          ctx.bezierCurveTo(x + w * 0.24, y + h * 0.48, x + w * 0.44, y + h * 0.59, x + w * 0.68, y + h * 0.52);
+          ctx.bezierCurveTo(x + w * 0.84, y + h * 0.47, x + w * 0.94, y + h * 0.55, x + w, y + h * 0.56);
+          ctx.lineTo(x + w, y + h);
+          ctx.lineTo(x, y + h);
+          ctx.closePath();
+          ctx.fill();
+
+          // Foreground misty ridge
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = pal.hillFront;
+          ctx.beginPath();
+          ctx.moveTo(x, y + h * 0.7);
+          ctx.bezierCurveTo(x + w * 0.22, y + h * 0.66, x + w * 0.48, y + h * 0.74, x + w * 0.76, y + h * 0.65);
+          ctx.bezierCurveTo(x + w * 0.88, y + h * 0.62, x + w * 0.96, y + h * 0.67, x + w, y + h * 0.68);
+          ctx.lineTo(x + w, y + h);
+          ctx.lineTo(x, y + h);
+          ctx.closePath();
+          ctx.fill();
+
+          // Moon reflection shimmer on water
+          ctx.fillStyle = "rgba(253, 240, 201, 0.28)";
+          for (let r = 0; r < 11; r++) {
+            const ry = y + h * (0.74 + r * 0.017);
+            const rw = w * (0.12 - r * 0.008);
+            ctx.fillRect(mx - rw / 2 + Math.sin(r * 1.6) * 8, ry, rw, 2.5);
+          }
+        } else if (layout === "business") {
+          // Architectural geometric horizon & rising sun orb
+          const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+          grad.addColorStop(0, pal.skyTop);
+          grad.addColorStop(1, pal.skyMid);
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, w, h);
+
+          // Perspective architectural lines
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
+          ctx.lineWidth = 2;
+          const vx = x + w * 0.72;
+          const vy = y + h * 0.42;
+          for (let i = -6; i <= 6; i++) {
+            ctx.beginPath();
+            ctx.moveTo(vx, vy);
+            ctx.lineTo(x + w * (0.5 + i * 0.24), y + h);
+            ctx.stroke();
+          }
+          for (let j = 1; j <= 5; j++) {
+            const ly = vy + Math.pow(j / 5, 1.55) * (y + h - vy);
+            ctx.beginPath();
+            ctx.moveTo(x, ly);
+            ctx.lineTo(x + w, ly);
+            ctx.stroke();
+          }
+
+          // Bold Geometric Orb
+          const orbX = x + w * 0.66;
+          const orbY = y + h * 0.42;
+          const orbGrad = ctx.createLinearGradient(orbX, orbY - w * 0.22, orbX, orbY + w * 0.22);
+          orbGrad.addColorStop(0, pal.accent);
+          orbGrad.addColorStop(1, pal.skyGlow);
+          ctx.fillStyle = orbGrad;
+          ctx.beginPath();
+          ctx.arc(orbX, orbY, w * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Stepped architectural monoliths
+          ctx.fillStyle = pal.hillBack;
+          ctx.fillRect(x + w * 0.12, y + h * 0.46, w * 0.24, h * 0.54);
+          ctx.fillStyle = pal.hillFront;
+          ctx.fillRect(x + w * 0.32, y + h * 0.56, w * 0.28, h * 0.44);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+          ctx.fillRect(x + w * 0.32, y + h * 0.56, 6, h * 0.44);
+          ctx.fillStyle = pal.accent;
+          ctx.fillRect(x + w * 0.12, y + h * 0.46, w * 0.24, 6);
+        } else {
+          // Essay / Prose: Warm botanical sunbeam & ginkgo leaves
+          const wall = ctx.createLinearGradient(x, y, x, y + h);
+          wall.addColorStop(0, pal.skyMid);
+          wall.addColorStop(1, pal.skyGlow);
+          ctx.fillStyle = wall;
+          ctx.fillRect(x, y, w, h);
+
+          // Soft diagonal window sunbeam
+          ctx.fillStyle = "rgba(255, 249, 235, 0.22)";
+          ctx.beginPath();
+          ctx.moveTo(x + w * 0.15, y);
+          ctx.lineTo(x + w * 0.62, y);
+          ctx.lineTo(x + w, y + h * 0.72);
+          ctx.lineTo(x + w * 0.45, y + h);
+          ctx.closePath();
+          ctx.fill();
+
+          // Arched horizon silhouette
+          ctx.fillStyle = pal.hillBack;
+          ctx.globalAlpha = 0.35;
+          ctx.beginPath();
+          ctx.arc(x + w * 0.5, y + h * 0.85, w * 0.42, Math.PI, 0);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          // Delicate botanical stem & leaves
+          ctx.strokeStyle = pal.hillFront;
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(x + w * 0.2, y + h);
+          ctx.quadraticCurveTo(x + w * 0.42, y + h * 0.58, x + w * 0.68, y + h * 0.24);
+          ctx.stroke();
+
+          const leaves = [
+            { px: 0.35, py: 0.72, ang: -0.7, sc: 1.0 },
+            { px: 0.46, py: 0.56, ang: 0.45, sc: 0.92 },
+            { px: 0.54, py: 0.42, ang: -0.55, sc: 0.84 },
+            { px: 0.63, py: 0.3, ang: 0.38, sc: 0.72 }
+          ];
+          for (const lf of leaves) {
+            ctx.save();
+            ctx.translate(x + w * lf.px, y + h * lf.py);
+            ctx.rotate(lf.ang);
+            ctx.scale(lf.sc, lf.sc);
+            ctx.fillStyle = pal.hillFront;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(38, -24, 68, 0);
+            ctx.quadraticCurveTo(38, 24, 0, 0);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function renderArtworkRegion(ctx, layout, pal, x, y, w, h) {
+        if (state.customImage) {
+          drawImageCover(ctx, state.customImage, x, y, w, h, state.zoom, state.panY);
+        } else {
+          drawBuiltInIllustration(ctx, layout, pal, x, y, w, h);
+        }
+      }
+
+      function applyPaperGrain(ctx) {
+        if (!grainPattern) {
+          grainPattern = ctx.createPattern(grainCanvas, "repeat");
+        }
+        if (grainPattern) {
+          ctx.save();
+          ctx.fillStyle = grainPattern;
+          ctx.fillRect(0, 0, DESIGN_W, DESIGN_H);
+          ctx.restore();
+        }
+      }
+
+      /* Layout 1: Tiểu thuyết (Literary Full-Bleed) */
+      function renderNovelLayout(ctx, pal) {
+        const isLightPaper = state.palette === "ivory";
+        const textColor = isLightPaper ? "#FFFFFF" : pal.ink;
+        const mutedColor = isLightPaper ? "rgba(255, 255, 255, 0.86)" : pal.inkMuted;
+        const accentColor = isLightPaper ? "#F3C77C" : pal.accent;
+
+        renderArtworkRegion(ctx, "novel", pal, 0, 0, DESIGN_W, DESIGN_H);
+
+        // Top & bottom cinematic readability scrims
+        const topScrim = ctx.createLinearGradient(0, 0, 0, 760);
+        topScrim.addColorStop(0, "rgba(10, 14, 20, 0.78)");
+        topScrim.addColorStop(0.55, "rgba(10, 14, 20, 0.36)");
+        topScrim.addColorStop(1, "rgba(10, 14, 20, 0)");
+        ctx.fillStyle = topScrim;
+        ctx.fillRect(0, 0, DESIGN_W, 760);
+
+        const bottomScrim = ctx.createLinearGradient(0, 1140, 0, DESIGN_H);
+        bottomScrim.addColorStop(0, "rgba(10, 14, 20, 0)");
+        bottomScrim.addColorStop(0.45, "rgba(10, 14, 20, 0.56)");
+        bottomScrim.addColorStop(1, "rgba(10, 14, 20, 0.88)");
+        ctx.fillStyle = bottomScrim;
+        ctx.fillRect(0, 1140, DESIGN_W, 660);
+
+        // Fine editorial frame border
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(56, 56, DESIGN_W - 112, DESIGN_H - 112);
+
+        // Author at top with wide tracking
+        const authorText = (state.author || "Tác giả").trim().toUpperCase();
+        ctx.fillStyle = accentColor;
+        ctx.font = '600 30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        drawTrackedText(ctx, authorText, DESIGN_W / 2, 165, 8, "center");
+
+        // Ornamental hairline + diamond
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(DESIGN_W / 2 - 90, 202);
+        ctx.lineTo(DESIGN_W / 2 - 14, 202);
+        ctx.moveTo(DESIGN_W / 2 + 14, 202);
+        ctx.lineTo(DESIGN_W / 2 + 90, 202);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(DESIGN_W / 2, 202);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(-5, -5, 10, 10);
+        ctx.restore();
+
+        // Book Title
+        const titleStr = (state.title || "Tên Sách").trim();
+        const fittedTitle = fitWrappedText(
+          ctx,
+          titleStr,
+          DESIGN_W - 210,
+          4,
+          104,
+          60,
+          (sz) => `700 ${sz}px Georgia, "Times New Roman", "Noto Serif", serif`
+        );
+
+        ctx.fillStyle = textColor;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 6;
+
+        const titleLineH = fittedTitle.size * 1.18;
+        let ty = 250;
+        ctx.font = `700 ${fittedTitle.size}px Georgia, "Times New Roman", "Noto Serif", serif`;
+        for (const line of fittedTitle.lines) {
+          ctx.fillText(line, DESIGN_W / 2, ty);
+          ty += titleLineH;
+        }
+        ctx.shadowColor = "transparent";
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        // Quote near bottom
+        const quoteStr = (state.quote || "").trim();
+        if (quoteStr) {
+          const fittedQuote = fitWrappedText(
+            ctx,
+            "“" + quoteStr + "”",
+            DESIGN_W - 260,
+            4,
+            34,
+            24,
+            (sz) => `italic 400 ${sz}px Georgia, "Times New Roman", "Noto Serif", serif`
+          );
+
+          const qLineH = fittedQuote.size * 1.44;
+          const totalQH = fittedQuote.lines.length * qLineH;
+          let qy = 1580 - totalQH;
+
+          ctx.fillStyle = accentColor;
+          ctx.fillRect(DESIGN_W / 2 - 28, qy - 34, 56, 3);
+
+          ctx.fillStyle = mutedColor;
+          ctx.font = `italic 400 ${fittedQuote.size}px Georgia, "Times New Roman", "Noto Serif", serif`;
+          for (const line of fittedQuote.lines) {
+            ctx.fillText(line, DESIGN_W / 2, qy);
+            qy += qLineH;
+          }
+        }
+
+        // Small genre footer mark
+        ctx.fillStyle = "rgba(255, 255, 255, 0.62)";
+        ctx.font = '600 20px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        ctx.textBaseline = "alphabetic";
+        drawTrackedText(ctx, "TIỂU THUYẾT", DESIGN_W / 2, 1696, 6, "center");
+      }
+
+      /* Layout 2: Kinh doanh (Swiss Modernist / Architectural Split) */
+      function renderBusinessLayout(ctx, pal) {
+        const isIvory = state.palette === "ivory";
+        const topBg = isIvory ? "#F7F3EA" : pal.bg;
+        const primaryInk = isIvory ? "#171614" : "#FFFFFF";
+        const secondaryInk = isIvory ? "#4C473F" : "rgba(255, 255, 255, 0.78)";
+
+        ctx.fillStyle = topBg;
+        ctx.fillRect(0, 0, DESIGN_W, DESIGN_H);
+
+        // Top accent bar
+        ctx.fillStyle = pal.accent;
+        ctx.fillRect(0, 0, DESIGN_W, 20);
+
+        const padX = 96;
+
+        // Kicker label
+        ctx.fillStyle = pal.accent;
+        ctx.font = '700 24px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        ctx.textBaseline = "alphabetic";
+        drawTrackedText(ctx, "TƯ DUY & CHIẾN LƯỢC", padX, 118, 5, "left");
+
+        // Bold Modernist Title
+        const titleStr = (state.title || "Tên Sách").trim().toUpperCase();
+        const fittedTitle = fitWrappedText(
+          ctx,
+          titleStr,
+          DESIGN_W - padX * 2,
+          4,
+          94,
+          56,
+          (sz) => `800 ${sz}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`
+        );
+
+        ctx.fillStyle = primaryInk;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.font = `800 ${fittedTitle.size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+        const titleLineH = fittedTitle.size * 1.12;
+        let ty = 158;
+        for (const line of fittedTitle.lines) {
+          ctx.fillText(line, padX, ty);
+          ty += titleLineH;
+        }
+
+        // Quote callout with vertical accent rule
+        const quoteStr = (state.quote || "").trim();
+        let afterQuoteY = Math.max(ty + 24, 520);
+        if (quoteStr) {
+          const fittedQuote = fitWrappedText(
+            ctx,
+            quoteStr,
+            DESIGN_W - padX * 2 - 42,
+            3,
+            32,
+            24,
+            (sz) => `500 ${sz}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`
+          );
+          const qStart = ty + 34;
+          const qLineH = fittedQuote.size * 1.38;
+          const qHeight = fittedQuote.lines.length * qLineH;
+
+          ctx.fillStyle = pal.accent;
+          ctx.fillRect(padX, qStart + 4, 8, Math.max(44, qHeight - 8));
+
+          ctx.fillStyle = secondaryInk;
+          ctx.font = `500 ${fittedQuote.size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+          let qy = qStart;
+          for (const line of fittedQuote.lines) {
+            ctx.fillText(line, padX + 34, qy);
+            qy += qLineH;
+          }
+          afterQuoteY = qStart + qHeight + 52;
+        }
+
+        // Artwork architectural panel
+        const artTop = Math.min(Math.max(afterQuoteY, 680), 840);
+        const artBottom = 1600;
+        const artH = artBottom - artTop;
+
+        renderArtworkRegion(ctx, "business", pal, padX, artTop, DESIGN_W - padX * 2, artH);
+
+        // Crisp accent strip above artwork
+        ctx.fillStyle = pal.accent;
+        ctx.fillRect(padX, artTop, 140, 10);
+
+        // Footer Author Bar
+        const authorStr = (state.author || "Tác giả").trim();
+        ctx.fillStyle = primaryInk;
+        ctx.font = '700 36px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(authorStr, padX, 1702);
+
+        ctx.fillStyle = secondaryInk;
+        ctx.font = '600 22px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = "right";
+        drawTrackedText(ctx, "ẤN BẢN CHUYÊN LUẬN", DESIGN_W - padX, 1700, 3, "right");
+      }
+
+      /* Layout 3: Tản văn (Poetic Framed Paper / Kinfolk Aesthetic) */
+      function renderEssayLayout(ctx, pal) {
+        const paperBg = state.palette === "midnight" ? "#F4EFE6" : pal.paper;
+        const paperInk = state.palette === "midnight" ? "#1B222C" : (pal.inkPaper || "#231E1A");
+        const softInk = state.palette === "midnight" ? "rgba(27, 34, 44, 0.68)" : "rgba(35, 30, 26, 0.68)";
+        const accentColor = state.palette === "ivory" ? "#9E3E26" : (state.palette === "midnight" ? "#2E4C6D" : pal.bg);
+
+        ctx.fillStyle = paperBg;
+        ctx.fillRect(0, 0, DESIGN_W, DESIGN_H);
+
+        // Subtle inner paper border
+        ctx.strokeStyle = "rgba(30, 26, 22, 0.14)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(48, 48, DESIGN_W - 96, DESIGN_H - 96);
+
+        // Top small poetic label
+        ctx.fillStyle = softInk;
+        ctx.font = '500 22px Georgia, "Times New Roman", "Noto Serif", serif';
+        ctx.textBaseline = "alphabetic";
+        drawTrackedText(ctx, "TẢN VĂN CHỌN LỌC", DESIGN_W / 2, 134, 7, "center");
+
+        // Framed Cover Artwork (centered 2:2.1 portrait window)
+        const frameW = 820;
+        const frameH = 880;
+        const frameX = (DESIGN_W - frameW) / 2;
+        const frameY = 186;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(25, 22, 18, 0.16)";
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 14;
+        ctx.fillStyle = "#E5DDD0";
+        ctx.fillRect(frameX, frameY, frameW, frameH);
+        ctx.restore();
+
+        renderArtworkRegion(ctx, "essay", pal, frameX, frameY, frameW, frameH);
+
+        ctx.strokeStyle = "rgba(30, 26, 22, 0.18)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(frameX, frameY, frameW, frameH);
+
+        // Title below frame
+        const titleStr = (state.title || "Tên Sách").trim();
+        const fittedTitle = fitWrappedText(
+          ctx,
+          titleStr,
+          DESIGN_W - 220,
+          3,
+          82,
+          50,
+          (sz) => `700 ${sz}px Georgia, "Times New Roman", "Noto Serif", serif`
+        );
+
+        ctx.fillStyle = paperInk;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.font = `700 ${fittedTitle.size}px Georgia, "Times New Roman", "Noto Serif", serif`;
+        const titleLineH = fittedTitle.size * 1.22;
+        let ty = frameY + frameH + 66;
+        for (const line of fittedTitle.lines) {
+          ctx.fillText(line, DESIGN_W / 2, ty);
+          ty += titleLineH;
+        }
+
+        // Poetic divider dot
+        ctx.fillStyle = accentColor;
+        ctx.beginPath();
+        ctx.arc(DESIGN_W / 2, ty + 20, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Quote
+        const quoteStr = (state.quote || "").trim();
+        if (quoteStr) {
+          const fittedQuote = fitWrappedText(
+            ctx,
+            quoteStr,
+            DESIGN_W - 280,
+            3,
+            30,
+            22,
+            (sz) => `italic 400 ${sz}px Georgia, "Times New Roman", "Noto Serif", serif`
+          );
+          ctx.fillStyle = softInk;
+          ctx.font = `italic 400 ${fittedQuote.size}px Georgia, "Times New Roman", "Noto Serif", serif`;
+          let qy = ty + 52;
+          const qLineH = fittedQuote.size * 1.46;
+          for (const line of fittedQuote.lines) {
+            ctx.fillText(line, DESIGN_W / 2, qy);
+            qy += qLineH;
+          }
+        }
+
+        // Author at bottom
+        const authorStr = (state.author || "Tác giả").trim().toUpperCase();
+        ctx.fillStyle = paperInk;
+        ctx.font = '600 28px Georgia, "Times New Roman", "Noto Serif", serif';
+        ctx.textBaseline = "alphabetic";
+        drawTrackedText(ctx, authorStr, DESIGN_W / 2, 1694, 7, "center");
+      }
+
+      function renderBookCover(ctx, targetW, targetH) {
+        const scale = targetW / DESIGN_W;
+        ctx.save();
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, DESIGN_W, DESIGN_H);
+
+        const pal = PALETTES[state.palette] || PALETTES.midnight;
+        if (state.layout === "business") {
+          renderBusinessLayout(ctx, pal);
+        } else if (state.layout === "essay") {
+          renderEssayLayout(ctx, pal);
+        } else {
+          renderNovelLayout(ctx, pal);
+        }
+
+        applyPaperGrain(ctx);
+        ctx.restore();
+      }
+
+      /* Photo Upload Handling */
+      function handleImageFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP).");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          const img = new Image();
+          img.onload = () => {
+            state.customImage = img;
+            state.customImageName = file.name || "Ảnh đã tải lên";
+            state.customThumbUrl = dataUrl;
+            state.zoom = 1;
+            state.panY = 0.5;
+            zoomRange.value = "100";
+            panYRange.value = "50";
+            zoomVal.textContent = "100%";
+            panYVal.textContent = "50%";
+
+            thumbPreview.innerHTML = `<img src="${dataUrl}" alt="Ảnh bìa đã chọn">`;
+            photoStatus.textContent = state.customImageName;
+            photoSub.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · Đang dùng ảnh riêng`;
+            resetPhotoBtn.hidden = false;
+            photoAdjust.hidden = false;
+            scheduleRender();
+            showToast("Đã cập nhật ảnh bìa mới");
+          };
+          img.onerror = () => {
+            showToast("Không thể đọc ảnh này. Vui lòng thử ảnh khác.");
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function resetToDefaultArt() {
+        state.customImage = null;
+        state.customImageName = "";
+        state.customThumbUrl = "";
+        photoInput.value = "";
+        thumbPreview.innerHTML = DEFAULT_THUMB_SVG;
+        photoStatus.textContent = "Tranh nghệ thuật mặc định";
+        photoSub.textContent = "Tự động hòa phối theo bố cục & sắc độ";
+        resetPhotoBtn.hidden = true;
+        photoAdjust.hidden = true;
+        scheduleRender();
+        showToast("Đã khôi phục tranh minh họa mặc định");
+      }
+
+      /* HD 1200x1800 PNG Export */
+      function makeSafeFilename(text) {
+        const base = (text || "bia-sach")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        return (base || "bia-sach") + "-1200x1800.png";
+      }
+
+      function triggerDownload(url, filename) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function exportHdPng() {
+        exportBtns.forEach((b) => { b.disabled = true; });
+
+        try {
+          const hdCanvas = document.createElement("canvas");
+          hdCanvas.width = DESIGN_W;
+          hdCanvas.height = DESIGN_H;
+          const hdCtx = hdCanvas.getContext("2d");
+          renderBookCover(hdCtx, DESIGN_W, DESIGN_H);
+
+          const filename = makeSafeFilename(state.title);
+
+          if (hdCanvas.toBlob) {
+            hdCanvas.toBlob((blob) => {
+              if (blob) {
+                const url = URL.createObjectURL(blob);
+                triggerDownload(url, filename);
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+                showToast("Đã tải bìa sách HD 1200×1800 PNG");
+              } else {
+                const dataUrl = hdCanvas.toDataURL("image/png");
+                triggerDownload(dataUrl, filename);
+                showToast("Đã tải bìa sách HD 1200×1800 PNG");
+              }
+              exportBtns.forEach((b) => { b.disabled = false; });
+            }, "image/png", 1.0);
+          } else {
+            const dataUrl = hdCanvas.toDataURL("image/png");
+            triggerDownload(dataUrl, filename);
+            showToast("Đã tải bìa sách HD 1200×1800 PNG");
+            exportBtns.forEach((b) => { b.disabled = false; });
+          }
+        } catch (err) {
+          exportBtns.forEach((b) => { b.disabled = false; });
+          showToast("Không thể xuất ảnh PNG. Vui lòng thử lại.");
+        }
+      }
+
+      /* Event Bindings */
+      layoutBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.getAttribute("data-layout");
+          if (state.layout === next) return;
+          state.layout = next;
+          layoutBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          scheduleRender();
+        });
+      });
+
+      swatchBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.getAttribute("data-palette");
+          if (state.palette === next) return;
+          state.palette = next;
+          swatchBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          scheduleRender();
+        });
+      });
+
+      titleInput.addEventListener("input", () => {
+        state.title = titleInput.value;
+        updateCounters();
+        scheduleRender();
+      });
+
+      authorInput.addEventListener("input", () => {
+        state.author = authorInput.value;
+        updateCounters();
+        scheduleRender();
+      });
+
+      quoteInput.addEventListener("input", () => {
+        state.quote = quoteInput.value;
+        updateCounters();
+        scheduleRender();
+      });
+
+      photoInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleImageFile(file);
+      });
+
+      resetPhotoBtn.addEventListener("click", resetToDefaultArt);
+
+      zoomRange.addEventListener("input", () => {
+        const pct = Number(zoomRange.value);
+        state.zoom = pct / 100;
+        zoomVal.textContent = pct + "%";
+        scheduleRender();
+      });
+
+      panYRange.addEventListener("input", () => {
+        const pct = Number(panYRange.value);
+        state.panY = pct / 100;
+        panYVal.textContent = pct + "%";
+        scheduleRender();
+      });
+
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("is-dragover");
+      });
+
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("is-dragover");
+      });
+
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("is-dragover");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleImageFile(file);
+      });
+
+      exportBtns.forEach((btn) => {
+        btn.addEventListener("click", exportHdPng);
+      });
+
+      // Initial render
+      updateCounters();
+      renderBookCover(previewCtx, previewCanvas.width, previewCanvas.height);
+    })();
+  </script>
+</body>
+</html>

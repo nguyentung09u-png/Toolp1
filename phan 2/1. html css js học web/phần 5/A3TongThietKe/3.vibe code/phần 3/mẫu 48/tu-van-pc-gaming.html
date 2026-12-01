@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0d14" />
+  <title>Tư vấn cấu hình PC Gaming — Build Advisor</title>
+  <style>
+    :root {
+      --bg: #0a0d14;
+      --bg-elevated: #111622;
+      --bg-card: #161c2c;
+      --bg-card-hover: #1b2336;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f6fc;
+      --text-muted: #9aa5b8;
+      --text-dim: #66738a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(900px 480px at 15% -10%, rgba(56, 189, 248, 0.11), transparent 60%),
+        radial-gradient(700px 420px at 90% 10%, rgba(16, 185, 129, 0.08), transparent 60%),
+        var(--bg);
+      padding-top: calc(16px + env(safe-area-inset-top));
+      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+      padding-left: calc(14px + env(safe-area-inset-left));
+      padding-right: calc(14px + env(safe-area-inset-right));
+      touch-action: manipulation;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    /* Prevent iOS zoom on focus */
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(52, 211, 153, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ok);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+
+    /* Cards & Sections */
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Game Selector */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .game-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 60px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out), border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .game-btn:active {
+      transform: scale(0.985);
+    }
+
+    .game-btn[aria-pressed="true"] {
+      background: var(--bg-card-hover);
+      border-color: var(--game-accent, var(--accent));
+      box-shadow: 0 0 0 1px var(--game-accent, var(--accent)) inset;
+    }
+
+    .game-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .game-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--game-accent, var(--accent));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .game-name {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .game-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .game-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .game-btn[aria-pressed="true"] .game-tag {
+      background: var(--accent-soft);
+      color: var(--game-accent, var(--accent));
+    }
+
+    /* Budget Slider */
+    .budget-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .budget-value-wrap {
+      text-align: right;
+    }
+
+    .budget-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .budget-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ok);
+    }
+
+    .slider-wrap {
+      position: relative;
+      padding: 6px 0 4px;
+    }
+
+    input[type="range"].budget-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 36px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+      font-size: 16px;
+    }
+
+    input[type="range"].budget-slider:focus {
+      outline: none;
+    }
+
+    input[type="range"].budget-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        var(--accent) 0%,
+        var(--accent) var(--slider-pct, 33%),
+        rgba(255, 255, 255, 0.1) var(--slider-pct, 33%),
+        rgba(255, 255, 255, 0.1) 100%
+      );
+    }
+
+    input[type="range"].budget-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      margin-top: -9px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s var(--ease-out);
+    }
+
+    input[type="range"].budget-slider:active::-webkit-slider-thumb {
+      transform: scale(1.14);
+    }
+
+    input[type="range"].budget-slider::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    input[type="range"].budget-slider::-moz-range-progress {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    input[type="range"].budget-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .budget-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .quick-budgets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out), border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Performance / FPS Card */
+    .fps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .fps-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .fps-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .fps-res {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .fps-setting {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 6px;
+      font-weight: 500;
+    }
+
+    .fps-number {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .fps-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+
+    .perf-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .perf-bar-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      transform-origin: left center;
+      transform: scaleX(0.5);
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: transform 0.42s var(--ease-out);
+      will-change: transform;
+    }
+
+    .fps-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .advice-banner {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--ok-soft);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: #d1fae5;
+    }
+
+    .advice-banner svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--ok);
+    }
+
+    /* Parts Grid */
+    .parts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+    }
+
+    .parts-grid.is-updating {
+      opacity: 0.72;
+      transform: translateY(2px);
+    }
+
+    .part-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .part-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .part-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .part-role {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .part-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .part-spec {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .part-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .summary-row {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .total-price-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .total-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .total-price {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ok);
+      letter-spacing: -0.02em;
+    }
+
+    /* Order Form & Inline Confirmation */
+    .order-wrap {
+      position: relative;
+    }
+
+    .order-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 16px;
+      transition: border-color 0.16s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .form-error {
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--danger);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+    }
+
+    .form-error.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.28);
+      transition: transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* Confirmation Panel */
+    .order-confirm {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.28s var(--ease-out), transform 0.28s var(--ease-out);
+    }
+
+    .order-confirm.is-open {
+      display: block;
+    }
+
+    .order-confirm.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .order-form.is-hidden {
+      display: none;
+    }
+
+    .confirm-box {
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.12), rgba(52, 211, 153, 0.03));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .confirm-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .confirm-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--ok-soft);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--ok);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .confirm-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .confirm-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .confirm-details {
+      background: rgba(10, 13, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .confirm-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .confirm-row strong {
+      color: var(--text);
+      text-align: right;
+    }
+
+    .confirm-specs {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .reset-btn {
+      margin-top: 14px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out);
+    }
+
+    .reset-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      body {
+        padding-top: calc(24px + env(safe-area-inset-top));
+        padding-left: calc(24px + env(safe-area-inset-left));
+        padding-right: calc(24px + env(safe-area-inset-right));
+      }
+
+      .panel {
+        padding: 20px;
+      }
+
+      .game-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .game-btn {
+        flex-direction: column;
+        align-items: flex-start;
+        min-height: 92px;
+      }
+
+      .fps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .parts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Tư vấn cấu hình PC Gaming</h1>
+          <p>Chọn tựa game &amp; ngân sách — tự động cân bằng linh kiện chuẩn FPS</p>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Không nghẽn cổ chai</span>
+      </div>
+    </header>
+
+    <!-- Step 1: Game Selector -->
+    <section class="panel" aria-labelledby="heading-game">
+      <div class="section-head">
+        <h2 id="heading-game" class="section-title">1. Tựa game mục tiêu</h2>
+        <span class="section-hint">Tối ưu phân bổ CPU / VGA theo game</span>
+      </div>
+      <div class="game-grid" role="group" aria-label="Chọn tựa game mục tiêu">
+        <button type="button" class="game-btn" data-game="valorant" aria-pressed="true" style="--game-accent: #fb7185;">
+          <div class="game-info">
+            <div class="game-badge">VAL</div>
+            <div>
+              <div class="game-name">Valorant</div>
+              <div class="game-meta">Esports • Ưu tiên CPU &amp; FPS cao</div>
+            </div>
+          </div>
+          <span class="game-tag">Competitive</span>
+        </button>
+
+        <button type="button" class="game-btn" data-game="gtav" aria-pressed="false" style="--game-accent: #34d399;">
+          <div class="game-info">
+            <div class="game-badge">GTA</div>
+            <div>
+              <div class="game-name">GTA V</div>
+              <div class="game-meta">Open World • Cân bằng đa nhân</div>
+            </div>
+          </div>
+          <span class="game-tag">Balanced</span>
+        </button>
+
+        <button type="button" class="game-btn" data-game="wukong" aria-pressed="false" style="--game-accent: #fbbf24;">
+          <div class="game-info">
+            <div class="game-badge">BMW</div>
+            <div>
+              <div class="game-name">Black Myth: Wukong</div>
+              <div class="game-meta">UE5 AAA • Ưu tiên VGA &amp; DLSS</div>
+            </div>
+          </div>
+          <span class="game-tag">Heavy GPU</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 2: Budget Slider -->
+    <section class="panel" aria-labelledby="heading-budget">
+      <div class="budget-head">
+        <div>
+          <h2 id="heading-budget" class="section-title">2. Ngân sách dự kiến</h2>
+          <span class="tier-badge" id="tier-label">Phân khúc Tầm trung</span>
+        </div>
+        <div class="budget-value-wrap">
+          <span class="budget-value tabular" id="budget-display">20</span><span class="budget-unit">triệu VNĐ</span>
+        </div>
+      </div>
+
+      <div class="slider-wrap">
+        <input
+          type="range"
+          id="budget-slider"
+          class="budget-slider"
+          min="10"
+          max="40"
+          step="1"
+          value="20"
+          aria-label="Ngân sách từ 10 đến 40 triệu VNĐ"
+        />
+        <div class="budget-ticks tabular">
+          <span>10 triệu</span>
+          <span>20 triệu</span>
+          <span>30 triệu</span>
+          <span>40 triệu</span>
+        </div>
+      </div>
+
+      <div class="quick-budgets" aria-label="Mức ngân sách gợi ý">
+        <button type="button" class="chip-btn tabular" data-budget="12" aria-pressed="false">12 triệu</button>
+        <button type="button" class="chip-btn tabular" data-budget="18" aria-pressed="false">18 triệu</button>
+        <button type="button" class="chip-btn tabular" data-budget="25" aria-pressed="false">25 triệu</button>
+        <button type="button" class="chip-btn tabular" data-budget="35" aria-pressed="false">35 triệu</button>
+      </div>
+    </section>
+
+    <!-- Step 3: FPS Estimation -->
+    <section class="panel" aria-labelledby="heading-fps">
+      <div class="section-head">
+        <h2 id="heading-fps" class="section-title">3. Hiệu năng ước tính (<span id="fps-game-label">Valorant</span>)</h2>
+        <span class="section-hint" id="fps-preset-label">High / Competitive</span>
+      </div>
+
+      <div class="fps-grid">
+        <div class="fps-card">
+          <div class="fps-top">
+            <div>
+              <span class="fps-res">1080p</span>
+              <span class="fps-setting" id="setting-1080">Full HD</span>
+            </div>
+            <div>
+              <span class="fps-number tabular" id="fps-1080">320</span>
+              <span class="fps-unit">FPS</span>
+            </div>
+          </div>
+          <div class="perf-track" aria-hidden="true">
+            <div class="perf-bar-fill" id="bar-1080"></div>
+          </div>
+          <div class="fps-foot">
+            <span id="rating-1080">Siêu mượt Esports 240Hz+</span>
+            <span class="tabular" id="pct-1080">85%</span>
+          </div>
+        </div>
+
+        <div class="fps-card">
+          <div class="fps-top">
+            <div>
+              <span class="fps-res">1440p</span>
+              <span class="fps-setting" id="setting-1440">2K QHD</span>
+            </div>
+            <div>
+              <span class="fps-number tabular" id="fps-1440">245</span>
+              <span class="fps-unit">FPS</span>
+            </div>
+          </div>
+          <div class="perf-track" aria-hidden="true">
+            <div class="perf-bar-fill" id="bar-1440"></div>
+          </div>
+          <div class="fps-foot">
+            <span id="rating-1440">Chuẩn màn 2K 165Hz</span>
+            <span class="tabular" id="pct-1440">72%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="advice-banner" id="build-advice">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span id="advice-text">Cấu hình ưu tiên xung nhịp đơn nhân giúp FPS Valorant ổn định trong combat tổng.</span>
+      </div>
+    </section>
+
+    <!-- Step 4: Recommended Parts -->
+    <section class="panel" aria-labelledby="heading-parts">
+      <div class="section-head">
+        <h2 id="heading-parts" class="section-title">4. Cấu hình đề xuất cân bằng</h2>
+        <span class="section-hint">Linh kiện mới 100% • Bảo hành 36 tháng</span>
+      </div>
+
+      <div class="parts-grid" id="parts-grid"></div>
+
+      <div class="summary-row">
+        <div class="summary-note" id="platform-note">Đã bao gồm Mainboard tương thích, tản nhiệt khí &amp; công lắp ráp cài Windows.</div>
+        <div class="total-price-wrap">
+          <span class="total-label">Tổng dự kiến:</span>
+          <span class="total-price tabular" id="total-price">19.900.000 đ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 5: Inline Order Confirmation -->
+    <section class="panel order-wrap" aria-labelledby="heading-order">
+      <div class="section-head">
+        <h2 id="heading-order" class="section-title">5. Đặt ráp máy theo cấu hình này</h2>
+        <span class="section-hint">Lắp ráp &amp; test nhiệt độ trước khi giao</span>
+      </div>
+
+      <form class="order-form" id="order-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="customer-name">Họ và tên</label>
+            <input type="text" id="customer-name" name="name" placeholder="Nguyễn Văn A" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="customer-phone">Số điện thoại</label>
+            <input type="tel" id="customer-phone" name="phone" placeholder="09xx xxx xxx" inputmode="tel" autocomplete="tel" required />
+          </div>
+          <div class="field full">
+            <label for="delivery-method">Hình thức nhận máy</label>
+            <select id="delivery-method" name="delivery">
+              <option value="Lắp ráp &amp; giao tận nơi (miễn phí nội thành)">Lắp ráp &amp; giao tận nơi (miễn phí nội thành)</option>
+              <option value="Test máy &amp; nhận trực tiếp tại showroom">Test máy &amp; nhận trực tiếp tại showroom</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-error" id="form-error" role="alert" aria-live="polite"></div>
+
+        <button type="submit" class="submit-btn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+          </svg>
+          <span>Đặt ráp máy</span>
+        </button>
+      </form>
+
+      <div class="order-confirm" id="order-confirm" aria-live="polite">
+        <div class="confirm-box">
+          <div class="confirm-head">
+            <div class="confirm-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h3 class="confirm-title">Đã tiếp nhận yêu cầu ráp máy!</h3>
+              <p class="confirm-sub">Mã đơn <strong class="tabular" id="confirm-code">#PC-0000</strong> • Kỹ thuật viên sẽ liên hệ trong 15 phút</p>
+            </div>
+          </div>
+
+          <div class="confirm-details">
+            <div class="confirm-row">
+              <span>Khách hàng</span>
+              <strong id="confirm-customer">—</strong>
+            </div>
+            <div class="confirm-row">
+              <span>Hình thức nhận</span>
+              <strong id="confirm-delivery">—</strong>
+            </div>
+            <div class="confirm-row">
+              <span>Game &amp; FPS dự kiến</span>
+              <strong class="tabular" id="confirm-game-fps">—</strong>
+            </div>
+            <div class="confirm-row">
+              <span>Tổng chi phí dự kiến</span>
+              <strong class="tabular" id="confirm-total" style="color: var(--ok);">—</strong>
+            </div>
+          </div>
+
+          <div class="confirm-specs" id="confirm-specs"></div>
+
+          <button type="button" class="reset-btn" id="reset-order-btn">Chỉnh sửa cấu hình / Đặt đơn khác</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const GAMES = {
+        valorant: {
+          name: "Valorant",
+          presetLabel: "1080p/1440p Competitive High",
+          setting1080: "High • Anti-Aliasing 4x",
+          setting1440: "High • 2K QHD",
+          cpuBias: 1.12,
+          gpuBias: 0.88,
+          maxFps1080: 520,
+          maxFps1440: 410,
+          advice: function (tierIndex) {
+            if (tierIndex <= 1) return "Ưu tiên CPU xung nhịp cao giúp giữ mức 180+ FPS ổn định trong giao tranh Valorant.";
+            if (tierIndex <= 3) return "Cân bằng hoàn hảo cho màn hình 240Hz, độ trễ khung hình thấp (Low Latency).";
+            return "Sẵn sàng kéo màn hình 360Hz+ hoặc vừa chơi Valorant vừa livestream mượt mà.";
+          }
+        },
+        gtav: {
+          name: "GTA V",
+          presetLabel: "Very High • MSAA 2x",
+          setting1080: "Very High",
+          setting1440: "Very High • 2K",
+          cpuBias: 1.0,
+          gpuBias: 1.0,
+          maxFps1080: 210,
+          maxFps1440: 165,
+          advice: function (tierIndex) {
+            if (tierIndex <= 1) return "Đủ RAM 16GB & SSD NVMe load map GTA V nhanh, chạy ổn định cả chế độ Online.";
+            if (tierIndex <= 3) return "Chiến mượt GTA V Very High và dư sức cài thêm mod đồ họa hoặc chơi FiveM RP.";
+            return "Chinh phục GTA V Max Setting 2K hoặc nâng cấp lên màn 4K / mod Redux siêu nặng.";
+          }
+        },
+        wukong: {
+          name: "Black Myth: Wukong",
+          presetLabel: "High / Cinematic • DLSS Quality",
+          setting1080: "High + DLSS/FSR",
+          setting1440: "High + Frame Gen",
+          cpuBias: 0.86,
+          gpuBias: 1.18,
+          maxFps1080: 145,
+          maxFps1440: 120,
+          advice: function (tierIndex) {
+            if (tierIndex <= 1) return "Dồn tối đa ngân sách vào VGA & VRAM để đạt 60+ FPS ổn định với FSR/DLSS ở 1080p.";
+            if (tierIndex <= 3) return "RTX series hỗ trợ DLSS 3 Frame Generation giúp cảnh chiến đấu UE5 mượt mà ở 2K.";
+            return "Đủ sức bật Ray Tracing & Cinematic preset ở 1440p với hiệu ứng ánh sáng Unreal Engine 5.";
+          }
+        }
+      };
+
+      // Hardware tiers carefully balanced across 10 - 40 triệu VNĐ
+      // Price units in triệu VNĐ (exact integer/half-million formatting in VND)
+      const CATALOG = {
+        cpus: [
+          { min: 10, max: 12, name: "Intel Core i3-12100F", spec: "4 Nhân 8 Luồng • Boost 4.3GHz • Main H610M", price: 2.1, score: 56 },
+          { min: 13, max: 16, name: "AMD Ryzen 5 5600", spec: "6 Nhân 12 Luồng • 32MB L3 Cache • Main B550M", price: 2.9, score: 70 },
+          { min: 17, max: 21, name: "Intel Core i5-12400F", spec: "6 Nhân 12 Luồng • Boost 4.4GHz • Main B760M", price: 3.3, score: 76 },
+          { min: 22, max: 27, name: "AMD Ryzen 5 7500F", spec: "6 Nhân 12 Luồng AM5 • Boost 5.0GHz • Main B650M", price: 4.3, score: 86 },
+          { min: 28, max: 34, name: "Intel Core i5-14600K", spec: "14 Nhân 20 Luồng • Boost 5.3GHz • Main B760M Pro", price: 7.4, score: 94 },
+          { min: 35, max: 40, name: "AMD Ryzen 7 7800X3D", spec: "8 Nhân 16 Luồng • 96MB 3D V-Cache • Main B650", price: 9.8, score: 100 }
+        ],
+        vgas: [
+          { min: 10, max: 12, name: "AMD Radeon RX 6600 8GB", spec: "8GB GDDR6 • 128-bit • Dual Fan", price: 4.9, score: 52 },
+          { min: 13, max: 16, name: "NVIDIA GeForce RTX 3060 12GB", spec: "12GB GDDR6 • DLSS 2 • Ray Tracing", price: 6.8, score: 63 },
+          { min: 17, max: 21, name: "NVIDIA GeForce RTX 4060 8GB", spec: "8GB GDDR6 • DLSS 3 Frame Gen", price: 7.8, score: 74 },
+          { min: 22, max: 27, name: "NVIDIA GeForce RTX 4060 Ti 8GB", spec: "8GB GDDR6 • Ada Lovelace • DLSS 3", price: 10.4, score: 83 },
+          { min: 28, max: 34, name: "NVIDIA GeForce RTX 4070 Super 12GB", spec: "12GB GDDR6X • 2K Ultra + Ray Tracing", price: 16.5, score: 94 },
+          { min: 35, max: 40, name: "NVIDIA GeForce RTX 4070 Ti Super 16GB", spec: "16GB GDDR6X • 256-bit • AAA Max Setting", price: 21.8, score: 100 }
+        ],
+        rams: [
+          { min: 10, max: 16, name: "16GB (2x8GB) DDR4 3200MHz", spec: "Dual Channel • Tản nhiệt nhôm CL16", price: 0.95 },
+          { min: 17, max: 21, name: "16GB (2x8GB) DDR4 3600MHz", spec: "Dual Channel • XMP 2.0 Low Latency", price: 1.1 },
+          { min: 22, max: 30, name: "32GB (2x16GB) DDR5 5600MHz", spec: "Dual Channel • Chuẩn DDR5 băng thông cao", price: 2.4 },
+          { min: 31, max: 40, name: "32GB (2x16GB) DDR5 6000MHz CL30", spec: "AMD EXPO / Intel XMP • Hiệu năng tối đa", price: 2.9 }
+        ],
+        ssds: [
+          { min: 10, max: 15, name: "500GB NVMe PCIe Gen3 x4", spec: "Đọc 3200MB/s • Khởi động Win 8 giây", price: 0.9 },
+          { min: 16, max: 25, name: "1TB NVMe PCIe Gen4 x4", spec: "Đọc 5000MB/s • Lưu thoải mái 6-8 game lớn", price: 1.65 },
+          { min: 26, max: 40, name: "1TB NVMe PCIe Gen4 Pro", spec: "Đọc 7200MB/s • Có DRAM Cache & tản nhiệt", price: 2.25 }
+        ],
+        psus: [
+          { min: 10, max: 15, name: "550W 80 Plus Bronze", spec: "Single Rail 12V • Tụ Nhật ổn định điện áp", price: 1.05 },
+          { min: 16, max: 24, name: "650W 80 Plus Bronze", spec: "DC-to-DC • Dây dẹt đen thẩm mỹ", price: 1.35 },
+          { min: 25, max: 32, name: "750W 80 Plus Gold Full Modular", spec: "Chuẩn ATX 3.0 • Hiệu suất 90%", price: 2.3 },
+          { min: 33, max: 40, name: "850W 80 Plus Gold PCIe 5.0", spec: "Dây nguồn 12VHPWR gốc • Chạy êm 0dB", price: 2.95 }
+        ],
+        cases: [
+          { min: 10, max: 15, name: "Case mATX Mesh 3 Fan RGB", spec: "Mặt lưới thoáng khí • Kính cường lực", price: 0.75 },
+          { min: 16, max: 24, name: "Case Airflow 4 Fan ARGB", spec: "Lưới lọc bụi từ tính • Hỗ trợ VGA 340mm", price: 1.15 },
+          { min: 25, max: 32, name: "Case Bể Cá Panorama 5 Fan", spec: "2 mặt kính trong suốt • Luồng gió tối ưu", price: 1.65 },
+          { min: 33, max: 40, name: "Case Full-Airflow Premium + Fan PWM", spec: "Thép dày 0.8mm • Quản lý dây gọn gàng", price: 2.1 }
+        ]
+      };
+
+      const PART_ICONS = {
+        CPU: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+        VGA: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/></svg>',
+        RAM: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 7v10M11 7v10M15 7v10M19 7v10"/></svg>',
+        SSD: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M10 17h4"/></svg>',
+        PSU: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M13 8l-3 4h4l-2 4"/></svg>',
+        Case: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="7" r="1"/><path d="M9 17h6"/></svg>'
+      };
+
+      const state = {
+        game: "valorant",
+        budget: 20,
+        currentBuild: null
+      };
+
+      const els = {
+        gameBtns: Array.from(document.querySelectorAll(".game-btn")),
+        budgetSlider: document.getElementById("budget-slider"),
+        budgetDisplay: document.getElementById("budget-display"),
+        tierLabel: document.getElementById("tier-label"),
+        quickBudgets: Array.from(document.querySelectorAll(".chip-btn")),
+        fpsGameLabel: document.getElementById("fps-game-label"),
+        fpsPresetLabel: document.getElementById("fps-preset-label"),
+        setting1080: document.getElementById("setting-1080"),
+        setting1440: document.getElementById("setting-1440"),
+        fps1080: document.getElementById("fps-1080"),
+        fps1440: document.getElementById("fps-1440"),
+        bar1080: document.getElementById("bar-1080"),
+        bar1440: document.getElementById("bar-1440"),
+        rating1080: document.getElementById("rating-1080"),
+        rating1440: document.getElementById("rating-1440"),
+        pct1080: document.getElementById("pct-1080"),
+        pct1440: document.getElementById("pct-1440"),
+        adviceText: document.getElementById("advice-text"),
+        partsGrid: document.getElementById("parts-grid"),
+        totalPrice: document.getElementById("total-price"),
+        orderForm: document.getElementById("order-form"),
+        orderConfirm: document.getElementById("order-confirm"),
+        customerName: document.getElementById("customer-name"),
+        customerPhone: document.getElementById("customer-phone"),
+        deliveryMethod: document.getElementById("delivery-method"),
+        formError: document.getElementById("form-error"),
+        confirmCode: document.getElementById("confirm-code"),
+        confirmCustomer: document.getElementById("confirm-customer"),
+        confirmDelivery: document.getElementById("confirm-delivery"),
+        confirmGameFps: document.getElementById("confirm-game-fps"),
+        confirmTotal: document.getElementById("confirm-total"),
+        confirmSpecs: document.getElementById("confirm-specs"),
+        resetOrderBtn: document.getElementById("reset-order-btn")
+      };
+
+      function pickByBudget(list, effectiveBudget) {
+        const clamped = Math.max(10, Math.min(40, Math.round(effectiveBudget)));
+        return list.find(function (item) {
+          return clamped >= item.min && clamped <= item.max;
+        }) || list[list.length - 1];
+      }
+
+      function formatVND(trieu) {
+        const vnd = Math.round(trieu * 1000000 / 50000) * 50000;
+        return vnd.toLocaleString("vi-VN") + " đ";
+      }
+
+      function getTierLabel(budget) {
+        if (budget <= 13) return "Phân khúc Khởi đầu (Entry Gaming)";
+        if (budget <= 20) return "Phân khúc Quốc dân (Sweet Spot)";
+        if (budget <= 28) return "Phân khúc Tầm cao (2K Gaming)";
+        if (budget <= 34) return "Phân khúc Cao cấp (High-End)";
+        return "Phân khúc Flagship (Ultra 2K/4K)";
+      }
+
+      function getFpsRating(fps, gameKey) {
+        if (gameKey === "valorant") {
+          if (fps >= 360) return "Cực đỉnh • Chuẩn 360Hz Esports";
+          if (fps >= 240) return "Siêu mượt • Chuẩn 240Hz Esports";
+          if (fps >= 144) return "Mượt mà • Chuẩn 144Hz-165Hz";
+          return "Ổn định • Chiến tốt 100+ FPS";
+        }
+        if (fps >= 120) return "Siêu mượt • High Refresh Rate";
+        if (fps >= 75) return "Mượt mà • Trải nghiệm tối ưu";
+        if (fps >= 58) return "Ổn định • Chuẩn 60 FPS console+";
+        return "Khuyên bật DLSS/FSR để >60 FPS";
+      }
+
+      function recommendBuild(gameKey, budget) {
+        const game = GAMES[gameKey];
+
+        // Shift CPU vs VGA weighting gently by game while staying strictly balanced inside budget
+        let cpuTarget = budget;
+        let vgaTarget = budget;
+
+        if (gameKey === "valorant") {
+          cpuTarget = Math.min(40, budget + 2);
+          vgaTarget = Math.max(10, budget - 1);
+        } else if (gameKey === "wukong") {
+          cpuTarget = Math.max(10, budget - 2);
+          vgaTarget = Math.min(40, budget + 2);
+        }
+
+        const cpu = pickByBudget(CATALOG.cpus, cpuTarget);
+        const vga = pickByBudget(CATALOG.vgas, vgaTarget);
+        const ram = pickByBudget(CATALOG.rams, budget);
+        const ssd = pickByBudget(CATALOG.ssds, budget);
+        const psu = pickByBudget(CATALOG.psus, budget);
+        const pcCase = pickByBudget(CATALOG.cases, budget);
+
+        // Include compatible motherboard/cooler allowance so total aligns cleanly with budget
+        const basePartsSum = cpu.price + vga.price + ram.price + ssd.price + psu.price + pcCase.price;
+        const boardAndCooler = Math.max(1.4, Math.min(budget * 0.99 - basePartsSum, 4.2));
+        const totalTrieu = Math.min(budget, Math.max(budget - 0.6, basePartsSum + Math.max(0.8, boardAndCooler)));
+
+        // Calculate realistic 1080p & 1440p FPS from CPU + VGA scores and game profile
+        const perfRatio = (budget - 10) / 30; // 0.0 -> 1.0
+        const cpuFactor = cpu.score / 100;
+        const vgaFactor = vga.score / 100;
+
+        let fps1080, fps1440;
+        if (gameKey === "valorant") {
+          const combined = cpuFactor * 0.68 + vgaFactor * 0.32;
+          fps1080 = Math.round(145 + combined * 365 + perfRatio * 20);
+          fps1440 = Math.round(115 + (cpuFactor * 0.45 + vgaFactor * 0.55) * 275);
+        } else if (gameKey === "gtav") {
+          const combined1080 = cpuFactor * 0.42 + vgaFactor * 0.58;
+          const combined1440 = cpuFactor * 0.28 + vgaFactor * 0.72;
+          fps1080 = Math.round(52 + combined1080 * 145);
+          fps1440 = Math.round(38 + combined1440 * 118);
+        } else {
+          // Black Myth: Wukong (UE5 heavy GPU)
+          const combined1080 = cpuFactor * 0.22 + vgaFactor * 0.78;
+          const combined1440 = cpuFactor * 0.16 + vgaFactor * 0.84;
+          fps1080 = Math.round(30 + combined1080 * 105);
+          fps1440 = Math.round(22 + combined1440 * 86);
+        }
+
+        const tierIndex = budget <= 13 ? 0 : budget <= 20 ? 1 : budget <= 28 ? 2 : budget <= 34 ? 3 : 4;
+
+        return {
+          gameKey: gameKey,
+          gameName: game.name,
+          budget: budget,
+          totalTrieu: totalTrieu,
+          fps1080: fps1080,
+          fps1440: fps1440,
+          bar1080: Math.min(1, Math.max(0.18, fps1080 / game.maxFps1080)),
+          bar1440: Math.min(1, Math.max(0.14, fps1440 / game.maxFps1440)),
+          advice: game.advice(tierIndex),
+          parts: [
+            { role: "CPU", item: cpu },
+            { role: "VGA", item: vga },
+            { role: "RAM", item: ram },
+            { role: "SSD", item: ssd },
+            { role: "PSU", item: psu },
+            { role: "Case", item: pcCase }
+          ]
+        };
+      }
+
+      function renderParts(parts) {
+        els.partsGrid.innerHTML = parts
+          .map(function (entry) {
+            return (
+              '<article class="part-card">' +
+                '<div class="part-left">' +
+                  '<div class="part-icon" aria-hidden="true">' + PART_ICONS[entry.role] + "</div>" +
+                  "<div>" +
+                    '<div class="part-role">' + entry.role + "</div>" +
+                    '<div class="part-name">' + entry.item.name + "</div>" +
+                    '<div class="part-spec">' + entry.item.spec + "</div>" +
+                  "</div>" +
+                "</div>" +
+                '<div class="part-price tabular">' + formatVND(entry.item.price) + "</div>" +
+              "</article>"
+            );
+          })
+          .join("");
+      }
+
+      function updateUI() {
+        const game = GAMES[state.game];
+        const build = recommendBuild(state.game, state.budget);
+        state.currentBuild = build;
+
+        // Game buttons
+        els.gameBtns.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.dataset.game === state.game ? "true" : "false");
+        });
+
+        // Budget slider & chips
+        const pct = ((state.budget - 10) / 30) * 100;
+        els.budgetSlider.style.setProperty("--slider-pct", pct.toFixed(1) + "%");
+        els.budgetDisplay.textContent = String(state.budget);
+        els.tierLabel.textContent = getTierLabel(state.budget);
+
+        els.quickBudgets.forEach(function (chip) {
+          chip.setAttribute("aria-pressed", Number(chip.dataset.budget) === state.budget ? "true" : "false");
+        });
+
+        // FPS & GPU-composited scaleX bars
+        els.fpsGameLabel.textContent = game.name;
+        els.fpsPresetLabel.textContent = game.presetLabel;
+        els.setting1080.textContent = game.setting1080;
+        els.setting1440.textContent = game.setting1440;
+
+        els.fps1080.textContent = String(build.fps1080);
+        els.fps1440.textContent = String(build.fps1440);
+
+        els.bar1080.style.transform = "scaleX(" + build.bar1080.toFixed(3) + ")";
+        els.bar1440.style.transform = "scaleX(" + build.bar1440.toFixed(3) + ")";
+
+        els.pct1080.textContent = Math.round(build.bar1080 * 100) + "%";
+        els.pct1440.textContent = Math.round(build.bar1440 * 100) + "%";
+
+        els.rating1080.textContent = getFpsRating(build.fps1080, state.game);
+        els.rating1440.textContent = getFpsRating(build.fps1440, state.game);
+        els.adviceText.textContent = build.advice;
+
+        // Parts & Total
+        renderParts(build.parts);
+        els.totalPrice.textContent = formatVND(build.totalTrieu);
+      }
+
+      // Event Listeners
+      els.gameBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.game = btn.dataset.game;
+          updateUI();
+        });
+      });
+
+      els.budgetSlider.addEventListener("input", function (e) {
+        state.budget = Number(e.target.value);
+        updateUI();
+      });
+
+      els.quickBudgets.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          const val = Number(chip.dataset.budget);
+          state.budget = val;
+          els.budgetSlider.value = String(val);
+          updateUI();
+        });
+      });
+
+      function showFormError(msg) {
+        els.formError.textContent = msg;
+        els.formError.classList.add("visible");
+      }
+
+      function clearFormError() {
+        els.formError.textContent = "";
+        els.formError.classList.remove("visible");
+      }
+
+      els.customerName.addEventListener("input", clearFormError);
+      els.customerPhone.addEventListener("input", clearFormError);
+
+      els.orderForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const name = els.customerName.value.trim();
+        const phone = els.customerPhone.value.replace(/\s+/g, "");
+
+        if (name.length < 2) {
+          showFormError("Vui lòng nhập họ tên để kỹ thuật viên liên hệ xác nhận.");
+          els.customerName.focus();
+          return;
+        }
+
+        if (!/^(0|\+84)\d{8,10}$/.test(phone)) {
+          showFormError("Vui lòng nhập số điện thoại hợp lệ (VD: 0901234567).");
+          els.customerPhone.focus();
+          return;
+        }
+
+        clearFormError();
+        const build = state.currentBuild;
+        const orderCode = "#PC-" + String(Math.floor(1000 + Math.random() * 9000));
+
+        els.confirmCode.textContent = orderCode;
+        els.confirmCustomer.textContent = name + " (" + phone + ")";
+        els.confirmDelivery.textContent = els.deliveryMethod.value;
+        els.confirmGameFps.textContent =
+          build.gameName + " • " + build.fps1080 + " FPS (1080p) / " + build.fps1440 + " FPS (1440p)";
+        els.confirmTotal.textContent = formatVND(build.totalTrieu);
+        els.confirmSpecs.innerHTML = build.parts
+          .map(function (p) {
+            return "<strong>" + p.role + ":</strong> " + p.item.name;
+          })
+          .join(" &nbsp;•&nbsp; ");
+
+        els.orderForm.classList.add("is-hidden");
+        els.orderConfirm.classList.add("is-open");
+        requestAnimationFrame(function () {
+          els.orderConfirm.classList.add("is-visible");
+        });
+      });
+
+      els.resetOrderBtn.addEventListener("click", function () {
+        els.orderConfirm.classList.remove("is-visible");
+        els.orderConfirm.classList.remove("is-open");
+        els.orderForm.classList.remove("is-hidden");
+      });
+
+      // Initialize
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

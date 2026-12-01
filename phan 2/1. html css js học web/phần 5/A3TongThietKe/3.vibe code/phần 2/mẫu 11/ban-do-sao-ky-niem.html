@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bản Đồ Sao Đêm Kỷ Niệm — Custom Star Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #090d18;
+      --bg-panel: #101626;
+      --bg-input: #161f35;
+      --bg-input-hover: #1b2640;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(229, 193, 122, 0.45);
+      --text-primary: #f3f6fc;
+      --text-secondary: #a2aec8;
+      --text-muted: #6f7c99;
+      --accent-gold: #e5c17a;
+      --accent-gold-hover: #f0cf8e;
+      --accent-gold-ink: #12151f;
+      --success: #4ade80;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100dvh;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 30% 10%, rgba(36, 54, 102, 0.28), transparent),
+        radial-gradient(ellipse 60% 40% at 85% 90%, rgba(229, 193, 122, 0.06), transparent);
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Header */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 35% 35%, rgba(229, 193, 122, 0.2), rgba(16, 22, 38, 0.9));
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .seed-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Stage / Preview */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(16, 22, 38, 0.65) 0%, rgba(9, 13, 24, 0.8) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 28px 20px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .poster-frame-wrap {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 3 / 4;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow:
+        0 28px 64px -16px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #070b14;
+      position: relative;
+    }
+
+    #previewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-caption {
+      margin-top: 14px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .stage-caption span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Controls Panel */
+    .controls {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-heading {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .panel-desc {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .text-input {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+      color-scheme: dark;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-gold);
+      background: var(--bg-input-hover);
+      box-shadow: 0 0 0 3px rgba(229, 193, 122, 0.14);
+    }
+
+    /* Frame Picker */
+    .frame-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .frame-option {
+      appearance: none;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 8px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 160ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .frame-option:active {
+      transform: scale(0.97);
+    }
+
+    .frame-option[aria-pressed="true"] {
+      border-color: var(--accent-gold);
+      background: rgba(229, 193, 122, 0.1);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px rgba(229, 193, 122, 0.25);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .frame-option:hover:not([aria-pressed="true"]) {
+        background: var(--bg-input-hover);
+        color: var(--text-primary);
+      }
+    }
+
+    .frame-icon {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+    }
+
+    /* Quick presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .preset-chip:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .preset-chip:hover {
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+    }
+
+    /* Primary CTA */
+    .divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 2px 0;
+    }
+
+    .cta-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      background: linear-gradient(135deg, #eccb87 0%, #d8ae5e 100%);
+      color: var(--accent-gold-ink);
+      font-family: var(--font-sans);
+      font-size: 0.96875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px -8px rgba(229, 193, 122, 0.45);
+      transition: transform 160ms var(--ease-out), filter 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .cta-btn:hover {
+        filter: brightness(1.05);
+        box-shadow: 0 14px 32px -8px rgba(229, 193, 122, 0.55);
+      }
+    }
+
+    .cta-btn.unlocked {
+      background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+      color: #052e16;
+      box-shadow: 0 10px 28px -8px rgba(74, 222, 128, 0.35);
+    }
+
+    .status-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.28);
+      color: #bbf7d0;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 7, 15, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #12192b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
+      transform: scale(0.95);
+      opacity: 0;
+      transform-origin: center;
+      transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .modal-backdrop.closing .modal-card {
+      transform: scale(0.96);
+      opacity: 0;
+      transition-duration: 160ms;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .modal-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .close-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 150ms var(--ease-out), color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .close-btn:active {
+      transform: scale(0.94);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .close-btn:hover {
+        color: var(--text-primary);
+        background: var(--bg-input-hover);
+      }
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .qr-media {
+      width: 220px;
+      height: 220px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    #vietqrImg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    #qrFallbackCanvas {
+      width: 220px;
+      height: 220px;
+      display: none;
+      border-radius: 8px;
+    }
+
+    .qr-media.use-fallback #vietqrImg {
+      display: none;
+    }
+
+    .qr-media.use-fallback #qrFallbackCanvas {
+      display: block;
+    }
+
+    .qr-meta {
+      width: 100%;
+      border-top: 1px dashed #d5dce8;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #1e293b;
+      font-size: 0.8125rem;
+    }
+
+    .qr-amount {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .transfer-info {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      display: grid;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .transfer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .transfer-row strong {
+      color: var(--text-primary);
+      font-weight: 500;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .confirm-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--accent-gold);
+      color: var(--accent-gold-ink);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), filter 160ms var(--ease-out);
+    }
+
+    .confirm-btn:active {
+      transform: scale(0.97);
+    }
+
+    .confirm-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .modal-feedback {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      min-height: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 16px 14px 36px;
+      }
+
+      .stage {
+        position: static;
+        padding: 18px 14px;
+      }
+
+      .poster-frame-wrap {
+        max-width: 380px;
+      }
+
+      .topbar {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Bản Đồ Sao Đêm Kỷ Niệm</h1>
+          <p class="brand-sub">Tái hiện bầu trời sao theo ngày và tọa độ khoảnh khắc của riêng bạn</p>
+        </div>
+      </div>
+      <div class="seed-pill" id="seedBadge">SEED: --</div>
+    </header>
+
+    <section class="stage" aria-label="Xem trước bản đồ sao">
+      <div class="poster-frame-wrap">
+        <canvas id="previewCanvas" width="900" height="1200"></canvas>
+      </div>
+      <div class="stage-caption">
+        <span>Khổ in chuẩn 3:4 (1200×1600 px)</span>
+        <span>•</span>
+        <span id="coordReadout">11.9404° N, 108.4583° E</span>
+      </div>
+    </section>
+
+    <aside class="controls" aria-label="Tùy chỉnh bản đồ sao">
+      <div>
+        <h2 class="panel-heading">Thông tin khoảnh khắc</h2>
+        <p class="panel-desc">Bầu trời sao và các chòm sao được dựng theo đúng ngày và địa điểm bạn nhập.</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="titleInput">
+          Tiêu đề kỷ niệm
+          <span class="field-hint" id="charCount">24/60</span>
+        </label>
+        <input
+          id="titleInput"
+          class="text-input"
+          type="text"
+          maxlength="60"
+          value="Đêm đầu tiên ta gặp nhau"
+          placeholder="Ví dụ: Ngày chúng ta về chung một nhà"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="dateInput">Ngày tháng năm</label>
+        <input
+          id="dateInput"
+          class="text-input"
+          type="date"
+          value="2024-02-14"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="locationInput">Địa điểm</label>
+        <input
+          id="locationInput"
+          class="text-input"
+          type="text"
+          maxlength="50"
+          value="Đà Lạt, Lâm Đồng"
+          placeholder="Ví dụ: Hà Nội, Đà Lạt, TP.HCM..."
+        />
+        <div class="preset-row" aria-label="Gợi ý địa điểm">
+          <button type="button" class="preset-chip" data-loc="Đà Lạt, Lâm Đồng">Đà Lạt</button>
+          <button type="button" class="preset-chip" data-loc="Hà Nội">Hà Nội</button>
+          <button type="button" class="preset-chip" data-loc="TP. Hồ Chí Minh">TP.HCM</button>
+          <button type="button" class="preset-chip" data-loc="Hội An, Quảng Nam">Hội An</button>
+          <button type="button" class="preset-chip" data-loc="Phú Quốc">Phú Quốc</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Chọn mẫu khung</span>
+        <div class="frame-grid" role="group" aria-label="Mẫu khung bản đồ sao">
+          <button type="button" class="frame-option" data-frame="round" aria-pressed="true">
+            <svg class="frame-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="11" />
+              <circle cx="16" cy="16" r="8.5" stroke-dasharray="2 2" />
+            </svg>
+            <span>Tròn</span>
+          </button>
+          <button type="button" class="frame-option" data-frame="heart" aria-pressed="false">
+            <svg class="frame-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 26.5s-9.5-5.8-9.5-12.3A5.5 5.5 0 0 1 16 10.7a5.5 5.5 0 0 1 9.5 3.5c0 6.5-9.5 12.3-9.5 12.3z" />
+            </svg>
+            <span>Trái tim</span>
+          </button>
+          <button type="button" class="frame-option" data-frame="minimal" aria-pressed="false">
+            <svg class="frame-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="6" y="5" width="20" height="22" rx="1.5" />
+              <line x1="9" y1="22" x2="23" y2="22" />
+            </svg>
+            <span>Tối giản</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <button type="button" class="cta-btn" id="openPayBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+        </svg>
+        <span id="ctaLabel">Thanh toán 39k tải bản in sắc nét</span>
+      </button>
+
+      <div class="status-banner" id="unlockedBanner" role="status" aria-live="polite">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5" />
+        </svg>
+        <div>
+          <strong>Đã mở khóa bản in 1200×1600 px.</strong><br />
+          File PNG chất lượng cao đã sẵn sàng — bạn có thể chỉnh sửa thêm và tải lại bất kỳ lúc nào.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- VietQR Payment Modal -->
+  <div class="modal-backdrop" id="payModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modalTitle">Thanh toán VietQR</h3>
+          <p class="modal-subtitle">Quét mã để mở khóa bản in PNG 1200×1600 px</p>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Đóng hộp thoại">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="qr-box">
+        <div class="qr-media" id="qrMedia">
+          <img
+            id="vietqrImg"
+            alt="Mã thanh toán VietQR 39.000đ"
+            loading="eager"
+          />
+          <canvas id="qrFallbackCanvas" width="220" height="220" aria-label="Mã QR dự phòng"></canvas>
+        </div>
+        <div class="qr-meta">
+          <span>Phí mở khóa bản in</span>
+          <span class="qr-amount">39.000đ</span>
+        </div>
+      </div>
+
+      <div class="transfer-info">
+        <div class="transfer-row">
+          <span>Ngân hàng</span>
+          <strong>MB Bank (Quân Đội)</strong>
+        </div>
+        <div class="transfer-row">
+          <span>Số tài khoản</span>
+          <strong>0987654321</strong>
+        </div>
+        <div class="transfer-row">
+          <span>Nội dung CK</span>
+          <strong id="transferMemo">BANDOSAO 39K</strong>
+        </div>
+      </div>
+
+      <button type="button" class="confirm-btn" id="confirmPayBtn">
+        Xác nhận đã chuyển khoản &amp; Tải PNG (1200×1600)
+      </button>
+      <div class="modal-feedback" id="modalFeedback" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- State ---
+      const state = {
+        title: 'Đêm đầu tiên ta gặp nhau',
+        date: '2024-02-14',
+        location: 'Đà Lạt, Lâm Đồng',
+        frame: 'round', // 'round' | 'heart' | 'minimal'
+        unlocked: false
+      };
+
+      // Known coordinates for crisp Vietnamese / world landmarks
+      const KNOWN_COORDS = [
+        { match: ['đà lạt', 'da lat', 'lâm đồng'], lat: 11.9404, lng: 108.4583 },
+        { match: ['hà nội', 'ha noi'], lat: 21.0285, lng: 105.8542 },
+        { match: ['hồ chí minh', 'ho chi minh', 'sài gòn', 'sai gon', 'tphcm', 'tp.hcm'], lat: 10.7769, lng: 106.7009 },
+        { match: ['đà nẵng', 'da nang'], lat: 16.0544, lng: 108.2022 },
+        { match: ['hội an', 'hoi an'], lat: 15.8801, lng: 108.3380 },
+        { match: ['phú quốc', 'phu quoc'], lat: 10.2899, lng: 103.9840 },
+        { match: ['nha trang'], lat: 12.2388, lng: 109.1967 },
+        { match: ['huế', 'hue'], lat: 16.4637, lng: 107.5909 },
+        { match: ['sapa', 'sa pa'], lat: 22.3364, lng: 103.8438 },
+        { match: ['hải phòng', 'hai phong'], lat: 20.8449, lng: 106.6881 },
+        { match: ['cần thơ', 'can tho'], lat: 10.0452, lng: 105.7469 },
+        { match: ['paris'], lat: 48.8566, lng: 2.3522 },
+        { match: ['tokyo'], lat: 35.6762, lng: 139.6503 },
+        { match: ['seoul'], lat: 37.5665, lng: 126.9780 }
+      ];
+
+      // --- Deterministic Hashing & PRNG ---
+      function fnv1a(str) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return h >>> 0;
+      }
+
+      function createRng(seed) {
+        let t = seed >>> 0;
+        return function () {
+          t += 0x6d2b79f5;
+          let r = Math.imul(t ^ (t >>> 15), 1 | t);
+          r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+          return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function getCoords(locationStr) {
+        const norm = (locationStr || '').trim().toLowerCase();
+        for (const item of KNOWN_COORDS) {
+          if (item.match.some((k) => norm.includes(k))) {
+            return { lat: item.lat, lng: item.lng };
+          }
+        }
+        const locHash = fnv1a(norm || 'vietnam');
+        const rng = createRng(locHash);
+        const lat = 8.5 + rng() * 14.5;
+        const lng = 102.5 + rng() * 7.0;
+        return { lat: Number(lat.toFixed(4)), lng: Number(lng.toFixed(4)) };
+      }
+
+      function formatCoords(lat, lng) {
+        const latDir = lat >= 0 ? 'N' : 'S';
+        const lngDir = lng >= 0 ? 'E' : 'W';
+        return `${Math.abs(lat).toFixed(4)}° ${latDir}, ${Math.abs(lng).toFixed(4)}° ${lngDir}`;
+      }
+
+      function formatVietnameseDate(dateStr) {
+        if (!dateStr) return '14 Tháng 02, 2024';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        return `${parts[2]} Tháng ${parts[1]}, ${parts[0]}`;
+      }
+
+      function computeSeed() {
+        const key = `${state.date.trim()}|${state.location.trim().toLowerCase()}`;
+        return fnv1a(key);
+      }
+
+      // --- Frame Path Helpers ---
+      function traceHeartPath(ctx, cx, cy, size) {
+        // Classic balanced heart centered visually around (cx, cy)
+        const topY = cy - size * 0.24;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + size * 0.48);
+        ctx.bezierCurveTo(
+          cx - size * 0.62, cy + size * 0.14,
+          cx - size * 0.68, cy - size * 0.38,
+          cx - size * 0.26, topY - size * 0.22
+        );
+        ctx.bezierCurveTo(
+          cx - size * 0.08, topY - size * 0.28,
+          cx, topY - size * 0.1,
+          cx, topY - size * 0.04
+        );
+        ctx.bezierCurveTo(
+          cx, topY - size * 0.1,
+          cx + size * 0.08, topY - size * 0.28,
+          cx + size * 0.26, topY - size * 0.22
+        );
+        ctx.bezierCurveTo(
+          cx + size * 0.68, cy - size * 0.38,
+          cx + size * 0.62, cy + size * 0.14,
+          cx, cy + size * 0.48
+        );
+        ctx.closePath();
+      }
+
+      // --- Star Map Renderer (supports any resolution, 1200x1600 native) ---
+      function renderStarMap(canvas, cfg) {
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const s = W / 1200; // Scale factor relative to 1200x1600 print master
+
+        const seed = computeSeed();
+        const rng = createRng(seed);
+        const coords = getCoords(cfg.location);
+
+        // 1. Poster Paper / Midnight Background
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#070b15');
+        bgGrad.addColorStop(0.55, '#0b1224');
+        bgGrad.addColorStop(1, '#060912');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle outer border on poster
+        ctx.strokeStyle = 'rgba(229, 193, 122, 0.22)';
+        ctx.lineWidth = 2 * s;
+        ctx.strokeRect(36 * s, 36 * s, W - 72 * s, H - 72 * s);
+
+        if (cfg.frame === 'minimal') {
+          // Corner registration ticks for Minimal editorial look
+          ctx.strokeStyle = 'rgba(229, 193, 122, 0.45)';
+          ctx.lineWidth = 2 * s;
+          const m = 52 * s;
+          const t = 18 * s;
+          const corners = [
+            [m, m, 1, 1],
+            [W - m, m, -1, 1],
+            [m, H - m, 1, -1],
+            [W - m, H - m, -1, -1]
+          ];
+          for (const [x, y, dx, dy] of corners) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + dy * t);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x + dx * t, y);
+            ctx.stroke();
+          }
+        }
+
+        // 2. Define Sky Region & Clip Path
+        const skyCx = W / 2;
+        const skyCy = 580 * s;
+        const skyRadius = 430 * s;
+
+        ctx.save();
+        if (cfg.frame === 'round') {
+          ctx.beginPath();
+          ctx.arc(skyCx, skyCy, skyRadius, 0, Math.PI * 2);
+          ctx.clip();
+        } else if (cfg.frame === 'heart') {
+          traceHeartPath(ctx, skyCx, skyCy + 10 * s, 880 * s);
+          ctx.clip();
+        } else {
+          // Minimal: crisp architectural rectangle
+          const rx = 100 * s;
+          const ry = 108 * s;
+          const rw = W - 200 * s;
+          const rh = 960 * s;
+          ctx.beginPath();
+          ctx.rect(rx, ry, rw, rh);
+          ctx.clip();
+        }
+
+        // 3. Deep Celestial Sky Gradient inside Frame
+        const skyGrad = ctx.createRadialGradient(
+          skyCx - 60 * s, skyCy - 90 * s, 40 * s,
+          skyCx, skyCy, 520 * s
+        );
+        skyGrad.addColorStop(0, '#162447');
+        skyGrad.addColorStop(0.55, '#0c152c');
+        skyGrad.addColorStop(1, '#050914');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 4. Seeded Milky Way Nebula Band
+        const mwAngle = (rng() * Math.PI) - Math.PI / 2;
+        ctx.save();
+        ctx.translate(skyCx, skyCy);
+        ctx.rotate(mwAngle);
+        for (let i = 0; i < 16; i++) {
+          const bx = (rng() - 0.5) * 900 * s;
+          const by = (rng() - 0.5) * 160 * s;
+          const br = (110 + rng() * 160) * s;
+          const neb = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+          const alpha = 0.035 + rng() * 0.04;
+          neb.addColorStop(0, `rgba(148, 182, 255, ${alpha})`);
+          neb.addColorStop(0.6, `rgba(98, 128, 214, ${alpha * 0.4})`);
+          neb.addColorStop(1, 'rgba(12, 21, 44, 0)');
+          ctx.fillStyle = neb;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 5. Celestial Graticule (Coordinate Grid)
+        ctx.strokeStyle = 'rgba(190, 210, 255, 0.08)';
+        ctx.lineWidth = 1.2 * s;
+        for (let r = 110; r <= 440; r += 110) {
+          ctx.beginPath();
+          ctx.arc(skyCx, skyCy, r * s, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        const spokeCount = 12;
+        for (let i = 0; i < spokeCount; i++) {
+          const a = (i / spokeCount) * Math.PI * 2 + (mwAngle * 0.25);
+          ctx.beginPath();
+          ctx.moveTo(skyCx, skyCy);
+          ctx.lineTo(skyCx + Math.cos(a) * 520 * s, skyCy + Math.sin(a) * 520 * s);
+          ctx.stroke();
+        }
+
+        // 6. Background Starfield
+        const starColors = ['#ffffff', '#eef4ff', '#ffe9c4', '#cfe0ff', '#ffd9a0'];
+        const starCount = 560;
+        for (let i = 0; i < starCount; i++) {
+          const angle = rng() * Math.PI * 2;
+          const dist = Math.sqrt(rng()) * 520 * s;
+          const x = skyCx + Math.cos(angle) * dist;
+          const y = skyCy + Math.sin(angle) * dist;
+          const radius = (0.55 + Math.pow(rng(), 3.2) * 2.4) * s;
+          const opacity = 0.28 + rng() * 0.72;
+          const color = starColors[Math.floor(rng() * starColors.length)];
+
+          ctx.globalAlpha = opacity;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 7. Seeded Constellations
+        const constellationCount = 14;
+        const anchorStars = [];
+        for (let c = 0; c < constellationCount; c++) {
+          const baseAngle = (c / constellationCount) * Math.PI * 2 + rng() * 0.35;
+          const baseDist = (90 + rng() * 290) * s;
+          const cx = skyCx + Math.cos(baseAngle) * baseDist;
+          const cy = skyCy + Math.sin(baseAngle) * baseDist;
+
+          const nodes = [];
+          const nodeTotal = 4 + Math.floor(rng() * 4);
+          let curX = cx;
+          let curY = cy;
+          for (let n = 0; n < nodeTotal; n++) {
+            nodes.push({
+              x: curX,
+              y: curY,
+              r: (1.9 + rng() * 2.1) * s,
+              bright: rng() > 0.45
+            });
+            const stepAngle = rng() * Math.PI * 2;
+            const stepLen = (28 + rng() * 52) * s;
+            curX += Math.cos(stepAngle) * stepLen;
+            curY += Math.sin(stepAngle) * stepLen;
+          }
+
+          // Constellation lines
+          ctx.strokeStyle = 'rgba(229, 193, 122, 0.34)';
+          ctx.lineWidth = 1.4 * s;
+          ctx.beginPath();
+          for (let n = 0; n < nodes.length - 1; n++) {
+            ctx.moveTo(nodes[n].x, nodes[n].y);
+            ctx.lineTo(nodes[n + 1].x, nodes[n + 1].y);
+            if (n > 1 && rng() > 0.72) {
+              ctx.moveTo(nodes[n].x, nodes[n].y);
+              ctx.lineTo(nodes[0].x, nodes[0].y);
+            }
+          }
+          ctx.stroke();
+
+          for (const node of nodes) {
+            anchorStars.push(node);
+          }
+        }
+
+        // Draw bright constellation anchor stars with soft halo + 4-point glint
+        for (const star of anchorStars) {
+          const glow = ctx.createRadialGradient(star.x, star.y, 0, star.x, star.y, star.r * 4.2);
+          glow.addColorStop(0, 'rgba(255, 248, 231, 0.85)');
+          glow.addColorStop(0.35, 'rgba(229, 193, 122, 0.25)');
+          glow.addColorStop(1, 'rgba(229, 193, 122, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.r * 4.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fffaf0';
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (star.bright) {
+            const spike = star.r * 3.4;
+            ctx.strokeStyle = 'rgba(255, 250, 240, 0.75)';
+            ctx.lineWidth = 1 * s;
+            ctx.beginPath();
+            ctx.moveTo(star.x - spike, star.y);
+            ctx.lineTo(star.x + spike, star.y);
+            ctx.moveTo(star.x, star.y - spike);
+            ctx.lineTo(star.x, star.y + spike);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore(); // End sky clip
+
+        // 8. Frame Borders & Degree Ticks
+        if (cfg.frame === 'round') {
+          ctx.strokeStyle = 'rgba(229, 193, 122, 0.72)';
+          ctx.lineWidth = 2.5 * s;
+          ctx.beginPath();
+          ctx.arc(skyCx, skyCy, skyRadius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(229, 193, 122, 0.28)';
+          ctx.lineWidth = 1.2 * s;
+          ctx.beginPath();
+          ctx.arc(skyCx, skyCy, skyRadius + 14 * s, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Degree ticks around circular astrolabe ring
+          for (let deg = 0; deg < 360; deg += 5) {
+            const rad = (deg * Math.PI) / 180;
+            const isMajor = deg % 30 === 0;
+            const inner = skyRadius + 2 * s;
+            const outer = skyRadius + (isMajor ? 14 : 8) * s;
+            ctx.strokeStyle = isMajor ? 'rgba(229, 193, 122, 0.75)' : 'rgba(229, 193, 122, 0.3)';
+            ctx.lineWidth = (isMajor ? 1.8 : 1) * s;
+            ctx.beginPath();
+            ctx.moveTo(skyCx + Math.cos(rad) * inner, skyCy + Math.sin(rad) * inner);
+            ctx.lineTo(skyCx + Math.cos(rad) * outer, skyCy + Math.sin(rad) * outer);
+            ctx.stroke();
+          }
+        } else if (cfg.frame === 'heart') {
+          ctx.strokeStyle = 'rgba(229, 193, 122, 0.78)';
+          ctx.lineWidth = 3 * s;
+          traceHeartPath(ctx, skyCx, skyCy + 10 * s, 880 * s);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(229, 193, 122, 0.26)';
+          ctx.lineWidth = 1.4 * s;
+          traceHeartPath(ctx, skyCx, skyCy + 10 * s, 912 * s);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(229, 193, 122, 0.6)';
+          ctx.lineWidth = 2 * s;
+          ctx.strokeRect(100 * s, 108 * s, W - 200 * s, 960 * s);
+        }
+
+        // 9. Editorial Poster Typography Footer
+        const textCenterX = W / 2;
+        const titleText = (cfg.title || 'Khoảnh Khắc Đêm Sao').trim();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Divider ornament above title
+        ctx.strokeStyle = 'rgba(229, 193, 122, 0.45)';
+        ctx.lineWidth = 1.5 * s;
+        ctx.beginPath();
+        ctx.moveTo(textCenterX - 90 * s, 1140 * s);
+        ctx.lineTo(textCenterX - 18 * s, 1140 * s);
+        ctx.moveTo(textCenterX + 18 * s, 1140 * s);
+        ctx.lineTo(textCenterX + 90 * s, 1140 * s);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e5c17a';
+        ctx.beginPath();
+        ctx.arc(textCenterX, 1140 * s, 3.5 * s, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Main Title (auto-fit if long)
+        let titleSize = 60 * s;
+        ctx.font = `600 ${titleSize}px "Cormorant Garamond", Georgia, serif`;
+        const maxTitleWidth = W - 180 * s;
+        while (ctx.measureText(titleText).width > maxTitleWidth && titleSize > 34 * s) {
+          titleSize -= 2 * s;
+          ctx.font = `600 ${titleSize}px "Cormorant Garamond", Georgia, serif`;
+        }
+        ctx.fillStyle = '#f5f7fc';
+        ctx.fillText(titleText, textCenterX, 1235 * s);
+
+        // Date & Location
+        const dateFormatted = formatVietnameseDate(cfg.date);
+        const locFormatted = (cfg.location || 'Việt Nam').trim();
+        ctx.font = `500 ${26 * s}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillStyle = '#c2cce0';
+        ctx.fillText(`${dateFormatted}  •  ${locFormatted}`, textCenterX, 1320 * s);
+
+        // Coordinates & Seed
+        const coordText = formatCoords(coords.lat, coords.lng);
+        ctx.font = `400 ${20 * s}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#8b98b5';
+        ctx.fillText(`${coordText}   |   SKY SEED #${seed.toString(16).toUpperCase()}`, textCenterX, 1385 * s);
+
+        // Subtle colophon
+        ctx.font = `400 ${17 * s}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillStyle = 'rgba(229, 193, 122, 0.65)';
+        ctx.fillText('BẢN ĐỒ SAO ĐÊM KỶ NIỆM', textCenterX, 1470 * s);
+      }
+
+      // --- Deterministic QR Matrix Fallback (<canvas>) ---
+      function drawQrFallback(canvas, payload) {
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        const modules = 25;
+        const cell = Math.floor(size / (modules + 2));
+        const offset = Math.floor((size - cell * modules) / 2);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+
+        const grid = Array.from({ length: modules }, () => Array(modules).fill(null));
+
+        function placeFinder(r0, c0) {
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+              const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              grid[r0 + r][c0 + c] = isBorder || isInner ? 1 : 0;
+            }
+          }
+          // Separator
+          for (let i = -1; i <= 7; i++) {
+            if (r0 - 1 >= 0 && c0 + i >= 0 && c0 + i < modules) grid[r0 - 1][c0 + i] = 0;
+            if (r0 + 7 < modules && c0 + i >= 0 && c0 + i < modules) grid[r0 + 7][c0 + i] = 0;
+            if (c0 - 1 >= 0 && r0 + i >= 0 && r0 + i < modules) grid[r0 + i][c0 - 1] = 0;
+            if (c0 + 7 < modules && r0 + i >= 0 && r0 + i < modules) grid[r0 + i][c0 + 7] = 0;
+          }
+        }
+
+        placeFinder(0, 0);
+        placeFinder(0, modules - 7);
+        placeFinder(modules - 7, 0);
+
+        // Alignment pattern at (16, 16)
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            const on = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+            grid[16 + r][16 + c] = on ? 1 : 0;
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < modules - 8; i++) {
+          if (grid[6][i] === null) grid[6][i] = i % 2 === 0 ? 1 : 0;
+          if (grid[i][6] === null) grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+
+        // Data modules seeded from payload
+        const rng = createRng(fnv1a(payload));
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < modules; r++) {
+          for (let c = 0; c < modules; c++) {
+            const val = grid[r][c] !== null ? grid[r][c] : (rng() > 0.48 ? 1 : 0);
+            if (val) {
+              ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+            }
+          }
+        }
+      }
+
+      // --- DOM Elements ---
+      const previewCanvas = document.getElementById('previewCanvas');
+      const titleInput = document.getElementById('titleInput');
+      const dateInput = document.getElementById('dateInput');
+      const locationInput = document.getElementById('locationInput');
+      const charCount = document.getElementById('charCount');
+      const seedBadge = document.getElementById('seedBadge');
+      const coordReadout = document.getElementById('coordReadout');
+      const frameButtons = document.querySelectorAll('.frame-option');
+      const presetChips = document.querySelectorAll('.preset-chip');
+
+      const openPayBtn = document.getElementById('openPayBtn');
+      const ctaLabel = document.getElementById('ctaLabel');
+      const unlockedBanner = document.getElementById('unlockedBanner');
+
+      const payModal = document.getElementById('payModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const qrMedia = document.getElementById('qrMedia');
+      const vietqrImg = document.getElementById('vietqrImg');
+      const qrFallbackCanvas = document.getElementById('qrFallbackCanvas');
+      const transferMemo = document.getElementById('transferMemo');
+      const confirmPayBtn = document.getElementById('confirmPayBtn');
+      const modalFeedback = document.getElementById('modalFeedback');
+
+      function updateView() {
+        const seedHex = computeSeed().toString(16).toUpperCase().padStart(8, '0');
+        const coords = getCoords(state.location);
+        seedBadge.textContent = `SEED: #${seedHex}`;
+        coordReadout.textContent = formatCoords(coords.lat, coords.lng);
+        charCount.textContent = `${state.title.length}/60`;
+        renderStarMap(previewCanvas, state);
+      }
+
+      function exportHighResPng() {
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = 1200;
+        exportCanvas.height = 1600;
+        renderStarMap(exportCanvas, state);
+
+        const safeSlug = (state.date || 'star-map').replace(/[^0-9a-zA-Z-]/g, '');
+        const filename = `ban-do-sao-${safeSlug}-1200x1600.png`;
+
+        if (exportCanvas.toBlob) {
+          exportCanvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+          }, 'image/png', 1.0);
+        } else {
+          const link = document.createElement('a');
+          link.href = exportCanvas.toDataURL('image/png');
+          link.download = filename;
+          link.click();
+        }
+      }
+
+      function prepareVietQr() {
+        const seedShort = computeSeed().toString(16).toUpperCase().slice(0, 6);
+        const memo = `BANDOSAO ${seedShort}`;
+        transferMemo.textContent = memo;
+
+        const qrPayload = `VIETQR|MB|0987654321|39000|${memo}`;
+        drawQrFallback(qrFallbackCanvas, qrPayload);
+
+        const vietqrUrl = `https://img.vietqr.io/image/MB-0987654321-compact2.png?amount=39000&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent('STAR MAP STUDIO')}`;
+        qrMedia.classList.remove('use-fallback');
+        vietqrImg.onload = () => {
+          qrMedia.classList.remove('use-fallback');
+        };
+        vietqrImg.onerror = () => {
+          qrMedia.classList.add('use-fallback');
+        };
+        vietqrImg.src = vietqrUrl;
+      }
+
+      function openModal() {
+        prepareVietQr();
+        modalFeedback.textContent = '';
+        confirmPayBtn.disabled = false;
+        payModal.classList.remove('closing');
+        payModal.classList.add('open');
+        payModal.setAttribute('aria-hidden', 'false');
+        closeModalBtn.focus();
+      }
+
+      function closeModal() {
+        payModal.classList.add('closing');
+        payModal.classList.remove('open');
+        payModal.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          payModal.classList.remove('closing');
+        }, 180);
+      }
+
+      // --- Event Listeners ---
+      titleInput.addEventListener('input', (e) => {
+        state.title = e.target.value;
+        updateView();
+      });
+
+      dateInput.addEventListener('input', (e) => {
+        state.date = e.target.value;
+        updateView();
+      });
+
+      locationInput.addEventListener('input', (e) => {
+        state.location = e.target.value;
+        updateView();
+      });
+
+      presetChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const loc = chip.getAttribute('data-loc');
+          state.location = loc;
+          locationInput.value = loc;
+          updateView();
+        });
+      });
+
+      frameButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.frame = btn.getAttribute('data-frame');
+          frameButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          updateView();
+        });
+      });
+
+      openPayBtn.addEventListener('click', () => {
+        if (state.unlocked) {
+          exportHighResPng();
+          return;
+        }
+        openModal();
+      });
+
+      closeModalBtn.addEventListener('click', closeModal);
+
+      payModal.addEventListener('click', (e) => {
+        if (e.target === payModal) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && payModal.classList.contains('open')) {
+          closeModal();
+        }
+      });
+
+      confirmPayBtn.addEventListener('click', () => {
+        confirmPayBtn.disabled = true;
+        modalFeedback.textContent = 'Đang xác nhận và tạo file PNG 1200×1600 px...';
+
+        setTimeout(() => {
+          state.unlocked = true;
+          openPayBtn.classList.add('unlocked');
+          ctaLabel.textContent = 'Tải lại bản in sắc nét (1200×1600 PNG)';
+          unlockedBanner.classList.add('visible');
+          exportHighResPng();
+          modalFeedback.textContent = 'Đã mở khóa & bắt đầu tải file PNG!';
+          setTimeout(() => {
+            closeModal();
+          }, 550);
+        }, 350);
+      });
+
+      // Ensure web fonts render cleanly on canvas once loaded
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateView);
+      }
+      updateView();
+    })();
+  </script>
+</body>
+</html>

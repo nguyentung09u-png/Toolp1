@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Lái Xe Giao Hàng - Săn Mã Freeship</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --primary: #ff6b00;
+      --primary-dark: #e05a00;
+      --accent: #fbbf24;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: #162032;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* HUD */
+    .hud {
+      position: relative;
+      z-index: 10;
+      padding: 10px 14px 8px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(15, 23, 42, 0.82) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lives {
+      letter-spacing: 2px;
+      font-size: 14px;
+    }
+
+    .sound-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.08s linear;
+    }
+
+    /* Canvas Stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Bottom Controls */
+    .controls {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 10px 14px 14px;
+      background: linear-gradient(0deg, rgba(15, 23, 42, 0.98) 0%, rgba(15, 23, 42, 0.85) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .ctrl-btn {
+      height: 58px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 0 #0f172a, inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.06s ease, background 0.1s ease;
+    }
+
+    .ctrl-btn:active,
+    .ctrl-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f172a;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+    }
+
+    .ctrl-label {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 107, 0, 0.18);
+      border: 1px solid rgba(255, 107, 0, 0.45);
+      color: #fdba74;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .badge.win {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .badge.lose {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    h1, h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .rule-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 6px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .rule-icon {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .voucher-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 2px dashed rgba(16, 185, 129, 0.65);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 14px 0 18px;
+    }
+
+    .voucher-label {
+      font-size: 12px;
+      color: #a7f3d0;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .voucher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 8px 10px;
+      border-radius: 12px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #34d399;
+    }
+
+    .copy-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: var(--success);
+      color: #062e20;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .copy-btn.copied {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ff7b1c 0%, var(--primary-dark) 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #9a3412, 0 10px 24px rgba(255, 107, 0, 0.35);
+      touch-action: manipulation;
+      transition: transform 0.08s ease;
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9a3412;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="hud-top">
+        <div class="pill" aria-label="Thời gian còn lại">
+          <span>⏱️</span>
+          <span id="timeText">15.0s</span>
+        </div>
+        <div class="pill" aria-label="Hộp quà đã nhặt">
+          <span>🎁</span>
+          <span id="giftText">0 / 10</span>
+        </div>
+        <div class="pill lives" id="livesText" aria-label="Mạng">❤️❤️❤️</div>
+        <button class="sound-btn" id="soundBtn" type="button" aria-label="Bật/tắt âm thanh">🔊</button>
+      </div>
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Start Overlay -->
+      <section class="overlay" id="startOverlay">
+        <div class="card">
+          <div class="badge">MINIGAME GIAO HÀNG</div>
+          <h1>Lái Xe 3 Làn Đường</h1>
+          <p class="subtitle">
+            Lách qua chướng ngại vật trong <strong>15 giây</strong> hoặc nhặt đủ <strong>10 hộp quà</strong> để mở khóa mã Freeship!
+          </p>
+          <div class="rules">
+            <div class="rule-item">
+              <span class="rule-icon">👈👉</span>
+              Vuốt hoặc bấm nút chuyển làn
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">🚧</span>
+              Né chóp nón &amp; ổ gà
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">🎁</span>
+              Nhặt quà tăng điểm
+            </div>
+          </div>
+          <button class="primary-btn" id="startBtn" type="button">Bắt đầu giao hàng</button>
+        </div>
+      </section>
+
+      <!-- Win Overlay -->
+      <section class="overlay hidden" id="winOverlay">
+        <div class="card">
+          <div class="badge win">GIAO HÀNG THÀNH CÔNG</div>
+          <h2>Nhận Mã Freeship!</h2>
+          <p class="subtitle" id="winReason">Bạn đã hoàn thành chặng đường xuất sắc.</p>
+          <div class="stats-row">
+            <span>🎁 Quà: <strong id="winGifts">0</strong></span>
+            <span>⏱️ Còn lại: <strong id="winTime">0.0s</strong></span>
+          </div>
+          <div class="voucher-box">
+            <div class="voucher-label">MÃ MIỄN PHÍ VẬN CHUYỂN</div>
+            <div class="voucher-row">
+              <span class="voucher-code" id="voucherCode">SHIPPER_FREE</span>
+              <button class="copy-btn" id="copyBtn" type="button">Sao chép</button>
+            </div>
+          </div>
+          <button class="primary-btn" id="winReplayBtn" type="button">Chơi lại</button>
+        </div>
+      </section>
+
+      <!-- Lose Overlay -->
+      <section class="overlay hidden" id="loseOverlay">
+        <div class="card">
+          <div class="badge lose">VA CHẠM RỒI</div>
+          <h2>Chưa kịp giao hàng!</h2>
+          <p class="subtitle">Đừng nản chí, thử lại để săn mã Freeship <strong>SHIPPER_FREE</strong> nhé.</p>
+          <div class="stats-row">
+            <span>🎁 Quà đã nhặt: <strong id="loseGifts">0</strong></span>
+            <span>⏱️ Đã chạy: <strong id="loseTime">0.0s</strong></span>
+          </div>
+          <button class="primary-btn" id="loseReplayBtn" type="button">Chơi lại</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <button class="ctrl-btn" id="leftBtn" type="button" aria-label="Rẽ trái">
+        <span>◀</span>
+        <span class="ctrl-label">Trái</span>
+      </button>
+      <button class="ctrl-btn" id="rightBtn" type="button" aria-label="Rẽ phải">
+        <span class="ctrl-label">Phải</span>
+        <span>▶</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const GAME_DURATION = 15.0;
+      const TARGET_GIFTS = 10;
+      const MAX_LIVES = 3;
+      const VOUCHER_CODE = "SHIPPER_FREE";
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      const timeText = document.getElementById("timeText");
+      const giftText = document.getElementById("giftText");
+      const livesText = document.getElementById("livesText");
+      const progressBar = document.getElementById("progressBar");
+      const soundBtn = document.getElementById("soundBtn");
+
+      const startOverlay = document.getElementById("startOverlay");
+      const winOverlay = document.getElementById("winOverlay");
+      const loseOverlay = document.getElementById("loseOverlay");
+
+      const startBtn = document.getElementById("startBtn");
+      const winReplayBtn = document.getElementById("winReplayBtn");
+      const loseReplayBtn = document.getElementById("loseReplayBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const leftBtn = document.getElementById("leftBtn");
+      const rightBtn = document.getElementById("rightBtn");
+
+      const winReason = document.getElementById("winReason");
+      const winGifts = document.getElementById("winGifts");
+      const winTime = document.getElementById("winTime");
+      const loseGifts = document.getElementById("loseGifts");
+      const loseTime = document.getElementById("loseTime");
+
+      // Web Audio API minimal sound synthesizer
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = "sine", gainVal = 0.08, endFreq = null) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      const sfx = {
+        lane() { playTone(320, 0.06, "triangle", 0.05, 480); },
+        gift() {
+          playTone(660, 0.08, "sine", 0.08, 880);
+          setTimeout(() => playTone(990, 0.12, "sine", 0.07, 1320), 55);
+        },
+        hit() { playTone(160, 0.22, "sawtooth", 0.09, 55); },
+        win() {
+          [523, 659, 784, 1046].forEach((f, i) => {
+            setTimeout(() => playTone(f, 0.16, "triangle", 0.08), i * 85);
+          });
+        }
+      };
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+        if (soundEnabled) ensureAudio();
+      });
+
+      // Canvas sizing with HiDPI devicePixelRatio
+      let viewW = 360;
+      let viewH = 560;
+      let dpr = 1;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        viewW = Math.max(240, rect.width);
+        viewH = Math.max(300, rect.height);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // Road geometry helpers
+      function getRoadMetrics() {
+        const roadW = Math.min(viewW * 0.82, 340);
+        const roadLeft = (viewW - roadW) * 0.5;
+        const laneW = roadW / 3;
+        return { roadW, roadLeft, roadRight: roadLeft + roadW, laneW };
+      }
+
+      function laneCenterX(laneIndex) {
+        const { roadLeft, laneW } = getRoadMetrics();
+        return roadLeft + laneW * (laneIndex + 0.5);
+      }
+
+      // Game State
+      const state = {
+        mode: "start", // "start" | "playing" | "win" | "lose"
+        timeLeft: GAME_DURATION,
+        gifts: 0,
+        lives: MAX_LIVES,
+        speed: 340,
+        roadOffset: 0,
+        lane: 1, // 0, 1, 2
+        playerX: 0,
+        playerTilt: 0,
+        invulnTimer: 0,
+        shakeTimer: 0,
+        spawnTimer: 0,
+        items: [], // obstacles & gifts
+        particles: [],
+        floatingTexts: [],
+        scenery: []
+      };
+
+      function initScenery() {
+        state.scenery = [];
+        for (let i = 0; i < 8; i++) {
+          state.scenery.push({
+            y: (viewH / 8) * i,
+            side: i % 2 === 0 ? -1 : 1,
+            type: i % 3 === 0 ? "lamp" : "tree"
+          });
+        }
+      }
+
+      function resetGame() {
+        state.mode = "playing";
+        state.timeLeft = GAME_DURATION;
+        state.gifts = 0;
+        state.lives = MAX_LIVES;
+        state.speed = 350;
+        state.roadOffset = 0;
+        state.lane = 1;
+        state.playerX = laneCenterX(1);
+        state.playerTilt = 0;
+        state.invulnTimer = 0;
+        state.shakeTimer = 0;
+        state.spawnTimer = 0.25;
+        state.items = [];
+        state.particles = [];
+        state.floatingTexts = [];
+        initScenery();
+
+        copyBtn.textContent = "Sao chép";
+        copyBtn.classList.remove("copied");
+        updateHUD();
+
+        startOverlay.classList.add("hidden");
+        winOverlay.classList.add("hidden");
+        loseOverlay.classList.add("hidden");
+      }
+
+      function updateHUD() {
+        timeText.textContent = Math.max(0, state.timeLeft).toFixed(1) + "s";
+        giftText.textContent = `${state.gifts} / ${TARGET_GIFTS}`;
+        livesText.textContent = "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, MAX_LIVES - state.lives));
+        const pct = Math.max(0, Math.min(100, (state.timeLeft / GAME_DURATION) * 100));
+        progressBar.style.width = pct + "%";
+      }
+
+      function switchLane(dir) {
+        if (state.mode !== "playing") return;
+        const next = Math.max(0, Math.min(2, state.lane + dir));
+        if (next !== state.lane) {
+          state.lane = next;
+          state.playerTilt = dir * 0.28;
+          sfx.lane();
+          spawnDust(state.playerX, viewH - 92, 5);
+        }
+      }
+
+      // Controls: Keyboard
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          e.preventDefault();
+          leftBtn.classList.add("active");
+          switchLane(-1);
+        } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          e.preventDefault();
+          rightBtn.classList.add("active");
+          switchLane(1);
+        } else if (e.key === "Enter" && state.mode !== "playing") {
+          resetGame();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          leftBtn.classList.remove("active");
+        } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          rightBtn.classList.remove("active");
+        }
+      });
+
+      // Controls: Buttons (use pointerdown for zero-latency mobile feel)
+      leftBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        ensureAudio();
+        switchLane(-1);
+      });
+      rightBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        ensureAudio();
+        switchLane(1);
+      });
+
+      // Controls: Swipe on Canvas
+      let swipeStartX = null;
+      let swipeHandled = false;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        ensureAudio();
+        swipeStartX = e.clientX;
+        swipeHandled = false;
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (swipeStartX === null || swipeHandled) return;
+        const dx = e.clientX - swipeStartX;
+        if (Math.abs(dx) >= 26) {
+          switchLane(dx > 0 ? 1 : -1);
+          swipeHandled = true;
+        }
+      });
+
+      canvas.addEventListener("pointerup", () => {
+        swipeStartX = null;
+        swipeHandled = false;
+      });
+      canvas.addEventListener("pointercancel", () => {
+        swipeStartX = null;
+        swipeHandled = false;
+      });
+
+      // Start / Replay / Copy
+      startBtn.addEventListener("click", () => { ensureAudio(); resetGame(); });
+      winReplayBtn.addEventListener("click", () => { ensureAudio(); resetGame(); });
+      loseReplayBtn.addEventListener("click", () => { ensureAudio(); resetGame(); });
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(VOUCHER_CODE);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = VOUCHER_CODE;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          copyBtn.textContent = "Đã sao chép ✓";
+          copyBtn.classList.add("copied");
+        } catch {
+          copyBtn.textContent = VOUCHER_CODE;
+        }
+      });
+
+      // Particles & Floating Text
+      function spawnDust(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          state.particles.push({
+            x: x + (Math.random() - 0.5) * 16,
+            y: y + Math.random() * 10,
+            vx: (Math.random() - 0.5) * 60,
+            vy: 40 + Math.random() * 70,
+            life: 0.35,
+            maxLife: 0.35,
+            size: 3 + Math.random() * 3,
+            color: "#cbd5e1"
+          });
+        }
+      }
+
+      function spawnBurst(x, y, colors, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 70 + Math.random() * 140;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            life: 0.55,
+            maxLife: 0.55,
+            size: 3 + Math.random() * 4,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      function spawnFloatingText(x, y, text, color) {
+        state.floatingTexts.push({ x, y, text, color, life: 0.7, maxLife: 0.7 });
+      }
+
+      // Spawner: ensures at least 1 lane is always passable
+      function spawnWave() {
+        const lanes = [0, 1, 2];
+        // Shuffle lanes
+        for (let i = lanes.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
+        }
+
+        const obstacleCount = Math.random() < 0.45 ? 2 : 1;
+        for (let i = 0; i < obstacleCount; i++) {
+          const kind = Math.random() < 0.55 ? "cone" : "pothole";
+          state.items.push({
+            lane: lanes[i],
+            y: -50 - Math.random() * 20,
+            kind,
+            hit: false
+          });
+        }
+
+        // Spawn a gift in a free lane 75% of the time
+        if (Math.random() < 0.78) {
+          state.items.push({
+            lane: lanes[obstacleCount],
+            y: -55,
+            kind: "gift",
+            hit: false,
+            bob: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function triggerWin(reason) {
+        state.mode = "win";
+        sfx.win();
+        spawnBurst(state.playerX, viewH - 110, ["#10b981", "#fbbf24", "#ff6b00", "#38bdf8"], 28);
+        winReason.textContent = reason;
+        winGifts.textContent = String(state.gifts);
+        winTime.textContent = Math.max(0, state.timeLeft).toFixed(1) + "s";
+        winOverlay.classList.remove("hidden");
+      }
+
+      function triggerLose() {
+        state.mode = "lose";
+        loseGifts.textContent = String(state.gifts);
+        loseTime.textContent = (GAME_DURATION - Math.max(0, state.timeLeft)).toFixed(1) + "s";
+        loseOverlay.classList.remove("hidden");
+      }
+
+      // Update Loop
+      function update(dt) {
+        // Update particles even on win/lose for visual polish
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y -= 48 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+
+        if (state.mode !== "playing") return;
+
+        // Timer & Speed ramp
+        state.timeLeft -= dt;
+        const elapsed = GAME_DURATION - state.timeLeft;
+        state.speed = 350 + elapsed * 14;
+
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateHUD();
+          triggerWin("Bạn đã vượt qua 15 giây giao hàng an toàn!");
+          return;
+        }
+
+        // Smooth lane interpolation
+        const targetX = laneCenterX(state.lane);
+        state.playerX += (targetX - state.playerX) * Math.min(1, dt * 16);
+        state.playerTilt *= Math.pow(0.001, dt);
+
+        if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - dt);
+        if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+
+        // Road & scenery scroll
+        state.roadOffset = (state.roadOffset + state.speed * dt) % 64;
+        for (const s of state.scenery) {
+          s.y += state.speed * dt;
+          if (s.y > viewH + 40) s.y = -40;
+        }
+
+        // Spawn waves
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0) {
+          spawnWave();
+          state.spawnTimer = Math.max(0.46, 0.78 - elapsed * 0.018);
+        }
+
+        // Move items & check collisions
+        const playerY = viewH - 110;
+        const hitRadiusX = 24;
+        const hitRadiusY = 28;
+
+        for (let i = state.items.length - 1; i >= 0; i--) {
+          const item = state.items[i];
+          item.y += state.speed * dt;
+          if (item.bob !== undefined) item.bob += dt * 6;
+
+          const itemX = laneCenterX(item.lane);
+          if (!item.hit && Math.abs(itemX - state.playerX) < hitRadiusX && Math.abs(item.y - playerY) < hitRadiusY) {
+            item.hit = true;
+            if (item.kind === "gift") {
+              state.gifts += 1;
+              sfx.gift();
+              spawnBurst(itemX, item.y, ["#fbbf24", "#ff6b00", "#fef08a", "#ffffff"], 12);
+              spawnFloatingText(itemX, item.y - 16, "+1 🎁", "#fbbf24");
+              state.items.splice(i, 1);
+              updateHUD();
+              if (state.gifts >= TARGET_GIFTS) {
+                triggerWin(`Bạn đã nhặt đủ ${TARGET_GIFTS} hộp quà!`);
+                return;
+              }
+              continue;
+            } else if (state.invulnTimer <= 0) {
+              state.lives -= 1;
+              state.invulnTimer = 1.1;
+              state.shakeTimer = 0.25;
+              sfx.hit();
+              spawnBurst(state.playerX, playerY, ["#ef4444", "#fb923c", "#94a3b8"], 14);
+              spawnFloatingText(state.playerX, playerY - 26, "-1 ❤️", "#fca5a5");
+              updateHUD();
+              if (state.lives <= 0) {
+                triggerLose();
+                return;
+              }
+            }
+          }
+
+          if (item.y > viewH + 70) {
+            state.items.splice(i, 1);
+          }
+        }
+
+        updateHUD();
+      }
+
+      // Drawing helpers
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      function drawRoad() {
+        const { roadW, roadLeft, roadRight, laneW } = getRoadMetrics();
+
+        // Grass shoulders
+        ctx.fillStyle = "#14532d";
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Sidewalk strips
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(roadLeft - 10, 0, 10, viewH);
+        ctx.fillRect(roadRight, 0, 10, viewH);
+
+        // Curbs (alternating red/white)
+        const curbH = 32;
+        const startY = (state.roadOffset % (curbH * 2)) - curbH * 2;
+        for (let y = startY; y < viewH + curbH; y += curbH) {
+          const isRed = Math.floor((y - startY) / curbH) % 2 === 0;
+          ctx.fillStyle = isRed ? "#ef4444" : "#f8fafc";
+          ctx.fillRect(roadLeft - 6, y, 6, curbH);
+          ctx.fillRect(roadRight, y, 6, curbH);
+        }
+
+        // Asphalt road
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(roadLeft, 0, roadW, viewH);
+
+        // Subtle lane shading
+        ctx.fillStyle = "rgba(255, 255, 255, 0.02)";
+        ctx.fillRect(roadLeft + laneW, 0, laneW, viewH);
+
+        // Dashed lane dividers
+        ctx.fillStyle = "rgba(248, 250, 252, 0.55)";
+        const dashH = 34;
+        const gap = 30;
+        const step = dashH + gap;
+        const dashStart = (state.roadOffset % step) - step;
+        for (let y = dashStart; y < viewH; y += step) {
+          ctx.fillRect(roadLeft + laneW - 2, y, 4, dashH);
+          ctx.fillRect(roadLeft + laneW * 2 - 2, y, 4, dashH);
+        }
+
+        // Scenery trees & lamps
+        for (const s of state.scenery) {
+          const x = s.side < 0 ? roadLeft * 0.45 : roadRight + (viewW - roadRight) * 0.55;
+          if (x < 8 || x > viewW - 8) continue;
+          if (s.type === "tree") {
+            ctx.fillStyle = "rgba(0,0,0,0.25)";
+            ctx.beginPath();
+            ctx.arc(x + 3, s.y + 4, 13, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#15803d";
+            ctx.beginPath();
+            ctx.arc(x, s.y, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#22c55e";
+            ctx.beginPath();
+            ctx.arc(x - 3, s.y - 3, 7, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.arc(x, s.y, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "rgba(253, 224, 71, 0.28)";
+            ctx.beginPath();
+            ctx.arc(x, s.y, 14, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawItem(item) {
+        const x = laneCenterX(item.lane);
+        const y = item.y;
+
+        if (item.kind === "pothole") {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = "#475569";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#090d16";
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 19, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-14, -4);
+          ctx.lineTo(-6, -1);
+          ctx.moveTo(12, 3);
+          ctx.lineTo(18, 6);
+          ctx.stroke();
+          ctx.restore();
+        } else if (item.kind === "cone") {
+          ctx.save();
+          ctx.translate(x, y);
+          // Shadow
+          ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+          ctx.beginPath();
+          ctx.ellipse(2, 12, 17, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Base
+          ctx.fillStyle = "#ea580c";
+          drawRoundedRect(-15, 4, 30, 10, 4);
+          ctx.fill();
+
+          // Cone body
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath();
+          ctx.moveTo(-11, 6);
+          ctx.lineTo(-4, -16);
+          ctx.lineTo(4, -16);
+          ctx.lineTo(11, 6);
+          ctx.closePath();
+          ctx.fill();
+
+          // White reflective stripe
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.moveTo(-8, -1);
+          ctx.lineTo(-6, -8);
+          ctx.lineTo(6, -8);
+          ctx.lineTo(8, -1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else if (item.kind === "gift") {
+          const bobY = Math.sin(item.bob || 0) * 3;
+          ctx.save();
+          ctx.translate(x, y + bobY);
+
+          // Glow
+          ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Box
+          ctx.fillStyle = "#f59e0b";
+          drawRoundedRect(-14, -13, 28, 26, 5);
+          ctx.fill();
+
+          // Ribbon
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(-3, -13, 6, 26);
+          ctx.fillRect(-14, -3, 28, 6);
+
+          // Bow
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath();
+          ctx.arc(-5, -14, 4, 0, Math.PI * 2);
+          ctx.arc(5, -14, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawPlayer() {
+        if (state.invulnTimer > 0 && Math.floor(state.invulnTimer * 14) % 2 === 0) {
+          return; // Blink when invulnerable
+        }
+
+        const x = state.playerX;
+        const y = viewH - 110;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(state.playerTilt);
+
+        // Headlight cone
+        const grad = ctx.createLinearGradient(0, -28, 0, -110);
+        grad.addColorStop(0, "rgba(254, 240, 138, 0.34)");
+        grad.addColorStop(1, "rgba(254, 240, 138, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-8, -28);
+        ctx.lineTo(-30, -110);
+        ctx.lineTo(30, -110);
+        ctx.lineTo(8, -28);
+        ctx.closePath();
+        ctx.fill();
+
+        // Shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(3, 6, 17, 30, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Front & Rear tires
+        ctx.fillStyle = "#0f172a";
+        drawRoundedRect(-4, -32, 8, 14, 3);
+        ctx.fill();
+        drawRoundedRect(-4, 18, 8, 14, 3);
+        ctx.fill();
+
+        // Scooter body
+        ctx.fillStyle = "#ff6b00";
+        drawRoundedRect(-11, -24, 22, 46, 10);
+        ctx.fill();
+
+        // Handlebar
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-14, -18);
+        ctx.lineTo(14, -18);
+        ctx.stroke();
+
+        // Delivery box on back
+        ctx.fillStyle = "#ea580c";
+        drawRoundedRect(-14, 4, 28, 22, 5);
+        ctx.fill();
+        ctx.strokeStyle = "#fed7aa";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Rider helmet
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(0, -6, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ff6b00";
+        ctx.beginPath();
+        ctx.arc(0, -7, 7, Math.PI, 0);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        if (state.shakeTimer > 0) {
+          const mag = state.shakeTimer * 24;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        drawRoad();
+
+        for (const item of state.items) {
+          drawItem(item);
+        }
+
+        drawPlayer();
+
+        // Particles
+        for (const p of state.particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating texts
+        ctx.font = "800 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        for (const ft of state.floatingTexts) {
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+      }
+
+      // Main 60fps loop
+      let lastTime = performance.now();
+      state.playerX = laneCenterX(1);
+      initScenery();
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

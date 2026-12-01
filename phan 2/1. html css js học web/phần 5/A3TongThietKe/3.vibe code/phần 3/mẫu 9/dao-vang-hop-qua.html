@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Đào Vàng Hộp Quà VIP</title>
+  <style>
+    :root {
+      --bg-top: #1a1025;
+      --bg-mid: #2b1838;
+      --gold: #ffd166;
+      --gold-deep: #f4a261;
+      --vip-red: #ff3b5c;
+      --emerald: #06d6a0;
+      --text: #fff8eb;
+      --muted: #d6c7b2;
+      --card-bg: rgba(24, 14, 34, 0.94);
+      --border: rgba(255, 209, 102, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-top);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      background: linear-gradient(180deg, #1a1025 0%, #2d1636 100%);
+    }
+
+    .hud {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(18, 10, 26, 0.85);
+      border-bottom: 1px solid var(--border);
+      z-index: 5;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .score-val {
+      font-size: 20px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-target {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 220px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f4a261, #ffd166, #06d6a0);
+      transition: width 0.22s ease-out;
+    }
+
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-weight: 800;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .timer-pill.urgent {
+      background: rgba(255, 59, 92, 0.25);
+      border-color: var(--vip-red);
+      color: #ff8fa3;
+      animation: pulse 0.65s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .controls {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px 12px;
+      background: rgba(18, 10, 26, 0.92);
+      border-top: 1px solid var(--border);
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .hint-text strong {
+      color: var(--gold);
+    }
+
+    .drop-btn {
+      flex: 0 0 auto;
+      min-width: 146px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ffd166 0%, #f4a261 100%);
+      color: #261204;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 6px 18px rgba(244, 162, 97, 0.38);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .drop-btn:active {
+      transform: scale(0.95);
+    }
+
+    .drop-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      transform: none;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(10, 5, 16, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transform: translateY(12px) scale(0.97);
+      transition: transform 0.22s ease;
+    }
+
+    .modal-backdrop.show .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      background: rgba(255, 209, 102, 0.16);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .modal-badge.win {
+      background: rgba(6, 214, 160, 0.18);
+      color: var(--emerald);
+    }
+
+    .modal-badge.lose {
+      background: rgba(255, 59, 92, 0.18);
+      color: #ff8fa3;
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .legend-item {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .legend-item strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .voucher-box {
+      display: none;
+      margin: 0 0 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.16), rgba(255, 59, 92, 0.14));
+      border: 1.5px dashed var(--gold);
+    }
+
+    .voucher-box.visible {
+      display: block;
+    }
+
+    .voucher-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .voucher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 8, 22, 0.72);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--gold);
+    }
+
+    .copy-btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--emerald);
+      color: #05261c;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .copy-btn.copied {
+      background: var(--gold);
+      color: #261204;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ffd166 0%, #f4a261 100%);
+      color: #261204;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 8px 20px rgba(244, 162, 97, 0.35);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .stat-summary {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 16px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+    }
+
+    .stat-summary span strong {
+      display: block;
+      font-size: 18px;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="score-box">
+        <div class="score-row">
+          <span>Điểm:</span>
+          <span class="score-val" id="scoreVal">0</span>
+          <span class="score-target">/ <span id="targetVal">500</span></span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="timer-pill" id="timerPill" aria-live="polite">
+        <span>⏱</span>
+        <span id="timerVal">25s</span>
+      </div>
+
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Bật/tắt âm thanh">🔊</button>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+    </main>
+
+    <footer class="controls">
+      <div class="hint-text">
+        Chạm màn hình, nhấn <strong>Space</strong> hoặc bấm nút để thả móc câu
+      </div>
+      <button class="drop-btn" id="dropBtn" type="button">THẢ MÓC!</button>
+    </footer>
+  </div>
+
+  <!-- Start Modal -->
+  <div class="modal-backdrop show" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="modal-card">
+      <div class="modal-badge">Minigame 25 Giây</div>
+      <h1 class="modal-title" id="startTitle">Đào Vàng Hộp Quà VIP</h1>
+      <p class="modal-desc">
+        Căn góc chuẩn và thả móc kéo thật nhiều <strong>Hộp Quà VIP</strong>. Đạt từ <strong>500 điểm</strong> trong 25 giây để mở khóa Voucher!
+      </p>
+      <div class="legend">
+        <div class="legend-item">
+          <strong>🎁 Quà VIP (+180)</strong>
+          Nhẹ, kéo cực nhanh
+        </div>
+        <div class="legend-item">
+          <strong>🎀 Quà May Mắn (+110)</strong>
+          Nhẹ, dễ trúng
+        </div>
+        <div class="legend-item">
+          <strong>💰 Túi Xu (+70)</strong>
+          Siêu nhẹ, tốc độ cao
+        </div>
+        <div class="legend-item">
+          <strong>🪨 Đá Nặng (+10)</strong>
+          Rất nặng, mất nhiều giây!
+        </div>
+      </div>
+      <button class="primary-btn" id="startBtn" type="button">Bắt đầu chơi</button>
+    </div>
+  </div>
+
+  <!-- End / Voucher Modal -->
+  <div class="modal-backdrop" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="modal-card">
+      <div class="modal-badge" id="endBadge">Kết quả</div>
+      <h2 class="modal-title" id="endTitle">Hết giờ!</h2>
+      <p class="modal-desc" id="endDesc"></p>
+
+      <div class="stat-summary">
+        <span>Điểm của bạn<strong id="finalScore">0</strong></span>
+        <span>Mục tiêu<strong id="finalTarget">500</strong></span>
+      </div>
+
+      <div class="voucher-box" id="voucherBox">
+        <div class="voucher-label">Mã Voucher VIP giảm 50K dành riêng cho bạn:</div>
+        <div class="voucher-row">
+          <span class="voucher-code" id="voucherCode">VIPGIFT50K</span>
+          <button class="copy-btn" id="copyBtn" type="button">Copy mã</button>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="replayBtn" type="button">Chơi lại</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const GAME_DURATION = 25;
+      const TARGET_SCORE = 500;
+      const VOUCHER_CODE = 'VIPGIFT50K';
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const scoreValEl = document.getElementById('scoreVal');
+      const targetValEl = document.getElementById('targetVal');
+      const progressFillEl = document.getElementById('progressFill');
+      const timerValEl = document.getElementById('timerVal');
+      const timerPillEl = document.getElementById('timerPill');
+      const dropBtn = document.getElementById('dropBtn');
+      const soundBtn = document.getElementById('soundBtn');
+
+      const startModal = document.getElementById('startModal');
+      const startBtn = document.getElementById('startBtn');
+      const endModal = document.getElementById('endModal');
+      const endBadge = document.getElementById('endBadge');
+      const endTitle = document.getElementById('endTitle');
+      const endDesc = document.getElementById('endDesc');
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalTargetEl = document.getElementById('finalTarget');
+      const voucherBox = document.getElementById('voucherBox');
+      const voucherCodeEl = document.getElementById('voucherCode');
+      const copyBtn = document.getElementById('copyBtn');
+      const replayBtn = document.getElementById('replayBtn');
+
+      targetValEl.textContent = TARGET_SCORE;
+      finalTargetEl.textContent = TARGET_SCORE;
+      voucherCodeEl.textContent = VOUCHER_CODE;
+
+      // Audio synthesizer (Web Audio API, no external files)
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.08, slideTo = null) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function sfxDrop() {
+        playTone(460, 0.14, 'triangle', 0.07, 200);
+      }
+
+      function sfxGrab(isRock) {
+        if (isRock) {
+          playTone(130, 0.22, 'sawtooth', 0.08, 75);
+        } else {
+          playTone(587, 0.1, 'sine', 0.09, 880);
+        }
+      }
+
+      function sfxCollect(isRock) {
+        if (isRock) {
+          playTone(150, 0.15, 'square', 0.05, 110);
+        } else {
+          playTone(660, 0.12, 'triangle', 0.09);
+          setTimeout(() => playTone(990, 0.18, 'triangle', 0.09), 70);
+        }
+      }
+
+      function sfxWin() {
+        [523, 659, 784, 1046].forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.22, 'triangle', 0.09), idx * 90);
+        });
+      }
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) ensureAudio();
+      });
+
+      // Canvas sizing & HiDPI
+      let width = 360;
+      let height = 540;
+      let dpr = 1;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        width = Math.max(280, Math.floor(rect.width));
+        height = Math.max(320, Math.floor(rect.height));
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        hook.anchorX = width * 0.5;
+        hook.anchorY = Math.max(54, height * 0.12);
+        if (gameState === 'IDLE' || gameState === 'START') {
+          layoutItemsIfNeeded();
+        }
+      }
+
+      // Game State
+      // 'START' | 'PLAYING' | 'ENDED'
+      let gameState = 'START';
+      let score = 0;
+      let timeLeft = GAME_DURATION;
+      let lastTime = 0;
+
+      const hook = {
+        anchorX: 180,
+        anchorY: 68,
+        angle: 0,
+        swingDir: 1,
+        swingSpeed: 1.95, // rad/s
+        maxAngle: 1.18,   // ~67.6 deg
+        length: 34,
+        baseLength: 34,
+        state: 'SWING',   // 'SWING' | 'EXTEND' | 'RETRACT'
+        extendSpeed: 560,
+        baseRetractSpeed: 470,
+        grabbed: null
+      };
+
+      let items = [];
+      let popups = [];
+      let particles = [];
+      let stars = [];
+
+      function initStars() {
+        stars = [];
+        for (let i = 0; i < 24; i++) {
+          stars.push({
+            x: Math.random(),
+            y: Math.random() * 0.18,
+            r: 0.8 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      const ITEM_DEFS = {
+        vip: {
+          label: 'VIP',
+          points: 180,
+          weight: 0.9,
+          radius: 23,
+          color: '#ff3b5c',
+          ribbon: '#ffd166'
+        },
+        lucky: {
+          label: 'QUÀ',
+          points: 110,
+          weight: 1.05,
+          radius: 21,
+          color: '#06d6a0',
+          ribbon: '#fff3b0'
+        },
+        coin: {
+          label: 'XU',
+          points: 70,
+          weight: 0.72,
+          radius: 17,
+          color: '#ffd166',
+          ribbon: '#e76f51'
+        },
+        rock: {
+          label: 'ĐÁ',
+          points: 10,
+          weight: 3.6,
+          radius: 28,
+          color: '#6c757d',
+          ribbon: '#495057'
+        }
+      };
+
+      function spawnItem(type, existing) {
+        const def = ITEM_DEFS[type];
+        const minY = hook.anchorY + 95;
+        const maxY = height - 42;
+        const padX = def.radius + 16;
+
+        for (let attempt = 0; attempt < 50; attempt++) {
+          const x = padX + Math.random() * Math.max(40, width - padX * 2);
+          const y = minY + Math.random() * Math.max(40, maxY - minY);
+          let overlap = false;
+          for (const other of existing) {
+            const dx = x - other.x;
+            const dy = y - other.y;
+            const minDist = def.radius + other.radius + 12;
+            if (dx * dx + dy * dy < minDist * minDist) {
+              overlap = true;
+              break;
+            }
+          }
+          if (!overlap) {
+            return {
+              type,
+              x,
+              y,
+              radius: def.radius,
+              points: def.points,
+              weight: def.weight,
+              sparklePhase: Math.random() * Math.PI * 2,
+              rot: (Math.random() - 0.5) * 0.25
+            };
+          }
+        }
+        return null;
+      }
+
+      function populateItems() {
+        items = [];
+        const plan = [
+          'vip', 'vip', 'vip',
+          'lucky', 'lucky', 'lucky', 'lucky',
+          'coin', 'coin', 'coin',
+          'rock', 'rock', 'rock', 'rock'
+        ];
+        for (const t of plan) {
+          const item = spawnItem(t, items);
+          if (item) items.push(item);
+        }
+      }
+
+      function layoutItemsIfNeeded() {
+        if (items.length === 0) populateItems();
+      }
+
+      function addPopup(x, y, text, color) {
+        popups.push({
+          x,
+          y,
+          text,
+          color,
+          life: 1.0
+        });
+      }
+
+      function addBurst(x, y, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+          const spd = 60 + Math.random() * 140;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 30,
+            r: 2.5 + Math.random() * 3,
+            color,
+            life: 0.75 + Math.random() * 0.35
+          });
+        }
+      }
+
+      function updateHUD() {
+        scoreValEl.textContent = score;
+        const pct = Math.min(100, Math.round((score / TARGET_SCORE) * 100));
+        progressFillEl.style.width = pct + '%';
+
+        const secs = Math.max(0, Math.ceil(timeLeft));
+        timerValEl.textContent = secs + 's';
+        if (secs <= 6 && gameState === 'PLAYING') {
+          timerPillEl.classList.add('urgent');
+        } else {
+          timerPillEl.classList.remove('urgent');
+        }
+
+        dropBtn.disabled = gameState !== 'PLAYING' || hook.state !== 'SWING';
+      }
+
+      function resetGame() {
+        score = 0;
+        timeLeft = GAME_DURATION;
+        hook.angle = 0;
+        hook.swingDir = 1;
+        hook.length = hook.baseLength;
+        hook.state = 'SWING';
+        hook.grabbed = null;
+        popups = [];
+        particles = [];
+        populateItems();
+        gameState = 'PLAYING';
+        startModal.classList.remove('show');
+        endModal.classList.remove('show');
+        copyBtn.textContent = 'Copy mã';
+        copyBtn.classList.remove('copied');
+        updateHUD();
+      }
+
+      function endGame() {
+        gameState = 'ENDED';
+        hook.state = 'SWING';
+        hook.grabbed = null;
+        updateHUD();
+
+        finalScoreEl.textContent = score;
+        const won = score >= TARGET_SCORE;
+
+        if (won) {
+          endBadge.textContent = 'Chúc mừng!';
+          endBadge.className = 'modal-badge win';
+          endTitle.textContent = 'Mở khóa Voucher VIP!';
+          endDesc.textContent = `Bạn đã xuất sắc đạt ${score} điểm trong 25 giây. Sao chép mã bên dưới để sử dụng ngay.`;
+          voucherBox.classList.add('visible');
+          sfxWin();
+          addBurst(width * 0.5, height * 0.35, '#ffd166', 24);
+          addBurst(width * 0.35, height * 0.4, '#06d6a0', 18);
+          addBurst(width * 0.65, height * 0.4, '#ff3b5c', 18);
+        } else {
+          endBadge.textContent = 'Hết giờ';
+          endBadge.className = 'modal-badge lose';
+          endTitle.textContent = 'Suýt chút nữa thôi!';
+          endDesc.textContent = `Bạn đạt ${score}/${TARGET_SCORE} điểm. Hãy tránh Đá Nặng và nhắm vào Hộp Quà VIP nhé!`;
+          voucherBox.classList.remove('visible');
+        }
+
+        endModal.classList.add('show');
+      }
+
+      function triggerDrop() {
+        if (gameState !== 'PLAYING') return;
+        if (hook.state !== 'SWING') return;
+        ensureAudio();
+        hook.state = 'EXTEND';
+        sfxDrop();
+        updateHUD();
+      }
+
+      // Input handlers
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggerDrop();
+      });
+
+      dropBtn.addEventListener('click', () => {
+        triggerDrop();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'ArrowDown') {
+          e.preventDefault();
+          if (gameState === 'START') {
+            resetGame();
+          } else if (gameState === 'PLAYING') {
+            triggerDrop();
+          }
+        }
+      });
+
+      startBtn.addEventListener('click', () => {
+        ensureAudio();
+        resetGame();
+      });
+
+      replayBtn.addEventListener('click', () => {
+        ensureAudio();
+        resetGame();
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(VOUCHER_CODE);
+            copied = true;
+          } catch (_) {}
+        }
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = VOUCHER_CODE;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        if (copied) {
+          copyBtn.textContent = 'Đã sao chép ✓';
+          copyBtn.classList.add('copied');
+        }
+      });
+
+      // Physics & Update
+      function update(dt) {
+        // Update particles & popups even after end
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const p = popups[i];
+          p.y -= 42 * dt;
+          p.life -= dt * 1.15;
+          if (p.life <= 0) popups.splice(i, 1);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 260 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        if (gameState !== 'PLAYING') return;
+
+        timeLeft -= dt;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          endGame();
+          return;
+        }
+
+        const scaleFactor = Math.max(0.85, Math.min(1.35, height / 560));
+
+        if (hook.state === 'SWING') {
+          hook.angle += hook.swingDir * hook.swingSpeed * dt;
+          if (hook.angle >= hook.maxAngle) {
+            hook.angle = hook.maxAngle;
+            hook.swingDir = -1;
+          } else if (hook.angle <= -hook.maxAngle) {
+            hook.angle = -hook.maxAngle;
+            hook.swingDir = 1;
+          }
+        } else if (hook.state === 'EXTEND') {
+          hook.length += hook.extendSpeed * scaleFactor * dt;
+          const tipX = hook.anchorX + Math.sin(hook.angle) * hook.length;
+          const tipY = hook.anchorY + Math.cos(hook.angle) * hook.length;
+
+          // Check collision with items
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const dx = tipX - it.x;
+            const dy = tipY - it.y;
+            const hitR = it.radius + 9;
+            if (dx * dx + dy * dy <= hitR * hitR) {
+              hook.grabbed = it;
+              items.splice(i, 1);
+              hook.state = 'RETRACT';
+              sfxGrab(it.type === 'rock');
+              if (it.type === 'rock') {
+                addPopup(it.x, it.y - 18, 'Nặng quá!', '#ff8fa3');
+              }
+              break;
+            }
+          }
+
+          // Boundary check
+          if (
+            hook.state === 'EXTEND' &&
+            (tipX < 14 || tipX > width - 14 || tipY > height - 12)
+          ) {
+            hook.state = 'RETRACT';
+          }
+        } else if (hook.state === 'RETRACT') {
+          const weight = hook.grabbed ? hook.grabbed.weight : 0.65;
+          const speed = (hook.baseRetractSpeed * scaleFactor) / weight;
+          hook.length -= speed * dt;
+
+          if (hook.length <= hook.baseLength) {
+            hook.length = hook.baseLength;
+            if (hook.grabbed) {
+              const g = hook.grabbed;
+              score += g.points;
+              const isRock = g.type === 'rock';
+              sfxCollect(isRock);
+              addPopup(
+                hook.anchorX,
+                hook.anchorY + 26,
+                `+${g.points}`,
+                isRock ? '#adb5bd' : '#ffd166'
+              );
+              addBurst(
+                hook.anchorX,
+                hook.anchorY + 14,
+                isRock ? '#adb5bd' : ITEM_DEFS[g.type].color,
+                isRock ? 8 : 16
+              );
+              hook.grabbed = null;
+
+              // Respawn a gift or item so board stays lively
+              const giftPool = ['vip', 'lucky', 'coin', 'lucky', 'vip'];
+              const nextType = giftPool[Math.floor(Math.random() * giftPool.length)];
+              const fresh = spawnItem(nextType, items);
+              if (fresh) items.push(fresh);
+            }
+            hook.state = 'SWING';
+          }
+        }
+
+        updateHUD();
+      }
+
+      // Rendering
+      function drawBackground(nowSec) {
+        const horizonY = hook.anchorY + 8;
+
+        // Sky
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0, '#160d24');
+        skyGrad.addColorStop(1, '#311847');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, horizonY);
+
+        // Twinkling stars
+        for (const s of stars) {
+          const alpha = 0.35 + 0.55 * Math.sin(nowSec * 2.2 + s.phase);
+          ctx.fillStyle = `rgba(255, 240, 200, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Underground earth
+        const earthGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+        earthGrad.addColorStop(0, '#4a2511');
+        earthGrad.addColorStop(0.28, '#36190d');
+        earthGrad.addColorStop(1, '#1c0c08');
+        ctx.fillStyle = earthGrad;
+        ctx.fillRect(0, horizonY, width, height - horizonY);
+
+        // Surface turf strip
+        ctx.fillStyle = '#c97a2b';
+        ctx.fillRect(0, horizonY - 4, width, 8);
+        ctx.fillStyle = '#ffd166';
+        ctx.fillRect(0, horizonY - 4, width, 2);
+
+        // Subtle strata lines
+        ctx.strokeStyle = 'rgba(255, 209, 102, 0.06)';
+        ctx.lineWidth = 1;
+        for (let y = horizonY + 70; y < height; y += 85) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.quadraticCurveTo(width * 0.5, y + 12, width, y - 4);
+          ctx.stroke();
+        }
+      }
+
+      function drawCrane() {
+        const ax = hook.anchorX;
+        const ay = hook.anchorY;
+
+        // Crane platform
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.roundRect(ax - 34, ay - 26, 68, 20, 8);
+        ctx.fill();
+
+        ctx.fillStyle = '#2b1838';
+        ctx.beginPath();
+        ctx.arc(ax, ay - 8, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(ax, ay - 8, 12, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Winch center
+        ctx.fillStyle = '#ff3b5c';
+        ctx.beginPath();
+        ctx.arc(ax, ay - 8, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawItem(it, x, y, nowSec) {
+        const def = ITEM_DEFS[it.type];
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(it.rot);
+
+        if (it.type === 'rock') {
+          // Faceted heavy rock
+          const r = it.radius;
+          ctx.fillStyle = '#5c636a';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.85, -r * 0.25);
+          ctx.lineTo(-r * 0.35, -r * 0.9);
+          ctx.lineTo(r * 0.45, -r * 0.8);
+          ctx.lineTo(r * 0.92, -r * 0.15);
+          ctx.lineTo(r * 0.72, r * 0.72);
+          ctx.lineTo(-r * 0.2, r * 0.88);
+          ctx.lineTo(-r * 0.88, r * 0.45);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#788088';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.35, -r * 0.9);
+          ctx.lineTo(r * 0.45, -r * 0.8);
+          ctx.lineTo(r * 0.1, -r * 0.1);
+          ctx.lineTo(-r * 0.55, -r * 0.2);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#343a40';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (it.type === 'coin') {
+          // Gold coin pouch / medallion
+          const r = it.radius;
+          const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 2, 0, 0, r);
+          grad.addColorStop(0, '#fff3b0');
+          grad.addColorStop(0.5, '#ffd166');
+          grad.addColorStop(1, '#e09f3e');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#9e5c0a';
+          ctx.stroke();
+
+          ctx.fillStyle = '#7a4405';
+          ctx.font = '800 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('₫', 0, 1);
+        } else {
+          // Gift box (VIP or Lucky)
+          const s = it.radius * 1.65;
+          const half = s / 2;
+
+          // Glow for VIP
+          if (it.type === 'vip') {
+            const pulse = 0.25 + 0.15 * Math.sin(nowSec * 5 + it.sparklePhase);
+            ctx.fillStyle = `rgba(255, 209, 102, ${pulse.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, it.radius + 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Box body
+          ctx.fillStyle = def.color;
+          ctx.beginPath();
+          ctx.roundRect(-half, -half + 3, s, s - 3, 6);
+          ctx.fill();
+
+          // Lid
+          ctx.fillStyle = def.color;
+          ctx.beginPath();
+          ctx.roundRect(-half - 2, -half - 2, s + 4, 10, 4);
+          ctx.fill();
+
+          // Vertical & horizontal ribbon
+          ctx.fillStyle = def.ribbon;
+          ctx.fillRect(-3.5, -half - 2, 7, s + 2);
+          ctx.fillRect(-half, -1, s, 6);
+
+          // Bow loops
+          ctx.strokeStyle = def.ribbon;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(-5, -half - 4, 5, 3.5, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(5, -half - 4, 5, 3.5, 0.35, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // VIP tag
+          if (it.type === 'vip') {
+            ctx.fillStyle = '#fff';
+            ctx.font = '900 9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('VIP', 0, 8);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawHookAndRope(nowSec) {
+        const tipX = hook.anchorX + Math.sin(hook.angle) * hook.length;
+        const tipY = hook.anchorY + Math.cos(hook.angle) * hook.length;
+
+        // Rope
+        ctx.strokeStyle = '#e9d8a6';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(hook.anchorX, hook.anchorY - 6);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        // Grabbed item attached to tip
+        if (hook.grabbed) {
+          const offset = hook.grabbed.radius * 0.75;
+          const ix = tipX + Math.sin(hook.angle) * offset;
+          const iy = tipY + Math.cos(hook.angle) * offset;
+          drawItem(hook.grabbed, ix, iy, nowSec);
+        }
+
+        // Claw head
+        ctx.save();
+        ctx.translate(tipX, tipY);
+        ctx.rotate(-hook.angle);
+
+        const open = hook.grabbed ? 0.32 : 0.68;
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+
+        // Left jaw
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-Math.sin(open) * 14, Math.cos(open) * 14);
+        ctx.lineTo(-Math.sin(open) * 8, Math.cos(open) * 21);
+        ctx.stroke();
+
+        // Right jaw
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.sin(open) * 14, Math.cos(open) * 14);
+        ctx.lineTo(Math.sin(open) * 8, Math.cos(open) * 21);
+        ctx.stroke();
+
+        // Joint pin
+        ctx.fillStyle = '#ff3b5c';
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawEffects() {
+        for (const pt of particles) {
+          ctx.globalAlpha = Math.max(0, pt.life);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (const p of popups) {
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.font = '800 17px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#12081b';
+          ctx.fillText(p.text, p.x + 1, p.y + 1);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function render(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+        lastTime = timestamp;
+        const nowSec = timestamp / 1000;
+
+        update(dt);
+
+        ctx.clearRect(0, 0, width, height);
+        drawBackground(nowSec);
+        for (const it of items) {
+          drawItem(it, it.x, it.y, nowSec);
+        }
+        drawCrane();
+        drawHookAndRope(nowSec);
+        drawEffects();
+
+        requestAnimationFrame(render);
+      }
+
+      // Init
+      initStars();
+      resizeCanvas();
+      populateItems();
+      updateHUD();
+      window.addEventListener('resize', resizeCanvas);
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

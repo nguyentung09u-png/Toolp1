@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="color-scheme" content="dark" />
+  <title>Cào Thẻ Trúng Thưởng</title>
+  <style>
+    :root {
+      --bg-app: #0f1117;
+      --bg-surface: #181b24;
+      --bg-surface-2: #222634;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #f5f7fa;
+      --text-secondary: #9aa3b2;
+      --accent-gold: #f5b942;
+      --accent-gold-strong: #ffcf66;
+      --accent-emerald: #22c55e;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(120% 60% at 50% 0%, rgba(245, 185, 66, 0.12) 0%, rgba(15, 17, 23, 0) 60%),
+        var(--bg-app);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* App Shell */
+    .app {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px 24px;
+      gap: 18px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f5b942 0%, #d98218 100%);
+      color: #1a1204;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(245, 185, 66, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    .sound-btn[aria-pressed="false"] {
+      color: var(--text-secondary);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .sound-btn:hover {
+        background: var(--bg-surface-2);
+      }
+    }
+
+    /* Main Card Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .ticket-frame {
+      position: relative;
+      border-radius: 24px;
+      padding: 14px;
+      background: linear-gradient(160deg, #232736 0%, #161923 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 280ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    .ticket-frame.is-swapping {
+      transform: scale(0.96);
+      opacity: 0.7;
+    }
+
+    .ticket-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .ticket-serial {
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    /* Scratch Area Container */
+    .scratch-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10.5;
+      min-height: 210px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #fffdf7 0%, #fff4db 100%);
+      box-shadow: inset 0 0 0 1px rgba(180, 130, 30, 0.2);
+    }
+
+    /* Prize Underneath */
+    .prize-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 16px;
+      color: #241908;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(245, 185, 66, 0.28) 0%, rgba(255, 248, 230, 0) 65%),
+        linear-gradient(145deg, #fffdf7 0%, #fef0cd 100%);
+    }
+
+    .prize-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(217, 130, 24, 0.14);
+      color: #9a5806;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .prize-icon {
+      font-size: 34px;
+      line-height: 1;
+      margin-bottom: 6px;
+      transition: transform 320ms var(--ease-out);
+    }
+
+    .scratch-box.is-revealed .prize-icon {
+      transform: scale(1.1);
+    }
+
+    .prize-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #1d1404;
+      line-height: 1.2;
+    }
+
+    .prize-desc {
+      margin: 4px 0 12px;
+      font-size: 13px;
+      color: #6b532c;
+      max-width: 28ch;
+    }
+
+    .prize-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px dashed #d4942a;
+      box-shadow: 0 2px 8px rgba(160, 105, 15, 0.08);
+    }
+
+    .prize-code-label {
+      font-size: 11px;
+      color: #7d6236;
+      font-weight: 600;
+    }
+
+    .prize-code-value {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: #b45309;
+      letter-spacing: 0.06em;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Silver Foil Canvas */
+    .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+      opacity: 1;
+      transition: opacity 320ms var(--ease-out);
+    }
+
+    .scratch-canvas.is-cleared {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Confetti Canvas */
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Progress Bar */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 4px 2px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-gold) 0%, var(--accent-gold-strong) 100%);
+      transition: width 120ms linear, background-color 240ms ease;
+    }
+
+    .progress-fill.is-done {
+      background: linear-gradient(90deg, #22c55e 0%, #4ade80 100%);
+    }
+
+    .progress-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 78px;
+      text-align: right;
+    }
+
+    /* Hint Text */
+    .hint-text {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+      min-height: 20px;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .btn {
+      height: 50px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition:
+        transform 140ms var(--ease-out),
+        opacity 200ms var(--ease-out),
+        background-color 160ms ease,
+        box-shadow 180ms ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f5b942 0%, #e0911b 100%);
+      color: #1c1303;
+      box-shadow: 0 8px 24px -6px rgba(245, 185, 66, 0.45);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary.is-copied {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: #05200e;
+      box-shadow: 0 8px 24px -6px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled) {
+        filter: brightness(1.06);
+      }
+      .btn-secondary:hover {
+        background: var(--bg-surface-2);
+      }
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: #1f2430;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Thẻ Cào May Mắn</h1>
+          <p>Cào lớp nhũ bạc để nhận quà</p>
+        </div>
+      </div>
+
+      <button type="button" class="sound-btn" id="soundToggle" aria-pressed="true" aria-label="Bật hoặc tắt âm thanh">
+        <span id="soundIcon" aria-hidden="true"></span>
+        <span id="soundLabel">Âm thanh</span>
+      </button>
+    </header>
+
+    <section class="stage" aria-label="Khu vực cào thẻ">
+      <div class="ticket-frame" id="ticketFrame">
+        <div class="ticket-top">
+          <span>PHIẾU QUÀ TẶNG</span>
+          <span class="ticket-serial" id="ticketSerial">#MOMO-8421</span>
+        </div>
+
+        <div class="scratch-box" id="scratchBox">
+          <div class="prize-layer" id="prizeLayer" aria-live="polite">
+            <span class="prize-badge" id="prizeBadge">Chúc mừng bạn</span>
+            <div class="prize-icon" id="prizeIcon" aria-hidden="true">🎁</div>
+            <h2 class="prize-title" id="prizeTitle">Voucher 200.000đ</h2>
+            <p class="prize-desc" id="prizeDesc">Áp dụng cho mọi đơn hàng từ 500.000đ</p>
+            <div class="prize-code-pill">
+              <span class="prize-code-label">MÃ QUÀ:</span>
+              <span class="prize-code-value" id="prizeCode">LUCKY200</span>
+            </div>
+          </div>
+
+          <canvas
+            class="scratch-canvas"
+            id="scratchCanvas"
+            role="img"
+            aria-label="Lớp nhũ bạc để cào nhận thưởng"
+          ></canvas>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span class="progress-label" id="progressLabel">Đã cào 0%</span>
+        </div>
+      </div>
+
+      <p class="hint-text" id="hintText">Dùng ngón tay hoặc chuột vuốt lên lớp bạc (mở tự động khi đạt 60%)</p>
+    </section>
+
+    <footer class="actions">
+      <button type="button" class="btn btn-primary" id="claimBtn" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span id="claimBtnText">Nhận quà ngay</span>
+      </button>
+
+      <button type="button" class="btn btn-secondary" id="newCardBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+        <span>Thử thẻ mới</span>
+      </button>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText">Đã sao chép mã quà!</span>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const REVEAL_THRESHOLD = 0.60; // 60%
+      const PRIZES = [
+        {
+          badge: 'Giải Đặc Biệt',
+          icon: '🏆',
+          title: 'Voucher 500.000đ',
+          desc: 'Giảm trực tiếp 500K cho đơn hàng tiếp theo',
+          prefix: 'GOLD500'
+        },
+        {
+          badge: 'Quà May Mắn',
+          icon: '💸',
+          title: 'Hoàn tiền 50%',
+          desc: 'Tối đa 150.000đ khi thanh toán ví điện tử',
+          prefix: 'CASH50'
+        },
+        {
+          badge: 'Ưu Đãi Hot',
+          icon: '🧋',
+          title: 'Free 2 Ly Trà Sữa',
+          desc: 'Đổi miễn phí size L tại hệ thống cửa hàng',
+          prefix: 'BOBA2X'
+        },
+        {
+          badge: 'Giải May Mắn',
+          icon: '🎧',
+          title: 'Giảm 300.000đ Phụ Kiện',
+          desc: 'Áp dụng cho tai nghe, sạc dự phòng chính hãng',
+          prefix: 'TECH300'
+        },
+        {
+          badge: 'Quà Tặng Bất Ngờ',
+          icon: '🎟️',
+          title: 'Freeship Cả Năm',
+          desc: 'Miễn phí giao hàng 12 tháng không giới hạn',
+          prefix: 'SHIPVIP'
+        },
+        {
+          badge: 'Lộc Đầu Tuần',
+          icon: '🧧',
+          title: 'Lì Xì 100.000đ',
+          desc: 'Cộng trực tiếp vào tài khoản thành viên',
+          prefix: 'LIXI100'
+        }
+      ];
+
+      // DOM elements
+      const ticketFrame = document.getElementById('ticketFrame');
+      const ticketSerial = document.getElementById('ticketSerial');
+      const scratchBox = document.getElementById('scratchBox');
+      const scratchCanvas = document.getElementById('scratchCanvas');
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const prizeBadge = document.getElementById('prizeBadge');
+      const prizeIcon = document.getElementById('prizeIcon');
+      const prizeTitle = document.getElementById('prizeTitle');
+      const prizeDesc = document.getElementById('prizeDesc');
+      const prizeCode = document.getElementById('prizeCode');
+      const progressFill = document.getElementById('progressFill');
+      const progressLabel = document.getElementById('progressLabel');
+      const hintText = document.getElementById('hintText');
+      const claimBtn = document.getElementById('claimBtn');
+      const claimBtnText = document.getElementById('claimBtnText');
+      const newCardBtn = document.getElementById('newCardBtn');
+      const soundToggle = document.getElementById('soundToggle');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+
+      const ctx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+      const confettiCtx = confettiCanvas.getContext('2d');
+
+      // State
+      let isDrawing = false;
+      let isRevealed = false;
+      let lastPoint = null;
+      let lastCheckTime = 0;
+      let currentCode = '';
+      let lastPrizeIndex = -1;
+      let soundEnabled = true;
+      let toastTimer = null;
+      let confettiAnimId = null;
+
+      // Web Audio API (100% offline)
+      let audioCtx = null;
+      let scratchNoiseSource = null;
+      let scratchGainNode = null;
+      let lastScratchSoundTime = 0;
+
+      function ensureAudioContext() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playScratchTick() {
+        if (!soundEnabled) return;
+        const nowMs = performance.now();
+        if (nowMs - lastScratchSoundTime < 45) return;
+        lastScratchSoundTime = nowMs;
+
+        const ac = ensureAudioContext();
+        if (!ac) return;
+
+        // Short filtered noise burst simulating coin scraping foil
+        const duration = 0.045;
+        const bufferSize = Math.floor(ac.sampleRate * duration);
+        const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+        }
+
+        const source = ac.createBufferSource();
+        source.buffer = buffer;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 2400 + Math.random() * 900;
+        filter.Q.value = 2.2;
+
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.08, ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+        source.start();
+      }
+
+      function playWinSound() {
+        if (!soundEnabled) return;
+        const ac = ensureAudioContext();
+        if (!ac) return;
+
+        // Bright major arpeggio chime: C5 - E5 - G5 - C6
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        const start = ac.currentTime + 0.02;
+
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = idx === notes.length - 1 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, start + idx * 0.075);
+
+          const noteStart = start + idx * 0.075;
+          const noteDur = idx === notes.length - 1 ? 0.45 : 0.22;
+
+          gain.gain.setValueAtTime(0.0001, noteStart);
+          gain.gain.linearRampToValueAtTime(0.14, noteStart + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + noteDur);
+
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(noteStart);
+          osc.stop(noteStart + noteDur + 0.02);
+        });
+      }
+
+      function renderSoundButton() {
+        soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+        soundLabel.textContent = soundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+        soundIcon.innerHTML = soundEnabled
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+      }
+
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        renderSoundButton();
+        if (soundEnabled) {
+          ensureAudioContext();
+          showToast('Đã bật âm thanh');
+        } else {
+          showToast('Đã tắt âm thanh');
+        }
+      });
+
+      // Toast helper (no alert())
+      function showToast(message) {
+        toastText.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      // Generate random prize & serial
+      function pickRandomPrize() {
+        let idx;
+        do {
+          idx = Math.floor(Math.random() * PRIZES.length);
+        } while (idx === lastPrizeIndex && PRIZES.length > 1);
+        lastPrizeIndex = idx;
+
+        const prize = PRIZES[idx];
+        const randomNum = Math.floor(1000 + Math.random() * 9000);
+        currentCode = `${prize.prefix}-${randomNum}`;
+
+        prizeBadge.textContent = prize.badge;
+        prizeIcon.textContent = prize.icon;
+        prizeTitle.textContent = prize.title;
+        prizeDesc.textContent = prize.desc;
+        prizeCode.textContent = currentCode;
+        ticketSerial.textContent = `#VN-${Math.floor(10000 + Math.random() * 89999)}`;
+      }
+
+      // Draw metallic silver foil onto canvas
+      function drawSilverFoil() {
+        const rect = scratchBox.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+
+        scratchCanvas.width = w * dpr;
+        scratchCanvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+
+        // Brushed metallic silver gradient
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#cfd4dc');
+        grad.addColorStop(0.22, '#eef1f5');
+        grad.addColorStop(0.48, '#b4bcc8');
+        grad.addColorStop(0.75, '#e2e6ed');
+        grad.addColorStop(1, '#9ca5b3');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle diagonal sheen bands
+        ctx.save();
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = '#ffffff';
+        for (let x = -h; x < w + h; x += 28) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + 10, 0);
+          ctx.lineTo(x - h + 10, h);
+          ctx.lineTo(x - h, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Micro metallic grain dots
+        ctx.save();
+        for (let i = 0; i < 650; i++) {
+          const gx = Math.random() * w;
+          const gy = Math.random() * h;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.28)' : 'rgba(60,70,85,0.16)';
+          ctx.fillRect(gx, gy, 1.5, 1.5);
+        }
+        ctx.restore();
+
+        // Watermark prompt on foil
+        ctx.save();
+        ctx.fillStyle = 'rgba(42, 49, 61, 0.72)';
+        ctx.font = `700 ${Math.max(14, Math.round(w * 0.052))}px ${getComputedStyle(document.body).fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CÀO LỚP BẠC TẠI ĐÂY', w / 2, h / 2 - 10);
+
+        ctx.fillStyle = 'rgba(42, 49, 61, 0.52)';
+        ctx.font = `500 ${Math.max(11, Math.round(w * 0.034))}px ${getComputedStyle(document.body).fontFamily}`;
+        ctx.fillText('Vuốt ngón tay hoặc di chuột để mở quà', w / 2, h / 2 + 16);
+        ctx.restore();
+      }
+
+      // Compute scratched ratio efficiently by sampling alpha channel
+      function calculateScratchedRatio() {
+        const w = scratchCanvas.width;
+        const h = scratchCanvas.height;
+        if (!w || !h) return 0;
+
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+        const stride = 16; // sample every 16th pixel (stride * 4 bytes)
+        let transparentCount = 0;
+        let totalSamples = 0;
+
+        for (let i = 3; i < imgData.length; i += 4 * stride) {
+          totalSamples++;
+          if (imgData[i] < 128) {
+            transparentCount++;
+          }
+        }
+        return totalSamples > 0 ? transparentCount / totalSamples : 0;
+      }
+
+      function updateProgressUI(ratio) {
+        const pct = Math.min(100, Math.round(ratio * 100));
+        progressFill.style.width = `${pct}%`;
+        progressLabel.textContent = isRevealed ? 'Đã mở 100%' : `Đã cào ${pct}%`;
+      }
+
+      function triggerReveal() {
+        if (isRevealed) return;
+        isRevealed = true;
+        isDrawing = false;
+        lastPoint = null;
+
+        scratchCanvas.classList.add('is-cleared');
+        scratchBox.classList.add('is-revealed');
+        progressFill.classList.add('is-done');
+        progressFill.style.width = '100%';
+        progressLabel.textContent = 'Đã mở 100%';
+        hintText.textContent = 'Chúc mừng! Nhấn "Nhận quà ngay" để sao chép mã.';
+
+        claimBtn.disabled = false;
+        playWinSound();
+        launchConfetti();
+      }
+
+      // Scratch stroke helper
+      function getCanvasPoint(evt) {
+        const rect = scratchCanvas.getBoundingClientRect();
+        return {
+          x: evt.clientX - rect.left,
+          y: evt.clientY - rect.top
+        };
+      }
+
+      function scratchAt(point) {
+        const brushRadius = Math.max(20, Math.min(28, scratchBox.clientWidth * 0.068));
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = brushRadius * 2;
+        ctx.fillStyle = '#000';
+        ctx.strokeStyle = '#000';
+
+        if (lastPoint) {
+          ctx.beginPath();
+          ctx.moveTo(lastPoint.x, lastPoint.y);
+          ctx.lineTo(point.x, point.y);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, brushRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        lastPoint = point;
+        playScratchTick();
+
+        const now = performance.now();
+        if (now - lastCheckTime > 90) {
+          lastCheckTime = now;
+          const ratio = calculateScratchedRatio();
+          updateProgressUI(ratio);
+          if (ratio >= REVEAL_THRESHOLD) {
+            triggerReveal();
+          }
+        }
+      }
+
+      // Pointer Events for unified touch + mouse + pen
+      scratchCanvas.addEventListener('pointerdown', (evt) => {
+        if (isRevealed) return;
+        evt.preventDefault();
+        ensureAudioContext();
+        scratchCanvas.setPointerCapture(evt.pointerId);
+        isDrawing = true;
+        lastPoint = null;
+        scratchAt(getCanvasPoint(evt));
+      });
+
+      scratchCanvas.addEventListener('pointermove', (evt) => {
+        if (!isDrawing || isRevealed) return;
+        evt.preventDefault();
+        scratchAt(getCanvasPoint(evt));
+      });
+
+      function endScratch(evt) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        lastPoint = null;
+        if (evt.pointerId !== undefined && scratchCanvas.hasPointerCapture(evt.pointerId)) {
+          scratchCanvas.releasePointerCapture(evt.pointerId);
+        }
+        if (!isRevealed) {
+          const ratio = calculateScratchedRatio();
+          updateProgressUI(ratio);
+          if (ratio >= REVEAL_THRESHOLD) {
+            triggerReveal();
+          }
+        }
+      }
+
+      scratchCanvas.addEventListener('pointerup', endScratch);
+      scratchCanvas.addEventListener('pointercancel', endScratch);
+
+      // Copy prize code to clipboard
+      async function copyCodeToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {
+            // fallback below
+          }
+        }
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(textarea);
+        return ok;
+      }
+
+      claimBtn.addEventListener('click', async () => {
+        if (!isRevealed) return;
+        const copied = await copyCodeToClipboard(currentCode);
+        if (copied) {
+          claimBtn.classList.add('is-copied');
+          claimBtnText.textContent = `Đã sao chép: ${currentCode}`;
+          showToast(`Đã sao chép mã ${currentCode} vào bộ nhớ tạm`);
+        } else {
+          showToast(`Mã quà của bạn là: ${currentCode}`);
+        }
+      });
+
+      // Reset / New Card
+      function initCard(withSwapAnim = false) {
+        if (withSwapAnim) {
+          ticketFrame.classList.add('is-swapping');
+          setTimeout(() => ticketFrame.classList.remove('is-swapping'), 180);
+        }
+
+        isDrawing = false;
+        isRevealed = false;
+        lastPoint = null;
+        lastCheckTime = 0;
+
+        scratchCanvas.classList.remove('is-cleared');
+        scratchBox.classList.remove('is-revealed');
+        progressFill.classList.remove('is-done');
+        progressFill.style.width = '0%';
+        progressLabel.textContent = 'Đã cào 0%';
+        hintText.textContent = 'Dùng ngón tay hoặc chuột vuốt lên lớp bạc (mở tự động khi đạt 60%)';
+
+        claimBtn.disabled = true;
+        claimBtn.classList.remove('is-copied');
+        claimBtnText.textContent = 'Nhận quà ngay';
+
+        pickRandomPrize();
+        drawSilverFoil();
+      }
+
+      newCardBtn.addEventListener('click', () => {
+        initCard(true);
+        showToast('Đã phát thẻ cào mới!');
+      });
+
+      // Lightweight confetti burst
+      function launchConfetti() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        confettiCanvas.width = w * dpr;
+        confettiCanvas.height = h * dpr;
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const colors = ['#f5b942', '#22c55e', '#38bdf8', '#fb7185', '#ffffff'];
+        const particles = Array.from({ length: 56 }, () => ({
+          x: w * 0.5 + (Math.random() - 0.5) * 90,
+          y: h * 0.44,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -(Math.random() * 8 + 4),
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.24,
+          alpha: 1
+        }));
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+        function tick() {
+          confettiCtx.clearRect(0, 0, w, h);
+          let alive = 0;
+
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.28; // gravity
+            p.vx *= 0.99;
+            p.rot += p.vRot;
+            p.alpha -= 0.012;
+
+            if (p.alpha > 0 && p.y < h + 20) {
+              alive++;
+              confettiCtx.save();
+              confettiCtx.globalAlpha = Math.max(0, p.alpha);
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+              confettiCtx.restore();
+            }
+          }
+
+          if (alive > 0) {
+            confettiAnimId = requestAnimationFrame(tick);
+          } else {
+            confettiCtx.clearRect(0, 0, w, h);
+            confettiAnimId = null;
+          }
+        }
+
+        confettiAnimId = requestAnimationFrame(tick);
+      }
+
+      // Redraw foil on orientation change / resize if not yet revealed
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (!isRevealed) {
+            drawSilverFoil();
+            updateProgressUI(0);
+          }
+        }, 180);
+      });
+
+      // Boot
+      renderSoundButton();
+      initCard(false);
+    })();
+  </script>
+</body>
+</html>

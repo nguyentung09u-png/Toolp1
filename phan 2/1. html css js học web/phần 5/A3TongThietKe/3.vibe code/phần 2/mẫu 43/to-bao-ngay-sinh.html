@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ebe3d2" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1b18" />
+  <title>Tờ Báo Ngày Bạn Sinh Ra — Nhật Báo Kỷ Nguyên</title>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --paper-bg: #f4ede0;
+      --paper-edge: #e5dac3;
+      --paper-ink: #1a1815;
+      --paper-muted: #524b40;
+      --paper-rule: #8c806c;
+      --paper-accent: #7a1f1f;
+      --ui-bg: #ebe3d2;
+      --ui-surface: #faf6ee;
+      --ui-border: #cfc3ab;
+      --ui-primary: #1a1815;
+      --ui-primary-text: #faf6ee;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--ui-bg);
+      color: var(--paper-ink);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Georgia', 'Times New Roman', 'Noto Serif', serif;
+      background-color: var(--ui-bg);
+      color: var(--paper-ink);
+      min-height: 100dvh;
+      line-height: 1.45;
+    }
+
+    /* Controls & Interactive Elements */
+    button, a, [role="button"], .btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    input, textarea, select {
+      font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Control Panel */
+    .control-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 246, 238, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--ui-border);
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      padding-bottom: 12px;
+      padding-left: calc(16px + env(safe-area-inset-left, 0px));
+      padding-right: calc(16px + env(safe-area-inset-right, 0px));
+      box-shadow: 0 2px 12px rgba(26, 24, 21, 0.06);
+    }
+
+    .control-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-title {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--paper-ink);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .control-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--paper-accent);
+      color: #fff;
+      letter-spacing: 0.03em;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--paper-muted);
+    }
+
+    .field input[type="text"],
+    .field input[type="date"] {
+      width: 100%;
+      height: 42px;
+      padding: 8px 12px;
+      font-size: 16px;
+      color: var(--paper-ink);
+      background: #fff;
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .field input[type="text"]:focus,
+    .field input[type="date"]:focus {
+      border-color: var(--paper-ink);
+      box-shadow: 0 0 0 3px rgba(26, 24, 21, 0.1);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border);
+      background: #fff;
+      color: var(--paper-ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--ui-primary);
+      color: var(--ui-primary-text);
+      border-color: var(--ui-primary);
+    }
+
+    .btn-accent {
+      background: var(--paper-accent);
+      color: #fff;
+      border-color: var(--paper-accent);
+    }
+
+    .btn-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    input[type="file"].sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover {
+        background: #f2ece0;
+        border-color: #b4a58a;
+      }
+      .btn-primary:hover {
+        background: #302c27;
+        border-color: #302c27;
+      }
+      .btn-accent:hover {
+        background: #611717;
+        border-color: #611717;
+      }
+    }
+
+    /* Toast Notification (replaces alert) */
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(12px) scale(0.96);
+      background: #1a1815;
+      color: #faf6ee;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* Newspaper Stage */
+    .stage {
+      padding: 20px calc(12px + env(safe-area-inset-right, 0px)) calc(36px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      display: flex;
+      justify-content: center;
+    }
+
+    .newspaper-sheet {
+      width: 100%;
+      max-width: 820px;
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(26, 24, 21, 0.03) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 252, 244, 0.45) 0%, rgba(229, 218, 195, 0.35) 100%);
+      background-size: 14px 14px, 100% 100%;
+      color: var(--paper-ink);
+      padding: 22px 24px 20px;
+      border: 1px solid #cbbda2;
+      box-shadow:
+        0 1px 2px rgba(26, 24, 21, 0.08),
+        0 14px 36px rgba(26, 24, 21, 0.14);
+      position: relative;
+    }
+
+    /* Masthead */
+    .masthead {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .masthead-top {
+      display: grid;
+      grid-template-columns: 120px 1fr 120px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .ear-box {
+      border: 1.5px solid var(--paper-ink);
+      padding: 5px 6px;
+      font-size: 10.5px;
+      line-height: 1.25;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ear-box strong {
+      display: block;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--paper-rule);
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+
+    .paper-kicker {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--paper-muted);
+      margin-bottom: 2px;
+    }
+
+    .paper-title {
+      font-size: clamp(26px, 5vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+      margin: 0;
+      text-transform: uppercase;
+      font-family: 'Georgia', 'Times New Roman', serif;
+    }
+
+    .paper-motto {
+      font-size: 11px;
+      font-style: italic;
+      color: var(--paper-muted);
+      margin-top: 3px;
+    }
+
+    .dateline {
+      border-top: 2.5px solid var(--paper-ink);
+      border-bottom: 1.5px solid var(--paper-ink);
+      padding: 5px 4px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Main Headline */
+    .lead-banner {
+      text-align: center;
+      padding: 10px 0 8px;
+      border-bottom: 1px solid var(--paper-rule);
+      margin-bottom: 12px;
+    }
+
+    .headline-tag {
+      display: inline-block;
+      background: var(--paper-ink);
+      color: var(--paper-bg);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      margin-bottom: 6px;
+    }
+
+    .main-headline {
+      font-size: clamp(22px, 3.6vw, 33px);
+      font-weight: 900;
+      line-height: 1.12;
+      margin: 0 0 6px;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+
+    .sub-headline {
+      font-size: 14px;
+      font-style: italic;
+      color: #2e2923;
+      margin: 0;
+      font-weight: 400;
+    }
+
+    /* Broadsheet Grid */
+    .broadsheet-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .lead-column {
+      border-right: 1px solid var(--paper-rule);
+      padding-right: 16px;
+    }
+
+    /* Portrait Frame with Vintage B&W Filter */
+    .photo-frame {
+      border: 1.5px solid var(--paper-ink);
+      padding: 5px;
+      background: #e9e0ce;
+      margin-bottom: 10px;
+    }
+
+    .photo-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #d8ceb8;
+      border: 1px solid #8c806c;
+    }
+
+    .photo-viewport img,
+    .photo-viewport svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      /* Vintage black-and-white newsprint filter */
+      filter: grayscale(100%) contrast(1.24) brightness(0.96) sepia(16%);
+      -webkit-filter: grayscale(100%) contrast(1.24) brightness(0.96) sepia(16%);
+    }
+
+    /* Subtle newsprint halftone + vignette overlay */
+    .photo-viewport::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(26, 24, 21, 0.14) 0.7px, transparent 0),
+        radial-gradient(circle at center, transparent 58%, rgba(26, 24, 21, 0.28) 100%);
+      background-size: 3px 3px, 100% 100%;
+      mix-blend-mode: multiply;
+    }
+
+    .photo-caption {
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--paper-muted);
+      font-style: italic;
+      padding-top: 5px;
+      text-align: center;
+    }
+
+    /* Article Typography */
+    .byline {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-top: 1px solid var(--paper-rule);
+      border-bottom: 1px solid var(--paper-rule);
+      padding: 3px 0;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .article-columns {
+      column-count: 2;
+      column-gap: 14px;
+      column-rule: 1px solid #c5b9a3;
+      font-size: 12.5px;
+      line-height: 1.48;
+      text-align: justify;
+    }
+
+    .article-columns p {
+      margin: 0 0 8px;
+    }
+
+    .drop-cap::first-letter {
+      float: left;
+      font-size: 38px;
+      line-height: 0.85;
+      padding-right: 6px;
+      padding-top: 3px;
+      font-weight: 900;
+      color: var(--paper-ink);
+    }
+
+    /* Side Column */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .box-story {
+      border: 1.5px solid var(--paper-ink);
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .box-story-title {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1.5px solid var(--paper-ink);
+      padding-bottom: 3px;
+      margin: 0 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .box-story p {
+      margin: 0 0 5px;
+      font-size: 12px;
+      line-height: 1.42;
+      text-align: justify;
+    }
+
+    .box-story p:last-child {
+      margin-bottom: 0;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+      border-top: 1px dashed var(--paper-rule);
+      padding-top: 6px;
+      margin-top: 6px;
+    }
+
+    .stat-item strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .stat-item span {
+      font-size: 10px;
+      color: var(--paper-muted);
+      text-transform: uppercase;
+    }
+
+    .classified-ad {
+      border: 2px dashed var(--paper-ink);
+      padding: 7px 10px;
+      text-align: center;
+      background: rgba(26, 24, 21, 0.04);
+    }
+
+    .classified-ad h4 {
+      margin: 0 0 3px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .classified-ad p {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    /* Bottom Strip */
+    .bottom-strip {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 2px solid var(--paper-ink);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mini-news {
+      border-right: 1px solid #c5b9a3;
+      padding-right: 10px;
+    }
+
+    .mini-news:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .mini-news h5 {
+      margin: 0 0 3px;
+      font-size: 11.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .mini-news p {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.38;
+      text-align: justify;
+    }
+
+    .paper-footer {
+      margin-top: 10px;
+      padding-top: 5px;
+      border-top: 1px solid var(--paper-rule);
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--paper-muted);
+      font-style: italic;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 740px) {
+      .control-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .action-group {
+        grid-column: 1 / -1;
+      }
+      .action-group .btn {
+        flex: 1 1 auto;
+      }
+      .newspaper-sheet {
+        padding: 16px 14px;
+      }
+      .masthead-top {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .ear-box {
+        display: none;
+      }
+      .broadsheet-grid {
+        grid-template-columns: 1fr;
+      }
+      .lead-column {
+        border-right: none;
+        padding-right: 0;
+        border-bottom: 1px solid var(--paper-rule);
+        padding-bottom: 12px;
+      }
+      .article-columns {
+        column-count: 1;
+      }
+      .bottom-strip {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .mini-news {
+        border-right: none;
+        padding-right: 0;
+        border-bottom: 1px solid #c5b9a3;
+        padding-bottom: 8px;
+      }
+      .mini-news:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .control-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Print A4 Stylesheet */
+    @page {
+      size: A4 portrait;
+      margin: 7mm;
+    }
+
+    @media print {
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .control-bar,
+      .toast,
+      .no-print {
+        display: none !important;
+      }
+
+      .stage {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+
+      .newspaper-sheet {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 12px 14px 10px !important;
+        border: 1.5px solid #1a1815 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .masthead-top {
+        grid-template-columns: 112px 1fr 112px !important;
+      }
+
+      .ear-box {
+        display: block !important;
+      }
+
+      .broadsheet-grid {
+        grid-template-columns: 1.35fr 1fr !important;
+        gap: 12px !important;
+      }
+
+      .lead-column {
+        border-right: 1px solid var(--paper-rule) !important;
+        padding-right: 12px !important;
+        border-bottom: none !important;
+        padding-bottom: 0 !important;
+      }
+
+      .article-columns {
+        column-count: 2 !important;
+        font-size: 11.5px !important;
+        line-height: 1.42 !important;
+      }
+
+      .main-headline {
+        font-size: 26px !important;
+      }
+
+      .paper-title {
+        font-size: 36px !important;
+      }
+
+      .bottom-strip {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 10px !important;
+        margin-top: 10px !important;
+      }
+
+      .mini-news {
+        border-right: 1px solid #c5b9a3 !important;
+        padding-right: 8px !important;
+        border-bottom: none !important;
+        padding-bottom: 0 !important;
+      }
+
+      .mini-news:last-child {
+        border-right: none !important;
+        padding-right: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Thanh nhập liệu (ẩn hoàn toàn khi in) -->
+  <header class="control-bar no-print" aria-label="Bảng điều khiển tờ báo">
+    <div class="control-inner">
+      <div class="control-header">
+        <h1 class="control-title">
+          <span>Tờ Báo Ngày Bạn Sinh Ra</span>
+          <span class="control-badge">ẤN BẢN ĐẶC BIỆT</span>
+        </h1>
+      </div>
+
+      <div class="control-grid">
+        <div class="field">
+          <label for="inputName">Họ và tên nhân vật chính</label>
+          <input
+            id="inputName"
+            type="text"
+            value="Nguyễn Minh Anh"
+            placeholder="Ví dụ: Trần Văn Tèo"
+            maxlength="48"
+            autocomplete="name"
+            enterkeyhint="done"
+          />
+        </div>
+
+        <div class="field">
+          <label for="inputDob">Ngày tháng năm sinh</label>
+          <input
+            id="inputDob"
+            type="date"
+            value="1998-05-15"
+            min="1920-01-01"
+            max="2026-12-31"
+          />
+        </div>
+
+        <div class="action-group">
+          <label class="btn" for="inputPhoto" role="button" tabindex="0">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span>Tải ảnh</span>
+          </label>
+          <input id="inputPhoto" class="sr-only" type="file" accept="image/*" />
+
+          <button type="button" class="btn" id="btnResetPhoto" title="Khôi phục ảnh chân dung SVG mặc định">
+            <span>Ảnh mẫu</span>
+          </button>
+
+          <button type="button" class="btn" id="btnShuffle" title="Đổi kịch bản tiêu đề hài hước">
+            <span>Đổi tin</span>
+          </button>
+
+          <button type="button" class="btn btn-accent" id="btnPrint">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>Tải bản in PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Vùng hiển thị tờ báo cổ điển -->
+  <main class="stage">
+    <article class="newspaper-sheet" aria-label="Bố cục tờ báo ngày sinh">
+      <header class="masthead">
+        <div class="masthead-top">
+          <div class="ear-box">
+            <strong>Thời tiết hôm đó</strong>
+            <span id="weatherText">Nắng nhẹ, vạn vật hân hoan</span>
+          </div>
+
+          <div>
+            <div class="paper-kicker">Cơ quan ngôn luận của niềm vui &amp; tiếng cười</div>
+            <h2 class="paper-title" id="paperName">NHẬT BÁO KỶ NGUYÊN</h2>
+            <div class="paper-motto">"Sự thật có thể hơi phóng đại — nhưng độ dễ thương là 100% có thật"</div>
+          </div>
+
+          <div class="ear-box">
+            <strong>Số đặc biệt</strong>
+            <span id="issueNumber">Số: 1998-0515</span><br />
+            <span>Giá: 1 Nụ Cười</span>
+          </div>
+        </div>
+
+        <div class="dateline">
+          <span id="dateWeekday">Thứ Sáu, ngày 15 tháng 05 năm 1998</span>
+          <span id="lunarYear">Năm Mậu Dần</span>
+          <span id="zodiacBadge">Cung Kim Ngưu</span>
+        </div>
+      </header>
+
+      <section class="lead-banner">
+        <span class="headline-tag" id="headlineTag">Tin Chấn Động Trang Nhất</span>
+        <h3 class="main-headline" id="mainHeadline">
+          CHẤN ĐỘNG: CÔNG DÂN NGUYỄN MINH ANH CHÍNH THỨC HẠ CÁNH XUỐNG TRÁI ĐẤT!
+        </h3>
+        <p class="sub-headline" id="subHeadline">
+          Các nhà khoa học bối rối trước chỉ số đáng yêu vượt ngưỡng cho phép ngay từ tiếng khóc đầu tiên.
+        </p>
+      </section>
+
+      <section class="broadsheet-grid">
+        <!-- Cột tin chính -->
+        <div class="lead-column">
+          <figure class="photo-frame">
+            <div class="photo-viewport" id="photoViewport">
+              <!-- Ảnh SVG chân dung mẫu mặc định -->
+              <svg id="defaultPortraitSvg" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ảnh chân dung minh họa phong cách khắc gỗ cổ điển">
+                <defs>
+                  <pattern id="crosshatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                    <line x1="0" y1="0" x2="0" y2="8" stroke="#4a4338" stroke-width="0.9" opacity="0.28" />
+                  </pattern>
+                  <pattern id="crosshatch2" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+                    <line x1="0" y1="0" x2="0" y2="10" stroke="#2c2720" stroke-width="0.7" opacity="0.2" />
+                  </pattern>
+                </defs>
+                <!-- Nền cổ điển -->
+                <rect width="400" height="300" fill="#dfd5c0" />
+                <rect width="400" height="300" fill="url(#crosshatch)" />
+                <circle cx="200" cy="145" r="118" fill="#efe6d3" stroke="#2c2720" stroke-width="2" />
+                <circle cx="200" cy="145" r="111" fill="none" stroke="#6c6252" stroke-width="0.8" stroke-dasharray="4 3" />
+
+                <!-- Áo vest & cổ áo sơ mi cổ điển -->
+                <path d="M98 292 C104 232, 146 212, 200 212 C254 212, 296 232, 302 292 Z" fill="#2a2621" />
+                <path d="M98 292 C104 232, 146 212, 200 212 C254 212, 296 232, 302 292 Z" fill="url(#crosshatch2)" />
+                <polygon points="172,213 200,266 228,213" fill="#f2ead9" stroke="#2a2621" stroke-width="1.5" />
+                <!-- Nơ bướm -->
+                <polygon points="184,225 200,233 184,241" fill="#1a1815" />
+                <polygon points="216,225 200,233 216,241" fill="#1a1815" />
+                <circle cx="200" cy="233" r="4.5" fill="#1a1815" />
+
+                <!-- Cổ & Đầu -->
+                <rect x="182" y="180" width="36" height="36" rx="10" fill="#e5dac3" stroke="#2a2621" stroke-width="1.8" />
+                <ellipse cx="200" cy="134" rx="48" ry="58" fill="#efe6d3" stroke="#2a2621" stroke-width="2" />
+                <!-- Tai -->
+                <ellipse cx="151" cy="138" rx="7" ry="13" fill="#e5dac3" stroke="#2a2621" stroke-width="1.8" />
+                <ellipse cx="249" cy="138" rx="7" ry="13" fill="#e5dac3" stroke="#2a2621" stroke-width="1.8" />
+
+                <!-- Tóc chải gọn cổ điển -->
+                <path d="M152 124 C150 76, 250 72, 248 124 C238 98, 212 92, 184 96 C166 99, 158 110, 152 124 Z" fill="#231f1a" />
+                <path d="M168 86 Q200 72 232 88" fill="none" stroke="#efe6d3" stroke-width="1.5" opacity="0.55" />
+
+                <!-- Kính tròn trí thức -->
+                <circle cx="180" cy="132" r="14" fill="rgba(255,255,255,0.35)" stroke="#1a1815" stroke-width="2.2" />
+                <circle cx="220" cy="132" r="14" fill="rgba(255,255,255,0.35)" stroke="#1a1815" stroke-width="2.2" />
+                <line x1="194" y1="132" x2="206" y2="132" stroke="#1a1815" stroke-width="2.2" />
+                <line x1="152" y1="129" x2="166" y2="132" stroke="#1a1815" stroke-width="1.8" />
+                <line x1="234" y1="132" x2="248" y2="129" stroke="#1a1815" stroke-width="1.8" />
+
+                <!-- Mắt, lông mày, mũi, nụ cười -->
+                <path d="M169 114 Q180 110 190 114" fill="none" stroke="#1a1815" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M210 114 Q220 110 231 114" fill="none" stroke="#1a1815" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="180" cy="132" r="3.2" fill="#1a1815" />
+                <circle cx="220" cy="132" r="3.2" fill="#1a1815" />
+                <path d="M200 134 L196 151 L204 152" fill="none" stroke="#2a2621" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M185 164 Q200 175 215 164" fill="none" stroke="#1a1815" stroke-width="2.2" stroke-linecap="round" />
+
+                <!-- Chú thích tem báo góc phải -->
+                <g transform="translate(310, 24)">
+                  <rect x="0" y="0" width="68" height="24" fill="#f4ede0" stroke="#1a1815" stroke-width="1.4" transform="rotate(-6)" />
+                  <text x="33" y="15" font-family="Georgia, serif" font-size="9" font-weight="bold" text-anchor="middle" fill="#1a1815" transform="rotate(-6)">HỒ SƠ MẬT</text>
+                </g>
+              </svg>
+              <img id="uploadedPortrait" alt="Ảnh chân dung nhân vật chính" style="display: none;" />
+            </div>
+            <figcaption class="photo-caption" id="photoCaption">
+              Ảnh lưu trữ: Nhân vật Nguyễn Minh Anh trong diện mạo gây thương nhớ (Nguồn: Tòa soạn).
+            </figcaption>
+          </figure>
+
+          <div class="byline">
+            <span id="bylineAuthor">Phóng viên: Tám Chuyện Thường Trú</span>
+            <span id="bylineLocation">Trang 1 — Tin Độc Quyền</span>
+          </div>
+
+          <div class="article-columns" id="leadArticle">
+            <!-- Nội dung bài báo chính sẽ được JS điền tự động -->
+          </div>
+        </div>
+
+        <!-- Cột tin phụ bên phải -->
+        <aside class="side-column">
+          <div class="box-story">
+            <h4 class="box-story-title">
+              <span>Góc Chiêm Tinh &amp; Tướng Số</span>
+              <span id="zodiacIcon">★</span>
+            </h4>
+            <p id="horoscopeText"></p>
+            <div class="stats-strip">
+              <div class="stat-item">
+                <strong id="statDays">0</strong>
+                <span>Ngày tồn tại</span>
+              </div>
+              <div class="stat-item">
+                <strong id="statLucky">08</strong>
+                <span>Số may mắn</span>
+              </div>
+              <div class="stat-item">
+                <strong id="statNextBday">0</strong>
+                <span>Ngày tới SN</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="box-story">
+            <h4 class="box-story-title">
+              <span>Hồ Sơ Nhân Phẩm</span>
+              <span>ĐỘC QUYỀN</span>
+            </h4>
+            <p id="profileFacts"></p>
+          </div>
+
+          <div class="classified-ad">
+            <h4>★ THÔNG BÁO TÌM NGƯỜI ★</h4>
+            <p id="classifiedText"></p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Dải tin vặt cuối trang -->
+      <section class="bottom-strip" aria-label="Mẩu tin vui">
+        <div class="mini-news">
+          <h5 id="miniTitle1">Thị Trường Trà Đá</h5>
+          <p id="miniBody1"></p>
+        </div>
+        <div class="mini-news">
+          <h5 id="miniTitle2">Sự Kiện Cùng Ngày</h5>
+          <p id="miniBody2"></p>
+        </div>
+        <div class="mini-news">
+          <h5 id="miniTitle3">Lời Nhắn Từ Tòa Soạn</h5>
+          <p id="miniBody3"></p>
+        </div>
+      </section>
+
+      <footer class="paper-footer">
+        <span id="footerLeft">In tại Nhà In Ký Ức — Lưu hành nội bộ gia đình &amp; bạn bè</span>
+        <span id="footerRight">Ấn bản kỷ niệm ngày sinh</span>
+      </footer>
+    </article>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const inputName = document.getElementById('inputName');
+      const inputDob = document.getElementById('inputDob');
+      const inputPhoto = document.getElementById('inputPhoto');
+      const btnResetPhoto = document.getElementById('btnResetPhoto');
+      const btnShuffle = document.getElementById('btnShuffle');
+      const btnPrint = document.getElementById('btnPrint');
+
+      const defaultPortraitSvg = document.getElementById('defaultPortraitSvg');
+      const uploadedPortrait = document.getElementById('uploadedPortrait');
+      const toastEl = document.getElementById('toast');
+
+      let editionOffset = 0;
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      const WEEKDAYS = [
+        'Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'
+      ];
+
+      const CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
+      const CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
+
+      function getCanChi(year) {
+        return CAN[year % 10] + ' ' + CHI[year % 12];
+      }
+
+      function getZodiac(day, month) {
+        const signs = [
+          { name: 'Ma Kết', end: [1, 19], trait: 'bên ngoài điềm tĩnh như đại gia, bên trong hay thức khuya lướt điện thoại và suy nghĩ chuyện vũ trụ.' },
+          { name: 'Bảo Bình', end: [2, 18], trait: 'não bộ hoạt động ở tần số riêng, ý tưởng độc lạ khiến bạn bè nhiều phen trầm trồ không kịp vuốt mặt.' },
+          { name: 'Song Ngư', end: [3, 20], trait: 'tâm hồn nghệ sĩ mơ mộng, dễ xúc động trước đồ ăn ngon và những lời rủ đi trà sữa bất chợt.' },
+          { name: 'Bạch Dương', end: [4, 19], trait: 'nhiệt huyết ngút trời, làm gì cũng nhanh gọn lẹ, đặc biệt là tốc độ gắp miếng ngon trên bàn tiệc.' },
+          { name: 'Kim Ngưu', end: [5, 20], trait: 'vững vàng như bàn thạch, có gu thưởng thức ẩm thực thượng thừa và tuyệt đối trung thành với giấc ngủ trưa.' },
+          { name: 'Song Tử', end: [6, 20], trait: 'khẩu tài xuất chúng, một mình có thể cân ba cuộc trò chuyện cùng lúc mà không bị hụt hơi.' },
+          { name: 'Cự Giải', end: [7, 22], trait: 'ấm áp tình cảm, nhớ dai từng kỷ niệm vui và luôn là chỗ dựa tinh thần (kiêm ngân hàng lắng nghe) của hội bạn.' },
+          { name: 'Sư Tử', end: [8, 22], trait: 'tỏa sáng tự nhiên như đèn pha sân khấu, đi tới đâu là không khí rộn ràng tới đó.' },
+          { name: 'Xử Nữ', end: [9, 22], trait: 'tinh tế từng milimet, nhìn một cái là phát hiện ra ngay ai chưa trả tiền trà đá tuần trước.' },
+          { name: 'Thiên Bình', end: [10, 22], trait: 'duyên dáng và công tâm, chỉ mất đúng 45 phút để quyết định hôm nay ăn bún đậu hay cơm tấm.' },
+          { name: 'Bọ Cạp', end: [11, 21], trait: 'bí ẩn cuốn hút, trực giác sắc bén đến mức bạn bè nói dối nửa câu là bị bắt bài ngay lập tức.' },
+          { name: 'Nhân Mã', end: [12, 21], trait: 'yêu tự do và tiếng cười, chân đi không mỏi nhưng hễ gặp hội cạ cứng là ngồi buôn chuyện tới khuya.' },
+          { name: 'Ma Kết', end: [12, 31], trait: 'bên ngoài điềm tĩnh như đại gia, bên trong hay thức khuya lướt điện thoại và suy nghĩ chuyện vũ trụ.' }
+        ];
+        for (let i = 0; i < signs.length; i++) {
+          const [m, d] = signs[i].end;
+          if (month < m || (month === m && day <= d)) {
+            return signs[i];
+          }
+        }
+        return signs[0];
+      }
+
+      function getWeatherByMonth(month) {
+        if (month <= 3) return 'Se lạnh đầu năm, cực kỳ lý tưởng để cuộn chăn ngủ nướng';
+        if (month <= 6) return 'Nắng ráo chan hòa, chim hót líu lo đón nhân vật lớn';
+        if (month <= 9) return 'Mưa ngâu lãng mạn, quán trà đá đầu ngõ đắt khách kỷ lục';
+        return 'Gió mùa ùa về, vạn vật đồng loạt tìm người ôm cho ấm';
+      }
+
+      function hashString(str) {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) {
+          h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        }
+        return Math.abs(h);
+      }
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function parseDateSafe(val) {
+        if (!val) return new Date(1998, 4, 15);
+        const parts = val.split('-');
+        if (parts.length !== 3) return new Date(1998, 4, 15);
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        const dt = new Date(y, m, d);
+        return isNaN(dt.getTime()) ? new Date(1998, 4, 15) : dt;
+      }
+
+      function renderNewspaper() {
+        const rawName = (inputName.value || '').trim();
+        const displayName = rawName.length > 0 ? rawName : 'Nhân Vật Bí Ẩn';
+        const upperName = displayName.toUpperCase();
+
+        const dob = parseDateSafe(inputDob.value);
+        const day = dob.getDate();
+        const month = dob.getMonth() + 1;
+        const year = dob.getFullYear();
+        const weekday = WEEKDAYS[dob.getDay()];
+        const canChi = getCanChi(year);
+        const zodiac = getZodiac(day, month);
+
+        // Deterministic seed + user shuffle offset
+        const seed = hashString(displayName + '-' + year + '-' + month + '-' + day) + editionOffset;
+
+        const paperTitles = [
+          'NHẬT BÁO KỶ NGUYÊN',
+          'TIẾNG CHUÔNG THỜI ĐẠI',
+          'THỜI BÁO NGÀY ĐẶC BIỆT',
+          'TUẦN SAN HUYỀN THOẠI'
+        ];
+        document.getElementById('paperName').textContent = paperTitles[seed % paperTitles.length];
+        document.getElementById('weatherText').textContent = getWeatherByMonth(month);
+        document.getElementById('issueNumber').textContent = 'Số: ' + year + '-' + pad2(month) + pad2(day);
+
+        document.getElementById('dateWeekday').textContent =
+          weekday + ', ngày ' + pad2(day) + ' tháng ' + pad2(month) + ' năm ' + year;
+        document.getElementById('lunarYear').textContent = 'Năm ' + canChi;
+        document.getElementById('zodiacBadge').textContent = 'Cung ' + zodiac.name;
+
+        const headlines = [
+          {
+            tag: 'Tin Chấn Động Trang Nhất',
+            title: 'CHẤN ĐỘNG: CÔNG DÂN ' + upperName + ' CHÍNH THỨC HẠ CÁNH XUỐNG TRÁI ĐẤT!',
+            sub: 'Các chuyên gia bối rối trước chỉ số đáng yêu vượt ngưỡng cho phép ngay từ tiếng khóc đầu tiên vào sáng ' + weekday + '.'
+          },
+          {
+            tag: 'Bản Tin Độc Quyền',
+            title: 'SIÊU PHẨM MANG TÊN ' + upperName + ' RA ĐỜI — CẢ XÓM MẤT NGỦ VÌ QUÁ HÂN HOAN!',
+            sub: 'Nhân chứng tại hiện trường xác nhận bầu trời ngày ' + pad2(day) + '/' + pad2(month) + ' bỗng sáng rực bất thường.'
+          },
+          {
+            tag: 'Tin Khẩn Cấp Toàn Cầu',
+            title: 'CHÍNH THỨC XÁC NHẬN: HUYỀN THOẠI ' + upperName + ' ĐÃ CÓ MẶT TRONG ĐỘI HÌNH TRÁI ĐẤT!',
+            sub: 'Giới phân tích dự báo tỷ lệ tiếng cười và độ mặn mà của nhân loại sẽ tăng phi mã từ năm ' + year + '.'
+          },
+          {
+            tag: 'Phóng Sự Đặc Biệt',
+            title: 'CƠN SỐT ' + upperName + ' ĐỔ BỘ VÀO NGÀY ' + weekday.toUpperCase() + ' LỊCH SỬ!',
+            sub: 'Hội đồng hàng xóm đồng loạt ký nghị quyết công nhận đây là sự kiện đáng ăn mừng nhất tháng ' + month + '.'
+          }
+        ];
+        const chosenHeadline = headlines[seed % headlines.length];
+        document.getElementById('headlineTag').textContent = chosenHeadline.tag;
+        document.getElementById('mainHeadline').textContent = chosenHeadline.title;
+        document.getElementById('subHeadline').textContent = chosenHeadline.sub;
+
+        document.getElementById('photoCaption').textContent =
+          'Ảnh tư liệu quý: Nhân vật ' + displayName + ' với thần thái gây thương nhớ (Nguồn: Lưu trữ Tòa soạn).';
+
+        const leadParagraphs = [
+          '<p class="drop-cap">Vào một ngày ' + weekday + ' đẹp trời (' + pad2(day) + '/' + pad2(month) + '/' + year + '), giữa lúc người dân còn đang thong thả nhâm nhi ly cà phê sáng và bàn chuyện thời sự, một tiếng khóc đầy nội lực đã vang lên đánh dấu sự xuất hiện chính thức của <strong>' + escapeHtml(displayName) + '</strong>.</p>',
+          '<p>Theo ghi nhận của phóng viên thường trú, ngay trong giờ đầu tiên có mặt trên hành tinh xanh, nhân vật tuổi <strong>' + canChi + '</strong> này đã thể hiện khí chất không tầm thường: ánh mắt sáng quắc như đang tính xem bữa trưa nay ăn gì cho ngon, đôi tay vung vẩy đầy quyết đoán.</p>',
+          '<p>Các nhà tương lai học nhận định, người sinh vào ngày ' + pad2(day) + ' tháng ' + month + ' thường sở hữu siêu năng lực đặc biệt: có thể ngủ say bất chấp báo thức, nhưng chỉ cần nghe tiếng gọi đi ăn là tỉnh táo trong vòng 0.3 giây. Dự kiến trong tương lai, <strong>' + escapeHtml(displayName) + '</strong> sẽ trở thành trụ cột tinh thần và cây hài chủ lực của mọi cuộc vui.</p>'
+        ];
+        document.getElementById('leadArticle').innerHTML = leadParagraphs.join('');
+
+        // Horoscope & Stats
+        document.getElementById('horoscopeText').innerHTML =
+          'Mang trong mình dòng máu cung <strong>' + zodiac.name + '</strong> kết hợp cùng bản mệnh năm <strong>' + canChi + '</strong>, ' +
+          escapeHtml(displayName) + ' ' + zodiac.trait;
+
+        const today = new Date();
+        const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const dobMidnight = new Date(year, month - 1, day);
+        const diffDays = Math.max(0, Math.floor((todayMidnight - dobMidnight) / 86400000));
+
+        let nextBday = new Date(today.getFullYear(), month - 1, day);
+        if (nextBday < todayMidnight) {
+          nextBday = new Date(today.getFullYear() + 1, month - 1, day);
+        }
+        const daysUntilBday = Math.ceil((nextBday - todayMidnight) / 86400000);
+        const luckyNum = pad2(((day + month + year) % 89) + 10);
+
+        document.getElementById('statDays').textContent = diffDays.toLocaleString('vi-VN');
+        document.getElementById('statLucky').textContent = luckyNum;
+        document.getElementById('statNextBday').textContent = daysUntilBday === 0 ? 'Hôm nay!' : daysUntilBday;
+
+        // Profile facts
+        const hobbies = [
+          'Uống trà sữa ít đường nhưng thêm gấp đôi trân châu',
+          'Hứa đi ngủ sớm lúc 10 giờ nhưng 1 giờ sáng vẫn còn thức',
+          'Chuyên gia tư vấn tình cảm cho cả thế giới trừ bản thân',
+          'Ăn no rồi mới nhớ ra hôm nay mình đang giảm cân'
+        ];
+        document.getElementById('profileFacts').innerHTML =
+          '<strong>• Biệt tài:</strong> ' + hobbies[seed % hobbies.length] + '.<br>' +
+          '<strong>• Điểm yếu:</strong> Khó từ chối khi được mời ăn miễn phí.<br>' +
+          '<strong>• Chỉ số duyên dáng:</strong> Đạt mức 99.9/100 theo thang đo của Tòa soạn.';
+
+        // Classified Ad
+        document.getElementById('classifiedText').innerHTML =
+          'Cần tìm gấp công dân <strong>' + escapeHtml(displayName) + '</strong> (sinh năm ' + year + ') vì tội danh làm người đối diện mỉm cười vô cớ. Ai thấy xin mời ngay một ly nước mát!';
+
+        // Mini news bottom
+        document.getElementById('miniBody1').textContent =
+          'Trong ngày ' + pad2(day) + '/' + pad2(month) + '/' + year + ', giá trà đá vỉa hè giữ mức ổn định tuyệt đối, giúp hội đồng hương có chỗ ngồi bình luận rôm rả về tên gọi ' + displayName + '.';
+
+        document.getElementById('miniBody2').textContent =
+          'Theo biên niên sử vui, ' + weekday + ' này là ngày cực kỳ thuận lợi để mở tiệc ăn mừng, chụp ảnh kỷ niệm và nhận lời chúc tốt đẹp từ bốn phương.';
+
+        document.getElementById('miniBody3').textContent =
+          'Chúc ' + displayName + ' luôn giữ vững phong độ, tiền đầy túi, tim đầy tình, và mỗi ngày trôi qua đều xứng đáng lên trang nhất!';
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Event Listeners
+      inputName.addEventListener('input', renderNewspaper);
+      inputDob.addEventListener('change', renderNewspaper);
+      inputDob.addEventListener('input', renderNewspaper);
+
+      inputPhoto.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        if (!file.type || !file.type.startsWith('image/')) {
+          showToast('Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WEBP...).');
+          inputPhoto.value = '';
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          uploadedPortrait.src = evt.target.result;
+          uploadedPortrait.style.display = 'block';
+          defaultPortraitSvg.style.display = 'none';
+          showToast('Đã áp bộ lọc đen trắng cổ điển cho ảnh của bạn!');
+        };
+        reader.onerror = function () {
+          showToast('Không thể đọc tệp ảnh này, vui lòng thử ảnh khác.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      btnResetPhoto.addEventListener('click', function () {
+        uploadedPortrait.removeAttribute('src');
+        uploadedPortrait.style.display = 'none';
+        defaultPortraitSvg.style.display = 'block';
+        inputPhoto.value = '';
+        showToast('Đã khôi phục ảnh chân dung SVG mẫu.');
+      });
+
+      btnShuffle.addEventListener('click', function () {
+        editionOffset += 1;
+        renderNewspaper();
+        showToast('Đã đổi sang kịch bản ấn bản mới!');
+      });
+
+      btnPrint.addEventListener('click', function () {
+        window.print();
+      });
+
+      // Initial render
+      renderNewspaper();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tìm 3 Điểm Khác Biệt — Nhận Mã TINHMAT30</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --surface: #FFFFFF;
+      --surface-soft: #F3ECE2;
+      --border: #E6D8C8;
+      --text: #2C1E16;
+      --text-muted: #7A6355;
+      --accent: #B85D2B;
+      --accent-dark: #94461B;
+      --success: #2A7B58;
+      --success-bg: #E7F5EE;
+      --danger: #D6453A;
+      --gold: #E09F3E;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(44, 30, 22, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header HUD */
+    .hud {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .round-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--accent-dark);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: transparent;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dot.found {
+      background: var(--success);
+      border-color: var(--success);
+      transform: scale(1.15);
+    }
+
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      min-width: 78px;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .timer-pill.urgent {
+      background: #FDECEB;
+      border-color: #F4B8B3;
+      color: var(--danger);
+      animation: pulseTimer 0.75s ease-in-out infinite;
+    }
+
+    @keyframes pulseTimer {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .timer-bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      border-radius: 999px;
+      transform-origin: left center;
+      transition: transform 0.2s linear, background 0.3s ease;
+    }
+
+    .timer-bar-fill.urgent {
+      background: var(--danger);
+    }
+
+    /* Scenes Grid */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    @media (min-width: 720px) {
+      .scenes-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+    }
+
+    .scene-card {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .scene-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 3;
+      background: rgba(44, 30, 22, 0.75);
+      color: #FFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .scene-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Hit targets & Found rings */
+    .diff-hit {
+      fill: transparent;
+      cursor: pointer;
+    }
+
+    .found-ring-group {
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.35);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .found-ring-group.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .found-ring-outer {
+      fill: rgba(42, 123, 88, 0.14);
+      stroke: #2A7B58;
+      stroke-width: 3.5;
+    }
+
+    .found-ring-inner {
+      fill: none;
+      stroke: #FFFFFF;
+      stroke-width: 1.5;
+      stroke-dasharray: 4 3;
+    }
+
+    /* Wrong tap feedback */
+    .miss-ripple {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      border-radius: 50%;
+      border: 2.5px solid var(--danger);
+      background: rgba(214, 69, 58, 0.15);
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      transform: scale(0.4);
+      animation: missPop 0.45s ease-out forwards;
+    }
+
+    @keyframes missPop {
+      0% { opacity: 0.95; transform: scale(0.5); }
+      100% { opacity: 0; transform: scale(1.45); }
+    }
+
+    /* Footer controls */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+      transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    /* Overlay Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 22, 15, 0.56);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 48px rgba(24, 15, 10, 0.28);
+      text-align: center;
+      transform: translateY(14px) scale(0.95);
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+    }
+
+    .modal-icon.win {
+      background: var(--success-bg);
+    }
+
+    .modal-icon.lose {
+      background: #FDECEB;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .voucher-box {
+      background: var(--surface-soft);
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent-dark);
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .copy-btn {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 96px;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hud">
+      <div class="hud-top">
+        <div class="brand">
+          <div class="brand-title">
+            <span>Tìm 3 Điểm Khác Biệt</span>
+            <span class="round-badge" id="roundBadge">Màn 1/2</span>
+          </div>
+          <div class="brand-sub" id="roundSubtitle">Chạm vào điểm khác biệt ở một trong hai hình</div>
+        </div>
+        <div class="stats">
+          <div class="dots" aria-label="Tiến độ tìm điểm khác biệt">
+            <span class="dot" id="dot-0"></span>
+            <span class="dot" id="dot-1"></span>
+            <span class="dot" id="dot-2"></span>
+          </div>
+          <div class="timer-pill" id="timerPill" aria-live="polite">
+            <span>⏱</span>
+            <span id="timerText">20s</span>
+          </div>
+        </div>
+      </div>
+      <div class="timer-bar-track">
+        <div class="timer-bar-fill" id="timerBar"></div>
+      </div>
+    </header>
+
+    <section class="scenes-grid" id="scenesGrid">
+      <div class="scene-card" id="cardA">
+        <span class="scene-label">Hình A</span>
+        <svg class="scene-svg" id="svgA" viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="scene-card" id="cardB">
+        <span class="scene-label">Hình B</span>
+        <svg class="scene-svg" id="svgB" viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <span class="hint-text" id="statusText">Tìm đủ 3 điểm trong 20 giây để mở khóa ưu đãi!</span>
+      <button type="button" class="btn btn-secondary" id="resetBtn">↻ Chơi lại</button>
+    </footer>
+  </main>
+
+  <!-- Result Modal -->
+  <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-icon win" id="modalIcon">🎉</div>
+      <h2 class="modal-title" id="modalTitle">Xuất sắc!</h2>
+      <p class="modal-desc" id="modalDesc">Bạn đã tìm đủ 3 điểm khác biệt chỉ trong 12 giây!</p>
+
+      <div class="voucher-box" id="voucherBox">
+        <span class="voucher-code" id="voucherCode">TINHMAT30</span>
+        <button type="button" class="copy-btn" id="copyBtn">Sao chép</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="playAgainBtn">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TOTAL_TIME = 20;
+      const DISCOUNT_CODE = "TINHMAT30";
+
+      const rounds = [
+        {
+          id: 1,
+          title: "Màn 1/2",
+          subtitle: "Góc Bàn Cà Phê Sáng — Tìm 3 điểm khác biệt",
+          differences: [
+            { id: "pot", cx: 74, cy: 145, r: 30, label: "Chậu cây" },
+            { id: "cup", cx: 202, cy: 162, r: 30, label: "Cốc cà phê" },
+            { id: "frame", cx: 325, cy: 62, r: 30, label: "Khung tranh" }
+          ],
+          buildScene: function (variant) {
+            const isB = variant === "B";
+            return `
+              <defs>
+                <linearGradient id="wallGrad1-${variant}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F7EFE4" />
+                  <stop offset="100%" stop-color="#EDE0D0" />
+                </linearGradient>
+                <linearGradient id="tableGrad1-${variant}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#C98D5B" />
+                  <stop offset="100%" stop-color="#A66D3F" />
+                </linearGradient>
+                <linearGradient id="winSky-${variant}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#CFE8F7" />
+                  <stop offset="100%" stop-color="#FDF4DF" />
+                </linearGradient>
+              </defs>
+
+              <!-- Wall & Wainscoting -->
+              <rect width="400" height="175" fill="url(#wallGrad1-${variant})" />
+              <rect y="128" width="400" height="47" fill="#E3D2BE" />
+              <line x1="0" y1="128" x2="400" y2="128" stroke="#D1BDA6" stroke-width="2" />
+
+              <!-- Window -->
+              <g>
+                <rect x="24" y="18" width="108" height="92" rx="6" fill="#FFFFFF" stroke="#B68B65" stroke-width="4" />
+                <rect x="30" y="24" width="96" height="80" rx="3" fill="url(#winSky-${variant})" />
+                <circle cx="102" cy="44" r="11" fill="#FBE28B" />
+                <path d="M30 88 Q55 72 80 86 T126 82 L126 104 L30 104 Z" fill="#9BC496" />
+                <line x1="78" y1="24" x2="78" y2="104" stroke="#B68B65" stroke-width="3" />
+                <line x1="30" y1="64" x2="126" y2="64" stroke="#B68B65" stroke-width="3" />
+              </g>
+
+              <!-- Center Shelf -->
+              <rect x="155" y="46" width="110" height="8" rx="3" fill="#9A6439" />
+              <rect x="166" y="20" width="18" height="26" rx="3" fill="#6F8F72" />
+              <rect x="169" y="16" width="12" height="4" rx="1" fill="#D5B895" />
+              <rect x="190" y="26" width="16" height="20" rx="2" fill="#D9824B" />
+              <circle cx="228" cy="34" r="11" fill="#E9D8C4" stroke="#8C5832" stroke-width="2" />
+              <circle cx="228" cy="34" r="5" fill="#8C5832" />
+
+              <!-- DIFF 3: Framed Wall Art (Right) -->
+              <g>
+                <rect x="292" y="24" width="66" height="76" rx="5" fill="#7D4E2D" />
+                <rect x="298" y="30" width="54" height="64" rx="2" fill="#FFFDF8" />
+                ${
+                  isB
+                    ? `<!-- Variant B: Crescent moon & stars -->
+                       <rect x="302" y="34" width="46" height="56" fill="#2F3E52" rx="1" />
+                       <path d="M331 48 A12 12 0 1 0 331 72 A9 9 0 1 1 331 48 Z" fill="#F6C85F" />
+                       <circle cx="313" cy="46" r="2" fill="#FFF5C0" />
+                       <circle cx="338" cy="78" r="1.8" fill="#FFF5C0" />
+                       <circle cx="315" cy="74" r="1.5" fill="#FFF5C0" />`
+                    : `<!-- Variant A: Warm sun & hills -->
+                       <rect x="302" y="34" width="46" height="56" fill="#FCEAD2" rx="1" />
+                       <circle cx="325" cy="54" r="11" fill="#D96B43" />
+                       <path d="M302 80 L318 64 L334 78 L348 68 L348 90 L302 90 Z" fill="#5E7D60" />`
+                }
+              </g>
+
+              <!-- Table Surface -->
+              <rect y="166" width="400" height="94" fill="url(#tableGrad1-${variant})" />
+              <line x1="0" y1="166" x2="400" y2="166" stroke="#855129" stroke-width="3" />
+              <line x1="25" y1="200" x2="115" y2="200" stroke="#9B6237" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+              <line x1="240" y1="226" x2="360" y2="226" stroke="#9B6237" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+
+              <!-- DIFF 1: Potted Plant (Left) -->
+              <g>
+                <!-- Leaves -->
+                <path d="M74 134 C58 118 48 122 52 136 C56 144 68 140 74 134 Z" fill="#4A7C59" />
+                <path d="M74 134 C90 116 100 120 96 135 C92 144 80 140 74 134 Z" fill="#5D946D" />
+                <path d="M74 132 C68 106 74 96 80 108 C84 118 78 126 74 132 Z" fill="#3D6B4B" />
+                ${
+                  isB
+                    ? `<!-- Variant B: Pink flower bloom + polka-dot pot -->
+                       <circle cx="86" cy="116" r="6" fill="#F07178" />
+                       <circle cx="86" cy="116" r="2.3" fill="#FFE082" />
+                       <polygon points="52,135 96,135 90,174 58,174" fill="#E6A15C" stroke="#B87333" stroke-width="2" />
+                       <rect x="49" y="132" width="50" height="7" rx="3" fill="#EEB477" stroke="#B87333" stroke-width="1.5" />
+                       <circle cx="65" cy="150" r="2.5" fill="#FFF6EC" />
+                       <circle cx="82" cy="152" r="2.5" fill="#FFF6EC" />
+                       <circle cx="74" cy="163" r="2.5" fill="#FFF6EC" />`
+                    : `<!-- Variant A: Striped terracotta pot -->
+                       <polygon points="52,135 96,135 90,174 58,174" fill="#D46A4E" stroke="#9F452E" stroke-width="2" />
+                       <rect x="49" y="132" width="50" height="7" rx="3" fill="#DF7D63" stroke="#9F452E" stroke-width="1.5" />
+                       <line x1="56" y1="151" x2="92" y2="151" stroke="#F7D9C4" stroke-width="3" />
+                       <line x1="58" y1="162" x2="90" y2="162" stroke="#F7D9C4" stroke-width="3" />`
+                }
+              </g>
+
+              <!-- Open Notebook & Pen (Center-Left) -->
+              <g>
+                <polygon points="108,188 164,182 174,230 116,238" fill="#FFFDF9" stroke="#C5B39E" stroke-width="2" />
+                <line x1="138" y1="185" x2="146" y2="234" stroke="#D5C6B3" stroke-width="1.5" />
+                <line x1="118" y1="198" x2="134" y2="196" stroke="#C8B9A6" stroke-width="1.5" />
+                <line x1="120" y1="208" x2="136" y2="206" stroke="#C8B9A6" stroke-width="1.5" />
+                <line x1="146" y1="196" x2="160" y2="194" stroke="#C8B9A6" stroke-width="1.5" />
+                <line x1="148" y1="206" x2="162" y2="204" stroke="#C8B9A6" stroke-width="1.5" />
+                <rect x="172" y="190" width="5" height="36" rx="2" transform="rotate(14 172 190)" fill="#3F5E7A" />
+              </g>
+
+              <!-- DIFF 2: Latte Mug & Saucer (Center) -->
+              <g>
+                <!-- Steam -->
+                <path d="M192 126 Q187 116 193 108" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+                <path d="M206 124 Q201 113 207 104" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+                <!-- Saucer -->
+                <ellipse cx="202" cy="182" rx="34" ry="9" fill="#F5EFE6" stroke="#C8B9A6" stroke-width="2" />
+                ${
+                  isB
+                    ? `<!-- Variant B: Sage green mug + star foam -->
+                       <path d="M224 148 C236 148 236 168 223 168" fill="none" stroke="#4D7C6F" stroke-width="5" stroke-linecap="round" />
+                       <path d="M178 142 L226 142 L220 178 C218 183 186 183 184 178 Z" fill="#4D7C6F" stroke="#355B50" stroke-width="2" />
+                       <ellipse cx="202" cy="142" rx="24" ry="7" fill="#7D4E2D" />
+                       <polygon points="202,137 204,141 208,141 205,143 206,147 202,145 198,147 199,143 196,141 200,141" fill="#FFF8EE" />`
+                    : `<!-- Variant A: Terracotta mug + heart foam + spoon -->
+                       <path d="M224 148 C236 148 236 168 223 168" fill="none" stroke="#C95B3C" stroke-width="5" stroke-linecap="round" />
+                       <path d="M178 142 L226 142 L220 178 C218 183 186 183 184 178 Z" fill="#C95B3C" stroke="#963D24" stroke-width="2" />
+                       <ellipse cx="202" cy="142" rx="24" ry="7" fill="#7D4E2D" />
+                       <path d="M202 146 C196 142 195 138 199 138 C201 138 202 140 202 140 C202 140 203 138 205 138 C209 138 208 142 202 146 Z" fill="#FFF8EE" />
+                       <line x1="218" y1="181" x2="238" y2="177" stroke="#D5B885" stroke-width="3" stroke-linecap="round" />`
+                }
+              </g>
+
+              <!-- Croissant Plate (Right) -->
+              <g>
+                <ellipse cx="312" cy="196" rx="46" ry="13" fill="#FFFDF9" stroke="#C8B9A6" stroke-width="2" />
+                <ellipse cx="312" cy="196" rx="34" ry="8" fill="#F4ECE1" />
+                <path d="M288 192 C292 178 308 174 316 178 C326 174 338 182 336 194 C326 198 300 198 288 192 Z" fill="#E39B4B" stroke="#B66E24" stroke-width="2" />
+                <path d="M303 179 Q307 187 303 195" fill="none" stroke="#B66E24" stroke-width="1.8" />
+                <path d="M320 179 Q317 187 321 195" fill="none" stroke="#B66E24" stroke-width="1.8" />
+              </g>
+            `;
+          }
+        },
+        {
+          id: 2,
+          title: "Màn 2/2",
+          subtitle: "Quầy Pha Chế Ấm Áp — Tìm 3 điểm khác biệt",
+          differences: [
+            { id: "lamp", cx: 108, cy: 46, r: 30, label: "Đèn thả trần" },
+            { id: "menu", cx: 292, cy: 76, r: 30, label: "Bảng menu" },
+            { id: "donut", cx: 326, cy: 174, r: 30, label: "Đĩa bánh" }
+          ],
+          buildScene: function (variant) {
+            const isB = variant === "B";
+            return `
+              <defs>
+                <linearGradient id="wallGrad2-${variant}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F2E5D5" />
+                  <stop offset="100%" stop-color="#E4D2BD" />
+                </linearGradient>
+                <linearGradient id="counterGrad2-${variant}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8A5736" />
+                  <stop offset="100%" stop-color="#6B4024" />
+                </linearGradient>
+              </defs>
+
+              <!-- Cafe Wall & Tile Pattern -->
+              <rect width="400" height="172" fill="url(#wallGrad2-${variant})" />
+              <g stroke="#D9C5AF" stroke-width="1.2" opacity="0.7">
+                <line x1="0" y1="115" x2="400" y2="115" />
+                <line x1="0" y1="142" x2="400" y2="142" />
+                <line x1="50" y1="115" x2="50" y2="142" />
+                <line x1="130" y1="115" x2="130" y2="142" />
+                <line x1="210" y1="115" x2="210" y2="142" />
+                <line x1="290" y1="115" x2="290" y2="142" />
+                <line x1="90" y1="142" x2="90" y2="172" />
+                <line x1="170" y1="142" x2="170" y2="172" />
+                <line x1="250" y1="142" x2="250" y2="172" />
+                <line x1="330" y1="142" x2="330" y2="172" />
+              </g>
+
+              <!-- DIFF 1: Pendant Lamp (Top Left) -->
+              <g>
+                <line x1="108" y1="0" x2="108" y2="30" stroke="#3D2B20" stroke-width="3" />
+                ${
+                  isB
+                    ? `<!-- Variant B: Sage green conical lamp -->
+                       <polygon points="82,56 134,56 118,30 98,30" fill="#4E7C6B" stroke="#325548" stroke-width="2" />
+                       <circle cx="108" cy="59" r="6" fill="#FFE082" />`
+                    : `<!-- Variant A: Warm brass dome lamp -->
+                       <path d="M84 54 C84 32 132 32 132 54 Z" fill="#D99B38" stroke="#9D6A1A" stroke-width="2" />
+                       <circle cx="108" cy="57" r="6" fill="#FFE082" />`
+                }
+              </g>
+
+              <!-- Second Pendant Lamp (Static) -->
+              <g>
+                <line x1="196" y1="0" x2="196" y2="26" stroke="#3D2B20" stroke-width="3" />
+                <path d="M178 46 C178 28 214 28 214 46 Z" fill="#D99B38" stroke="#9D6A1A" stroke-width="2" />
+                <circle cx="196" cy="49" r="5" fill="#FFE082" />
+              </g>
+
+              <!-- DIFF 2: Chalkboard Menu (Top Right) -->
+              <g>
+                <rect x="246" y="24" width="94" height="82" rx="6" fill="#7D4E2D" />
+                <rect x="252" y="30" width="82" height="70" rx="3" fill="#2E3A36" />
+                <text x="293" y="50" text-anchor="middle" fill="#F8EEDB" font-size="11" font-weight="800" font-family="sans-serif">MENU</text>
+                <line x1="264" y1="56" x2="322" y2="56" stroke="#5E736C" stroke-width="1.5" />
+                ${
+                  isB
+                    ? `<!-- Variant B: MOCHA + Star -->
+                       <text x="293" y="74" text-anchor="middle" fill="#FFD166" font-size="12" font-weight="800" font-family="sans-serif">MOCHA</text>
+                       <polygon points="293,81 295,86 300,86 296,89 297,94 293,91 289,94 290,89 286,86 291,86" fill="#FFD166" />`
+                    : `<!-- Variant A: LATTE + Heart -->
+                       <text x="293" y="74" text-anchor="middle" fill="#F4A261" font-size="12" font-weight="800" font-family="sans-serif">LATTE</text>
+                       <path d="M293 93 C286 88 285 83 289 83 C291 83 293 85 293 85 C293 85 295 83 297 83 C301 83 300 88 293 93 Z" fill="#F07178" />`
+                }
+              </g>
+
+              <!-- Countertop -->
+              <rect y="170" width="400" height="90" fill="url(#counterGrad2-${variant})" />
+              <rect y="166" width="400" height="10" fill="#B57B4C" stroke="#5A3319" stroke-width="2" />
+
+              <!-- Espresso Machine (Left) -->
+              <g>
+                <rect x="34" y="102" width="84" height="66" rx="6" fill="#C94E3E" stroke="#8C2F23" stroke-width="2" />
+                <rect x="42" y="110" width="68" height="18" rx="3" fill="#E8ECEF" />
+                <circle cx="58" cy="119" r="5" fill="#495057" />
+                <circle cx="76" cy="119" r="5" fill="#495057" />
+                <circle cx="94" cy="119" r="4" fill="#2A7B58" />
+                <rect x="64" y="130" width="24" height="8" rx="2" fill="#495057" />
+                <line x1="88" y1="134" x2="104" y2="134" stroke="#2C1E16" stroke-width="4" stroke-linecap="round" />
+                <!-- Cup under espresso -->
+                <rect x="68" y="146" width="16" height="18" rx="3" fill="#FFFDF9" stroke="#C8B9A6" stroke-width="1.5" />
+                <rect x="42" y="162" width="68" height="6" rx="2" fill="#ADB5BD" />
+              </g>
+
+              <!-- Pour-Over Carafe (Center) -->
+              <g>
+                <path d="M184 166 L192 136 L216 136 L224 166 Z" fill="#E4F1F6" stroke="#7A9CAB" stroke-width="2" />
+                <path d="M188 152 L220 152 L223 165 L185 165 Z" fill="#5A341C" />
+                <polygon points="186,120 222,120 212,136 196,136" fill="#FFFDF9" stroke="#B6A592" stroke-width="2" />
+              </g>
+
+              <!-- DIFF 3: Pastry Plate with Donut (Right) -->
+              <g>
+                <ellipse cx="326" cy="192" rx="44" ry="12" fill="#FFFDF9" stroke="#C8B9A6" stroke-width="2" />
+                ${
+                  isB
+                    ? `<!-- Variant B: Pink strawberry glazed donut with sprinkles -->
+                       <ellipse cx="326" cy="177" rx="24" ry="15" fill="#E5A562" stroke="#B67636" stroke-width="2" />
+                       <path d="M303 175 C304 162 348 162 349 175 C345 182 336 179 330 183 C323 186 315 179 303 175 Z" fill="#F27D9D" />
+                       <ellipse cx="326" cy="174" rx="7" ry="4" fill="#FFFDF9" />
+                       <line x1="312" y1="169" x2="316" y2="171" stroke="#FFF" stroke-width="2" stroke-linecap="round" />
+                       <line x1="336" y1="168" x2="340" y2="171" stroke="#FFE082" stroke-width="2" stroke-linecap="round" />`
+                    : `<!-- Variant A: Dark chocolate donut -->
+                       <ellipse cx="326" cy="177" rx="24" ry="15" fill="#E5A562" stroke="#B67636" stroke-width="2" />
+                       <path d="M303 175 C304 162 348 162 349 175 C345 182 336 179 330 183 C323 186 315 179 303 175 Z" fill="#5B3421" />
+                       <ellipse cx="326" cy="174" rx="7" ry="4" fill="#FFFDF9" />
+                       <path d="M312 169 Q320 173 326 168" fill="none" stroke="#E8B878" stroke-width="1.8" stroke-linecap="round" />`
+                }
+              </g>
+            `;
+          }
+        }
+      ];
+
+      // State
+      let currentRoundIdx = 0;
+      let foundIds = new Set();
+      let timeLeft = TOTAL_TIME;
+      let timerInterval = null;
+      let gameEnded = false;
+
+      // DOM elements
+      const svgA = document.getElementById("svgA");
+      const svgB = document.getElementById("svgB");
+      const cardA = document.getElementById("cardA");
+      const cardB = document.getElementById("cardB");
+      const roundBadge = document.getElementById("roundBadge");
+      const roundSubtitle = document.getElementById("roundSubtitle");
+      const timerPill = document.getElementById("timerPill");
+      const timerText = document.getElementById("timerText");
+      const timerBar = document.getElementById("timerBar");
+      const statusText = document.getElementById("statusText");
+      const resetBtn = document.getElementById("resetBtn");
+
+      const resultModal = document.getElementById("resultModal");
+      const modalIcon = document.getElementById("modalIcon");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalDesc = document.getElementById("modalDesc");
+      const voucherBox = document.getElementById("voucherBox");
+      const copyBtn = document.getElementById("copyBtn");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+
+      function renderOverlayLayers(differences) {
+        return differences
+          .map(
+            (d) => `
+            <g class="found-ring-group" data-ring-id="${d.id}">
+              <circle class="found-ring-outer" cx="${d.cx}" cy="${d.cy}" r="${d.r - 2}" />
+              <circle class="found-ring-inner" cx="${d.cx}" cy="${d.cy}" r="${d.r - 7}" />
+            </g>
+            <circle class="diff-hit" data-diff-id="${d.id}" cx="${d.cx}" cy="${d.cy}" r="${d.r}" />
+          `
+          )
+          .join("");
+      }
+
+      function loadRound(idx) {
+        currentRoundIdx = idx % rounds.length;
+        const round = rounds[currentRoundIdx];
+
+        foundIds = new Set();
+        timeLeft = TOTAL_TIME;
+        gameEnded = false;
+
+        roundBadge.textContent = round.title;
+        roundSubtitle.textContent = round.subtitle;
+        statusText.textContent = "Tìm đủ 3 điểm trong 20 giây để mở khóa ưu đãi!";
+
+        const overlay = renderOverlayLayers(round.differences);
+        svgA.innerHTML = round.buildScene("A") + overlay;
+        svgB.innerHTML = round.buildScene("B") + overlay;
+
+        updateDots();
+        updateTimerUI();
+        closeModal();
+        startTimer();
+      }
+
+      function updateDots() {
+        for (let i = 0; i < 3; i++) {
+          const dot = document.getElementById(`dot-${i}`);
+          dot.classList.toggle("found", i < foundIds.size);
+        }
+      }
+
+      function updateTimerUI() {
+        timerText.textContent = `${timeLeft}s`;
+        const ratio = Math.max(0, timeLeft / TOTAL_TIME);
+        timerBar.style.transform = `scaleX(${ratio})`;
+
+        const isUrgent = timeLeft <= 5 && timeLeft > 0;
+        timerPill.classList.toggle("urgent", isUrgent);
+        timerBar.classList.toggle("urgent", isUrgent);
+      }
+
+      function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (gameEnded) return;
+          timeLeft -= 1;
+          updateTimerUI();
+          if (timeLeft <= 0) {
+            endGame(false);
+          }
+        }, 1000);
+      }
+
+      function revealDifference(diffId) {
+        if (foundIds.has(diffId) || gameEnded) return;
+        foundIds.add(diffId);
+
+        const rings = document.querySelectorAll(`[data-ring-id="${diffId}"]`);
+        rings.forEach((ring) => ring.classList.add("visible"));
+
+        updateDots();
+
+        const remaining = 3 - foundIds.size;
+        if (remaining > 0) {
+          statusText.textContent = `Tuyệt! Còn ${remaining} điểm nữa thôi!`;
+        } else {
+          endGame(true);
+        }
+      }
+
+      function spawnMissRipple(cardEl, clientX, clientY) {
+        const rect = cardEl.getBoundingClientRect();
+        const ripple = document.createElement("span");
+        ripple.className = "miss-ripple";
+        ripple.style.left = `${clientX - rect.left}px`;
+        ripple.style.top = `${clientY - rect.top}px`;
+        cardEl.appendChild(ripple);
+        ripple.addEventListener("animationend", () => ripple.remove());
+      }
+
+      function handleScenePointer(cardEl, event) {
+        if (gameEnded) return;
+        const target = event.target;
+        const diffId = target.getAttribute && target.getAttribute("data-diff-id");
+        if (diffId) {
+          revealDifference(diffId);
+        } else {
+          spawnMissRipple(cardEl, event.clientX, event.clientY);
+        }
+      }
+
+      function endGame(won) {
+        gameEnded = true;
+        clearInterval(timerInterval);
+        timerPill.classList.remove("urgent");
+
+        if (won) {
+          const used = TOTAL_TIME - timeLeft;
+          modalIcon.className = "modal-icon win";
+          modalIcon.textContent = "🎉";
+          modalTitle.textContent = "Tuyệt vời! Bạn rất tinh mắt!";
+          modalDesc.textContent = `Bạn đã tìm đủ 3 điểm khác biệt trong ${used} giây. Tặng bạn mã giảm giá độc quyền:`;
+          voucherBox.style.display = "flex";
+          copyBtn.textContent = "Sao chép";
+          copyBtn.classList.remove("copied");
+          playAgainBtn.textContent = "Chơi màn tiếp theo";
+          statusText.textContent = `Đã mở khóa mã ${DISCOUNT_CODE}!`;
+        } else {
+          modalIcon.className = "modal-icon lose";
+          modalIcon.textContent = "⏱️";
+          modalTitle.textContent = "Hết giờ mất rồi!";
+          modalDesc.textContent = `Bạn đã tìm được ${foundIds.size}/3 điểm. Thử lại một lần nữa để nhận mã ưu đãi nhé!`;
+          voucherBox.style.display = "none";
+          playAgainBtn.textContent = "Chơi lại";
+          statusText.textContent = "Hết giờ! Nhấn Chơi lại để thử sức lần nữa.";
+        }
+
+        resultModal.classList.add("open");
+      }
+
+      function closeModal() {
+        resultModal.classList.remove("open");
+      }
+
+      async function copyDiscountCode() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(DISCOUNT_CODE);
+          } else {
+            const tmp = document.createElement("textarea");
+            tmp.value = DISCOUNT_CODE;
+            tmp.style.position = "fixed";
+            tmp.style.opacity = "0";
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand("copy");
+            tmp.remove();
+          }
+          copyBtn.textContent = "Đã chép ✓";
+          copyBtn.classList.add("copied");
+        } catch (err) {
+          copyBtn.textContent = "TINHMAT30";
+        }
+      }
+
+      // Events
+      cardA.addEventListener("pointerdown", (e) => handleScenePointer(cardA, e));
+      cardB.addEventListener("pointerdown", (e) => handleScenePointer(cardB, e));
+      copyBtn.addEventListener("click", copyDiscountCode);
+
+      resetBtn.addEventListener("click", () => {
+        loadRound(currentRoundIdx);
+      });
+
+      playAgainBtn.addEventListener("click", () => {
+        const nextIdx = foundIds.size === 3 ? currentRoundIdx + 1 : currentRoundIdx;
+        loadRound(nextIdx);
+      });
+
+      // Start Round 1
+      loadRound(0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF7F2">
+  <title>Tính Khẩu Phần Ăn Chó Mèo</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-muted: #F3EDE4;
+      --surface-warm: #FFF5EC;
+      --ink: #1E1915;
+      --ink-muted: #6C6056;
+      --ink-subtle: #9A8D82;
+      --border: #E8DFD3;
+      --accent: #D96424;
+      --accent-dark: #BC5117;
+      --accent-soft: #FCECE2;
+      --green: #16794C;
+      --green-bg: #E7F5EE;
+      --green-border: #BCE3CF;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 4px 20px rgba(30, 25, 21, 0.05), 0 1px 3px rgba(30, 25, 21, 0.04);
+      --shadow-cta: 0 10px 24px rgba(217, 100, 36, 0.24);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-right: max(16px, env(safe-area-inset-right));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      line-height: 1.45;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      padding: 4px 2px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .formula-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .section-hint {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--ink-subtle);
+    }
+
+    /* Pet Type Selector */
+    .pet-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pet-btn {
+      position: relative;
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      transition: transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out), border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .pet-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pet-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--surface-warm);
+    }
+
+    .pet-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease-out), background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .pet-btn[aria-pressed="true"] .pet-icon {
+      background: var(--accent);
+      color: #FFFFFF;
+      transform: scale(1.04);
+    }
+
+    .pet-name {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .pet-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Weight Input */
+    .weight-block {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .weight-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s var(--ease-out), opacity 0.14s ease;
+    }
+
+    .stepper-btn:active {
+      transform: scale(0.93);
+      opacity: 0.82;
+    }
+
+    .weight-input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .weight-input {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      padding: 0 44px 0 14px;
+      outline: none;
+      -moz-appearance: textfield;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .weight-input::-webkit-outer-spin-button,
+    .weight-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .weight-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .weight-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-out), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .preset-chip:active {
+      transform: scale(0.95);
+    }
+
+    .preset-chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .weight-warning {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--accent-dark);
+      min-height: 16px;
+      opacity: 0;
+      transform: translateY(-2px);
+      transition: opacity 0.18s ease, transform 0.18s var(--ease-out);
+    }
+
+    .weight-warning.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Activity Level */
+    .activity-block {
+      margin-top: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .activity-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .activity-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 11px 8px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .activity-btn:active {
+      transform: scale(0.96);
+    }
+
+    .activity-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--surface-warm);
+    }
+
+    .activity-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .activity-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.25;
+    }
+
+    /* Results Card */
+    .results-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFBF7 100%);
+      border: 1.5px solid #EBDAC9;
+    }
+
+    .results-hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-box.primary {
+      background: var(--surface-warm);
+      border: 1px solid #F7D8C2;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .metric-box.primary .metric-value {
+      color: var(--accent-dark);
+    }
+
+    .metric-unit {
+      font-size: 14px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .metric-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Breakdown strip */
+    .breakdown-strip {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-strip strong {
+      color: var(--ink);
+    }
+
+    /* Subscription Pricing Box */
+    .sub-price-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sub-price-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .discount-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: fit-content;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--green);
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .sub-price-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #144D32;
+      margin-top: 2px;
+    }
+
+    .sub-price-save {
+      font-size: 12px;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-price-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .price-old {
+      display: block;
+      font-size: 13px;
+      color: #5E7D6D;
+      text-decoration: line-through;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-new {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0E5636;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* CTA Button */
+    .cta-btn {
+      width: 100%;
+      margin-top: 14px;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 16px 18px;
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-cta);
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease, background-color 0.18s ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.98);
+      opacity: 0.94;
+    }
+
+    .cta-btn.opened {
+      background: var(--ink);
+      box-shadow: none;
+    }
+
+    /* Inline Subscription Confirmation */
+    .confirm-panel {
+      display: none;
+      margin-top: 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--accent);
+      background: var(--surface);
+      padding: 15px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out);
+    }
+
+    .confirm-panel.is-mounted {
+      display: block;
+    }
+
+    .confirm-panel.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .confirm-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .confirm-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .confirm-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .close-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 18px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s var(--ease-out);
+    }
+
+    .close-btn:active {
+      transform: scale(0.92);
+    }
+
+    .summary-list {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .summary-row span:first-child {
+      color: var(--ink-muted);
+    }
+
+    .summary-row strong {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .summary-row.total {
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      font-size: 14px;
+    }
+
+    .summary-row.total strong {
+      color: var(--green);
+      font-size: 16px;
+    }
+
+    .inline-fields {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      padding: 0 12px;
+      outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .cycle-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .cycle-pill {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-out), border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .cycle-pill:active {
+      transform: scale(0.96);
+    }
+
+    .cycle-pill[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--surface-warm);
+      color: var(--accent-dark);
+    }
+
+    .field-error {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #B42318;
+      display: none;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    .confirm-submit-btn {
+      width: 100%;
+      margin-top: 12px;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--green);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-out), opacity 0.14s ease;
+    }
+
+    .confirm-submit-btn:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+
+    .success-state {
+      display: none;
+      text-align: center;
+      padding: 8px 4px 2px;
+    }
+
+    .success-state.visible {
+      display: block;
+    }
+
+    .success-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+    }
+
+    .success-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0E5636;
+    }
+
+    .success-msg {
+      margin: 6px 0 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .reset-order-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-out);
+    }
+
+    .reset-order-btn:active {
+      transform: scale(0.96);
+    }
+
+    .footnote {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-subtle);
+      padding: 2px 8px 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="4" r="2"/>
+            <circle cx="18" cy="8" r="2"/>
+            <circle cx="4" cy="8" r="2"/>
+            <path d="M12 11c-3.5 0-6 2.5-6 5.5 0 1.9 1.3 3.5 3.2 3.5 1.1 0 1.9-.5 2.8-.5s1.7.5 2.8.5c1.9 0 3.2-1.6 3.2-3.5 0-3-2.5-5.5-6-5.5z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Tính khẩu phần ăn</h1>
+          <p class="brand-sub">Chuẩn dinh dưỡng hạt khô cho Chó &amp; Mèo</p>
+        </div>
+      </div>
+      <span class="formula-pill">Chuẩn RER · MER</span>
+    </header>
+
+    <!-- Inputs Card -->
+    <section class="card" aria-label="Thông số thú cưng">
+      <div class="section-label">
+        <span>1. Chọn thú cưng</span>
+        <span class="section-hint" id="kibblePriceHint">Hạt chó ~165.000đ/kg</span>
+      </div>
+      <div class="pet-grid" role="group" aria-label="Loại thú cưng">
+        <button type="button" class="pet-btn" data-pet="dog" aria-pressed="true">
+          <span class="pet-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"/>
+              <path d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/>
+              <path d="M8 14v.5"/>
+              <path d="M16 14v.5"/>
+              <path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/>
+              <path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309m-9.243-6.082A8.801 8.801 0 0 1 12 5c.78 0 1.5.108 2.161.306"/>
+            </svg>
+          </span>
+          <span>
+            <span class="pet-name">Chó</span>
+            <span class="pet-desc">360 kcal / 100g</span>
+          </span>
+        </button>
+
+        <button type="button" class="pet-btn" data-pet="cat" aria-pressed="false">
+          <span class="pet-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
+              <path d="M8 14v.5"/>
+              <path d="M16 14v.5"/>
+              <path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/>
+            </svg>
+          </span>
+          <span>
+            <span class="pet-name">Mèo</span>
+            <span class="pet-desc">380 kcal / 100g</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Weight -->
+      <div class="weight-block">
+        <div class="section-label">
+          <label for="weightInput">2. Cân nặng hiện tại</label>
+          <span class="section-hint">0.5 – 80 kg</span>
+        </div>
+
+        <div class="weight-row">
+          <button type="button" class="stepper-btn" id="decreaseWeight" aria-label="Giảm cân nặng">−</button>
+          <div class="weight-input-wrap">
+            <input
+              id="weightInput"
+              class="weight-input"
+              type="number"
+              inputmode="decimal"
+              min="0.5"
+              max="80"
+              step="0.5"
+              value="10"
+              aria-describedby="weightWarning"
+            >
+            <span class="weight-unit">kg</span>
+          </div>
+          <button type="button" class="stepper-btn" id="increaseWeight" aria-label="Tăng cân nặng">+</button>
+        </div>
+
+        <div class="preset-row" id="weightPresets" aria-label="Cân nặng gợi ý"></div>
+        <p class="weight-warning" id="weightWarning" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Activity Level -->
+      <div class="activity-block">
+        <div class="section-label">
+          <span>3. Mức độ vận động</span>
+          <span class="section-hint" id="factorHint">Hệ số 1.6×</span>
+        </div>
+        <div class="activity-list" role="group" aria-label="Mức độ vận động">
+          <button type="button" class="activity-btn" data-activity="low" aria-pressed="false">
+            <span class="activity-title">Ít vận động</span>
+            <span class="activity-sub">Ở nhà, ít chạy</span>
+          </button>
+          <button type="button" class="activity-btn" data-activity="normal" aria-pressed="true">
+            <span class="activity-title">Bình thường</span>
+            <span class="activity-sub">Dạo bộ hằng ngày</span>
+          </button>
+          <button type="button" class="activity-btn" data-activity="high" aria-pressed="false">
+            <span class="activity-title">Năng động</span>
+            <span class="activity-sub">Chạy nhảy nhiều</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Card -->
+    <section class="card results-card" aria-label="Kết quả khẩu phần ăn" aria-live="polite">
+      <div class="section-label">
+        <span>Khẩu phần khuyến nghị</span>
+        <span class="section-hint" id="petSummaryLabel">Chó · 10 kg · Bình thường</span>
+      </div>
+
+      <div class="results-hero">
+        <div class="metric-box primary">
+          <span class="metric-label">Hạt mỗi ngày</span>
+          <div class="metric-value">
+            <span id="dailyGrams">175</span><span class="metric-unit">g</span>
+          </div>
+          <span class="metric-note" id="perMealNote">≈ 88 g / bữa (2 bữa)</span>
+        </div>
+
+        <div class="metric-box">
+          <span class="metric-label">Cần mỗi tháng (30 ngày)</span>
+          <div class="metric-value">
+            <span id="monthlyKg">5,25</span><span class="metric-unit">kg</span>
+          </div>
+          <span class="metric-note" id="bagNote">Gợi ý: túi 5,5 kg</span>
+        </div>
+      </div>
+
+      <div class="breakdown-strip">
+        <span>Năng lượng: <strong id="dailyKcal">630 kcal/ngày</strong></span>
+        <span>Uống nước: <strong id="dailyWater">550 ml/ngày</strong></span>
+      </div>
+
+      <div class="sub-price-box">
+        <div class="sub-price-left">
+          <span class="discount-tag">GIẢM 10% GIAO ĐỊNH KỲ</span>
+          <span class="sub-price-label">Chi phí hạt 1 tháng</span>
+          <span class="sub-price-save" id="monthlySave">Tiết kiệm 87.000đ/tháng</span>
+        </div>
+        <div class="sub-price-right">
+          <span class="price-old" id="regularPrice">866.000đ</span>
+          <span class="price-new" id="subPrice">779.000đ</span>
+        </div>
+      </div>
+
+      <button type="button" class="cta-btn" id="openSubBtn" aria-expanded="false" aria-controls="confirmPanel">
+        <span>Đặt giao định kỳ giảm 10%</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/>
+          <path d="m12 5 7 7-7 7"/>
+        </svg>
+      </button>
+
+      <!-- Inline Subscription Confirmation -->
+      <div class="confirm-panel" id="confirmPanel" role="region" aria-label="Xác nhận đặt giao định kỳ">
+        <div id="confirmFormView">
+          <div class="confirm-header">
+            <div>
+              <h2 class="confirm-title">Xác nhận gói giao định kỳ</h2>
+              <p class="confirm-sub">Tự động giao đúng lượng hạt mỗi tháng, hủy bất kỳ lúc nào.</p>
+            </div>
+            <button type="button" class="close-btn" id="closeSubBtn" aria-label="Đóng bảng xác nhận">×</button>
+          </div>
+
+          <div class="summary-list">
+            <div class="summary-row">
+              <span>Thú cưng &amp; thể trạng</span>
+              <strong id="confirmPetInfo">Chó · 10 kg · Bình thường</strong>
+            </div>
+            <div class="summary-row">
+              <span>Khẩu phần mỗi ngày</span>
+              <strong id="confirmDaily">175 g/ngày</strong>
+            </div>
+            <div class="summary-row">
+              <span>Lượng hạt giao định kỳ</span>
+              <strong id="confirmMonthly">5,25 kg / chu kỳ</strong>
+            </div>
+            <div class="summary-row total">
+              <span>Giá ưu đãi (−10%)</span>
+              <strong id="confirmPrice">779.000đ / tháng</strong>
+            </div>
+          </div>
+
+          <div class="inline-fields">
+            <div>
+              <span class="field-label">Chu kỳ giao hàng</span>
+              <div class="cycle-pills" role="group" aria-label="Chu kỳ giao hàng">
+                <button type="button" class="cycle-pill" data-cycle="30 ngày" aria-pressed="true">30 ngày</button>
+                <button type="button" class="cycle-pill" data-cycle="45 ngày" aria-pressed="false">45 ngày</button>
+                <button type="button" class="cycle-pill" data-cycle="60 ngày" aria-pressed="false">60 ngày</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="phoneInput">Số điện thoại nhận thông báo giao hàng</label>
+              <input
+                id="phoneInput"
+                class="text-input"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                placeholder="VD: 0912 345 678"
+              >
+              <p class="field-error" id="phoneError" role="status">Vui lòng nhập số điện thoại hợp lệ (9–11 chữ số).</p>
+            </div>
+          </div>
+
+          <button type="button" class="confirm-submit-btn" id="confirmOrderBtn">
+            Xác nhận đặt giao định kỳ
+          </button>
+        </div>
+
+        <div class="success-state" id="confirmSuccessView" aria-live="polite">
+          <div class="success-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <h2 class="success-title">Đã đăng ký giao định kỳ thành công!</h2>
+          <p class="success-msg" id="successDetail"></p>
+          <button type="button" class="reset-order-btn" id="editOrderBtn">Điều chỉnh gói giao</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="footnote">
+      Công thức tham khảo cho thú cưng trưởng thành. Chia 2 bữa/ngày và luôn để sẵn nước sạch.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PET_CONFIG = {
+        dog: {
+          label: 'Chó',
+          kcalPerGram: 3.6,
+          pricePerKg: 165000,
+          waterMlPerKg: 55,
+          presets: [3, 5, 10, 18, 25],
+          defaultWeight: 10,
+          factors: {
+            low: { value: 1.2, label: 'Ít vận động' },
+            normal: { value: 1.6, label: 'Bình thường' },
+            high: { value: 2.0, label: 'Năng động' }
+          }
+        },
+        cat: {
+          label: 'Mèo',
+          kcalPerGram: 3.8,
+          pricePerKg: 195000,
+          waterMlPerKg: 50,
+          presets: [2, 3.5, 4.5, 6, 8],
+          defaultWeight: 4.5,
+          factors: {
+            low: { value: 1.0, label: 'Ít vận động' },
+            normal: { value: 1.2, label: 'Bình thường' },
+            high: { value: 1.4, label: 'Năng động' }
+          }
+        }
+      };
+
+      const state = {
+        pet: 'dog',
+        weight: 10,
+        activity: 'normal',
+        cycle: '30 ngày',
+        panelOpen: false,
+        orderConfirmed: false
+      };
+
+      const els = {
+        petBtns: document.querySelectorAll('.pet-btn'),
+        activityBtns: document.querySelectorAll('.activity-btn'),
+        weightInput: document.getElementById('weightInput'),
+        decreaseWeight: document.getElementById('decreaseWeight'),
+        increaseWeight: document.getElementById('increaseWeight'),
+        weightPresets: document.getElementById('weightPresets'),
+        weightWarning: document.getElementById('weightWarning'),
+        kibblePriceHint: document.getElementById('kibblePriceHint'),
+        factorHint: document.getElementById('factorHint'),
+        petSummaryLabel: document.getElementById('petSummaryLabel'),
+        dailyGrams: document.getElementById('dailyGrams'),
+        perMealNote: document.getElementById('perMealNote'),
+        monthlyKg: document.getElementById('monthlyKg'),
+        bagNote: document.getElementById('bagNote'),
+        dailyKcal: document.getElementById('dailyKcal'),
+        dailyWater: document.getElementById('dailyWater'),
+        regularPrice: document.getElementById('regularPrice'),
+        subPrice: document.getElementById('subPrice'),
+        monthlySave: document.getElementById('monthlySave'),
+        openSubBtn: document.getElementById('openSubBtn'),
+        confirmPanel: document.getElementById('confirmPanel'),
+        closeSubBtn: document.getElementById('closeSubBtn'),
+        confirmFormView: document.getElementById('confirmFormView'),
+        confirmSuccessView: document.getElementById('confirmSuccessView'),
+        confirmPetInfo: document.getElementById('confirmPetInfo'),
+        confirmDaily: document.getElementById('confirmDaily'),
+        confirmMonthly: document.getElementById('confirmMonthly'),
+        confirmPrice: document.getElementById('confirmPrice'),
+        cyclePills: document.querySelectorAll('.cycle-pill'),
+        phoneInput: document.getElementById('phoneInput'),
+        phoneError: document.getElementById('phoneError'),
+        confirmOrderBtn: document.getElementById('confirmOrderBtn'),
+        successDetail: document.getElementById('successDetail'),
+        editOrderBtn: document.getElementById('editOrderBtn')
+      };
+
+      function formatVND(amount) {
+        return Math.round(amount).toLocaleString('vi-VN') + 'đ';
+      }
+
+      function formatNumber(num, decimals) {
+        return num.toLocaleString('vi-VN', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function roundToNearestThousand(value) {
+        return Math.round(value / 1000) * 1000;
+      }
+
+      function clampWeight(raw) {
+        if (!Number.isFinite(raw)) return { value: 0.5, clamped: true, msg: 'Cân nặng tối thiểu là 0,5 kg.' };
+        if (raw < 0.5) return { value: 0.5, clamped: true, msg: 'Đã điều chỉnh về mức tối thiểu 0,5 kg.' };
+        if (raw > 80) return { value: 80, clamped: true, msg: 'Đã giới hạn ở mức tối đa 80 kg.' };
+        return { value: Math.round(raw * 10) / 10, clamped: false, msg: '' };
+      }
+
+      function calculateNutrition() {
+        const cfg = PET_CONFIG[state.pet];
+        const factorInfo = cfg.factors[state.activity];
+        const rer = 70 * Math.pow(state.weight, 0.75);
+        const dailyKcal = Math.round(rer * factorInfo.value);
+        const dailyGrams = Math.round(dailyKcal / cfg.kcalPerGram);
+        const perMealGrams = Math.round(dailyGrams / 2);
+        const monthlyKg = Math.round((dailyGrams * 30) / 10) / 100; // 2 decimal places
+        const suggestedBagKg = Math.ceil(monthlyKg * 2) / 2;
+        const dailyWaterMl = Math.round((state.weight * cfg.waterMlPerKg) / 10) * 10;
+
+        const regularPrice = roundToNearestThousand(monthlyKg * cfg.pricePerKg);
+        const subPrice = roundToNearestThousand(regularPrice * 0.9);
+        const savings = Math.max(0, regularPrice - subPrice);
+
+        return {
+          cfg,
+          factorInfo,
+          dailyKcal,
+          dailyGrams,
+          perMealGrams,
+          monthlyKg,
+          suggestedBagKg,
+          dailyWaterMl,
+          regularPrice,
+          subPrice,
+          savings
+        };
+      }
+
+      function renderPresets() {
+        const presets = PET_CONFIG[state.pet].presets;
+        els.weightPresets.innerHTML = '';
+        presets.forEach((kg) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-chip' + (Math.abs(state.weight - kg) < 0.01 ? ' active' : '');
+          btn.textContent = formatNumber(kg, kg % 1 === 0 ? 0 : 1) + ' kg';
+          btn.addEventListener('click', function () {
+            setWeight(kg, true);
+          });
+          els.weightPresets.appendChild(btn);
+        });
+      }
+
+      function updateUI() {
+        const calc = calculateNutrition();
+        const weightDisplay = formatNumber(state.weight, state.weight % 1 === 0 ? 0 : 1);
+
+        els.petBtns.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.pet === state.pet));
+        });
+
+        els.activityBtns.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.activity === state.activity));
+        });
+
+        els.kibblePriceHint.textContent = 'Hạt ' + calc.cfg.label.toLowerCase() + ' ~' + formatVND(calc.cfg.pricePerKg) + '/kg';
+        els.factorHint.textContent = 'Hệ số ' + calc.factorInfo.value.toFixed(1) + '×';
+        els.petSummaryLabel.textContent = calc.cfg.label + ' · ' + weightDisplay + ' kg · ' + calc.factorInfo.label;
+
+        els.dailyGrams.textContent = calc.dailyGrams.toLocaleString('vi-VN');
+        els.perMealNote.textContent = '≈ ' + calc.perMealGrams.toLocaleString('vi-VN') + ' g / bữa (2 bữa)';
+        els.monthlyKg.textContent = formatNumber(calc.monthlyKg, 2);
+        els.bagNote.textContent = 'Gợi ý: gói ' + formatNumber(calc.suggestedBagKg, calc.suggestedBagKg % 1 === 0 ? 0 : 1) + ' kg';
+        els.dailyKcal.textContent = calc.dailyKcal.toLocaleString('vi-VN') + ' kcal/ngày';
+        els.dailyWater.textContent = calc.dailyWaterMl.toLocaleString('vi-VN') + ' ml/ngày';
+
+        els.regularPrice.textContent = formatVND(calc.regularPrice);
+        els.subPrice.textContent = formatVND(calc.subPrice);
+        els.monthlySave.textContent = 'Tiết kiệm ' + formatVND(calc.savings) + '/tháng';
+
+        // Sync inline confirmation summary
+        els.confirmPetInfo.textContent = calc.cfg.label + ' · ' + weightDisplay + ' kg · ' + calc.factorInfo.label;
+        els.confirmDaily.textContent = calc.dailyGrams.toLocaleString('vi-VN') + ' g/ngày';
+        els.confirmMonthly.textContent = formatNumber(calc.monthlyKg, 2) + ' kg / ' + state.cycle;
+        els.confirmPrice.textContent = formatVND(calc.subPrice) + ' / chu kỳ';
+
+        renderPresets();
+      }
+
+      function setWeight(rawValue, syncInput) {
+        const result = clampWeight(rawValue);
+        state.weight = result.value;
+
+        if (syncInput) {
+          els.weightInput.value = result.value;
+        }
+
+        if (result.clamped) {
+          els.weightWarning.textContent = result.msg;
+          els.weightWarning.classList.add('visible');
+        } else {
+          els.weightWarning.classList.remove('visible');
+        }
+
+        if (state.orderConfirmed) {
+          showConfirmFormView();
+        }
+        updateUI();
+      }
+
+      function openConfirmPanel() {
+        state.panelOpen = true;
+        els.openSubBtn.setAttribute('aria-expanded', 'true');
+        els.openSubBtn.classList.add('opened');
+        els.confirmPanel.classList.add('is-mounted');
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            els.confirmPanel.classList.add('is-visible');
+          });
+        });
+        setTimeout(function () {
+          els.confirmPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 80);
+      }
+
+      function closeConfirmPanel() {
+        state.panelOpen = false;
+        els.openSubBtn.setAttribute('aria-expanded', 'false');
+        els.openSubBtn.classList.remove('opened');
+        els.confirmPanel.classList.remove('is-visible');
+        setTimeout(function () {
+          if (!state.panelOpen) {
+            els.confirmPanel.classList.remove('is-mounted');
+          }
+        }, 250);
+      }
+
+      function showConfirmFormView() {
+        state.orderConfirmed = false;
+        els.confirmFormView.style.display = 'block';
+        els.confirmSuccessView.classList.remove('visible');
+      }
+
+      function showConfirmSuccessView(phone) {
+        const calc = calculateNutrition();
+        const weightDisplay = formatNumber(state.weight, state.weight % 1 === 0 ? 0 : 1);
+        state.orderConfirmed = true;
+        els.confirmFormView.style.display = 'none';
+        els.confirmSuccessView.classList.add('visible');
+        els.successDetail.textContent =
+          'Gói ' + formatNumber(calc.monthlyKg, 2) + ' kg hạt ' + calc.cfg.label.toLowerCase() +
+          ' (' + weightDisplay + ' kg · ' + calc.factorInfo.label.toLowerCase() + ') giao mỗi ' +
+          state.cycle + ' với giá ' + formatVND(calc.subPrice) +
+          '. Nhân viên sẽ nhắn xác nhận qua số ' + phone + '.';
+      }
+
+      // Event listeners
+      els.petBtns.forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const nextPet = btn.dataset.pet;
+          if (state.pet === nextPet) return;
+          state.pet = nextPet;
+          const nextDefault = PET_CONFIG[nextPet].defaultWeight;
+          setWeight(nextDefault, true);
+        });
+      });
+
+      els.activityBtns.forEach((btn) => {
+        btn.addEventListener('click', function () {
+          state.activity = btn.dataset.activity;
+          if (state.orderConfirmed) {
+            showConfirmFormView();
+          }
+          updateUI();
+        });
+      });
+
+      els.weightInput.addEventListener('input', function () {
+        const val = parseFloat(els.weightInput.value);
+        if (els.weightInput.value === '') {
+          els.weightWarning.textContent = 'Nhập cân nặng từ 0,5 đến 80 kg.';
+          els.weightWarning.classList.add('visible');
+          return;
+        }
+        setWeight(val, false);
+      });
+
+      els.weightInput.addEventListener('blur', function () {
+        const val = parseFloat(els.weightInput.value);
+        setWeight(Number.isFinite(val) ? val : PET_CONFIG[state.pet].defaultWeight, true);
+      });
+
+      els.decreaseWeight.addEventListener('click', function () {
+        const step = state.weight <= 5 ? 0.5 : 1;
+        setWeight(state.weight - step, true);
+      });
+
+      els.increaseWeight.addEventListener('click', function () {
+        const step = state.weight < 5 ? 0.5 : 1;
+        setWeight(state.weight + step, true);
+      });
+
+      els.openSubBtn.addEventListener('click', function () {
+        if (state.panelOpen) {
+          closeConfirmPanel();
+        } else {
+          openConfirmPanel();
+        }
+      });
+
+      els.closeSubBtn.addEventListener('click', closeConfirmPanel);
+
+      els.cyclePills.forEach((pill) => {
+        pill.addEventListener('click', function () {
+          state.cycle = pill.dataset.cycle;
+          els.cyclePills.forEach((item) => {
+            item.setAttribute('aria-pressed', String(item === pill));
+          });
+          updateUI();
+        });
+      });
+
+      els.phoneInput.addEventListener('input', function () {
+        els.phoneError.classList.remove('visible');
+      });
+
+      els.confirmOrderBtn.addEventListener('click', function () {
+        const digits = els.phoneInput.value.replace(/\D/g, '');
+        if (digits.length < 9 || digits.length > 11) {
+          els.phoneError.classList.add('visible');
+          els.phoneInput.focus();
+          return;
+        }
+        els.phoneError.classList.remove('visible');
+        showConfirmSuccessView(els.phoneInput.value.trim());
+      });
+
+      els.editOrderBtn.addEventListener('click', showConfirmFormView);
+
+      // Initial render
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

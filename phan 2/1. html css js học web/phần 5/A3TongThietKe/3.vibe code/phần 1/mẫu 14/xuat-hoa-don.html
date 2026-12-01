@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f6f8" />
+  <title>Xuất Hóa Đơn Bán Lẻ &amp; VietQR</title>
+  <style>
+    :root {
+      --bg-page: #f5f6f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef1f5;
+      --border-hairline: #e2e6ec;
+      --border-strong: #cbd2dc;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    button, a, [role="button"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Prevent iOS/Mobile zoom on input focus */
+    input, select, textarea {
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 10px 16px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shop-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      padding: 4px 6px 4px 0;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: transform 120ms var(--ease-out);
+    }
+
+    .shop-trigger:active {
+      transform: scale(0.98);
+    }
+
+    .shop-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .shop-meta {
+      min-width: 0;
+    }
+
+    .shop-meta-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shop-meta-bank {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 120ms var(--ease-out), opacity 120ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 11px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover {
+        background: var(--bg-subtle);
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+      .btn-soft:hover {
+        background: #dbeafe;
+      }
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .clear-link {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    /* Item List */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-hairline);
+      will-change: transform, opacity;
+      transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .item-row.is-entering {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+
+    .item-row.is-leaving {
+      opacity: 0;
+      transform: translateX(16px) scale(0.96);
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .item-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mini-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .mini-step-btn {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .mini-step-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .mini-step-qty {
+      min-width: 24px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .item-total {
+      min-width: 72px;
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn-del-item {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 100ms var(--ease-out), background-color 120ms ease, color 120ms ease;
+    }
+
+    .btn-del-item:active {
+      transform: scale(0.9);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .empty-items {
+      text-align: center;
+      padding: 16px 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-page);
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+    }
+
+    /* Add Item Form (Thumb-friendly) */
+    .add-item-box {
+      display: grid;
+      grid-template-columns: 1fr 72px 115px;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-hairline);
+    }
+
+    .field-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .add-item-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quick-price-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+    }
+
+    .quick-price-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 100ms var(--ease-out);
+    }
+
+    .chip-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Receipt Preview Card (Thermal Bill Style) */
+    .receipt-wrapper {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .receipt-header {
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed var(--border-strong);
+    }
+
+    .receipt-shop {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .receipt-title {
+      margin: 4px 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .receipt-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .receipt-items {
+      padding: 10px 0;
+      border-bottom: 1.5px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    .receipt-line-left {
+      min-width: 0;
+    }
+
+    .receipt-line-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .receipt-line-calc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .receipt-line-amt {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .receipt-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 12px 0;
+      border-bottom: 1.5px dashed var(--border-strong);
+    }
+
+    .receipt-total-lbl {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .receipt-total-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .receipt-qr-box {
+      padding-top: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qr-frame {
+      width: 176px;
+      height: 176px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: #ffffff;
+      padding: 6px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .qr-frame img,
+    .qr-frame canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .qr-bank-info {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .qr-bank-info strong {
+      color: var(--text-primary);
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-hairline);
+      padding: 10px 16px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-bar-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bottom-total-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .bottom-total-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* Bottom Sheet Drawer (Settings & PNG Preview) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-radius: 18px 18px 0 0;
+      padding: 14px 18px calc(20px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 280ms var(--ease-drawer);
+      will-change: transform;
+    }
+
+    .sheet-backdrop.is-open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .png-preview-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .png-preview-box img {
+      max-width: 100%;
+      max-height: 55dvh;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(68px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -10px);
+      background: #111827;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 400px) {
+      .add-item-box {
+        grid-template-columns: 1fr 64px 100px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <button type="button" class="shop-trigger" id="btnOpenSettings" aria-label="Mở cài đặt Shop và Ngân hàng">
+      <span class="shop-avatar" id="shopAvatar">S</span>
+      <span class="shop-meta">
+        <span class="shop-meta-name" id="topShopName">Tiệm Trà &amp; Bánh Mây</span>
+        <span class="shop-meta-bank" id="topBankInfo">MB • 0909123456</span>
+      </span>
+    </button>
+
+    <button type="button" class="btn btn-sm btn-soft" id="btnSettingsPill">
+      Cài đặt Shop
+    </button>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Items Input Card -->
+    <section class="card" aria-label="Danh sách món">
+      <div class="card-head">
+        <h2 class="card-title">Danh sách món (<span id="itemCount" class="tabular">0</span>)</h2>
+        <button type="button" class="clear-link" id="btnClearItems">Xóa hết</button>
+      </div>
+
+      <div class="items-list" id="itemsList"></div>
+
+      <form class="add-item-box" id="addItemForm" autocomplete="off">
+        <input
+          type="text"
+          id="inName"
+          class="field-input"
+          placeholder="Tên món (vd: Trà đào)"
+          enterkeyhint="next"
+        />
+        <input
+          type="text"
+          id="inQty"
+          class="field-input tabular"
+          inputmode="numeric"
+          value="1"
+          placeholder="SL"
+          aria-label="Số lượng"
+          enterkeyhint="next"
+        />
+        <input
+          type="text"
+          id="inPrice"
+          class="field-input tabular"
+          inputmode="numeric"
+          placeholder="Đơn giá"
+          aria-label="Đơn giá VNĐ"
+          enterkeyhint="done"
+        />
+
+        <div class="add-item-actions">
+          <div class="quick-price-chips" aria-label="Chọn nhanh đơn giá">
+            <button type="button" class="chip-btn" data-add-price="15000">+15k</button>
+            <button type="button" class="chip-btn" data-add-price="25000">+25k</button>
+            <button type="button" class="chip-btn" data-add-price="50000">+50k</button>
+            <button type="button" class="chip-btn" data-add-price="100000">+100k</button>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink: 0;">
+            + Thêm món
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Live Retail Receipt Preview -->
+    <section class="receipt-wrapper" aria-label="Xem trước phiếu hóa đơn">
+      <div class="receipt-header">
+        <h2 class="receipt-shop" id="billShopName">TIỆM TRÀ &amp; BÁNH MÂY</h2>
+        <div class="receipt-title">HÓA ĐƠN BÁN LẺ</div>
+        <div class="receipt-meta tabular">
+          <span id="billCode">#HD-1024</span>
+          <span id="billTime">--/--/---- --:--</span>
+        </div>
+      </div>
+
+      <div class="receipt-items" id="billItems"></div>
+
+      <div class="receipt-total-row">
+        <span class="receipt-total-lbl">TỔNG THANH TOÁN</span>
+        <span class="receipt-total-val tabular" id="billTotal">0đ</span>
+      </div>
+
+      <div class="receipt-qr-box">
+        <div class="qr-frame" id="qrFrame">
+          <img id="vietQrImg" alt="Mã VietQR thanh toán" crossorigin="anonymous" />
+          <canvas id="fallbackQrCanvas" width="164" height="164" style="display: none;"></canvas>
+        </div>
+        <div class="qr-bank-info" id="billBankInfo">
+          Quét VietQR để thanh toán<br />
+          <strong id="billBankText">MB • 0909123456</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Action Bar (One-Handed Thumb Zone) -->
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <div>
+        <span class="bottom-total-lbl">Tổng cần thu</span>
+        <span class="bottom-total-val tabular" id="bottomTotal">0đ</span>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnExportPng" style="min-width: 175px;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        Xuất ảnh hóa đơn
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Bottom Sheet -->
+  <div class="sheet-backdrop" id="settingsSheet" aria-hidden="true">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Cài đặt thông tin Shop và Ngân hàng">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2>Thông tin Shop &amp; Ngân hàng</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseSettings">Đóng</button>
+      </div>
+
+      <form class="form-stack" id="settingsForm">
+        <div>
+          <label class="form-label" for="setShopName">Tên Shop / Cửa hàng</label>
+          <input type="text" id="setShopName" class="field-input" placeholder="Ví dụ: Tiệm Trà &amp; Bánh Mây" />
+        </div>
+
+        <div>
+          <label class="form-label" for="setBank">Ngân hàng nhận tiền (VietQR)</label>
+          <select id="setBank" class="field-input">
+            <option value="MB">MB Bank (Quân Đội)</option>
+            <option value="VCB">Vietcombank</option>
+            <option value="TCB">Techcombank</option>
+            <option value="ACB">ACB (Á Châu)</option>
+            <option value="BIDV">BIDV</option>
+            <option value="CTG">VietinBank</option>
+            <option value="VPB">VPBank</option>
+            <option value="TPB">TPBank</option>
+            <option value="STB">Sacombank</option>
+            <option value="VIB">VIB</option>
+            <option value="MSB">MSB</option>
+            <option value="OCB">OCB</option>
+            <option value="SHB">SHB</option>
+            <option value="HDB">HDBank</option>
+            <option value="LPB">LPBank</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label" for="setAccNo">Số tài khoản</label>
+          <input type="text" id="setAccNo" class="field-input tabular" inputmode="numeric" placeholder="Nhập số tài khoản" />
+        </div>
+
+        <div>
+          <label class="form-label" for="setAccName">Tên chủ tài khoản</label>
+          <input type="text" id="setAccName" class="field-input" placeholder="NGUYEN VAN A" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top: 4px; width: 100%;">
+          Lưu cài đặt
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PNG Export Preview Bottom Sheet -->
+  <div class="sheet-backdrop" id="exportSheet" aria-hidden="true">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Ảnh hóa đơn PNG đã xuất">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2>Ảnh hóa đơn PNG</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseExport">Đóng</button>
+      </div>
+
+      <div class="png-preview-box">
+        <img id="exportedImgPreview" alt="Ảnh hóa đơn bán lẻ PNG" />
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <a id="btnDownloadPng" class="btn btn-primary" style="flex: 1;" download="hoa-don.png">
+          Tải ảnh về máy
+        </a>
+      </div>
+      <p style="margin: 10px 0 0; font-size: 12px; color: var(--text-muted); text-align: center;">
+        Mẹo: Trên điện thoại, bạn cũng có thể nhấn giữ ảnh để lưu hoặc gửi nhanh qua Zalo.
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "pos_shop_settings_v1";
+
+      const DEFAULT_SETTINGS = {
+        shopName: "Tiệm Trà & Bánh Mây",
+        bank: "MB",
+        accNo: "0909123456",
+        accName: "NGUYEN MINH ANH"
+      };
+
+      let settings = loadSettings();
+      let items = [
+        { id: 1, name: "Trà sữa Ô long", qty: 2, price: 35000 },
+        { id: 2, name: "Bánh su kem", qty: 1, price: 25000 }
+      ];
+      let nextId = 3;
+      let billCode = "HD-" + String(Math.floor(1000 + Math.random() * 9000));
+      let qrLoadedClean = false;
+
+      const itemsListEl = document.getElementById("itemsList");
+      const itemCountEl = document.getElementById("itemCount");
+      const billItemsEl = document.getElementById("billItems");
+      const billTotalEl = document.getElementById("billTotal");
+      const bottomTotalEl = document.getElementById("bottomTotal");
+      const vietQrImg = document.getElementById("vietQrImg");
+      const fallbackQrCanvas = document.getElementById("fallbackQrCanvas");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 1800);
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw));
+        } catch (e) {}
+        return Object.assign({}, DEFAULT_SETTINGS);
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        } catch (e) {}
+      }
+
+      function formatVND(num) {
+        return Number(num || 0).toLocaleString("vi-VN") + "đ";
+      }
+
+      function getNowString() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function getTotal() {
+        return items.reduce((sum, it) => sum + it.qty * it.price, 0);
+      }
+
+      // Deterministic offline QR-like matrix fallback
+      function drawFallbackQR(canvas, seedText) {
+        const ctx = canvas.getContext("2d");
+        const size = canvas.width;
+        const cells = 21;
+        const cellSize = Math.floor((size - 16) / cells);
+        const offset = Math.floor((size - cells * cellSize) / 2);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#111827";
+
+        let hash = 2166136261;
+        for (let i = 0; i < seedText.length; i++) {
+          hash ^= seedText.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        function drawFinder(r0, c0) {
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+              const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              const isCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              if (isBorder || isCore) {
+                ctx.fillRect(offset + (c0 + c) * cellSize, offset + (r0 + r) * cellSize, cellSize, cellSize);
+              }
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, cells - 7);
+        drawFinder(cells - 7, 0);
+
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const inFinder =
+              (r < 8 && c < 8) ||
+              (r < 8 && c >= cells - 8) ||
+              (r >= cells - 8 && c < 8);
+            if (inFinder) continue;
+            hash ^= (r * 31 + c * 17);
+            hash = Math.imul(hash, 16777619);
+            if ((hash >>> 0) % 2 === 0) {
+              ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+            }
+          }
+        }
+      }
+
+      function updateVietQR(total) {
+        const acc = settings.accNo.trim();
+        const bank = settings.bank;
+        const info = encodeURIComponent(billCode);
+        const accName = encodeURIComponent(settings.accName.trim());
+
+        qrLoadedClean = false;
+
+        if (!acc) {
+          vietQrImg.style.display = "none";
+          fallbackQrCanvas.style.display = "block";
+          drawFallbackQR(fallbackQrCanvas, billCode + "-" + total);
+          return;
+        }
+
+        const url = `https://img.vietqr.io/image/${bank}-${encodeURIComponent(acc)}-compact2.png?amount=${total}&addInfo=${info}&accountName=${accName}`;
+
+        vietQrImg.onload = () => {
+          qrLoadedClean = true;
+          vietQrImg.style.display = "block";
+          fallbackQrCanvas.style.display = "none";
+        };
+        vietQrImg.onerror = () => {
+          qrLoadedClean = false;
+          vietQrImg.style.display = "none";
+          fallbackQrCanvas.style.display = "block";
+          drawFallbackQR(fallbackQrCanvas, `${bank}-${acc}-${total}-${billCode}`);
+        };
+        vietQrImg.src = url;
+      }
+
+      function renderAll(animateLastId) {
+        // Header & Settings display
+        const shopName = settings.shopName.trim() || "Cửa hàng";
+        document.getElementById("shopAvatar").textContent = shopName.charAt(0).toUpperCase();
+        document.getElementById("topShopName").textContent = shopName;
+        document.getElementById("topBankInfo").textContent = `${settings.bank} • ${settings.accNo || "Chưa cài STK"}`;
+
+        document.getElementById("billShopName").textContent = shopName.toUpperCase();
+        document.getElementById("billCode").textContent = "#" + billCode;
+        document.getElementById("billTime").textContent = getNowString();
+        document.getElementById("billBankText").textContent = `${settings.bank} • ${settings.accNo || "---"} (${settings.accName || "---"})`;
+
+        itemCountEl.textContent = items.length;
+
+        // Render editable items list
+        if (items.length === 0) {
+          itemsListEl.innerHTML = `<div class="empty-items">Chưa có món nào. Nhập tên món và đơn giá bên dưới để tạo hóa đơn.</div>`;
+        } else {
+          itemsListEl.innerHTML = items.map((it) => `
+            <div class="item-row${it.id === animateLastId ? " is-entering" : ""}" data-id="${it.id}">
+              <div class="item-info">
+                <div class="item-name">${escapeHtml(it.name)}</div>
+                <div class="item-sub tabular">${formatVND(it.price)} / món</div>
+              </div>
+              <div class="item-right">
+                <div class="mini-stepper">
+                  <button type="button" class="mini-step-btn" data-act="dec" data-id="${it.id}" aria-label="Giảm">−</button>
+                  <span class="mini-step-qty tabular">${it.qty}</span>
+                  <button type="button" class="mini-step-btn" data-act="inc" data-id="${it.id}" aria-label="Tăng">+</button>
+                </div>
+                <div class="item-total tabular">${formatVND(it.qty * it.price)}</div>
+                <button type="button" class="btn-del-item" data-act="del" data-id="${it.id}" aria-label="Xóa món">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+          `).join("");
+
+          if (animateLastId) {
+            requestAnimationFrame(() => {
+              const newRow = itemsListEl.querySelector(`.item-row[data-id="${animateLastId}"]`);
+              if (newRow) newRow.classList.remove("is-entering");
+            });
+          }
+        }
+
+        // Render receipt items
+        if (items.length === 0) {
+          billItemsEl.innerHTML = `<div style="text-align:center;color:#9ca3af;font-size:12.5px;padding:6px 0;">(Trống)</div>`;
+        } else {
+          billItemsEl.innerHTML = items.map((it) => `
+            <div class="receipt-line">
+              <div class="receipt-line-left">
+                <div class="receipt-line-name">${escapeHtml(it.name)}</div>
+                <div class="receipt-line-calc tabular">${it.qty} × ${formatVND(it.price)}</div>
+              </div>
+              <div class="receipt-line-amt tabular">${formatVND(it.qty * it.price)}</div>
+            </div>
+          `).join("");
+        }
+
+        const total = getTotal();
+        billTotalEl.textContent = formatVND(total);
+        bottomTotalEl.textContent = formatVND(total);
+        updateVietQR(total);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      // Item row interactions
+      itemsListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        const id = Number(btn.dataset.id);
+        const act = btn.dataset.act;
+        const idx = items.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+
+        if (act === "inc") {
+          items[idx].qty++;
+          renderAll();
+        } else if (act === "dec") {
+          if (items[idx].qty > 1) {
+            items[idx].qty--;
+            renderAll();
+          }
+        } else if (act === "del") {
+          const row = itemsListEl.querySelector(`.item-row[data-id="${id}"]`);
+          if (row) {
+            row.classList.add("is-leaving");
+            setTimeout(() => {
+              items = items.filter((x) => x.id !== id);
+              renderAll();
+            }, 180);
+          } else {
+            items = items.filter((x) => x.id !== id);
+            renderAll();
+          }
+        }
+      });
+
+      // Add item form
+      document.getElementById("addItemForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById("inName");
+        const qtyEl = document.getElementById("inQty");
+        const priceEl = document.getElementById("inPrice");
+
+        const name = nameEl.value.trim();
+        const qty = Math.max(1, parseInt(qtyEl.value.replace(/\D/g, ""), 10) || 1);
+        const price = parseInt(priceEl.value.replace(/\D/g, ""), 10) || 0;
+
+        if (!name) {
+          showToast("Nhập tên món trước khi thêm");
+          nameEl.focus();
+          return;
+        }
+        if (price <= 0) {
+          showToast("Nhập đơn giá hợp lệ");
+          priceEl.focus();
+          return;
+        }
+
+        const id = nextId++;
+        items.push({ id, name, qty, price });
+        nameEl.value = "";
+        qtyEl.value = "1";
+        priceEl.value = "";
+        nameEl.focus();
+        renderAll(id);
+      });
+
+      // Quick price chips
+      document.querySelectorAll("[data-add-price]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const priceEl = document.getElementById("inPrice");
+          const cur = parseInt(priceEl.value.replace(/\D/g, ""), 10) || 0;
+          priceEl.value = String(cur + Number(chip.dataset.addPrice));
+        });
+      });
+
+      document.getElementById("btnClearItems").addEventListener("click", () => {
+        if (!items.length) return;
+        items = [];
+        billCode = "HD-" + String(Math.floor(1000 + Math.random() * 9000));
+        renderAll();
+        showToast("Đã xóa danh sách món");
+      });
+
+      // Settings Sheet
+      const settingsSheet = document.getElementById("settingsSheet");
+      function openSettings() {
+        document.getElementById("setShopName").value = settings.shopName;
+        document.getElementById("setBank").value = settings.bank;
+        document.getElementById("setAccNo").value = settings.accNo;
+        document.getElementById("setAccName").value = settings.accName;
+        settingsSheet.classList.add("is-open");
+        settingsSheet.setAttribute("aria-hidden", "false");
+      }
+      function closeSettings() {
+        settingsSheet.classList.remove("is-open");
+        settingsSheet.setAttribute("aria-hidden", "true");
+      }
+
+      document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
+      document.getElementById("btnSettingsPill").addEventListener("click", openSettings);
+      document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
+      settingsSheet.addEventListener("click", (e) => {
+        if (e.target === settingsSheet) closeSettings();
+      });
+
+      document.getElementById("settingsForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        settings.shopName = document.getElementById("setShopName").value.trim() || DEFAULT_SETTINGS.shopName;
+        settings.bank = document.getElementById("setBank").value;
+        settings.accNo = document.getElementById("setAccNo").value.trim();
+        settings.accName = document.getElementById("setAccName").value.trim().toUpperCase();
+        saveSettings();
+        closeSettings();
+        renderAll();
+        showToast("Đã lưu thông tin Shop");
+      });
+
+      // Export Receipt to crisp 2x PNG using Canvas 2D API
+      const exportSheet = document.getElementById("exportSheet");
+      function closeExport() {
+        exportSheet.classList.remove("is-open");
+        exportSheet.setAttribute("aria-hidden", "true");
+      }
+      document.getElementById("btnCloseExport").addEventListener("click", closeExport);
+      exportSheet.addEventListener("click", (e) => {
+        if (e.target === exportSheet) closeExport();
+      });
+
+      function buildReceiptPngDataUrl(useRealQrImg) {
+        const scale = 2;
+        const W = 380;
+        const pad = 24;
+        const rowH = 42;
+        const itemsCount = Math.max(1, items.length);
+        const H = 148 + itemsCount * rowH + 74 + 250;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        // White paper background
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle outer border
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+
+        let y = 34;
+        const shopName = (settings.shopName.trim() || "CỬA HÀNG").toUpperCase();
+
+        // Shop Title
+        ctx.fillStyle = "#111827";
+        ctx.textAlign = "center";
+        ctx.font = "800 17px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(shopName, W / 2, y);
+
+        y += 22;
+        ctx.fillStyle = "#4b5563";
+        ctx.font = "700 13px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("HÓA ĐƠN BÁN LẺ", W / 2, y);
+
+        y += 24;
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "500 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("#" + billCode, pad, y);
+        ctx.textAlign = "right";
+        ctx.fillText(getNowString(), W - pad, y);
+
+        function drawDashed(lineY) {
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(pad, lineY);
+          ctx.lineTo(W - pad, lineY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        y += 14;
+        drawDashed(y);
+        y += 24;
+
+        // Items
+        if (items.length === 0) {
+          ctx.fillStyle = "#9ca3af";
+          ctx.textAlign = "center";
+          ctx.font = "400 13px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText("(Chưa có món)", W / 2, y + 6);
+          y += rowH;
+        } else {
+          for (const it of items) {
+            ctx.fillStyle = "#111827";
+            ctx.textAlign = "left";
+            ctx.font = "600 13.5px -apple-system, BlinkMacSystemFont, sans-serif";
+            const maxName = it.name.length > 26 ? it.name.slice(0, 25) + "…" : it.name;
+            ctx.fillText(maxName, pad, y);
+
+            ctx.fillStyle = "#111827";
+            ctx.textAlign = "right";
+            ctx.font = "700 13.5px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(formatVND(it.qty * it.price), W - pad, y + 6);
+
+            ctx.fillStyle = "#6b7280";
+            ctx.textAlign = "left";
+            ctx.font = "400 12px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(`${it.qty} × ${formatVND(it.price)}`, pad, y + 17);
+
+            y += rowH;
+          }
+        }
+
+        drawDashed(y);
+        y += 30;
+
+        // Total
+        const total = getTotal();
+        ctx.fillStyle = "#111827";
+        ctx.textAlign = "left";
+        ctx.font = "700 14px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("TỔNG THANH TOÁN", pad, y);
+
+        ctx.fillStyle = "#1d4ed8";
+        ctx.textAlign = "right";
+        ctx.font = "800 20px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(formatVND(total), W - pad, y);
+
+        y += 18;
+        drawDashed(y);
+        y += 18;
+
+        // QR Code
+        const qrSize = 164;
+        const qrX = (W - qrSize) / 2;
+        if (useRealQrImg && qrLoadedClean && vietQrImg.complete && vietQrImg.naturalWidth > 0) {
+          ctx.drawImage(vietQrImg, qrX, y, qrSize, qrSize);
+        } else {
+          drawFallbackQR(fallbackQrCanvas, `${settings.bank}-${settings.accNo}-${total}-${billCode}`);
+          ctx.drawImage(fallbackQrCanvas, qrX, y, qrSize, qrSize);
+        }
+
+        y += qrSize + 20;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#4b5563";
+        ctx.font = "400 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("Quét VietQR để thanh toán", W / 2, y);
+
+        y += 18;
+        ctx.fillStyle = "#111827";
+        ctx.font = "700 12.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`${settings.bank} • ${settings.accNo || "---"}`, W / 2, y);
+
+        if (settings.accName) {
+          y += 16;
+          ctx.fillStyle = "#4b5563";
+          ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(settings.accName, W / 2, y);
+        }
+
+        return canvas.toDataURL("image/png");
+      }
+
+      document.getElementById("btnExportPng").addEventListener("click", () => {
+        let dataUrl = "";
+        try {
+          dataUrl = buildReceiptPngDataUrl(true);
+        } catch (err) {
+          // If external VietQR image tainted canvas due to CORS, fallback cleanly
+          dataUrl = buildReceiptPngDataUrl(false);
+        }
+
+        document.getElementById("exportedImgPreview").src = dataUrl;
+        const dlBtn = document.getElementById("btnDownloadPng");
+        dlBtn.href = dataUrl;
+        dlBtn.download = `${billCode.toLowerCase()}.png`;
+
+        exportSheet.classList.add("is-open");
+        exportSheet.setAttribute("aria-hidden", "false");
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

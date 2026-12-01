@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBF8F3" />
+  <title>Tự Pha Chế Hũ Nến Thơm — Xưởng Nến Thủ Công</title>
+  <style>
+    :root {
+      --bg: #FBF8F3;
+      --surface: #FFFFFF;
+      --surface-soft: #F4EDE2;
+      --ink: #2B211B;
+      --ink-muted: #6E5F54;
+      --ink-subtle: #96867A;
+      --border: #E7DDD0;
+      --border-strong: #C9B8A3;
+      --accent: #9C5B25;
+      --accent-dark: #7B4417;
+      --accent-soft: #F7ECDF;
+      --success: #3E6B48;
+      --success-bg: #EEF6F0;
+      --shadow-sm: 0 2px 10px rgba(43, 33, 27, 0.05);
+      --shadow-md: 0 10px 28px rgba(43, 33, 27, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(214, 174, 123, 0.14) 0%, transparent 55%),
+        var(--bg);
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      line-height: 1.5;
+    }
+
+    button, input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 6px 8px 2px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.5rem, 5vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Preview Stage */
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 16px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .batch-tag {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .batch-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .flame-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.18s var(--ease-out), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .flame-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .flame-toggle[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: rgba(156, 91, 37, 0.35);
+      color: var(--accent-dark);
+    }
+
+    .svg-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 0 6px;
+      position: relative;
+    }
+
+    .candle-svg {
+      width: 100%;
+      max-width: 268px;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* GPU-composited Flame & Halo */
+    .flame-group {
+      transform-origin: 150px 76px;
+      transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .flame-group.is-off {
+      opacity: 0;
+      transform: scale(0.6) translateY(8px);
+      pointer-events: none;
+    }
+
+    .flame-sway {
+      transform-origin: 150px 76px;
+      animation: flameFlicker 2.6s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .flame-halo {
+      transform-origin: 150px 58px;
+      animation: haloPulse 2.6s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    @keyframes flameFlicker {
+      0% { transform: rotate(-1.5deg) scaleY(1) scaleX(1); }
+      35% { transform: rotate(1.2deg) scaleY(1.04) scaleX(0.97); }
+      70% { transform: rotate(-0.8deg) scaleY(0.97) scaleX(1.02); }
+      100% { transform: rotate(1.8deg) scaleY(1.05) scaleX(0.98); }
+    }
+
+    @keyframes haloPulse {
+      0% { opacity: 0.52; transform: scale(0.96); }
+      50% { opacity: 0.72; transform: scale(1.04); }
+      100% { opacity: 0.58; transform: scale(1); }
+    }
+
+    .jar-transition {
+      transition: opacity 0.28s var(--ease-out);
+    }
+
+    /* Live Scent Profile Strip */
+    .scent-summary-strip {
+      margin-top: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scent-vibe {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scent-vibe-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .scent-vibe-mood {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .pyramid-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pyramid-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .pyramid-pill span {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      font-weight: 700;
+    }
+
+    .pyramid-pill strong {
+      display: block;
+      font-size: 12px;
+      color: var(--ink);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* Form Sections */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+
+    /* Jar Swatches */
+    .jar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .jar-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      transition: transform 0.16s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .jar-btn:active {
+      transform: scale(0.97);
+    }
+
+    .jar-btn.is-selected {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(156, 91, 37, 0.12);
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(43, 33, 27, 0.18);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .jar-btn.is-selected .swatch::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .jar-btn[data-jar="trang-su"].is-selected .swatch::after {
+      background: var(--accent);
+    }
+
+    .jar-info {
+      min-width: 0;
+    }
+
+    .jar-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .jar-finish {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    /* Scent Note Groups */
+    .note-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .note-group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .note-group-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .note-group-ratio {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+
+    .note-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .note-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      min-height: 62px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 3px;
+      color: var(--ink);
+      transition: transform 0.16s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .note-btn:active {
+      transform: scale(0.96);
+    }
+
+    .note-btn.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      box-shadow: 0 0 0 2px rgba(156, 91, 37, 0.12);
+    }
+
+    .note-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .note-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+
+    .note-btn.is-selected .note-sub {
+      color: var(--accent-dark);
+      opacity: 0.85;
+    }
+
+    /* Label Input */
+    .input-wrap {
+      position: relative;
+    }
+
+    .label-input {
+      width: 100%;
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 54px 12px 14px;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .label-input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(156, 91, 37, 0.14);
+    }
+
+    .char-count {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      pointer-events: none;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-out), background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.95);
+    }
+
+    .chip-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .input-error {
+      margin: 8px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #B43C2E;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+      display: none;
+    }
+
+    .input-error.is-visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Order Footer & CTA */
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .price-meta {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .price-meta strong {
+      display: block;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .price-value {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    .cta-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      padding: 15px 20px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(123, 68, 23, 0.24);
+      transition: transform 0.16s var(--ease-out), opacity 0.2s ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Inline Order Confirmation */
+    .confirmation-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      background: var(--success-bg);
+      border: 1.5px solid rgba(62, 107, 72, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-md);
+      transition: opacity 0.32s var(--ease-out), transform 0.32s var(--ease-out);
+    }
+
+    .confirmation-panel.is-open {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .confirm-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .confirm-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .confirm-head h2 {
+      margin: 0;
+      font-size: 17px;
+      color: #214029;
+      line-height: 1.3;
+    }
+
+    .confirm-head p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: #36593E;
+    }
+
+    .receipt-box {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(62, 107, 72, 0.2);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px dashed rgba(62, 107, 72, 0.18);
+      padding-bottom: 6px;
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .receipt-row span {
+      color: #4A6850;
+      flex-shrink: 0;
+    }
+
+    .receipt-row strong {
+      color: var(--ink);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .confirm-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .secondary-btn {
+      flex: 1;
+      appearance: none;
+      border: 1.5px solid rgba(62, 107, 72, 0.35);
+      background: #FFFFFF;
+      color: #214029;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-out), background-color 0.2s ease;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flame-sway, .flame-halo {
+        animation: none;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div class="eyebrow">Xưởng Nến Thủ Công · 200g Sáp Đậu Nành</div>
+      <h1>Tự pha chế hũ nến thơm</h1>
+      <p>Chọn màu hũ, phối 3 tầng hương và khắc tên nhãn riêng của bạn.</p>
+    </header>
+
+    <!-- Live SVG Candle Preview -->
+    <section class="preview-card" aria-label="Xem trước hũ nến">
+      <div class="preview-topbar">
+        <span class="batch-tag"><span class="batch-dot"></span> Bản xem trước trực tiếp</span>
+        <button type="button" class="flame-toggle" id="flameToggle" aria-pressed="true">
+          <span aria-hidden="true">🔥</span> Đang thắp thử
+        </button>
+      </div>
+
+      <div class="svg-stage">
+        <svg class="candle-svg" viewBox="0 0 300 315" role="img" aria-labelledby="svgTitle svgDesc">
+          <title id="svgTitle">Hũ nến thơm thủ công</title>
+          <desc id="svgDesc">Hình minh họa trực tiếp hũ nến theo màu hũ, tầng hương và tên nhãn tùy chỉnh.</desc>
+          <defs>
+            <!-- Flame gradients -->
+            <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFD97D" stop-opacity="0.72" />
+              <stop offset="48%" stop-color="#F7A145" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#F7A145" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="flameOuter" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#E56E1A" />
+              <stop offset="55%" stop-color="#FFB830" />
+              <stop offset="100%" stop-color="#FFF5B8" />
+            </linearGradient>
+            <linearGradient id="flameInner" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#7CB4FF" stop-opacity="0.85" />
+              <stop offset="40%" stop-color="#FFF6D6" />
+              <stop offset="100%" stop-color="#FFFFFF" />
+            </linearGradient>
+
+            <!-- Dynamic Jar Gradients (updated via JS) -->
+            <linearGradient id="jarBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop id="jarStop1" offset="0%" stop-color="#8C4818" />
+              <stop id="jarStop2" offset="22%" stop-color="#C97736" />
+              <stop id="jarStop3" offset="52%" stop-color="#A65A22" />
+              <stop id="jarStop4" offset="84%" stop-color="#783B12" />
+              <stop id="jarStop5" offset="100%" stop-color="#9A5320" />
+            </linearGradient>
+
+            <linearGradient id="jarRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop id="rimStop1" offset="0%" stop-color="#6B340E" />
+              <stop id="rimStop2" offset="50%" stop-color="#B96C2F" />
+              <stop id="rimStop3" offset="100%" stop-color="#63300C" />
+            </linearGradient>
+
+            <linearGradient id="waxGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFFDF8" />
+              <stop offset="100%" stop-color="#EFE4D2" />
+            </linearGradient>
+
+            <linearGradient id="glassShine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42" />
+              <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.08" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+            </linearGradient>
+
+            <linearGradient id="labelPaperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FCF9F2" />
+              <stop offset="100%" stop-color="#F2EAE0" />
+            </linearGradient>
+
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B211B" flood-opacity="0.16" />
+            </filter>
+          </defs>
+
+          <!-- Ambient tabletop shadow -->
+          <ellipse cx="150" cy="289" rx="82" ry="13" fill="#2B211B" opacity="0.13" />
+
+          <!-- Warm Flame Halo -->
+          <g class="flame-group" id="flameGroup">
+            <circle class="flame-halo" cx="150" cy="56" r="54" fill="url(#haloGrad)" />
+            <g class="flame-sway">
+              <path d="M150 28 C158 43 163 54 161 65 C159 74 155 78 150 78 C145 78 141 74 139 65 C137 54 142 43 150 28 Z" fill="url(#flameOuter)" />
+              <path d="M150 47 C154 55 156 62 155 69 C154 74 152 76 150 76 C148 76 146 74 145 69 C144 62 146 55 150 47 Z" fill="url(#flameInner)" />
+            </g>
+          </g>
+
+          <!-- Jar Back Rim & Soy Wax Surface -->
+          <ellipse cx="150" cy="105" rx="76" ry="17" fill="url(#jarRimGrad)" />
+          <ellipse cx="150" cy="107" rx="69" ry="13.5" fill="url(#waxGrad)" />
+          <!-- Melted wax pool glow -->
+          <ellipse id="waxGlow" cx="150" cy="107" rx="34" ry="6.5" fill="#F8D28A" opacity="0.45" />
+
+          <!-- Cotton Wick -->
+          <path d="M150 107 L150 77" stroke="#4D3D31" stroke-width="3.2" stroke-linecap="round" />
+          <circle cx="150" cy="77" r="2" fill="#E67A24" id="wickTip" />
+
+          <!-- Jar Main Body -->
+          <g filter="url(#softShadow)">
+            <path d="M74 105
+                     L74 263
+                     C74 277 108 286 150 286
+                     C192 286 226 277 226 263
+                     L226 105
+                     C226 116 192 124 150 124
+                     C108 124 74 116 74 105 Z"
+                  fill="url(#jarBodyGrad)" />
+          </g>
+
+          <!-- Inner bottom glass thickness -->
+          <path d="M76 257 C90 272 210 272 224 257 L224 263 C224 276 190 284 150 284 C110 284 76 276 76 263 Z"
+                fill="#2B211B" opacity="0.16" />
+
+          <!-- Subtle wax silhouette inside translucent jars -->
+          <path id="innerWaxTint"
+                d="M80 120 C102 127 198 127 220 120 L220 252 C202 263 98 263 80 252 Z"
+                fill="#FFF8EC" opacity="0.16" />
+
+          <!-- Vertical glass specular highlight -->
+          <path d="M84 118 L84 264 C90 268 98 271 106 273 L106 123 C97 122 89 120 84 118 Z"
+                fill="url(#glassShine)" />
+          <path d="M210 120 L210 268 C215 266 219 263 221 260 L221 116 C218 118 214 119 210 120 Z"
+                fill="#FFFFFF" opacity="0.14" />
+
+          <!-- Rim Front Lip -->
+          <path d="M74 105 C74 116 108 124 150 124 C192 124 226 116 226 105"
+                fill="none" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="1.8" />
+
+          <!-- Custom Apothecary Label -->
+          <g id="jarLabelGroup">
+            <rect x="92" y="147" width="116" height="104" rx="7" fill="url(#labelPaperGrad)" stroke="#D9CBB8" stroke-width="1.2" />
+            <rect x="97" y="152" width="106" height="94" rx="4" fill="none" stroke="#B69E82" stroke-opacity="0.55" stroke-width="0.9" />
+
+            <text x="150" y="167" text-anchor="middle" font-size="7.5" font-weight="700" letter-spacing="1.6" fill="#8C6D4F">
+              NẾN THƠM THỦ CÔNG
+            </text>
+
+            <line x1="115" y1="173" x2="185" y2="173" stroke="#D5C5B0" stroke-width="0.8" />
+
+            <!-- Custom Label Name -->
+            <text id="svgLabelTitle" x="150" y="196" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15.5" font-weight="700" fill="#2B211B">
+              Đêm An Yên
+            </text>
+
+            <text id="svgLabelMood" x="150" y="211" text-anchor="middle" font-size="8" font-style="italic" fill="#7B5E45">
+              Hòa quyện ấm áp &amp; thư giãn
+            </text>
+
+            <line x1="110" y1="219" x2="190" y2="219" stroke="#D5C5B0" stroke-width="0.8" />
+
+            <!-- 3 Notes on Label -->
+            <text id="svgLabelNotes" x="150" y="232" text-anchor="middle" font-size="7.8" font-weight="600" fill="#4A3B31">
+              Cam ngọt · Hoa nhài · Gỗ đàn hương
+            </text>
+
+            <text x="150" y="242" text-anchor="middle" font-size="6.8" letter-spacing="0.8" fill="#9A8876">
+              200G · SÁP ĐẬU NÀNH TỰ NHIÊN
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="scent-summary-strip">
+        <div class="scent-vibe">
+          <span class="scent-vibe-title" id="vibeTitle">Tầng hương cân bằng</span>
+          <span class="scent-vibe-mood" id="vibeMood">Tươi sáng · Thanh lịch · Ấm áp</span>
+        </div>
+        <div class="pyramid-pills">
+          <div class="pyramid-pill">
+            <span>Hương đầu</span>
+            <strong id="pillTop">Cam ngọt</strong>
+          </div>
+          <div class="pyramid-pill">
+            <span>Hương giữa</span>
+            <strong id="pillHeart">Hoa nhài</strong>
+          </div>
+          <div class="pyramid-pill">
+            <span>Hương cuối</span>
+            <strong id="pillBase">Gỗ đàn hương</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 1: Jar Color -->
+    <section class="section-card" aria-labelledby="step1Title">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="step-badge">1</span>
+          <h2 class="section-title" id="step1Title">Chọn màu hũ nến</h2>
+        </div>
+        <span class="section-hint" id="selectedJarLabel">Hổ phách</span>
+      </div>
+
+      <div class="jar-grid" role="radiogroup" aria-label="Màu hũ nến">
+        <button type="button" class="jar-btn is-selected" data-jar="ho-phach" role="radio" aria-checked="true">
+          <span class="swatch" style="background: linear-gradient(135deg, #D5833F, #8A4517);"></span>
+          <span class="jar-info">
+            <span class="jar-name">Hổ phách</span>
+            <span class="jar-finish">Thủy tinh nâu ấm</span>
+          </span>
+        </button>
+
+        <button type="button" class="jar-btn" data-jar="trang-su" role="radio" aria-checked="false">
+          <span class="swatch" style="background: linear-gradient(135deg, #FFFFFF, #EAE4DA);"></span>
+          <span class="jar-info">
+            <span class="jar-name">Trắng sứ</span>
+            <span class="jar-finish">Gốm lì tối giản</span>
+          </span>
+        </button>
+
+        <button type="button" class="jar-btn" data-jar="xanh-reu" role="radio" aria-checked="false">
+          <span class="swatch" style="background: linear-gradient(135deg, #748C6F, #4A5E46);"></span>
+          <span class="jar-info">
+            <span class="jar-name">Xanh rêu</span>
+            <span class="jar-finish">Thủy tinh rừng thông</span>
+          </span>
+        </button>
+
+        <button type="button" class="jar-btn" data-jar="hong-pastel" role="radio" aria-checked="false">
+          <span class="swatch" style="background: linear-gradient(135deg, #F3D1D1, #D7A8A8);"></span>
+          <span class="jar-info">
+            <span class="jar-name">Hồng pastel</span>
+            <span class="jar-finish">Thủy tinh mờ dịu</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 2: 3 Scent Notes -->
+    <section class="section-card" aria-labelledby="step2Title">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="step-badge">2</span>
+          <h2 class="section-title" id="step2Title">Phối 3 tầng tinh dầu</h2>
+        </div>
+        <span class="section-hint">3/3 tầng hương</span>
+      </div>
+
+      <div class="note-groups">
+        <!-- Top Note -->
+        <div>
+          <div class="note-group-head">
+            <span class="note-group-label">Tầng hương đầu (Top Note)</span>
+            <span class="note-group-ratio">Ấn tượng đầu · 25%</span>
+          </div>
+          <div class="note-options" role="radiogroup" aria-label="Hương đầu">
+            <button type="button" class="note-btn is-selected" data-tier="top" data-value="Cam ngọt" role="radio" aria-checked="true">
+              <span class="note-title">Cam ngọt</span>
+              <span class="note-sub">Mọng nước, rạng rỡ</span>
+            </button>
+            <button type="button" class="note-btn" data-tier="top" data-value="Chanh sả" role="radio" aria-checked="false">
+              <span class="note-title">Chanh sả</span>
+              <span class="note-sub">Thanh khiết, spa</span>
+            </button>
+            <button type="button" class="note-btn" data-tier="top" data-value="Bạc hà" role="radio" aria-checked="false">
+              <span class="note-title">Bạc hà</span>
+              <span class="note-sub">Mát lạnh, tỉnh táo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Heart Note -->
+        <div>
+          <div class="note-group-head">
+            <span class="note-group-label">Tầng hương giữa (Heart Note)</span>
+            <span class="note-group-ratio">Linh hồn nến · 45%</span>
+          </div>
+          <div class="note-options" role="radiogroup" aria-label="Hương giữa">
+            <button type="button" class="note-btn is-selected" data-tier="heart" data-value="Hoa nhài" role="radio" aria-checked="true">
+              <span class="note-title">Hoa nhài</span>
+              <span class="note-sub">Ngọt thanh, quyến rũ</span>
+            </button>
+            <button type="button" class="note-btn" data-tier="heart" data-value="Oải hương" role="radio" aria-checked="false">
+              <span class="note-title">Oải hương</span>
+              <span class="note-sub">Thư giãn, êm dịu</span>
+            </button>
+            <button type="button" class="note-btn" data-tier="heart" data-value="Trà trắng" role="radio" aria-checked="false">
+              <span class="note-title">Trà trắng</span>
+              <span class="note-sub">Tinh tế, nhẹ nhàng</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Base Note -->
+        <div>
+          <div class="note-group-head">
+            <span class="note-group-label">Tầng hương cuối (Base Note)</span>
+            <span class="note-group-ratio">Lưu hương sâu · 30%</span>
+          </div>
+          <div class="note-options" role="radiogroup" aria-label="Hương cuối">
+            <button type="button" class="note-btn is-selected" data-tier="base" data-value="Gỗ đàn hương" role="radio" aria-checked="true">
+              <span class="note-title">Gỗ đàn hương</span>
+              <span class="note-sub">Trầm ấm, thiền định</span>
+            </button>
+            <button type="button" class="note-btn" data-tier="base" data-value="Vani" role="radio" aria-checked="false">
+              <span class="note-title">Vani</span>
+              <span class="note-sub">Béo ngậy, ngọt ấm</span>
+            </button>
+            <button type="button" class="note-btn" data-tier="base" data-value="Hổ phách" role="radio" aria-checked="false">
+              <span class="note-title">Hổ phách</span>
+              <span class="note-sub">Nhựa cây, sâu lắng</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Custom Label -->
+    <section class="section-card" aria-labelledby="step3Title">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="step-badge">3</span>
+          <h2 class="section-title" id="step3Title">Đặt tên nhãn nến riêng</h2>
+        </div>
+        <span class="section-hint">Tối đa 24 ký tự</span>
+      </div>
+
+      <div class="input-wrap">
+        <input
+          type="text"
+          id="labelInput"
+          class="label-input"
+          value="Đêm An Yên"
+          maxlength="24"
+          placeholder="Nhập tên hũ nến của bạn..."
+          autocomplete="off"
+          aria-label="Tên nhãn nến tùy chỉnh"
+        />
+        <span class="char-count" id="charCount">10/24</span>
+      </div>
+
+      <p class="input-error" id="labelError" role="alert">
+        Vui lòng nhập tên nhãn nến trước khi đặt làm nhé.
+      </p>
+
+      <div class="quick-chips" aria-label="Gợi ý tên nhãn">
+        <button type="button" class="chip-btn" data-suggest="Đêm An Yên">Đêm An Yên</button>
+        <button type="button" class="chip-btn" data-suggest="Sáng Trong Vườn">Sáng Trong Vườn</button>
+        <button type="button" class="chip-btn" data-suggest="Chiều Mưa Ấm">Chiều Mưa Ấm</button>
+        <button type="button" class="chip-btn" data-suggest="Góc Riêng Của Em">Góc Riêng Của Em</button>
+      </div>
+    </section>
+
+    <!-- Order Action -->
+    <section class="order-card" aria-label="Xác nhận công thức">
+      <div class="price-row">
+        <div class="price-meta">
+          <strong>Hũ nến 200g · Đốt ~45 giờ</strong>
+          <span>Sáp đậu nành tự nhiên &amp; bấc cotton</span>
+        </div>
+        <div class="price-value">320.000đ</div>
+      </div>
+      <button type="button" class="cta-btn" id="orderBtn">
+        Đặt làm hũ nến này
+      </button>
+    </section>
+
+    <!-- Inline Order Confirmation -->
+    <section class="confirmation-panel" id="confirmationPanel" aria-live="polite">
+      <div class="confirm-head">
+        <span class="confirm-icon" aria-hidden="true">✓</span>
+        <div>
+          <h2>Đã tiếp nhận công thức pha chế!</h2>
+          <p id="confirmSubtitle">Mã đơn #NT-0000 · Dự kiến rót sáp và ủ hương trong 24 giờ.</p>
+        </div>
+      </div>
+
+      <div class="receipt-box">
+        <div class="receipt-row">
+          <span>Tên nhãn nến</span>
+          <strong id="recLabel">—</strong>
+        </div>
+        <div class="receipt-row">
+          <span>Màu hũ nến</span>
+          <strong id="recJar">—</strong>
+        </div>
+        <div class="receipt-row">
+          <span>Hương đầu (25%)</span>
+          <strong id="recTop">—</strong>
+        </div>
+        <div class="receipt-row">
+          <span>Hương giữa (45%)</span>
+          <strong id="recHeart">—</strong>
+        </div>
+        <div class="receipt-row">
+          <span>Hương cuối (30%)</span>
+          <strong id="recBase">—</strong>
+        </div>
+        <div class="receipt-row">
+          <span>Thành tiền</span>
+          <strong>320.000đ</strong>
+        </div>
+      </div>
+
+      <div class="confirm-actions">
+        <button type="button" class="secondary-btn" id="newBlendBtn">
+          Pha chế thêm hũ khác
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const JAR_PALETTES = {
+        "ho-phach": {
+          name: "Hổ phách",
+          stops: ["#8C4818", "#C97736", "#A65A22", "#783B12", "#9A5320"],
+          rim: ["#6B340E", "#B96C2F", "#63300C"],
+          waxTintOpacity: 0.16
+        },
+        "trang-su": {
+          name: "Trắng sứ",
+          stops: ["#DDD6CA", "#FBF9F5", "#EFEAE0", "#D3CBBF", "#EAE4DA"],
+          rim: ["#C8BFB2", "#F7F4EE", "#C2B9AC"],
+          waxTintOpacity: 0.04
+        },
+        "xanh-reu": {
+          name: "Xanh rêu",
+          stops: ["#3F523C", "#6E8769", "#546B50", "#354632", "#4B6048"],
+          rim: ["#2F3E2D", "#667F61", "#2B3A29"],
+          waxTintOpacity: 0.14
+        },
+        "hong-pastel": {
+          name: "Hồng pastel",
+          stops: ["#C99696", "#F3D3D3", "#E4B8B8", "#BD8B8B", "#DCAFAF"],
+          rim: ["#B58181", "#EBC4C4", "#AD7B7B"],
+          waxTintOpacity: 0.12
+        }
+      };
+
+      const NOTE_TRAITS = {
+        "Cam ngọt": "Tươi sáng",
+        "Chanh sả": "Thanh khiết",
+        "Bạc hà": "Mát lành",
+        "Hoa nhài": "Quyến rũ",
+        "Oải hương": "Thư giãn",
+        "Trà trắng": "Tinh tế",
+        "Gỗ đàn hương": "Trầm ấm",
+        "Vani": "Ngọt dịu",
+        "Hổ phách": "Sâu lắng"
+      };
+
+      const state = {
+        jar: "ho-phach",
+        top: "Cam ngọt",
+        heart: "Hoa nhài",
+        base: "Gỗ đàn hương",
+        label: "Đêm An Yên",
+        lit: true
+      };
+
+      // DOM elements
+      const jarButtons = document.querySelectorAll(".jar-btn");
+      const noteButtons = document.querySelectorAll(".note-btn");
+      const chipButtons = document.querySelectorAll(".chip-btn");
+      const labelInput = document.getElementById("labelInput");
+      const charCount = document.getElementById("charCount");
+      const labelError = document.getElementById("labelError");
+      const flameToggle = document.getElementById("flameToggle");
+      const flameGroup = document.getElementById("flameGroup");
+      const waxGlow = document.getElementById("waxGlow");
+      const wickTip = document.getElementById("wickTip");
+
+      const selectedJarLabel = document.getElementById("selectedJarLabel");
+      const pillTop = document.getElementById("pillTop");
+      const pillHeart = document.getElementById("pillHeart");
+      const pillBase = document.getElementById("pillBase");
+      const vibeTitle = document.getElementById("vibeTitle");
+      const vibeMood = document.getElementById("vibeMood");
+
+      const svgLabelTitle = document.getElementById("svgLabelTitle");
+      const svgLabelMood = document.getElementById("svgLabelMood");
+      const svgLabelNotes = document.getElementById("svgLabelNotes");
+      const innerWaxTint = document.getElementById("innerWaxTint");
+
+      const jarStops = [1, 2, 3, 4, 5].map(i => document.getElementById("jarStop" + i));
+      const rimStops = [1, 2, 3].map(i => document.getElementById("rimStop" + i));
+
+      const orderBtn = document.getElementById("orderBtn");
+      const confirmationPanel = document.getElementById("confirmationPanel");
+      const confirmSubtitle = document.getElementById("confirmSubtitle");
+      const recLabel = document.getElementById("recLabel");
+      const recJar = document.getElementById("recJar");
+      const recTop = document.getElementById("recTop");
+      const recHeart = document.getElementById("recHeart");
+      const recBase = document.getElementById("recBase");
+      const newBlendBtn = document.getElementById("newBlendBtn");
+
+      function updateJarVisual(jarKey) {
+        const palette = JAR_PALETTES[jarKey];
+        if (!palette) return;
+
+        palette.stops.forEach((color, idx) => {
+          jarStops[idx].setAttribute("stop-color", color);
+        });
+        palette.rim.forEach((color, idx) => {
+          rimStops[idx].setAttribute("stop-color", color);
+        });
+        innerWaxTint.setAttribute("opacity", String(palette.waxTintOpacity));
+        selectedJarLabel.textContent = palette.name;
+      }
+
+      function computeVibe(top, heart, base) {
+        const traits = [NOTE_TRAITS[top], NOTE_TRAITS[heart], NOTE_TRAITS[base]];
+        let title = "Hòa quyện cân bằng";
+        if (top === "Chanh sả" || top === "Bạc hà") {
+          title = heart === "Trà trắng" ? "Thanh lọc không gian" : "Thư giãn chuẩn spa";
+        } else if (base === "Vani" || base === "Hổ phách") {
+          title = "Ấm áp & vỗ về";
+        } else if (heart === "Oải hương") {
+          title = "Ru ngủ an nhiên";
+        }
+        return {
+          title,
+          mood: traits.join(" · ")
+        };
+      }
+
+      function updateLabelVisual() {
+        const clean = state.label.trim();
+        const displayTitle = clean || "Tên hũ nến";
+        svgLabelTitle.textContent = displayTitle;
+        svgLabelTitle.setAttribute("opacity", clean ? "1" : "0.4");
+
+        // Scale down SVG font size slightly for long labels so it fits cleanly inside the apothecary frame
+        const len = displayTitle.length;
+        let fontSize = 15.5;
+        if (len > 18) fontSize = 11.2;
+        else if (len > 14) fontSize = 12.8;
+        else if (len > 11) fontSize = 14;
+        svgLabelTitle.setAttribute("font-size", String(fontSize));
+
+        charCount.textContent = state.label.length + "/24";
+      }
+
+      function updateScentVisual() {
+        pillTop.textContent = state.top;
+        pillHeart.textContent = state.heart;
+        pillBase.textContent = state.base;
+        svgLabelNotes.textContent = `${state.top} · ${state.heart} · ${state.base}`;
+
+        const vibe = computeVibe(state.top, state.heart, state.base);
+        vibeTitle.textContent = vibe.title;
+        vibeMood.textContent = vibe.mood;
+        svgLabelMood.textContent = vibe.title;
+      }
+
+      function closeConfirmationIfOpen() {
+        if (confirmationPanel.classList.contains("is-open")) {
+          confirmationPanel.classList.remove("is-open");
+        }
+      }
+
+      // Jar Selection
+      jarButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.jar = btn.dataset.jar;
+          jarButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-selected", active);
+            b.setAttribute("aria-checked", active ? "true" : "false");
+          });
+          updateJarVisual(state.jar);
+          closeConfirmationIfOpen();
+        });
+      });
+
+      // Scent Note Selection
+      noteButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tier = btn.dataset.tier;
+          const val = btn.dataset.value;
+          state[tier] = val;
+
+          noteButtons.forEach((b) => {
+            if (b.dataset.tier === tier) {
+              const active = b === btn;
+              b.classList.toggle("is-selected", active);
+              b.setAttribute("aria-checked", active ? "true" : "false");
+            }
+          });
+          updateScentVisual();
+          closeConfirmationIfOpen();
+        });
+      });
+
+      // Label Input
+      labelInput.addEventListener("input", () => {
+        state.label = labelInput.value;
+        if (state.label.trim().length > 0) {
+          labelError.classList.remove("is-visible");
+        }
+        updateLabelVisual();
+        closeConfirmationIfOpen();
+      });
+
+      // Suggestion Chips
+      chipButtons.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const suggestion = chip.dataset.suggest;
+          labelInput.value = suggestion;
+          state.label = suggestion;
+          labelError.classList.remove("is-visible");
+          updateLabelVisual();
+          closeConfirmationIfOpen();
+        });
+      });
+
+      // Flame Toggle
+      flameToggle.addEventListener("click", () => {
+        state.lit = !state.lit;
+        flameToggle.setAttribute("aria-pressed", state.lit ? "true" : "false");
+        flameGroup.classList.toggle("is-off", !state.lit);
+        waxGlow.setAttribute("opacity", state.lit ? "0.45" : "0");
+        wickTip.setAttribute("fill", state.lit ? "#E67A24" : "#2B211B");
+        flameToggle.innerHTML = state.lit
+          ? '<span aria-hidden="true">🔥</span> Đang thắp thử'
+          : '<span aria-hidden="true">🕯️</span> Thắp thử nến';
+      });
+
+      // Inline Order Confirmation
+      orderBtn.addEventListener("click", () => {
+        const cleanLabel = state.label.trim();
+        if (!cleanLabel) {
+          labelError.classList.add("is-visible");
+          labelInput.focus();
+          labelInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        const orderCode = "NT-" + String(Math.floor(1000 + Math.random() * 9000));
+        confirmSubtitle.textContent = `Mã đơn #${orderCode} · Dự kiến rót sáp và ủ hương trong 24 giờ.`;
+        recLabel.textContent = cleanLabel;
+        recJar.textContent = JAR_PALETTES[state.jar].name;
+        recTop.textContent = state.top;
+        recHeart.textContent = state.heart;
+        recBase.textContent = state.base;
+
+        confirmationPanel.classList.add("is-open");
+        requestAnimationFrame(() => {
+          confirmationPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+
+      // Reset / Blend another
+      newBlendBtn.addEventListener("click", () => {
+        confirmationPanel.classList.remove("is-open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Initial render
+      updateJarVisual(state.jar);
+      updateScentVisual();
+      updateLabelVisual();
+    })();
+  </script>
+</body>
+</html>

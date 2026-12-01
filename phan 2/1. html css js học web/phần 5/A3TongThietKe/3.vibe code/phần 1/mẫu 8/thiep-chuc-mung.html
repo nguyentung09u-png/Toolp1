@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Thiệp Chúc Mừng — Gửi Trao Tinh Tế</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FBF8F3;
+      --surface: #FFFFFF;
+      --surface-alt: #F3EDE3;
+      --ink: #2C241E;
+      --ink-muted: #72665B;
+      --border: #E7DFD3;
+      --accent: #8B6F47;
+      --accent-ink: #FFFFFF;
+      --envelope: #EFE7DA;
+      --envelope-flap: #E4D8C5;
+
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    [data-theme="rose"] {
+      --bg: #FDF5F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F7E8EB;
+      --ink: #331E24;
+      --ink-muted: #7C5C65;
+      --border: #EED8DD;
+      --accent: #A65D6D;
+      --accent-ink: #FFFFFF;
+      --envelope: #F4DFE4;
+      --envelope-flap: #EAD0D6;
+    }
+
+    [data-theme="starry"] {
+      --bg: #111622;
+      --surface: #1A2234;
+      --surface-alt: #232D44;
+      --ink: #F4EFE6;
+      --ink-muted: #A9B2C3;
+      --border: #2C3852;
+      --accent: #D4AF6A;
+      --accent-ink: #111622;
+      --envelope: #1F293D;
+      --envelope-flap: #29354F;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Views (60fps transform + opacity) */
+    .mode-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: transform 260ms var(--ease-out), opacity 240ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .mode-view.is-active {
+      display: block;
+    }
+
+    .mode-view.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Editor Layout */
+    .editor-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .editor-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .editor-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 2.7rem);
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .editor-sub {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .field input[type="text"],
+    .field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 16px;
+    }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* Theme Selector */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .theme-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .theme-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: transform 120ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.97);
+    }
+
+    .theme-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+
+    .theme-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* Photo Uploader (Max 3) */
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .upload-label:active {
+      transform: scale(0.96);
+    }
+
+    .photo-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .photo-slot {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-slot img,
+    .photo-slot svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-rm {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(17, 22, 34, 0.72);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 110ms var(--ease-out);
+    }
+
+    .photo-rm:active {
+      transform: scale(0.9);
+    }
+
+    /* Music Selector */
+    .music-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .music-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .music-pick {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .music-pick[aria-pressed="true"] .radio-dot {
+      border-color: var(--accent);
+    }
+
+    .music-pick[aria-pressed="true"] .radio-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .btn-audition {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .btn-audition:active {
+      transform: scale(0.94);
+    }
+
+    .btn-primary {
+      height: 48px;
+      padding: 0 22px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.94rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 120ms var(--ease-out), opacity 150ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Preview & Share Mode */
+    .stage-topbar {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-outline {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .btn-outline:active {
+      transform: scale(0.96);
+    }
+
+    .share-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .share-url {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Envelope + Card Stage */
+    .stage-center {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .envelope-shell {
+      width: 100%;
+      max-width: 440px;
+      padding: 34px 24px;
+      border-radius: 20px;
+      background: var(--envelope);
+      border: 1px solid var(--border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transition: transform 320ms var(--ease-out), opacity 280ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .envelope-shell.is-opened {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.96);
+      pointer-events: none;
+      display: none;
+    }
+
+    .envelope-flap-icon {
+      width: 72px;
+      height: 52px;
+      border-radius: 10px;
+      background: var(--envelope-flap);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-style: italic;
+    }
+
+    .card-presentation {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 36px 30px;
+      display: none;
+      flex-direction: column;
+      gap: 26px;
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+      transition: transform 380ms var(--ease-out), opacity 320ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .card-presentation.is-shown {
+      display: flex;
+    }
+
+    .card-presentation.is-entered {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @media (max-width: 540px) {
+      .card-presentation {
+        padding: 26px 18px;
+      }
+    }
+
+    /* Slideshow */
+    .slideshow-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .slide-item {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 420ms var(--ease-out), transform 480ms var(--ease-out);
+      will-change: opacity, transform;
+    }
+
+    .slide-item.is-current {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .slide-item img,
+    .slide-item svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slide-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: -12px;
+    }
+
+    .slide-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .slide-dot.is-current {
+      background: var(--accent);
+      transform: scale(1.3);
+    }
+
+    /* Card Copy Reveal */
+    .card-recipient {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--accent);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: transform 340ms var(--ease-out) 100ms, opacity 320ms var(--ease-out) 100ms;
+    }
+
+    .card-message {
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 3vw, 1.45rem);
+      line-height: 1.7;
+      text-align: center;
+      max-width: 44ch;
+      margin: 0 auto;
+      white-space: pre-line;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: transform 380ms var(--ease-out) 220ms, opacity 360ms var(--ease-out) 220ms;
+    }
+
+    .card-presentation.is-entered .card-recipient,
+    .card-presentation.is-entered .card-message {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .theme-btn:hover,
+      .upload-label:hover,
+      .btn-audition:hover,
+      .btn-primary:hover,
+      .btn-outline:hover {
+        opacity: 0.85;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="cream">
+  <!-- Mode 1: Editor -->
+  <section id="editorMode" class="mode-view is-active is-visible" aria-label="Chế độ tạo thiệp">
+    <div class="editor-wrap">
+      <header class="editor-head">
+        <h1 class="editor-title">Tạo Thiệp Chúc Mừng</h1>
+        <p class="editor-sub">Thiết kế lời chúc riêng, chọn sắc thái và giai điệu hộp nhạc offline.</p>
+      </header>
+
+      <div class="panel">
+        <div class="field">
+          <label for="inRecipient">Tên người nhận</label>
+          <input id="inRecipient" type="text" placeholder="Ví dụ: Minh Anh thân mến" />
+        </div>
+
+        <div class="field">
+          <label for="inMessage">Lời chúc</label>
+          <textarea id="inMessage" placeholder="Viết lời chúc của bạn tại đây..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Chủ đề màu sắc</label>
+          <div class="theme-grid" id="themeGrid" role="group" aria-label="Chọn chủ đề màu sắc">
+            <button type="button" class="theme-btn" data-theme-pick="cream" aria-pressed="true">
+              <span class="theme-swatch" style="background: #FBF8F3;"></span>
+              <span class="theme-name">Kem ấm</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme-pick="rose" aria-pressed="false">
+              <span class="theme-swatch" style="background: #F4DFE4;"></span>
+              <span class="theme-name">Hoa hồng phấn</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme-pick="starry" aria-pressed="false">
+              <span class="theme-swatch" style="background: #1A2234;"></span>
+              <span class="theme-name">Đêm sao</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="upload-row">
+            <label>Kỷ niệm hình ảnh (tối đa 3 ảnh)</label>
+            <label class="upload-label" for="photoUpload">
+              <span>+ Tải ảnh lên</span>
+              <input id="photoUpload" type="file" accept="image/*" multiple hidden />
+            </label>
+          </div>
+          <div class="photo-slots" id="photoSlots"></div>
+        </div>
+
+        <div class="field">
+          <label>Nhạc nền hộp nhạc (Web Audio API)</label>
+          <div class="music-list" id="musicList"></div>
+        </div>
+
+        <button type="button" id="createLinkBtn" class="btn-primary">Tạo link thiệp &amp; Trình chiếu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode 2: Presentation & Share -->
+  <section id="previewMode" class="mode-view" aria-label="Chế độ trình chiếu thiệp">
+    <div class="stage-topbar">
+      <button type="button" id="backEditorBtn" class="btn-outline">← Chỉnh sửa</button>
+      <div class="share-bar">
+        <input id="shareUrlInput" type="text" class="share-url" readonly aria-label="Đường dẫn chia sẻ thiệp" />
+        <button type="button" id="copyLinkBtn" class="btn-outline">Copy link</button>
+      </div>
+      <button type="button" id="toggleAudioBtn" class="btn-outline">Bật nhạc nền</button>
+    </div>
+
+    <div class="stage-center">
+      <!-- Closed Envelope -->
+      <div id="envelopeShell" class="envelope-shell">
+        <div class="envelope-flap-icon" aria-hidden="true">Thư</div>
+        <div>
+          <h2 id="envTitle" style="font-family: var(--font-serif); font-size: 1.7rem; font-weight: 600;"></h2>
+          <p style="font-size: 0.86rem; color: var(--ink-muted);">Bạn có một tấm thiệp gửi riêng</p>
+        </div>
+        <button type="button" id="openEnvelopeBtn" class="btn-primary">Mở thiệp</button>
+      </div>
+
+      <!-- Opened Card Presentation -->
+      <article id="cardPresentation" class="card-presentation">
+        <div class="slideshow-frame" id="slideshowFrame"></div>
+        <div class="slide-dots" id="slideDots"></div>
+        <h2 class="card-recipient" id="outRecipient"></h2>
+        <p class="card-message" id="outMessage"></p>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const DEFAULT_SVGS = [
+        `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="250" fill="#EAE2D3"/>
+          <circle cx="200" cy="115" r="56" fill="#D5C3A5"/>
+          <path d="M165 180 Q200 105 235 180" fill="none" stroke="#6E573B" stroke-width="3"/>
+          <path d="M200 185 V88" stroke="#6E573B" stroke-width="2.5"/>
+          <circle cx="200" cy="82" r="10" fill="#8B6F47"/>
+        </svg>`,
+        `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="250" fill="#E3E8EE"/>
+          <path d="M0 190 Q120 140 240 180 T400 165 V250 H0 Z" fill="#C4D0DC"/>
+          <circle cx="300" cy="68" r="24" fill="#F2E2B6"/>
+        </svg>`,
+        `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="250" fill="#EFE4E7"/>
+          <circle cx="140" cy="125" r="46" fill="#DFC1C9"/>
+          <circle cx="235" cy="110" r="34" fill="#C99CA8" opacity="0.75"/>
+          <path d="M90 195 H310" stroke="#8C5E6B" stroke-width="2"/>
+        </svg>`
+      ];
+
+      const TRACKS = [
+        { id: 'musicbox', name: 'Hộp nhạc êm đềm', tempo: 460, notes: [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 783.99], type: 'sine' },
+        { id: 'piano', name: 'Piano buổi sớm', tempo: 520, notes: [440, 523.25, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25], type: 'triangle' },
+        { id: 'moonlight', name: 'Đêm trăng tĩnh lặng', tempo: 600, notes: [392, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 440], type: 'sine' }
+      ];
+
+      const state = {
+        recipient: 'Minh Anh thân mến',
+        message: 'Chúc bạn một ngày mới thật bình an, nhiều niềm vui nhỏ bé và luôn giữ được sự dịu dàng trong từng khoảnh khắc.',
+        theme: 'cream',
+        track: 'musicbox',
+        photos: [null, null, null] // dataURL or null (uses DEFAULT_SVGS)
+      };
+
+      // Web Audio API Synthesizer (100% offline)
+      let audioCtx = null;
+      let audioTimer = null;
+      let playingTrackId = null;
+      let noteIdx = 0;
+
+      function stopAudio() {
+        if (audioTimer) {
+          clearInterval(audioTimer);
+          audioTimer = null;
+        }
+        playingTrackId = null;
+        updateAudioLabels();
+      }
+
+      function playTrack(trackId) {
+        if (playingTrackId === trackId) {
+          stopAudio();
+          return;
+        }
+        stopAudio();
+        const track = TRACKS.find((t) => t.id === trackId) || TRACKS[0];
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        playingTrackId = track.id;
+        noteIdx = 0;
+
+        function triggerNote() {
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = track.type;
+          osc.frequency.setValueAtTime(track.notes[noteIdx % track.notes.length], now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + track.tempo / 1000);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + track.tempo / 1000 + 0.05);
+          noteIdx += 1;
+        }
+
+        triggerNote();
+        audioTimer = setInterval(triggerNote, track.tempo);
+        updateAudioLabels();
+      }
+
+      const editorMode = document.getElementById('editorMode');
+      const previewMode = document.getElementById('previewMode');
+      const inRecipient = document.getElementById('inRecipient');
+      const inMessage = document.getElementById('inMessage');
+      const themeGrid = document.getElementById('themeGrid');
+      const photoUpload = document.getElementById('photoUpload');
+      const photoSlots = document.getElementById('photoSlots');
+      const musicList = document.getElementById('musicList');
+      const createLinkBtn = document.getElementById('createLinkBtn');
+
+      const backEditorBtn = document.getElementById('backEditorBtn');
+      const shareUrlInput = document.getElementById('shareUrlInput');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+      const envelopeShell = document.getElementById('envelopeShell');
+      const envTitle = document.getElementById('envTitle');
+      const openEnvelopeBtn = document.getElementById('openEnvelopeBtn');
+      const cardPresentation = document.getElementById('cardPresentation');
+      const slideshowFrame = document.getElementById('slideshowFrame');
+      const slideDots = document.getElementById('slideDots');
+      const outRecipient = document.getElementById('outRecipient');
+      const outMessage = document.getElementById('outMessage');
+
+      let slideTimer = null;
+      let currentSlide = 0;
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.body.setAttribute('data-theme', theme);
+        themeGrid.querySelectorAll('[data-theme-pick]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.themePick === theme));
+        });
+      }
+
+      function renderPhotoSlots() {
+        photoSlots.innerHTML = state.photos.map((src, i) => `
+          <div class="photo-slot">
+            ${src ? `<img src="${src}" alt="Ảnh ${i + 1}" />` : DEFAULT_SVGS[i]}
+            ${src ? `<button type="button" class="photo-rm" data-rm-photo="${i}" aria-label="Xóa ảnh ${i + 1}">✕</button>` : ''}
+          </div>
+        `).join('');
+      }
+
+      function renderMusicList() {
+        musicList.innerHTML = TRACKS.map((t) => `
+          <div class="music-row">
+            <button type="button" class="music-pick" data-pick-track="${t.id}" aria-pressed="${state.track === t.id}">
+              <span class="radio-dot" aria-hidden="true"></span>
+              <span>${t.name}</span>
+            </button>
+            <button type="button" class="btn-audition" data-audition="${t.id}">
+              ${playingTrackId === t.id ? 'Dừng' : 'Nghe thử'}
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function updateAudioLabels() {
+        musicList.querySelectorAll('[data-audition]').forEach((btn) => {
+          btn.textContent = playingTrackId === btn.dataset.audition ? 'Dừng' : 'Nghe thử';
+        });
+        toggleAudioBtn.textContent = playingTrackId ? 'Tắt nhạc nền' : 'Bật nhạc nền';
+      }
+
+      function encodeShareHash() {
+        const payload = {
+          r: state.recipient,
+          m: state.message,
+          t: state.theme,
+          a: state.track
+        };
+        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return '#c=' + btoa(bin);
+      }
+
+      function decodeShareHash(hash) {
+        if (!hash || !hash.startsWith('#c=')) return false;
+        try {
+          const bin = atob(hash.slice(3));
+          const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+          const data = JSON.parse(new TextDecoder().decode(bytes));
+          if (data.r) state.recipient = data.r;
+          if (data.m) state.message = data.m;
+          if (data.t) state.theme = data.t;
+          if (data.a) state.track = data.a;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function switchMode(mode) {
+        const toPreview = mode === 'preview';
+        const fromEl = toPreview ? editorMode : previewMode;
+        const toEl = toPreview ? previewMode : editorMode;
+
+        fromEl.classList.remove('is-visible', 'is-active');
+        toEl.classList.add('is-active');
+        requestAnimationFrame(() => requestAnimationFrame(() => toEl.classList.add('is-visible')));
+      }
+
+      function preparePresentation() {
+        envTitle.textContent = `Gửi ${state.recipient || 'bạn'}`;
+        outRecipient.textContent = state.recipient || 'Người thương';
+        outMessage.textContent = state.message || '';
+
+        envelopeShell.classList.remove('is-opened');
+        cardPresentation.classList.remove('is-shown', 'is-entered');
+
+        slideshowFrame.innerHTML = state.photos.map((src, i) => `
+          <div class="slide-item ${i === 0 ? 'is-current' : ''}">
+            ${src ? `<img src="${src}" alt="Khoảnh khắc ${i + 1}" />` : DEFAULT_SVGS[i]}
+          </div>
+        `).join('');
+
+        slideDots.innerHTML = state.photos.map((_, i) => `
+          <button type="button" class="slide-dot ${i === 0 ? 'is-current' : ''}" data-slide-to="${i}" aria-label="Ảnh ${i + 1}"></button>
+        `).join('');
+
+        currentSlide = 0;
+        clearInterval(slideTimer);
+      }
+
+      function setSlide(idx) {
+        currentSlide = idx % 3;
+        slideshowFrame.querySelectorAll('.slide-item').forEach((el, i) => {
+          el.classList.toggle('is-current', i === currentSlide);
+        });
+        slideDots.querySelectorAll('.slide-dot').forEach((el, i) => {
+          el.classList.toggle('is-current', i === currentSlide);
+        });
+      }
+
+      // Events
+      inRecipient.addEventListener('input', () => { state.recipient = inRecipient.value; });
+      inMessage.addEventListener('input', () => { state.message = inMessage.value; });
+
+      themeGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-theme-pick]');
+        if (btn) applyTheme(btn.dataset.themePick);
+      });
+
+      photoUpload.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []).slice(0, 3);
+        files.forEach((file) => {
+          const emptyIdx = state.photos.findIndex((p) => p === null);
+          const targetIdx = emptyIdx !== -1 ? emptyIdx : 0;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.photos[targetIdx] = ev.target.result;
+            renderPhotoSlots();
+          };
+          reader.readAsDataURL(file);
+        });
+        photoUpload.value = '';
+      });
+
+      photoSlots.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rm-photo]');
+        if (!btn) return;
+        state.photos[Number(btn.dataset.rmPhoto)] = null;
+        renderPhotoSlots();
+      });
+
+      musicList.addEventListener('click', (e) => {
+        const pick = e.target.closest('[data-pick-track]');
+        if (pick) {
+          state.track = pick.dataset.pickTrack;
+          renderMusicList();
+          return;
+        }
+        const aud = e.target.closest('[data-audition]');
+        if (aud) playTrack(aud.dataset.audition);
+      });
+
+      createLinkBtn.addEventListener('click', () => {
+        stopAudio();
+        const hash = encodeShareHash();
+        try {
+          history.replaceState(null, '', hash);
+        } catch {
+          // ignore if sandbox blocks replaceState
+        }
+        const base = window.location.href.split('#')[0];
+        shareUrlInput.value = base + hash;
+        preparePresentation();
+        switchMode('preview');
+      });
+
+      backEditorBtn.addEventListener('click', () => {
+        stopAudio();
+        clearInterval(slideTimer);
+        switchMode('editor');
+      });
+
+      copyLinkBtn.addEventListener('click', () => {
+        const val = shareUrlInput.value;
+        const done = () => {
+          copyLinkBtn.textContent = 'Đã chép ✓';
+          setTimeout(() => { copyLinkBtn.textContent = 'Copy link'; }, 1700);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(done).catch(done);
+        } else {
+          shareUrlInput.select();
+          done();
+        }
+      });
+
+      toggleAudioBtn.addEventListener('click', () => {
+        if (playingTrackId) stopAudio();
+        else playTrack(state.track);
+      });
+
+      openEnvelopeBtn.addEventListener('click', () => {
+        envelopeShell.classList.add('is-opened');
+        cardPresentation.classList.add('is-shown');
+        requestAnimationFrame(() => requestAnimationFrame(() => cardPresentation.classList.add('is-entered')));
+        playTrack(state.track);
+        clearInterval(slideTimer);
+        slideTimer = setInterval(() => setSlide(currentSlide + 1), 3600);
+      });
+
+      slideDots.addEventListener('click', (e) => {
+        const dot = e.target.closest('[data-slide-to]');
+        if (!dot) return;
+        setSlide(Number(dot.dataset.slideTo));
+      });
+
+      // Init
+      const openedFromHash = decodeShareHash(window.location.hash);
+      inRecipient.value = state.recipient;
+      inMessage.value = state.message;
+      applyTheme(state.theme);
+      renderPhotoSlots();
+      renderMusicList();
+
+      if (openedFromHash) {
+        shareUrlInput.value = window.location.href;
+        preparePresentation();
+        switchMode('preview');
+      }
+    })();
+  </script>
+</body>
+</html>

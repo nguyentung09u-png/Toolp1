@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lật Thẻ Nhớ - Săn Trà Sữa Miễn Phí</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg-cream: #fdf6ec;
+      --bg-warm: #f4e3ce;
+      --cocoa: #3b2314;
+      --cocoa-soft: #6e4a35;
+      --caramel: #c97a3a;
+      --caramel-light: #e7a96f;
+      --card-back-1: #5a341f;
+      --card-back-2: #3b2314;
+      --surface: #fffaf3;
+      --success: #2f855a;
+      --danger: #c53030;
+      --warning: #d97706;
+      --shadow-sm: 0 4px 12px rgba(59, 35, 20, 0.08);
+      --shadow-md: 0 10px 24px rgba(59, 35, 20, 0.14);
+      --shadow-lg: 0 20px 48px rgba(59, 35, 20, 0.24);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(231, 169, 111, 0.28), transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(201, 122, 58, 0.22), transparent 45%),
+        linear-gradient(160deg, var(--bg-cream) 0%, var(--bg-warm) 100%);
+      color: var(--cocoa);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(201, 122, 58, 0.14);
+      color: var(--cocoa);
+      border: 1px solid rgba(201, 122, 58, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .header h1 {
+      font-size: clamp(1.45rem, 3.6vw, 2rem);
+      font-weight: 800;
+      color: var(--cocoa);
+      line-height: 1.2;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: var(--cocoa-soft);
+      font-weight: 500;
+    }
+
+    .hud {
+      background: var(--surface);
+      border: 1.5px solid rgba(201, 122, 58, 0.25);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #fdf6ec;
+      border-radius: 12px;
+      padding: 8px 6px;
+      border: 1px solid rgba(59, 35, 20, 0.08);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cocoa-soft);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--cocoa);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .stat-value.is-warning {
+      color: var(--warning);
+    }
+
+    .stat-value.is-danger {
+      color: var(--danger);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(59, 35, 20, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--caramel) 0%, #e6a23c 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+      will-change: transform;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .card {
+      position: relative;
+      aspect-ratio: 3 / 3.6;
+      perspective: 1000px;
+      cursor: pointer;
+      user-select: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      outline: none;
+    }
+
+    .card:focus-visible .card-face {
+      outline: 3px solid var(--caramel);
+      outline-offset: 2px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+      border-radius: var(--radius);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .card-back {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 45%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 8px,
+          transparent 8px,
+          transparent 16px
+        ),
+        linear-gradient(145deg, var(--card-back-1) 0%, var(--card-back-2) 100%);
+      border: 2.5px solid var(--caramel-light);
+      padding: 10px;
+    }
+
+    .card-back-emblem {
+      width: 54%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(253, 246, 236, 0.12);
+      border: 1.5px dashed rgba(231, 169, 111, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-back-emblem svg {
+      width: 62%;
+      height: 62%;
+    }
+
+    .card-back-text {
+      margin-top: 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--caramel-light);
+    }
+
+    .card-front {
+      background: var(--surface);
+      border: 2.5px solid #edd9c0;
+      transform: rotateY(180deg);
+      padding: 8px 6px 10px;
+      justify-content: space-between;
+    }
+
+    .card.is-matched .card-front {
+      border-color: #48bb78;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fff4 100%);
+      box-shadow: 0 8px 22px rgba(47, 133, 90, 0.22);
+    }
+
+    .drink-art {
+      width: 78%;
+      height: 74%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drink-art svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 4px 6px rgba(59, 35, 20, 0.12));
+    }
+
+    .drink-name {
+      font-size: clamp(0.64rem, 1.8vw, 0.78rem);
+      font-weight: 700;
+      color: var(--cocoa);
+      text-align: center;
+      line-height: 1.2;
+      padding: 0 2px;
+    }
+
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 0.84rem;
+      color: var(--cocoa-soft);
+      font-weight: 600;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--caramel) 0%, #b36226 100%);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(179, 98, 38, 0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 20px rgba(179, 98, 38, 0.38);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--cocoa);
+      border: 1.5px solid rgba(59, 35, 20, 0.18);
+    }
+
+    /* Modal Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 19, 10, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border-radius: 24px;
+      border: 2px solid var(--caramel-light);
+      box-shadow: var(--shadow-lg);
+      padding: 24px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      will-change: transform, opacity;
+    }
+
+    .modal-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+    }
+
+    .modal-icon.win {
+      background: #e6fffa;
+      border: 2px solid #38b2ac;
+    }
+
+    .modal-icon.lose {
+      background: #fff5f5;
+      border: 2px solid #fc8181;
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--cocoa);
+      line-height: 1.3;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: var(--cocoa-soft);
+      line-height: 1.45;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border: 2px dashed var(--caramel);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    #qrCanvas {
+      width: 164px;
+      height: 164px;
+      image-rendering: pixelated;
+      border-radius: 8px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--cocoa);
+      background: #fdf6ec;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(59, 35, 20, 0.12);
+    }
+
+    .modal-stats {
+      display: flex;
+      gap: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--cocoa-soft);
+    }
+
+    @media (max-width: 520px) {
+      .board {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+      }
+      .card {
+        aspect-ratio: 3 / 3.45;
+      }
+      .hud {
+        padding: 10px 12px;
+      }
+      .stat-value {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <span class="badge">🧋 Thử Thách 30 Giây</span>
+      <h1>Lật Thẻ Nhớ Nhận Trà Sữa</h1>
+      <p>Tìm đủ 6 cặp trà sữa trong vòng 30 giây để nhận ngay 1 ly miễn phí!</p>
+    </header>
+
+    <section class="hud" aria-label="Bảng thông số trò chơi">
+      <div class="hud-stats">
+        <div class="stat-box">
+          <span class="stat-label">Thời gian</span>
+          <span class="stat-value" id="timerDisplay">30.0s</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Lượt lật</span>
+          <span class="stat-value" id="flipsDisplay">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Đã ghép</span>
+          <span class="stat-value" id="pairsDisplay">0 / 6</span>
+        </div>
+      </div>
+      <div class="timer-track" aria-hidden="true">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+    </section>
+
+    <section class="board" id="board" aria-label="Lưới 12 thẻ trà sữa"></section>
+
+    <footer class="footer-bar">
+      <span class="hint-text" id="hintText">Chạm thẻ đầu tiên để bắt đầu đếm giờ!</span>
+      <button type="button" class="btn btn-secondary" id="restartQuickBtn">↻ Chơi lại</button>
+    </footer>
+  </main>
+
+  <!-- Result Modal -->
+  <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-icon" id="modalIcon">🧋</div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-desc" id="modalDesc"></p>
+
+      <div class="qr-box" id="qrBox">
+        <canvas id="qrCanvas" width="175" height="175" aria-label="Mã QR đổi quà tại quầy"></canvas>
+        <span class="voucher-code" id="voucherCode">MÃ: TS-000000</span>
+      </div>
+
+      <div class="modal-stats" id="modalStats"></div>
+
+      <button type="button" class="btn btn-primary" id="playAgainBtn" style="width: 100%;">
+        Chơi lại
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const GAME_DURATION = 30; // seconds
+
+      // 6 crisp SVG milk tea illustrations
+      const DRINKS = [
+        {
+          id: "brown-sugar",
+          name: "Trân Châu Đường Đen",
+          svg: `
+            <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bsCup" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFFDF8"/>
+                  <stop offset="60%" stop-color="#F6E2C4"/>
+                  <stop offset="100%" stop-color="#8B4513"/>
+                </linearGradient>
+              </defs>
+              <rect x="66" y="8" width="10" height="44" rx="4" transform="rotate(10 71 30)" fill="#3B2314"/>
+              <path d="M26 42 L94 42 L84 126 C83 130 79 133 74 133 L46 133 C41 133 37 130 36 126 Z" fill="url(#bsCup)" stroke="#3B2314" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M31 62 Q45 78 52 68 Q62 84 74 66 Q83 78 89 62 L85 95 Q70 86 58 98 Q44 88 34 96 Z" fill="#A0522D" opacity="0.55"/>
+              <circle cx="44" cy="118" r="5.5" fill="#2A1508"/>
+              <circle cx="56" cy="122" r="5.5" fill="#2A1508"/>
+              <circle cx="69" cy="120" r="5.5" fill="#2A1508"/>
+              <circle cx="77" cy="112" r="5" fill="#2A1508"/>
+              <circle cx="49" cy="108" r="5" fill="#2A1508"/>
+              <circle cx="62" cy="110" r="5" fill="#2A1508"/>
+              <path d="M24 42 C24 25 96 25 96 42 Z" fill="#FFFDF9" stroke="#3B2314" stroke-width="3.5"/>
+              <rect x="21" y="39" width="78" height="7" rx="3.5" fill="#C97A3A" stroke="#3B2314" stroke-width="2.5"/>
+            </svg>`
+        },
+        {
+          id: "matcha",
+          name: "Matcha Kem Cheese",
+          svg: `
+            <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="mtCup" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#A8DF8E"/>
+                  <stop offset="100%" stop-color="#4A8B4E"/>
+                </linearGradient>
+              </defs>
+              <rect x="65" y="8" width="10" height="44" rx="4" transform="rotate(9 70 30)" fill="#2F6B35"/>
+              <path d="M26 42 L94 42 L84 126 C83 130 79 133 74 133 L46 133 C41 133 37 130 36 126 Z" fill="url(#mtCup)" stroke="#294D2B" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M28 44 L92 44 L90 64 Q76 72 60 64 Q44 72 30 64 Z" fill="#FFFDF5"/>
+              <circle cx="46" cy="54" r="2" fill="#4A8B4E"/>
+              <circle cx="60" cy="52" r="2.2" fill="#4A8B4E"/>
+              <circle cx="74" cy="55" r="2" fill="#4A8B4E"/>
+              <rect x="44" y="84" width="12" height="12" rx="3" transform="rotate(-12 50 90)" fill="#E6F7DF" opacity="0.7"/>
+              <rect x="64" y="92" width="12" height="12" rx="3" transform="rotate(14 70 98)" fill="#E6F7DF" opacity="0.7"/>
+              <circle cx="48" cy="119" r="5" fill="#234725"/>
+              <circle cx="62" cy="121" r="5" fill="#234725"/>
+              <circle cx="74" cy="117" r="5" fill="#234725"/>
+              <rect x="21" y="38" width="78" height="8" rx="4" fill="#FFF8E7" stroke="#294D2B" stroke-width="3"/>
+            </svg>`
+        },
+        {
+          id: "taro",
+          name: "Trà Sữa Khoai Môn",
+          svg: `
+            <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="trCup" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E8D3F5"/>
+                  <stop offset="100%" stop-color="#9A68BD"/>
+                </linearGradient>
+              </defs>
+              <rect x="65" y="8" width="10" height="44" rx="4" transform="rotate(11 70 30)" fill="#6C3B8E"/>
+              <path d="M26 42 L94 42 L84 126 C83 130 79 133 74 133 L46 133 C41 133 37 130 36 126 Z" fill="url(#trCup)" stroke="#4D2A66" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M31 66 Q48 58 62 68 Q76 78 89 65 L85 100 Q66 92 50 102 Q40 96 34 100 Z" fill="#BA8CE0" opacity="0.55"/>
+              <circle cx="45" cy="118" r="5.5" fill="#43215C"/>
+              <circle cx="58" cy="121" r="5.5" fill="#43215C"/>
+              <circle cx="71" cy="118" r="5.5" fill="#43215C"/>
+              <circle cx="52" cy="108" r="4.5" fill="#43215C"/>
+              <circle cx="66" cy="109" r="4.5" fill="#43215C"/>
+              <path d="M24 42 C24 26 96 26 96 42 Z" fill="#F8EFFF" stroke="#4D2A66" stroke-width="3.5"/>
+              <rect x="21" y="39" width="78" height="7" rx="3.5" fill="#B583D8" stroke="#4D2A66" stroke-width="2.5"/>
+            </svg>`
+        },
+        {
+          id: "peach-tea",
+          name: "Trà Đào Cam Sả",
+          svg: `
+            <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ptCup" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFD180"/>
+                  <stop offset="100%" stop-color="#E67E22"/>
+                </linearGradient>
+              </defs>
+              <rect x="65" y="8" width="9" height="44" rx="4" transform="rotate(10 70 30)" fill="#C0392B"/>
+              <line x1="44" y1="22" x2="54" y2="95" stroke="#82A843" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M26 42 L94 42 L84 126 C83 130 79 133 74 133 L46 133 C41 133 37 130 36 126 Z" fill="url(#ptCup)" stroke="#7E3B0E" stroke-width="3.5" stroke-linejoin="round"/>
+              <circle cx="68" cy="72" r="14" fill="#FFA726" stroke="#FFF3E0" stroke-width="2.5"/>
+              <path d="M40 94 C40 82 58 82 58 94 C58 106 40 106 40 94 Z" fill="#FF7043"/>
+              <rect x="44" y="54" width="12" height="12" rx="3" transform="rotate(15 50 60)" fill="#FFF8E1" opacity="0.65"/>
+              <rect x="60" y="102" width="12" height="12" rx="3" transform="rotate(-10 66 108)" fill="#FFF8E1" opacity="0.65"/>
+              <rect x="21" y="38" width="78" height="8" rx="4" fill="#FFE0B2" stroke="#7E3B0E" stroke-width="3"/>
+            </svg>`
+        },
+        {
+          id: "strawberry",
+          name: "Trà Sữa Dâu Tây",
+          svg: `
+            <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sbCup" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFD6DF"/>
+                  <stop offset="100%" stop-color="#EC708B"/>
+                </linearGradient>
+              </defs>
+              <rect x="65" y="8" width="10" height="44" rx="4" transform="rotate(10 70 30)" fill="#C2185B"/>
+              <path d="M26 42 L94 42 L84 126 C83 130 79 133 74 133 L46 133 C41 133 37 130 36 126 Z" fill="url(#sbCup)" stroke="#7B1FA2" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M42 74 C42 62 56 62 58 72 C60 62 74 62 74 74 C74 86 58 95 58 95 C58 95 42 86 42 74 Z" fill="#E91E63" opacity="0.82"/>
+              <circle cx="46" cy="118" r="5" fill="#FCE4EC"/>
+              <circle cx="60" cy="121" r="5" fill="#FCE4EC"/>
+              <circle cx="73" cy="117" r="5" fill="#FCE4EC"/>
+              <path d="M24 42 C24 25 96 25 96 42 Z" fill="#FFF0F4" stroke="#7B1FA2" stroke-width="3.5"/>
+              <rect x="21" y="39" width="78" height="7" rx="3.5" fill="#F48FB1" stroke="#7B1FA2" stroke-width="2.5"/>
+            </svg>`
+        },
+        {
+          id: "choco-mint",
+          name: "Socola Bạc Hà",
+          svg: `
+            <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="cmCup" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#A3F0D6"/>
+                  <stop offset="70%" stop-color="#58C9A6"/>
+                  <stop offset="100%" stop-color="#4A2C1D"/>
+                </linearGradient>
+              </defs>
+              <rect x="65" y="8" width="10" height="44" rx="4" transform="rotate(10 70 30)" fill="#2D6A56"/>
+              <path d="M26 42 L94 42 L84 126 C83 130 79 133 74 133 L46 133 C41 133 37 130 36 126 Z" fill="url(#cmCup)" stroke="#2F1B12" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M28 45 Q45 62 56 50 Q68 64 80 50 Q88 58 92 48 L91 43 L28 43 Z" fill="#4A2C1D"/>
+              <circle cx="47" cy="119" r="5" fill="#2F1B12"/>
+              <circle cx="60" cy="122" r="5" fill="#2F1B12"/>
+              <circle cx="73" cy="118" r="5" fill="#2F1B12"/>
+              <rect x="48" y="76" width="8" height="8" rx="2" transform="rotate(20 52 80)" fill="#4A2C1D"/>
+              <rect x="66" y="88" width="8" height="8" rx="2" transform="rotate(-15 70 92)" fill="#4A2C1D"/>
+              <path d="M24 42 C24 25 96 25 96 42 Z" fill="#E8FFF7" stroke="#2F1B12" stroke-width="3.5"/>
+              <rect x="21" y="39" width="78" height="7" rx="3.5" fill="#4A2C1D" stroke="#2F1B12" stroke-width="2.5"/>
+            </svg>`
+        }
+      ];
+
+      const BACK_EMBLEM_SVG = `
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="34" y="6" width="5" height="18" rx="2.5" transform="rotate(10 36 15)" fill="#E7A96F"/>
+          <path d="M18 22H46L42 54C41.7 56.2 39.8 58 37.5 58H26.5C24.2 58 22.3 56.2 22 54L18 22Z" stroke="#E7A96F" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="27" cy="49" r="2.5" fill="#E7A96F"/>
+          <circle cx="33" cy="51" r="2.5" fill="#E7A96F"/>
+          <circle cx="38" cy="48" r="2.5" fill="#E7A96F"/>
+          <path d="M15 22H49" stroke="#E7A96F" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+
+      // DOM elements
+      const boardEl = document.getElementById("board");
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerFill = document.getElementById("timerFill");
+      const flipsDisplay = document.getElementById("flipsDisplay");
+      const pairsDisplay = document.getElementById("pairsDisplay");
+      const hintText = document.getElementById("hintText");
+      const restartQuickBtn = document.getElementById("restartQuickBtn");
+
+      const resultModal = document.getElementById("resultModal");
+      const modalCard = document.getElementById("modalCard");
+      const modalIcon = document.getElementById("modalIcon");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalDesc = document.getElementById("modalDesc");
+      const qrBox = document.getElementById("qrBox");
+      const qrCanvas = document.getElementById("qrCanvas");
+      const voucherCodeEl = document.getElementById("voucherCode");
+      const modalStats = document.getElementById("modalStats");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+
+      // Game state
+      let flippedCards = [];
+      let matchedPairs = 0;
+      let flipsCount = 0;
+      let isLocked = false;
+      let gameStarted = false;
+      let gameEnded = false;
+      let timeLeft = GAME_DURATION;
+      let timerRafId = null;
+      let startTimestamp = 0;
+      let reduceMotion = false;
+
+      // Respect prefers-reduced-motion via GSAP matchMedia
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        reduceMotion = true;
+        return () => {
+          reduceMotion = false;
+        };
+      });
+
+      function shuffle(array) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function createDeck() {
+        const pairs = [...DRINKS, ...DRINKS];
+        return shuffle(pairs);
+      }
+
+      function renderBoard() {
+        boardEl.innerHTML = "";
+        const deck = createDeck();
+
+        deck.forEach((drink, idx) => {
+          const cardBtn = document.createElement("button");
+          cardBtn.type = "button";
+          cardBtn.className = "card";
+          cardBtn.dataset.drinkId = drink.id;
+          cardBtn.dataset.index = String(idx);
+          cardBtn.setAttribute("aria-label", `Thẻ số ${idx + 1}, đang úp`);
+
+          cardBtn.innerHTML = `
+            <div class="card-inner">
+              <div class="card-face card-back">
+                <div class="card-back-emblem">${BACK_EMBLEM_SVG}</div>
+                <span class="card-back-text">Boba Tea</span>
+              </div>
+              <div class="card-face card-front">
+                <div class="drink-art">${drink.svg}</div>
+                <div class="drink-name">${drink.name}</div>
+              </div>
+            </div>
+          `;
+
+          cardBtn.addEventListener("click", () => handleCardClick(cardBtn));
+          boardEl.appendChild(cardBtn);
+        });
+
+        // Staggered entrance animation
+        gsap.from(".card", {
+          scale: reduceMotion ? 1 : 0.85,
+          y: reduceMotion ? 0 : 18,
+          autoAlpha: 0,
+          duration: reduceMotion ? 0.01 : 0.42,
+          stagger: reduceMotion ? 0 : { amount: 0.3, from: "start" },
+          ease: "back.out(1.4)",
+          clearProps: "transform"
+        });
+      }
+
+      function updateHUD() {
+        flipsDisplay.textContent = String(flipsCount);
+        pairsDisplay.textContent = `${matchedPairs} / ${DRINKS.length}`;
+
+        timerDisplay.textContent = `${Math.max(0, timeLeft).toFixed(1)}s`;
+        timerDisplay.classList.remove("is-warning", "is-danger");
+        if (timeLeft <= 5) {
+          timerDisplay.classList.add("is-danger");
+        } else if (timeLeft <= 10) {
+          timerDisplay.classList.add("is-warning");
+        }
+
+        const ratio = Math.max(0, Math.min(1, timeLeft / GAME_DURATION));
+        gsap.set(timerFill, { scaleX: ratio });
+      }
+
+      function startTimer() {
+        if (gameStarted) return;
+        gameStarted = true;
+        hintText.textContent = "Nhanh tay tìm đủ 6 cặp trước khi hết giờ!";
+        startTimestamp = performance.now();
+
+        const tick = (now) => {
+          if (gameEnded) return;
+          const elapsed = (now - startTimestamp) / 1000;
+          timeLeft = Math.max(0, GAME_DURATION - elapsed);
+          updateHUD();
+
+          if (timeLeft <= 0) {
+            endGame(false);
+            return;
+          }
+          timerRafId = requestAnimationFrame(tick);
+        };
+
+        timerRafId = requestAnimationFrame(tick);
+      }
+
+      function flipCard(cardEl, showFront) {
+        const inner = cardEl.querySelector(".card-inner");
+        const drinkName = cardEl.querySelector(".drink-name").textContent;
+        cardEl.setAttribute(
+          "aria-label",
+          showFront ? `Thẻ ${drinkName}, đang mở` : `Thẻ đang úp`
+        );
+
+        return gsap.to(inner, {
+          rotationY: showFront ? 180 : 0,
+          duration: reduceMotion ? 0.01 : 0.44,
+          ease: "power2.inOut",
+          overwrite: "auto"
+        });
+      }
+
+      function handleCardClick(cardEl) {
+        if (isLocked || gameEnded) return;
+        if (cardEl.classList.contains("is-matched")) return;
+        if (flippedCards.includes(cardEl)) return;
+
+        if (!gameStarted) {
+          startTimer();
+        }
+
+        flippedCards.push(cardEl);
+        flipCard(cardEl, true);
+
+        if (flippedCards.length === 2) {
+          flipsCount += 1;
+          updateHUD();
+          isLocked = true;
+
+          const [first, second] = flippedCards;
+          const isMatch = first.dataset.drinkId === second.dataset.drinkId;
+
+          if (isMatch) {
+            first.classList.add("is-matched");
+            second.classList.add("is-matched");
+            matchedPairs += 1;
+            updateHUD();
+
+            gsap.fromTo(
+              [first.querySelector(".card-inner"), second.querySelector(".card-inner")],
+              { scale: 1 },
+              {
+                scale: reduceMotion ? 1 : 1.07,
+                duration: reduceMotion ? 0.01 : 0.18,
+                yoyo: true,
+                repeat: 1,
+                ease: "power2.out",
+                onComplete: () => {
+                  flippedCards = [];
+                  isLocked = false;
+                  if (matchedPairs === DRINKS.length && !gameEnded) {
+                    endGame(true);
+                  }
+                }
+              }
+            );
+          } else {
+            const firstInner = first.querySelector(".card-inner");
+            const secondInner = second.querySelector(".card-inner");
+
+            gsap.timeline({
+              delay: reduceMotion ? 0.15 : 0.48,
+              onComplete: () => {
+                flippedCards = [];
+                isLocked = false;
+              }
+            })
+              .to([firstInner, secondInner], {
+                x: reduceMotion ? 0 : 6,
+                duration: reduceMotion ? 0.01 : 0.06,
+                repeat: reduceMotion ? 0 : 3,
+                yoyo: true,
+                ease: "sine.inOut",
+                clearProps: "x"
+              })
+              .add(() => {
+                flipCard(first, false);
+                flipCard(second, false);
+              });
+          }
+        }
+      }
+
+      // Deterministic QR-style matrix drawn on <canvas>
+      function drawVoucherQR(canvas, codeText) {
+        const ctx = canvas.getContext("2d");
+        const modules = 25;
+        const size = canvas.width;
+        const cell = Math.floor(size / modules);
+        const offset = Math.floor((size - cell * modules) / 2);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, size, size);
+
+        const grid = Array.from({ length: modules }, () => Array(modules).fill(null));
+
+        function drawFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= modules || cc < 0 || cc >= modules) continue;
+              if (r === -1 || r === 7 || c === -1 || c === 7) {
+                grid[rr][cc] = 0; // quiet separator
+              } else if (r === 0 || r === 6 || c === 0 || c === 6) {
+                grid[rr][cc] = 1;
+              } else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) {
+                grid[rr][cc] = 1;
+              } else {
+                grid[rr][cc] = 0;
+              }
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, modules - 7);
+        drawFinder(modules - 7, 0);
+
+        // Timing patterns
+        for (let i = 8; i < modules - 8; i++) {
+          grid[6][i] = i % 2 === 0 ? 1 : 0;
+          grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+
+        // Alignment pattern near bottom-right
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            const rr = modules - 7 + r;
+            const cc = modules - 7 + c;
+            grid[rr][cc] =
+              Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0) ? 1 : 0;
+          }
+        }
+
+        // Seeded PRNG from voucher code
+        let seed = 2166136261;
+        for (let i = 0; i < codeText.length; i++) {
+          seed ^= codeText.charCodeAt(i);
+          seed = Math.imul(seed, 16777619);
+        }
+
+        for (let r = 0; r < modules; r++) {
+          for (let c = 0; c < modules; c++) {
+            if (grid[r][c] === null) {
+              seed ^= seed << 13;
+              seed ^= seed >>> 17;
+              seed ^= seed << 5;
+              grid[r][c] = (seed >>> 0) % 2;
+            }
+          }
+        }
+
+        ctx.fillStyle = "#3B2314";
+        for (let r = 0; r < modules; r++) {
+          for (let c = 0; c < modules; c++) {
+            if (grid[r][c] === 1) {
+              ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+            }
+          }
+        }
+      }
+
+      function generateVoucherCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "TS-";
+        for (let i = 0; i < 6; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      function endGame(isWin) {
+        gameEnded = true;
+        isLocked = true;
+        if (timerRafId) {
+          cancelAnimationFrame(timerRafId);
+          timerRafId = null;
+        }
+
+        const timeUsed = Math.min(GAME_DURATION, GAME_DURATION - timeLeft).toFixed(1);
+
+        if (isWin) {
+          modalIcon.className = "modal-icon win";
+          modalIcon.textContent = "🎉";
+          modalTitle.textContent = "Chúc mừng bạn nhận được 1 ly miễn phí";
+          modalDesc.textContent =
+            "Xuất trình mã QR bên dưới tại quầy thu ngân để đổi ngay 1 ly trà sữa tự chọn.";
+          qrBox.style.display = "flex";
+
+          const code = generateVoucherCode();
+          voucherCodeEl.textContent = `MÃ ĐỔI QUÀ: ${code}`;
+          drawVoucherQR(qrCanvas, code);
+          modalStats.textContent = `Thời gian: ${timeUsed}s • Lượt lật: ${flipsCount}`;
+        } else {
+          modalIcon.className = "modal-icon lose";
+          modalIcon.textContent = "⏰";
+          modalTitle.textContent = "Hết giờ mất rồi!";
+          modalDesc.textContent =
+            "Bạn chưa kịp ghép đủ 6 cặp trong 30 giây. Thử lại một lượt nữa nhé!";
+          qrBox.style.display = "none";
+          modalStats.textContent = `Đã ghép: ${matchedPairs}/6 cặp • Lượt lật: ${flipsCount}`;
+        }
+
+        gsap.set(resultModal, { autoAlpha: 1 });
+        gsap.fromTo(
+          modalCard,
+          { scale: reduceMotion ? 1 : 0.86, autoAlpha: 0, y: reduceMotion ? 0 : 16 },
+          {
+            scale: 1,
+            autoAlpha: 1,
+            y: 0,
+            duration: reduceMotion ? 0.01 : 0.36,
+            ease: "back.out(1.6)"
+          }
+        );
+      }
+
+      function resetGame() {
+        if (timerRafId) {
+          cancelAnimationFrame(timerRafId);
+          timerRafId = null;
+        }
+
+        gsap.killTweensOf(".card, .card-inner");
+        gsap.set(resultModal, { autoAlpha: 0 });
+
+        flippedCards = [];
+        matchedPairs = 0;
+        flipsCount = 0;
+        isLocked = false;
+        gameStarted = false;
+        gameEnded = false;
+        timeLeft = GAME_DURATION;
+        hintText.textContent = "Chạm thẻ đầu tiên để bắt đầu đếm giờ!";
+
+        updateHUD();
+        renderBoard();
+      }
+
+      playAgainBtn.addEventListener("click", resetGame);
+      restartQuickBtn.addEventListener("click", resetGame);
+
+      // Initialize
+      updateHUD();
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>

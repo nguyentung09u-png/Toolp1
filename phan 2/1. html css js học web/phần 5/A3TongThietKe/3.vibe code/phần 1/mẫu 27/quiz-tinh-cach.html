@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bạn là kiểu người yêu nào? — Trắc nghiệm tính cách</title>
+  <style>
+    :root {
+      --bg: #fff9fb;
+      --surface: #ffffff;
+      --surface-soft: #fff2f6;
+      --ink: #23192d;
+      --ink-muted: #6b5b7b;
+      --accent: #e63963;
+      --accent-hover: #d12852;
+      --accent-soft: #ffe4ec;
+      --gold: #ffb703;
+      --border: #f2dce4;
+      --shadow-sm: 0 2px 10px rgba(35, 25, 45, 0.05);
+      --shadow-md: 0 12px 32px rgba(35, 25, 45, 0.09);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --font-display: Georgia, "Times New Roman", serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(230, 57, 99, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(255, 183, 3, 0.10) 0%, transparent 40%);
+      color: var(--ink);
+      min-height: 100dvh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Sticky Top Progress Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 249, 251, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-bar-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .step-counter {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--accent-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #ff758f);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 280ms var(--ease-out);
+      will-change: transform;
+    }
+
+    /* Main Container */
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    /* View Transitions (strictly transform & opacity for 60fps) */
+    .view-stage {
+      position: relative;
+      min-height: 520px;
+    }
+
+    .view-panel {
+      transition: transform 260ms var(--ease-out), opacity 220ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .view-panel.is-hidden {
+      display: none;
+    }
+
+    .view-panel.is-entering {
+      opacity: 0;
+      transform: translateX(24px) scale(0.98);
+    }
+
+    .view-panel.is-exiting {
+      opacity: 0;
+      transform: translateX(-24px) scale(0.98);
+      pointer-events: none;
+    }
+
+    /* Intro Screen */
+    .intro-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 26px 32px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .intro-illus {
+      width: 180px;
+      height: 150px;
+      margin: 0 auto 18px;
+    }
+
+    .intro-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 5vw, 2.25rem);
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .intro-desc {
+      color: var(--ink-muted);
+      font-size: 1rem;
+      max-width: 44ch;
+      margin: 0 auto 28px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 15px 28px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(230, 57, 99, 0.25);
+      transition: transform 140ms var(--ease-out), background-color 150ms ease;
+      will-change: transform;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 13px 22px;
+      border-radius: 999px;
+      transition: transform 140ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
+      will-change: transform;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+      border-color: #e6b8c9;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Quiz Question Card */
+    .quiz-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 28px;
+      padding: 24px 22px 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .question-illus-wrap {
+      background: var(--surface-soft);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 156px;
+    }
+
+    .question-illus-wrap svg {
+      width: 100%;
+      max-width: 240px;
+      height: 132px;
+      display: block;
+    }
+
+    .question-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: transform 140ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
+      will-change: transform;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+    }
+
+    .option-btn:active {
+      transform: scale(0.97);
+    }
+
+    .option-btn.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-key {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .option-btn.is-selected .option-key {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .option-label {
+      font-size: 0.97rem;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .quiz-nav {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: transform 140ms var(--ease-out), background-color 150ms ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    /* Result Section */
+    .result-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* 9:16 Story Card */
+    .story-card {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      border-radius: 28px;
+      padding: 26px 22px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 48px rgba(35, 25, 45, 0.18);
+    }
+
+    .story-card::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      top: -70px;
+      right: -70px;
+      pointer-events: none;
+    }
+
+    .story-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      bottom: -50px;
+      left: -50px;
+      pointer-events: none;
+    }
+
+    .story-top {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .story-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    .story-emblem {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .story-emblem svg {
+      width: 68px;
+      height: 68px;
+    }
+
+    .story-title {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .story-tagline {
+      font-size: 0.92rem;
+      opacity: 0.94;
+      line-height: 1.45;
+      max-width: 28ch;
+      margin: 0 auto;
+    }
+
+    .story-middle {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 20px;
+      padding: 16px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .traits-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .trait-chip {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .story-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      padding-top: 10px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      display: block;
+    }
+
+    .stat-val {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .story-footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      font-size: 0.76rem;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .story-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .toast-status {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #16794c;
+      background: #e7f8ef;
+      border: 1px solid #b8ebd0;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .toast-status.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Gift Recommendation Box */
+    .gift-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .gift-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .gift-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .gift-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .gift-price {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .gift-items {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 14px;
+      background: var(--surface-soft);
+      border-radius: 16px;
+    }
+
+    .gift-items li {
+      font-size: 0.93rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gift-items li::before {
+      content: "✦";
+      color: var(--accent);
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .gift-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gift-note {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    /* Quick Order Modal / In-page Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(35, 25, 45, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 24px 22px;
+      box-shadow: 0 24px 60px rgba(35, 25, 45, 0.25);
+      transform: scale(0.95) translateY(12px);
+      opacity: 0;
+      transition: transform 240ms var(--ease-out), opacity 220ms var(--ease-out);
+      will-change: transform, opacity;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open .modal-dialog {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .modal-close:active {
+      transform: scale(0.94);
+    }
+
+    .order-summary-pill {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.95rem;
+      transition: border-color 150ms ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-error {
+      font-size: 0.82rem;
+      color: #c81e45;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    .order-success-box {
+      text-align: center;
+      padding: 16px 6px 8px;
+    }
+
+    .success-check {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #e7f8ef;
+      color: #16794c;
+      font-size: 1.6rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Progress Bar -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-mark">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Kiểu Người Yêu</span>
+      </div>
+      <div class="step-counter" id="stepCounter">Bắt đầu</div>
+    </div>
+    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <div class="view-stage">
+      <!-- Intro View -->
+      <section class="view-panel" id="introView">
+        <div class="intro-card">
+          <div class="intro-illus" aria-hidden="true">
+            <svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="22" width="160" height="118" rx="24" fill="#FFF2F6"/>
+              <circle cx="74" cy="82" r="28" fill="#FFD1DF" stroke="#23192D" stroke-width="3"/>
+              <circle cx="126" cy="82" r="28" fill="#FFE699" stroke="#23192D" stroke-width="3"/>
+              <path d="M100 54C100 54 114 38 124 46C132 52 122 68 100 82C78 68 68 52 76 46C86 38 100 54 100 54Z" fill="#E63963" stroke="#23192D" stroke-width="2.5"/>
+              <circle cx="67" cy="82" r="3" fill="#23192D"/>
+              <circle cx="81" cy="82" r="3" fill="#23192D"/>
+              <path d="M70 91C73 94 78 94 81 91" stroke="#23192D" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="119" cy="82" r="3" fill="#23192D"/>
+              <circle cx="133" cy="82" r="3" fill="#23192D"/>
+              <path d="M122 91C125 94 130 94 133 91" stroke="#23192D" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M44 40L47 47L54 50L47 53L44 60L41 53L34 50L41 47L44 40Z" fill="#FFB703"/>
+              <path d="M156 106L158 111L163 113L158 115L156 120L154 115L149 113L154 111L156 106Z" fill="#E63963"/>
+            </svg>
+          </div>
+          <h1 class="intro-title">Bạn là kiểu người yêu nào?</h1>
+          <p class="intro-desc">
+            5 tình huống "dở khóc dở cười" khi yêu sẽ bật mí chân dung bạn trong mắt nửa kia, kèm thẻ khoe Story 9:16 và hộp quà chân ái.
+          </p>
+          <button type="button" class="btn-primary" id="startBtn">
+            Khám phá ngay
+          </button>
+        </div>
+      </section>
+
+      <!-- Quiz View -->
+      <section class="view-panel is-hidden" id="quizView" aria-live="polite">
+        <div class="quiz-card">
+          <div class="question-illus-wrap" id="questionIllus" aria-hidden="true"></div>
+          <div class="question-num" id="questionNum">Câu 1 / 5</div>
+          <h2 class="question-text" id="questionText"></h2>
+          <div class="options-list" id="optionsList"></div>
+          <div class="quiz-nav">
+            <button type="button" class="btn-ghost" id="prevBtn">← Quay lại</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Result View -->
+      <section class="view-panel is-hidden" id="resultView">
+        <div class="result-wrapper">
+          <!-- 9:16 Story Card -->
+          <div class="story-card" id="storyCard">
+            <div class="story-top">
+              <span class="story-pill">Hồ sơ người yêu của bạn</span>
+              <div class="story-emblem" id="storyEmblem" aria-hidden="true"></div>
+              <h2 class="story-title" id="resultTitle"></h2>
+              <p class="story-tagline" id="resultTagline"></p>
+            </div>
+            <div class="story-middle">
+              <div class="traits-row" id="resultTraits"></div>
+              <div class="story-stats">
+                <div>
+                  <span class="stat-label">Ngôn ngữ yêu</span>
+                  <span class="stat-val" id="resultLoveLang"></span>
+                </div>
+                <div>
+                  <span class="stat-label">Độ hợp cạ</span>
+                  <span class="stat-val" id="resultMatch"></span>
+                </div>
+              </div>
+            </div>
+            <div class="story-footer">kieu-nguoi-yeu • Chụp Story khoe nửa kia</div>
+          </div>
+
+          <div class="story-actions">
+            <button type="button" class="btn-primary" id="downloadStoryBtn">
+              Tải ảnh khoe Story
+            </button>
+            <button type="button" class="btn-secondary" id="retakeBtn">
+              Làm lại quiz
+            </button>
+          </div>
+          <div class="toast-status" id="downloadToast" role="status">Đã tải ảnh Story 1080×1920 về máy!</div>
+
+          <!-- Gift Recommendation -->
+          <article class="gift-card">
+            <div class="gift-header">
+              <div>
+                <span class="gift-badge">Hộp quà chân ái dành cho bạn</span>
+                <h3 class="gift-title" id="giftTitle"></h3>
+              </div>
+              <div class="gift-price" id="giftPrice"></div>
+            </div>
+            <ul class="gift-items" id="giftItems"></ul>
+            <div class="gift-cta-row">
+              <span class="gift-note">Gói quà kèm thiệp viết tay miễn phí</span>
+              <button type="button" class="btn-primary" id="openOrderBtn">
+                Đặt mua ngay
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- In-page Quick Order Modal -->
+  <div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">Đặt nhanh hộp quà</h3>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Đóng">×</button>
+      </div>
+
+      <div id="orderFormContainer">
+        <div class="order-summary-pill">
+          <span id="modalGiftName"></span>
+          <span id="modalGiftPrice" style="color: var(--accent);"></span>
+        </div>
+
+        <form id="quickOrderForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="buyerName">Tên người nhận</label>
+            <input class="form-input" type="text" id="buyerName" placeholder="Ví dụ: Minh Anh" required />
+            <div class="form-error" id="errName">Vui lòng nhập tên người nhận.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="buyerPhone">Số điện thoại</label>
+            <input class="form-input" type="tel" id="buyerPhone" placeholder="09xx xxx xxx" required />
+            <div class="form-error" id="errPhone">Vui lòng nhập số điện thoại hợp lệ (9–11 số).</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="buyerAddress">Địa chỉ giao quà</label>
+            <input class="form-input" type="text" id="buyerAddress" placeholder="Số nhà, đường, quận/huyện..." required />
+            <div class="form-error" id="errAddress">Vui lòng nhập địa chỉ nhận quà.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="buyerNote">Lời nhắn viết lên thiệp (tuỳ chọn)</label>
+            <input class="form-input" type="text" id="buyerNote" placeholder="Chúc em/anh một ngày thật vui!" />
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; margin-top: 6px;">
+            Xác nhận đặt quà
+          </button>
+        </form>
+      </div>
+
+      <div id="orderSuccessContainer" class="order-success-box" style="display: none;">
+        <div class="success-check">✓</div>
+        <h4 style="font-size: 1.2rem; margin-bottom: 8px;">Đặt quà thành công!</h4>
+        <p id="orderSuccessText" style="color: var(--ink-muted); font-size: 0.94rem; margin-bottom: 20px;"></p>
+        <button type="button" class="btn-primary" id="doneOrderBtn" style="width: 100%;">
+          Xong
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden offscreen canvas for crisp 9:16 Story PNG export -->
+  <canvas id="storyCanvas" width="1080" height="1920" style="display: none;"></canvas>
+
+  <script>
+    (function () {
+      const QUESTIONS = [
+        {
+          text: 'Khi người ấy nhắn "Hôm nay ăn gì cũng được", bạn sẽ phản ứng thế nào?',
+          svg: `<svg viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="120" cy="108" rx="68" ry="12" fill="#FFE4EC"/>
+            <path d="M68 68H172C172 92 150 106 120 106C90 106 68 92 68 68Z" fill="#FFFFFF" stroke="#23192D" stroke-width="3"/>
+            <ellipse cx="120" cy="68" rx="52" ry="11" fill="#FFE699" stroke="#23192D" stroke-width="3"/>
+            <path d="M96 48C94 40 100 34 98 26" stroke="#E63963" stroke-width="3" stroke-linecap="round"/>
+            <path d="M120 44C118 36 124 30 122 22" stroke="#E63963" stroke-width="3" stroke-linecap="round"/>
+            <path d="M144 48C142 40 148 34 146 26" stroke="#E63963" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="50" cy="40" r="14" fill="#FFB703" stroke="#23192D" stroke-width="2.5"/>
+            <text x="50" y="45" text-anchor="middle" font-size="15" font-weight="800" fill="#23192D">?</text>
+            <circle cx="192" cy="46" r="11" fill="#E63963"/>
+            <text x="192" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">!</text>
+          </svg>`,
+          options: [
+            { type: 'A', label: 'Nhớ ngay món người ấy hay khen ngon tuần trước và đặt liền tay.' },
+            { type: 'B', label: 'Quay vòng quay may mắn 10 món, trúng món nào đi ăn món đó cho hồi hộp.' },
+            { type: 'C', label: 'Tìm một quán rooftop hoặc tiệm ăn có góc đèn vàng thật thơ.' },
+            { type: 'D', label: 'Liệt kê 3 quán gần nhất, sạch sẽ, rồi chạy xe qua đón luôn.' }
+          ]
+        },
+        {
+          text: 'Cuối tuần bỗng dưng mưa tầm tã, lịch hẹn lý tưởng của bạn là gì?',
+          svg: `<svg viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="64" y="18" width="112" height="84" rx="16" fill="#DDF0FF" stroke="#23192D" stroke-width="3"/>
+            <line x1="120" y1="18" x2="120" y2="102" stroke="#23192D" stroke-width="2.5"/>
+            <line x1="64" y1="60" x2="176" y2="60" stroke="#23192D" stroke-width="2.5"/>
+            <path d="M88 32L83 42M106 36L101 46M142 32L137 42M158 44L153 54" stroke="#5B8DEF" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="78" y="88" width="28" height="24" rx="6" fill="#E63963" stroke="#23192D" stroke-width="2.5"/>
+            <path d="M106 94H111C114 94 114 104 111 104H106" stroke="#23192D" stroke-width="2.5"/>
+            <rect x="132" y="88" width="28" height="24" rx="6" fill="#FFB703" stroke="#23192D" stroke-width="2.5"/>
+            <path d="M160 94H165C168 94 168 104 165 104H160" stroke="#23192D" stroke-width="2.5"/>
+          </svg>`,
+          options: [
+            { type: 'A', label: 'Pha hai ly trà gừng ấm, đắp chung chăn nghe nhạc acoustic.' },
+            { type: 'B', label: 'Đặt đồ ăn vặt ngập bàn rồi thi đấu boardgame hoặc xem phim hài.' },
+            { type: 'C', label: 'Ngồi bên cửa sổ ngắm mưa, viết cho nhau vài dòng lưu bút.' },
+            { type: 'D', label: 'Mặc áo mưa đi mua món nóng người ấy thèm, không để nửa kia phải ra ngoài.' }
+          ]
+        },
+        {
+          text: 'Thấy người ấy ngắm nghía một món đồ khá đắt rồi lặng lẽ đặt xuống, bạn sẽ...',
+          svg: `<svg viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="76" y="46" width="88" height="66" rx="14" fill="#FFD1DF" stroke="#23192D" stroke-width="3"/>
+            <rect x="68" y="34" width="104" height="20" rx="8" fill="#E63963" stroke="#23192D" stroke-width="3"/>
+            <rect x="112" y="34" width="16" height="78" fill="#FFB703" stroke="#23192D" stroke-width="2.5"/>
+            <path d="M120 34C106 16 88 22 96 34H120Z" fill="#FFB703" stroke="#23192D" stroke-width="2.5"/>
+            <path d="M120 34C134 16 152 22 144 34H120Z" fill="#FFB703" stroke="#23192D" stroke-width="2.5"/>
+            <path d="M48 64L51 71L58 74L51 77L48 84L45 77L38 74L45 71L48 64Z" fill="#FFB703"/>
+            <path d="M192 52L194 57L199 59L194 61L192 66L190 61L185 59L190 57L192 52Z" fill="#E63963"/>
+          </svg>`,
+          options: [
+            { type: 'A', label: 'Ghi chú lại cẩn thận để dịp đặc biệt sắp tới âm thầm mua tặng.' },
+            { type: 'B', label: 'Trêu vài câu cho đỡ tiếc rồi rủ đi ăn kem bù đắp tinh thần.' },
+            { type: 'C', label: 'Gói ghém thật đẹp kèm một tấm thiệp nhỏ để món quà thêm ý nghĩa.' },
+            { type: 'D', label: 'Âm thầm quay lại mua ngay hôm sau rồi đặt trước cửa nhà.' }
+          ]
+        },
+        {
+          text: 'Khi cả hai lỡ giận dỗi nhau, "chiêu" làm hòa sở trường của bạn là?',
+          svg: `<svg viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="84" y="20" width="72" height="96" rx="16" fill="#FFFFFF" stroke="#23192D" stroke-width="3"/>
+            <rect x="92" y="32" width="56" height="68" rx="8" fill="#FFF2F6"/>
+            <circle cx="120" cy="108" r="3.5" fill="#23192D"/>
+            <rect x="98" y="42" width="38" height="16" rx="8" fill="#E63963"/>
+            <rect x="104" y="64" width="38" height="16" rx="8" fill="#FFB703"/>
+            <path d="M180 46C180 46 190 36 196 42C202 47 194 58 180 68C166 58 158 47 164 42C170 36 180 46 180 46Z" fill="#E63963" stroke="#23192D" stroke-width="2"/>
+            <circle cx="56" cy="68" r="14" fill="#FFE699" stroke="#23192D" stroke-width="2.5"/>
+            <path d="M50 68L54 72L62 64" stroke="#23192D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+          options: [
+            { type: 'A', label: 'Nhắn một tin dịu dàng hỏi han và lắng nghe xem người ấy buồn ở đâu.' },
+            { type: 'B', label: 'Gửi liên hoàn meme xin lỗi hài hước khiến đối phương bật cười.' },
+            { type: 'C', label: 'Viết một bức thư tay hoặc tin nhắn dài chân thành từ đáy lòng.' },
+            { type: 'D', label: 'Mang ly trà sữa đúng vị yêu thích đứng đợi dưới nhà luôn.' }
+          ]
+        },
+        {
+          text: 'Kỷ niệm 1 năm yêu nhau, bạn muốn khoảnh khắc đó trông như thế nào?',
+          svg: `<svg viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="74" y="26" width="92" height="86" rx="10" fill="#FFFFFF" stroke="#23192D" stroke-width="3"/>
+            <rect x="84" y="36" width="72" height="52" rx="6" fill="#FFE4EC" stroke="#23192D" stroke-width="2"/>
+            <circle cx="108" cy="62" r="10" fill="#FFB703" stroke="#23192D" stroke-width="2"/>
+            <circle cx="132" cy="62" r="10" fill="#E63963" stroke="#23192D" stroke-width="2"/>
+            <path d="M42 36L50 44M198 36L190 44M46 96L54 88M194 96L186 88" stroke="#FFB703" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="52" cy="64" r="4" fill="#E63963"/>
+            <circle cx="188" cy="64" r="4" fill="#E63963"/>
+          </svg>`,
+          options: [
+            { type: 'A', label: 'Một bữa tối tự nấu ấm cúng tại nhà, chỉ có hai đứa.' },
+            { type: 'B', label: 'Chuyến đi phượt ngẫu hứng, chụp cả trăm tấm ảnh dìm hàng nhau.' },
+            { type: 'C', label: 'Ngắm hoàng hôn bên biển hoặc đồi thông, trao nhau cuốn album kỷ niệm.' },
+            { type: 'D', label: 'Cùng nhau đi chọn một món đồ đôi dùng hằng ngày thật bền.' }
+          ]
+        }
+      ];
+
+      const RESULTS = {
+        A: {
+          title: 'Trạm Sạc Ấm Áp',
+          tagline: 'Nhớ từng thói quen nhỏ, yêu bằng sự dịu dàng và tinh tế.',
+          traits: ['Tinh tế', 'Chu đáo', 'Biết lắng nghe'],
+          loveLang: 'Chăm sóc & Dịu dàng',
+          match: '98% mọi cung',
+          gradient: ['#E63963', '#FF758F'],
+          gift: {
+            name: 'Hộp Quà "Ôm Trọn Bình Yên"',
+            price: '289.000đ',
+            items: [
+              'Nến thơm hương gỗ tuyết tùng & vani thư giãn',
+              'Trà hoa cúc mật ong giúp ngủ ngon',
+              'Đôi tất len cổ cao giữ ấm mùa mưa',
+              'Thiệp viết tay kèm dấu sáp niêm phong'
+            ]
+          }
+        },
+        B: {
+          title: 'Vitamin Hài Hước',
+          tagline: 'Ở bên bạn không bao giờ thiếu tiếng cười và bất ngờ thú vị.',
+          traits: ['Lầy lội', 'Nhiệt tình', 'Giàu năng lượng'],
+          loveLang: 'Tiếng cười & Bất ngờ',
+          match: '99% người hướng nội',
+          gradient: ['#FF6B35', '#FFB703'],
+          gift: {
+            name: 'Hộp Quà "Cười Xỉu Mỗi Ngày"',
+            price: '259.000đ',
+            items: [
+              'Cốc sứ in hình minh họa couple hài hước',
+              'Bộ bài Truth or Dare phiên bản người yêu',
+              'Hũ kẹo dẻo trái cây chua ngọt nhiều màu',
+              'Bộ sticker tự chế dán ốp lưng siêu lầy'
+            ]
+          }
+        },
+        C: {
+          title: 'Tâm Hồn Lãng Mạn',
+          tagline: 'Biến mọi ngày bình thường thành một thước phim điện ảnh.',
+          traits: ['Ngọt ngào', 'Có gu thẩm mỹ', 'Sâu sắc'],
+          loveLang: 'Lời nói ngọt & Kỷ niệm',
+          match: '97% tâm hồn mộng mơ',
+          gradient: ['#7B2CBF', '#E63963'],
+          gift: {
+            name: 'Hộp Quà "Thước Phim Hoàng Hôn"',
+            price: '349.000đ',
+            items: [
+              'Máy ảnh film mini chụp lưu giữ khoảnh khắc',
+              'Bó hoa khô lavender thơm dịu bền lâu',
+              'Sổ tay lưu vé xem phim & ảnh Polaroid',
+              'Thiệp giấy mỹ thuật in ép kim'
+            ]
+          }
+        },
+        D: {
+          title: 'Chỗ Dựa Vững Chãi',
+          tagline: 'Ít nói lời hoa mỹ nhưng luôn có mặt ngay lúc người ấy cần.',
+          traits: ['Đáng tin cậy', 'Bảo vệ', 'Chung thủy'],
+          loveLang: 'Hiện diện & Hành động',
+          match: '100% an toàn tuyệt đối',
+          gradient: ['#1D3557', '#457B9D'],
+          gift: {
+            name: 'Hộp Quà "Đi Cùng Nhau Mãi"',
+            price: '329.000đ',
+            items: [
+              'Bình giữ nhiệt thép không gỉ khắc tên riêng',
+              'Cặp móc khóa da thủ công tối giản',
+              'Thanh socola đen nguyên chất 70%',
+              'Thẻ đặc quyền "1 điều ước vô điều kiện"'
+            ]
+          }
+        }
+      };
+
+      const state = {
+        step: -1, // -1: intro, 0..4: questions, 5: result
+        answers: new Array(QUESTIONS.length).fill(null),
+        resultType: 'A'
+      };
+
+      // DOM elements
+      const stepCounter = document.getElementById('stepCounter');
+      const progressBar = document.getElementById('progressBar');
+      const progressFill = document.getElementById('progressFill');
+      const introView = document.getElementById('introView');
+      const quizView = document.getElementById('quizView');
+      const resultView = document.getElementById('resultView');
+
+      const startBtn = document.getElementById('startBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      const questionIllus = document.getElementById('questionIllus');
+      const questionNum = document.getElementById('questionNum');
+      const questionText = document.getElementById('questionText');
+      const optionsList = document.getElementById('optionsList');
+
+      const storyCard = document.getElementById('storyCard');
+      const storyEmblem = document.getElementById('storyEmblem');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultTagline = document.getElementById('resultTagline');
+      const resultTraits = document.getElementById('resultTraits');
+      const resultLoveLang = document.getElementById('resultLoveLang');
+      const resultMatch = document.getElementById('resultMatch');
+
+      const downloadStoryBtn = document.getElementById('downloadStoryBtn');
+      const retakeBtn = document.getElementById('retakeBtn');
+      const downloadToast = document.getElementById('downloadToast');
+
+      const giftTitle = document.getElementById('giftTitle');
+      const giftPrice = document.getElementById('giftPrice');
+      const giftItems = document.getElementById('giftItems');
+      const openOrderBtn = document.getElementById('openOrderBtn');
+
+      const orderModal = document.getElementById('orderModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const modalGiftName = document.getElementById('modalGiftName');
+      const modalGiftPrice = document.getElementById('modalGiftPrice');
+      const quickOrderForm = document.getElementById('quickOrderForm');
+      const orderFormContainer = document.getElementById('orderFormContainer');
+      const orderSuccessContainer = document.getElementById('orderSuccessContainer');
+      const orderSuccessText = document.getElementById('orderSuccessText');
+      const doneOrderBtn = document.getElementById('doneOrderBtn');
+
+      let isTransitioning = false;
+
+      function updateProgress(ratio, label) {
+        progressFill.style.transform = `scaleX(${ratio})`;
+        progressBar.setAttribute('aria-valuenow', Math.round(ratio * 100));
+        stepCounter.textContent = label;
+      }
+
+      function switchPanel(hideEl, showEl, callback) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+
+        hideEl.classList.add('is-exiting');
+        setTimeout(() => {
+          hideEl.classList.add('is-hidden');
+          hideEl.classList.remove('is-exiting');
+
+          if (callback) callback();
+
+          showEl.classList.add('is-entering');
+          showEl.classList.remove('is-hidden');
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              showEl.classList.remove('is-entering');
+              isTransitioning = false;
+            });
+          });
+        }, 210);
+      }
+
+      function renderQuestion() {
+        const idx = state.step;
+        const q = QUESTIONS[idx];
+        const keys = ['A', 'B', 'C', 'D'];
+
+        updateProgress((idx + 1) / QUESTIONS.length, `Câu ${idx + 1} / ${QUESTIONS.length}`);
+        questionIllus.innerHTML = q.svg;
+        questionNum.textContent = `Câu ${idx + 1} / ${QUESTIONS.length}`;
+        questionText.textContent = q.text;
+        prevBtn.style.visibility = idx === 0 ? 'hidden' : 'visible';
+
+        optionsList.innerHTML = '';
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn' + (state.answers[idx] === opt.type ? ' is-selected' : '');
+          btn.innerHTML = `
+            <span class="option-key">${keys[i]}</span>
+            <span class="option-label">${opt.label}</span>
+          `;
+          btn.addEventListener('click', () => handleSelectOption(opt.type, btn));
+          optionsList.appendChild(btn);
+        });
+      }
+
+      function handleSelectOption(type, btnEl) {
+        if (isTransitioning) return;
+        state.answers[state.step] = type;
+
+        Array.from(optionsList.children).forEach(el => el.classList.remove('is-selected'));
+        btnEl.classList.add('is-selected');
+
+        setTimeout(() => {
+          if (state.step < QUESTIONS.length - 1) {
+            state.step += 1;
+            switchPanel(quizView, quizView, renderQuestion);
+          } else {
+            state.step = QUESTIONS.length;
+            computeResult();
+            switchPanel(quizView, resultView, renderResult);
+          }
+        }, 170);
+      }
+
+      function computeResult() {
+        const counts = { A: 0, B: 0, C: 0, D: 0 };
+        state.answers.forEach(a => {
+          if (a && counts[a] !== undefined) counts[a] += 1;
+        });
+        let best = 'A';
+        let max = -1;
+        for (const k of ['A', 'B', 'C', 'D']) {
+          if (counts[k] > max) {
+            max = counts[k];
+            best = k;
+          }
+        }
+        state.resultType = best;
+      }
+
+      function getEmblemSVG(type) {
+        if (type === 'A') {
+          return `<svg viewBox="0 0 64 64" fill="none"><path d="M32 54C32 54 10 40 10 24C10 16 16 10 23 10C28 10 31 13 32 16C33 13 36 10 41 10C48 10 54 16 54 24C54 40 32 54 32 54Z" fill="#FFF" stroke="#23192D" stroke-width="2.5"/><circle cx="32" cy="29" r="6" fill="#FFB703"/></svg>`;
+        }
+        if (type === 'B') {
+          return `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" fill="#FFF" stroke="#23192D" stroke-width="2.5"/><path d="M22 26L27 29L22 32M42 26L37 29L42 32" stroke="#23192D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 39C25 45 39 45 42 39Z" fill="#E63963" stroke="#23192D" stroke-width="2"/></svg>`;
+        }
+        if (type === 'C') {
+          return `<svg viewBox="0 0 64 64" fill="none"><path d="M32 10L37 25L53 25L40 34L45 50L32 40L19 50L24 34L11 25L27 25L32 10Z" fill="#FFF" stroke="#23192D" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+        }
+        return `<svg viewBox="0 0 64 64" fill="none"><path d="M32 10L52 18V33C52 44 43 52 32 56C21 52 12 44 12 33V18L32 10Z" fill="#FFF" stroke="#23192D" stroke-width="2.5"/><path d="M23 32L29 38L42 25" stroke="#E63963" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      }
+
+      function renderResult() {
+        const res = RESULTS[state.resultType];
+        updateProgress(1, 'Hoàn thành');
+
+        storyCard.style.background = `linear-gradient(155deg, ${res.gradient[0]} 0%, ${res.gradient[1]} 100%)`;
+        storyEmblem.innerHTML = getEmblemSVG(state.resultType);
+        resultTitle.textContent = res.title;
+        resultTagline.textContent = res.tagline;
+        resultLoveLang.textContent = res.loveLang;
+        resultMatch.textContent = res.match;
+
+        resultTraits.innerHTML = '';
+        res.traits.forEach(t => {
+          const span = document.createElement('span');
+          span.className = 'trait-chip';
+          span.textContent = t;
+          resultTraits.appendChild(span);
+        });
+
+        giftTitle.textContent = res.gift.name;
+        giftPrice.textContent = res.gift.price;
+        giftItems.innerHTML = '';
+        res.gift.items.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          giftItems.appendChild(li);
+        });
+      }
+
+      // Canvas 2D API: Draw crisp 1080x1920 (9:16) Story PNG & download
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+        let currY = y;
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + ' ';
+          const metrics = ctx.measureText(testLine);
+          if (metrics.width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, currY);
+            line = words[n] + ' ';
+            currY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line.trim(), x, currY);
+        return currY;
+      }
+
+      function exportStoryPNG() {
+        const canvas = document.getElementById('storyCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 1080;
+        const H = 1920;
+        const res = RESULTS[state.resultType];
+
+        // 1. Background gradient
+        const grad = ctx.createLinearGradient(0, 0, W * 0.8, H);
+        grad.addColorStop(0, res.gradient[0]);
+        grad.addColorStop(1, res.gradient[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Decorative translucent circles
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+        ctx.beginPath();
+        ctx.arc(W - 80, 140, 320, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.beginPath();
+        ctx.arc(120, H - 180, 260, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Top pill
+        drawRoundedRect(ctx, W / 2 - 220, 150, 440, 64, 32);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('HỒ SƠ NGƯỜI YÊU CỦA BẠN', W / 2, 182);
+
+        // 4. Center emblem circle
+        ctx.beginPath();
+        ctx.arc(W / 2, 410, 140, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.stroke();
+
+        // Draw crisp vector heart/emblem inside circle
+        ctx.save();
+        ctx.translate(W / 2, 415);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(0, 52);
+        ctx.bezierCurveTo(-70, 5, -75, -55, -35, -62);
+        ctx.bezierCurveTo(-10, -66, 0, -40, 0, -32);
+        ctx.bezierCurveTo(0, -40, 10, -66, 35, -62);
+        ctx.bezierCurveTo(75, -55, 70, 5, 0, 52);
+        ctx.fill();
+        ctx.restore();
+
+        // 5. Title & Tagline
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 76px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(res.title, W / 2, 665);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.font = '500 38px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        drawWrappedText(ctx, res.tagline, W / 2, 750, 820, 54);
+
+        // 6. Info Glass Card
+        drawRoundedRect(ctx, 90, 960, W - 180, 520, 44);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
+        ctx.stroke();
+
+        // Trait chips inside glass card
+        const chipY = 1045;
+        const chipW = 240;
+        const gap = 24;
+        const startX = W / 2 - (chipW * 3 + gap * 2) / 2;
+        res.traits.forEach((trait, idx) => {
+          const cx = startX + idx * (chipW + gap);
+          drawRoundedRect(ctx, cx, chipY, chipW, 64, 32);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.fill();
+          ctx.fillStyle = '#23192D';
+          ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(trait, cx + chipW / 2, chipY + 32);
+        });
+
+        // Divider
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(150, 1180);
+        ctx.lineTo(W - 150, 1180);
+        ctx.stroke();
+
+        // Stats
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('NGÔN NGỮ YÊU', W / 2, 1255);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(res.loveLang, W / 2, 1310);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('ĐỘ HỢP CẠ', W / 2, 1385);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(res.match, W / 2, 1440);
+
+        // 7. Gift hint & Footer
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.font = '600 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(`Quà chân ái: ${res.gift.name}`, W / 2, 1650);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('quiz-tinh-cach • Chụp Story khoe nửa kia', W / 2, 1790);
+
+        // Trigger PNG download
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `kieu-nguoi-yeu-${state.resultType.toLowerCase()}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        downloadToast.classList.add('is-visible');
+        setTimeout(() => downloadToast.classList.remove('is-visible'), 2800);
+      }
+
+      // Modal & Quick Order Form
+      function openOrderModal() {
+        const res = RESULTS[state.resultType];
+        modalGiftName.textContent = res.gift.name;
+        modalGiftPrice.textContent = res.gift.price;
+        orderFormContainer.style.display = 'block';
+        orderSuccessContainer.style.display = 'none';
+        quickOrderForm.reset();
+        document.querySelectorAll('.form-error').forEach(e => e.classList.remove('is-visible'));
+        orderModal.classList.add('is-open');
+        document.getElementById('buyerName').focus();
+      }
+
+      function closeOrderModal() {
+        orderModal.classList.remove('is-open');
+      }
+
+      quickOrderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('buyerName').value.trim();
+        const phone = document.getElementById('buyerPhone').value.replace(/\s+/g, '');
+        const addr = document.getElementById('buyerAddress').value.trim();
+        const note = document.getElementById('buyerNote').value.trim();
+
+        let valid = true;
+        const errName = document.getElementById('errName');
+        const errPhone = document.getElementById('errPhone');
+        const errAddress = document.getElementById('errAddress');
+
+        if (!name) { errName.classList.add('is-visible'); valid = false; } else { errName.classList.remove('is-visible'); }
+        if (!/^[0-9]{9,11}$/.test(phone)) { errPhone.classList.add('is-visible'); valid = false; } else { errPhone.classList.remove('is-visible'); }
+        if (!addr) { errAddress.classList.add('is-visible'); valid = false; } else { errAddress.classList.remove('is-visible'); }
+
+        if (!valid) return;
+
+        const res = RESULTS[state.resultType];
+        orderFormContainer.style.display = 'none';
+        orderSuccessContainer.style.display = 'block';
+        orderSuccessText.textContent =
+          `Đơn "${res.gift.name}" (${res.gift.price}) cho ${name} (${phone}) sẽ được gói cẩn thận và giao tới ${addr}.` +
+          (note ? ` Lời nhắn trên thiệp: "${note}".` : '');
+      });
+
+      // Event bindings
+      startBtn.addEventListener('click', () => {
+        state.step = 0;
+        switchPanel(introView, quizView, renderQuestion);
+      });
+
+      prevBtn.addEventListener('click', () => {
+        if (state.step > 0 && !isTransitioning) {
+          state.step -= 1;
+          switchPanel(quizView, quizView, renderQuestion);
+        }
+      });
+
+      retakeBtn.addEventListener('click', () => {
+        state.answers.fill(null);
+        state.step = 0;
+        switchPanel(resultView, quizView, renderQuestion);
+      });
+
+      downloadStoryBtn.addEventListener('click', exportStoryPNG);
+      openOrderBtn.addEventListener('click', openOrderModal);
+      closeModalBtn.addEventListener('click', closeOrderModal);
+      doneOrderBtn.addEventListener('click', closeOrderModal);
+      orderModal.addEventListener('click', (e) => {
+        if (e.target === orderModal) closeOrderModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && orderModal.classList.contains('is-open')) {
+          closeOrderModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

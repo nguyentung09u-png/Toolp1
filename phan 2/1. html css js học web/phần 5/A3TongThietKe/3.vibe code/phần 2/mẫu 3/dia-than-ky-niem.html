@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Đĩa Than Kỷ Niệm — Quà Tặng Âm Nhạc</title>
+  <style>
+    :root {
+      --bg-console: #181412;
+      --bg-console-glow: #2a211c;
+      --surface-plinth: #241e1a;
+      --surface-plinth-border: rgba(255, 240, 220, 0.08);
+      --surface-paper: #f6f0e4;
+      --surface-paper-edge: #e4dac7;
+      --ink-primary: #211b17;
+      --ink-secondary: #685c52;
+      --text-light: #f4ede2;
+      --text-muted: #a6998c;
+      --accent-brass: #c99a52;
+      --accent-brass-hover: #d8ab64;
+      --accent-brass-soft: rgba(201, 154, 82, 0.14);
+      --vinyl-black: #101011;
+      --danger: #c95a49;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-toast: cubic-bezier(0.21, 1.02, 0.73, 1);
+
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-console);
+      color: var(--text-light);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% 0%, var(--bg-console-glow) 0%, var(--bg-console) 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 48px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 4px 0 8px;
+      border-bottom: 1px solid var(--surface-plinth-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, var(--bg-console) 0 3px, var(--accent-brass) 3.5px 7px, #111 7.5px 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-light);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      user-select: none;
+      transition: transform 160ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent-brass);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-brass);
+      color: #191410;
+      font-weight: 600;
+    }
+
+    .btn-secondary {
+      background-color: rgba(255, 245, 232, 0.06);
+      color: var(--text-light);
+      border-color: rgba(255, 245, 232, 0.14);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        background-color: var(--accent-brass-hover);
+      }
+      .btn-secondary:hover {
+        background-color: rgba(255, 245, 232, 0.11);
+        border-color: rgba(255, 245, 232, 0.24);
+      }
+      .btn-ghost:hover {
+        color: var(--text-light);
+        background-color: rgba(255, 245, 232, 0.05);
+      }
+    }
+
+    /* Mode containers */
+    .mode-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+    }
+
+    .mode-view.is-active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= CREATE MODE ================= */
+    .create-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .create-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plinth-panel {
+      background-color: var(--surface-plinth);
+      border: 1px solid var(--surface-plinth-border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.38);
+    }
+
+    .panel-heading {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    .panel-sub {
+      margin: 0 0 20px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* Melody list */
+    .melody-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .melody-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background-color: rgba(255, 248, 238, 0.03);
+      border: 1px solid rgba(255, 248, 238, 0.08);
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .melody-card:active {
+      transform: scale(0.985);
+    }
+
+    .melody-card.is-selected {
+      background-color: var(--accent-brass-soft);
+      border-color: rgba(201, 154, 82, 0.55);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .melody-card:hover:not(.is-selected) {
+        background-color: rgba(255, 248, 238, 0.06);
+        border-color: rgba(255, 248, 238, 0.16);
+      }
+    }
+
+    .melody-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .melody-name {
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--text-light);
+    }
+
+    .melody-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .melody-preview-btn {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 245, 232, 0.16);
+      background-color: rgba(24, 20, 18, 0.65);
+      color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .melody-preview-btn:active {
+      transform: scale(0.94);
+    }
+
+    .melody-preview-btn.is-playing {
+      background-color: var(--accent-brass);
+      border-color: var(--accent-brass);
+      color: #191410;
+    }
+
+    /* Paper Form */
+    .paper-panel {
+      background-color: var(--surface-paper);
+      color: var(--ink-primary);
+      border-radius: 18px;
+      padding: 28px 26px;
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.42),
+        inset 0 0 0 1px rgba(33, 27, 23, 0.06);
+    }
+
+    .paper-panel .panel-heading {
+      color: var(--ink-primary);
+    }
+
+    .paper-panel .panel-sub {
+      color: var(--ink-secondary);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .input-text,
+    .input-textarea {
+      width: 100%;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+      background-color: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(33, 27, 23, 0.16);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .input-text {
+      font-family: var(--font-sans);
+    }
+
+    .input-textarea {
+      font-family: var(--font-serif);
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .input-text::placeholder,
+    .input-textarea::placeholder {
+      color: #93867a;
+    }
+
+    .input-text:focus,
+    .input-textarea:focus {
+      outline: none;
+      border-color: var(--accent-brass);
+      background-color: #ffffff;
+    }
+
+    .field-hint {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .paper-panel .btn-secondary {
+      background-color: rgba(33, 27, 23, 0.06);
+      color: var(--ink-primary);
+      border-color: rgba(33, 27, 23, 0.14);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .paper-panel .btn-secondary:hover {
+        background-color: rgba(33, 27, 23, 0.11);
+      }
+    }
+
+    /* ================= PLAY MODE ================= */
+    .play-stage {
+      display: grid;
+      grid-template-columns: minmax(280px, 420px) 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .play-stage {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    /* Turntable */
+    .turntable-plinth {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background:
+        linear-gradient(145deg, #2d241f 0%, #1d1714 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 240, 220, 0.1);
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 245, 230, 0.08);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Platter recess */
+    .platter-well {
+      position: relative;
+      width: 86%;
+      height: 86%;
+      border-radius: 50%;
+      background-color: #13100e;
+      box-shadow:
+        inset 0 4px 14px rgba(0, 0, 0, 0.85),
+        0 1px 0 rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8%;
+    }
+
+    /* Spinning Vinyl Disc */
+    .vinyl-disc {
+      position: relative;
+      width: 95%;
+      height: 95%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center,
+          transparent 0 33%,
+          rgba(255, 255, 255, 0.03) 33.5%,
+          rgba(0, 0, 0, 0.4) 34%,
+          transparent 34.5%
+        ),
+        repeating-radial-gradient(circle at center,
+          #101012 0px,
+          #101012 2px,
+          #17171a 2.5px,
+          #101012 3.5px
+        );
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      will-change: transform;
+      animation: vinyl-spin 2.4s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .turntable-plinth.is-playing .vinyl-disc {
+      animation-play-state: running;
+    }
+
+    /* Specular light sheen on vinyl */
+    .vinyl-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 20deg,
+        transparent 0deg 45deg,
+        rgba(255, 245, 230, 0.07) 65deg,
+        transparent 95deg 220deg,
+        rgba(255, 245, 230, 0.06) 245deg,
+        transparent 275deg 360deg
+      );
+      pointer-events: none;
+    }
+
+    /* Center label */
+    .vinyl-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 34%;
+      height: 34%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e4b974 0%, #c49247 65%, #9a6e2d 100%);
+      box-shadow: inset 0 0 0 2px rgba(25, 20, 16, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      color: #1f1812;
+    }
+
+    .vinyl-label-track {
+      font-family: var(--font-serif);
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.2;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 12px;
+    }
+
+    .vinyl-label-to {
+      font-size: 0.62rem;
+      font-weight: 600;
+      opacity: 0.82;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 10px;
+    }
+
+    .spindle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f5ebd9 0%, #8f7e6a 70%, #3d342c 100%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      z-index: 2;
+    }
+
+    @keyframes vinyl-spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Tonearm */
+    .tonearm-assembly {
+      position: absolute;
+      top: 10%;
+      right: 9%;
+      width: 48px;
+      height: 48px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .tonearm-base {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4b423b 0%, #1c1815 75%);
+      border: 1px solid rgba(255, 245, 230, 0.16);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tonearm-pivot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #e8c78b 0%, #9b7335 80%);
+    }
+
+    .tonearm-arm {
+      position: absolute;
+      top: 24px;
+      left: 21px;
+      width: 6px;
+      height: 175px;
+      transform-origin: 3px 0px;
+      transform: rotate(2deg);
+      transition: transform 720ms var(--ease-out);
+    }
+
+    .turntable-plinth.is-playing .tonearm-arm {
+      transform: rotate(25deg);
+    }
+
+    .tonearm-rod {
+      width: 100%;
+      height: 146px;
+      background: linear-gradient(90deg, #8e6c38 0%, #e4c183 45%, #7c5c2d 100%);
+      border-radius: 3px;
+      box-shadow: -3px 6px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .tonearm-headshell {
+      position: absolute;
+      bottom: 4px;
+      left: -4px;
+      width: 14px;
+      height: 28px;
+      background: linear-gradient(135deg, #2d2621 0%, #151210 100%);
+      border: 1px solid rgba(201, 154, 82, 0.45);
+      border-radius: 3px 3px 5px 5px;
+      transform: rotate(18deg);
+      box-shadow: -2px 4px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .tonearm-headshell::after {
+      content: "";
+      position: absolute;
+      bottom: -3px;
+      left: 5px;
+      width: 3px;
+      height: 5px;
+      background-color: var(--accent-brass);
+      border-radius: 1px;
+    }
+
+    /* Playback controls bar inside plinth corner */
+    .turntable-led {
+      position: absolute;
+      bottom: 20px;
+      left: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #4f443c;
+      transition: background-color 240ms ease, opacity 240ms ease;
+    }
+
+    .turntable-plinth.is-playing .led-dot {
+      background-color: #e0a958;
+    }
+
+    /* Message Sleeve in Play Mode */
+    .sleeve-card {
+      background-color: var(--surface-paper);
+      color: var(--ink-primary);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sleeve-header {
+      border-bottom: 1px solid rgba(33, 27, 23, 0.12);
+      padding-bottom: 14px;
+    }
+
+    .sleeve-recipient {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .sleeve-track-meta {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Romantic line-by-line reveal (transform + opacity only) */
+    .message-lines {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      line-height: 1.8;
+      color: var(--ink-primary);
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .message-line {
+      margin: 0;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 650ms var(--ease-out), transform 650ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .message-line.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .message-placeholder {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--ink-secondary);
+      opacity: 0.85;
+    }
+
+    .play-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .sleeve-card .btn-secondary {
+      background-color: rgba(33, 27, 23, 0.06);
+      color: var(--ink-primary);
+      border-color: rgba(33, 27, 23, 0.14);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .sleeve-card .btn-secondary:hover {
+        background-color: rgba(33, 27, 23, 0.11);
+      }
+    }
+
+    /* Toast (Sonner-inspired: transform + opacity only) */
+    .toast-viewport {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: calc(100% - 32px);
+      max-width: 400px;
+    }
+
+    .toast {
+      background-color: #26201d;
+      color: var(--text-light);
+      border: 1px solid rgba(201, 154, 82, 0.35);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      transition: opacity 320ms ease, transform 320ms var(--ease-toast);
+      text-align: center;
+    }
+
+    .toast.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .vinyl-disc {
+        animation: none !important;
+      }
+      .tonearm-arm {
+        transition-duration: 150ms;
+      }
+      .message-line {
+        transform: none;
+        transition: opacity 250ms ease;
+      }
+      .mode-view {
+        transform: none;
+        transition: opacity 200ms ease;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <h1 class="brand-title">Đĩa Than Kỷ Niệm</h1>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btnSwitchCreate" class="btn btn-secondary" style="display: none;">
+          Tạo quà tặng mới
+        </button>
+      </div>
+    </header>
+
+    <!-- MODE 1: CREATE GIFT -->
+    <main id="createView" class="mode-view" aria-label="Chế độ tạo quà">
+      <div class="create-grid">
+        <section class="plinth-panel">
+          <h2 class="panel-heading">Chọn giai điệu đĩa than</h2>
+          <p class="panel-sub">Ba bản nhạc tổng hợp trực tiếp bằng Web Audio API, hoạt động hoàn toàn ngoại tuyến.</p>
+          <div id="melodyList" class="melody-list" role="radiogroup" aria-label="Giai điệu nền"></div>
+        </section>
+
+        <section class="paper-panel">
+          <h2 class="panel-heading">Gửi gắm lời nhắn</h2>
+          <p class="panel-sub">Viết đôi dòng cho người nhận, sau đó tạo đường dẫn chia sẻ.</p>
+
+          <form id="giftForm" novalidate>
+            <div class="field">
+              <label class="field-label" for="recipientInput">Tên người nhận</label>
+              <input
+                id="recipientInput"
+                class="input-text"
+                type="text"
+                maxlength="60"
+                placeholder="Ví dụ: Minh Anh"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="messageInput">Lời nhắn tình cảm</label>
+              <textarea
+                id="messageInput"
+                class="input-textarea"
+                maxlength="800"
+                placeholder="Mỗi dòng là một nhịp điệu nhẹ nhàng hiện lên khi kim đĩa chạm mặt than..."
+              ></textarea>
+              <span class="field-hint">Mẹo: Xuống dòng để từng câu hiện dần lãng mạn khi phát nhạc.</span>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btnShareLink" class="btn btn-primary">
+                Tạo &amp; sao chép link chia sẻ
+              </button>
+              <button type="button" id="btnPreviewPlay" class="btn btn-secondary">
+                Xem thử chế độ Phát
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- MODE 2: PLAY GIFT -->
+    <main id="playView" class="mode-view" aria-label="Chế độ phát đĩa than">
+      <div class="play-stage">
+        <div id="turntablePlinth" class="turntable-plinth">
+          <div class="platter-well">
+            <div class="vinyl-disc">
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-label">
+                <div id="labelTrackName" class="vinyl-label-track">Mưa Tháng Mười</div>
+                <div id="labelRecipient" class="vinyl-label-to">Dành tặng bạn</div>
+              </div>
+              <div class="spindle"></div>
+            </div>
+          </div>
+
+          <div class="tonearm-assembly" aria-hidden="true">
+            <div class="tonearm-base">
+              <div class="tonearm-pivot"></div>
+            </div>
+            <div class="tonearm-arm">
+              <div class="tonearm-rod"></div>
+              <div class="tonearm-headshell"></div>
+            </div>
+          </div>
+
+          <div class="turntable-led">
+            <span class="led-dot" aria-hidden="true"></span>
+            <span id="turntableStatusText">Đang chờ hạ kim</span>
+          </div>
+        </div>
+
+        <article class="sleeve-card">
+          <div class="sleeve-header">
+            <h2 id="playRecipientTitle" class="sleeve-recipient">Dành tặng bạn</h2>
+            <p id="playTrackMeta" class="sleeve-track-meta">Giai điệu: Mưa Tháng Mười</p>
+          </div>
+
+          <div id="messageLinesContainer" class="message-lines" aria-live="polite">
+            <p class="message-placeholder">Nhấn "Hạ kim &amp; Phát nhạc" để lắng nghe giai điệu và đọc lời nhắn.</p>
+          </div>
+
+          <div class="play-controls">
+            <button type="button" id="btnTogglePlay" class="btn btn-primary">
+              Hạ kim &amp; Phát nhạc
+            </button>
+            <button type="button" id="btnReplayLines" class="btn btn-secondary">
+              Đọc lại lời nhắn
+            </button>
+          </div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <div id="toastViewport" class="toast-viewport" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================= MELODY DEFINITIONS ================= */
+      const MELODIES = [
+        {
+          id: 'rain-october',
+          name: 'Mưa Tháng Mười',
+          desc: 'Điệu Waltz hộp nhạc ấm áp · 3/4 · F Major',
+          bpm: 88,
+          stepBeats: 0.5,
+          wave: 'triangle',
+          filterHz: 1350,
+          attack: 0.025,
+          release: 0.85,
+          gain: 0.14,
+          // Fmaj7 -> Dm7 -> Bbmaj7 -> C7
+          notes: [
+            65, 69, 72, 76, 72, 69,
+            62, 65, 69, 72, 69, 65,
+            58, 62, 65, 69, 65, 62,
+            60, 64, 67, 70, 72, 67
+          ],
+          bass: [53, null, null, null, null, null, 50, null, null, null, null, null, 46, null, null, null, null, null, 48, null, null, null, null, null]
+        },
+        {
+          id: 'hanoi-night',
+          name: 'Đêm Hà Nội',
+          desc: 'Ballad dây nilon hoài niệm · 4/4 · A Minor',
+          bpm: 72,
+          stepBeats: 0.5,
+          wave: 'sine',
+          filterHz: 1150,
+          attack: 0.018,
+          release: 1.05,
+          gain: 0.16,
+          // Am9 -> Fmaj7 -> Cmaj7 -> G6
+          notes: [
+            64, 69, 71, 76, 72, 71, 69, 64,
+            65, 69, 72, 76, 72, 69, 65, 64,
+            60, 64, 67, 71, 72, 71, 67, 64,
+            59, 62, 67, 71, 69, 67, 64, 62
+          ],
+          bass: [45, null, null, null, 45, null, null, null, 41, null, null, null, 41, null, null, null, 48, null, null, null, 48, null, null, null, 43, null, null, null, 43, null, null, null]
+        },
+        {
+          id: 'peaceful-dawn',
+          name: 'Bình Minh Yên Bình',
+          desc: 'Ambient piano nhẹ nhàng · D Major',
+          bpm: 64,
+          stepBeats: 0.5,
+          wave: 'sine',
+          filterHz: 1550,
+          attack: 0.06,
+          release: 1.35,
+          gain: 0.14,
+          // Dmaj9 -> Bm7 -> Gmaj7 -> A6
+          notes: [
+            62, 66, 69, 73, 76, 73, 69, 66,
+            59, 62, 66, 69, 73, 69, 66, 62,
+            55, 59, 62, 66, 71, 66, 62, 59,
+            57, 61, 64, 66, 69, 66, 64, 61
+          ],
+          bass: [50, null, null, null, null, null, null, null, 47, null, null, null, null, null, null, null, 43, null, null, null, null, null, null, null, 45, null, null, null, null, null, null, null]
+        }
+      ];
+
+      /* ================= WEB AUDIO ENGINE ================= */
+      class VinylAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.lowpass = null;
+          this.isPlaying = false;
+          this.currentMelodyId = null;
+          this.stepIndex = 0;
+          this.nextNoteTime = 0;
+          this.timerId = null;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+            this.lowpass = this.ctx.createBiquadFilter();
+            this.lowpass.type = 'lowpass';
+            this.lowpass.frequency.value = 1400;
+            this.lowpass.Q.value = 0.7;
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.85;
+
+            this.lowpass.connect(this.masterGain);
+            this.masterGain.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        }
+
+        midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        scheduleNote(midi, time, duration, melody, isBass) {
+          if (!midi || !this.ctx) return;
+
+          const osc = this.ctx.createOscillator();
+          const noteGain = this.ctx.createGain();
+
+          osc.type = isBass ? 'sine' : melody.wave;
+          osc.frequency.setValueAtTime(this.midiToFreq(midi), time);
+
+          const peak = isBass ? melody.gain * 0.75 : melody.gain;
+          const attack = isBass ? 0.04 : melody.attack;
+          const release = isBass ? duration * 1.6 : melody.release;
+
+          noteGain.gain.setValueAtTime(0.0001, time);
+          noteGain.gain.linearRampToValueAtTime(peak, time + attack);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, time + attack + release);
+
+          osc.connect(noteGain);
+          noteGain.connect(this.lowpass);
+
+          osc.start(time);
+          osc.stop(time + attack + release + 0.05);
+        }
+
+        start(melodyId) {
+          const melody = MELODIES.find((m) => m.id === melodyId) || MELODIES[0];
+          this.stop();
+          this.ensureContext();
+
+          this.lowpass.frequency.setValueAtTime(melody.filterHz, this.ctx.currentTime);
+          this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+          this.masterGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+          this.masterGain.gain.linearRampToValueAtTime(0.85, this.ctx.currentTime + 0.18);
+
+          this.currentMelodyId = melody.id;
+          this.isPlaying = true;
+          this.stepIndex = 0;
+          this.nextNoteTime = this.ctx.currentTime + 0.06;
+
+          const secondsPerStep = (60 / melody.bpm) * melody.stepBeats;
+
+          const scheduler = () => {
+            if (!this.isPlaying) return;
+            while (this.nextNoteTime < this.ctx.currentTime + 0.18) {
+              const idx = this.stepIndex % melody.notes.length;
+              this.scheduleNote(melody.notes[idx], this.nextNoteTime, secondsPerStep, melody, false);
+              if (melody.bass[idx]) {
+                this.scheduleNote(melody.bass[idx], this.nextNoteTime, secondsPerStep * 2, melody, true);
+              }
+              this.nextNoteTime += secondsPerStep;
+              this.stepIndex++;
+            }
+          };
+
+          scheduler();
+          this.timerId = setInterval(scheduler, 50);
+        }
+
+        stop() {
+          this.isPlaying = false;
+          this.currentMelodyId = null;
+          if (this.timerId) {
+            clearInterval(this.timerId);
+            this.timerId = null;
+          }
+          if (this.ctx && this.masterGain) {
+            const now = this.ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+            this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.15);
+          }
+        }
+      }
+
+      const audioEngine = new VinylAudioEngine();
+
+      /* ================= HASH ENCODE / DECODE ================= */
+      function encodeGiftToHash(data) {
+        const json = JSON.stringify(data);
+        const bytes = new TextEncoder().encode(json);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodeGiftFromHash(hashStr) {
+        if (!hashStr || !hashStr.startsWith('#')) return null;
+        try {
+          let b64 = hashStr.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const json = new TextDecoder().decode(bytes);
+          const parsed = JSON.parse(json);
+          if (!parsed || typeof parsed !== 'object') return null;
+          return {
+            to: typeof parsed.to === 'string' ? parsed.to : '',
+            msg: typeof parsed.msg === 'string' ? parsed.msg : '',
+            melody: MELODIES.some((m) => m.id === parsed.melody) ? parsed.melody : MELODIES[0].id
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      /* ================= TOAST NOTIFICATION ================= */
+      const toastViewport = document.getElementById('toastViewport');
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastViewport.innerHTML = '';
+
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        toastViewport.appendChild(el);
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.classList.add('is-open');
+          });
+        });
+
+        toastTimer = setTimeout(() => {
+          el.classList.remove('is-open');
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 340);
+        }, 2800);
+      }
+
+      /* ================= CLIPBOARD HELPER ================= */
+      async function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {
+            // Fall through to legacy fallback
+          }
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      /* ================= APP STATE & DOM ================= */
+      const state = {
+        mode: 'create',
+        selectedMelody: MELODIES[0].id,
+        previewingMelody: null,
+        playData: {
+          to: '',
+          msg: '',
+          melody: MELODIES[0].id
+        },
+        isVinylPlaying: false,
+        lineTimers: []
+      };
+
+      const createView = document.getElementById('createView');
+      const playView = document.getElementById('playView');
+      const btnSwitchCreate = document.getElementById('btnSwitchCreate');
+      const melodyListEl = document.getElementById('melodyList');
+      const recipientInput = document.getElementById('recipientInput');
+      const messageInput = document.getElementById('messageInput');
+      const btnShareLink = document.getElementById('btnShareLink');
+      const btnPreviewPlay = document.getElementById('btnPreviewPlay');
+
+      const turntablePlinth = document.getElementById('turntablePlinth');
+      const turntableStatusText = document.getElementById('turntableStatusText');
+      const labelTrackName = document.getElementById('labelTrackName');
+      const labelRecipient = document.getElementById('labelRecipient');
+      const playRecipientTitle = document.getElementById('playRecipientTitle');
+      const playTrackMeta = document.getElementById('playTrackMeta');
+      const messageLinesContainer = document.getElementById('messageLinesContainer');
+      const btnTogglePlay = document.getElementById('btnTogglePlay');
+      const btnReplayLines = document.getElementById('btnReplayLines');
+
+      /* ================= RENDER MELODY SELECTOR ================= */
+      function renderMelodyList() {
+        melodyListEl.innerHTML = '';
+        MELODIES.forEach((m) => {
+          const isSelected = state.selectedMelody === m.id;
+          const isPreviewing = state.previewingMelody === m.id;
+
+          const card = document.createElement('div');
+          card.className = 'melody-card' + (isSelected ? ' is-selected' : '');
+          card.setAttribute('role', 'radio');
+          card.setAttribute('aria-checked', String(isSelected));
+          card.tabIndex = 0;
+
+          const info = document.createElement('div');
+          info.className = 'melody-info';
+          info.innerHTML = `
+            <span class="melody-name">${m.name}</span>
+            <span class="melody-desc">${m.desc}</span>
+          `;
+
+          const previewBtn = document.createElement('button');
+          previewBtn.type = 'button';
+          previewBtn.className = 'melody-preview-btn' + (isPreviewing ? ' is-playing' : '');
+          previewBtn.setAttribute('aria-label', isPreviewing ? `Dừng nghe thử ${m.name}` : `Nghe thử ${m.name}`);
+          previewBtn.innerHTML = isPreviewing
+            ? '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="2" width="3.5" height="10" rx="1"/><rect x="8.5" y="2" width="3.5" height="10" rx="1"/></svg>'
+            : '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M3 2.2v9.6c0 .5.55.82.98.56l7.8-4.8a.65.65 0 0 0 0-1.12l-7.8-4.8A.65.65 0 0 0 3 2.2z"/></svg>';
+
+          previewBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedMelody = m.id;
+            if (state.previewingMelody === m.id) {
+              audioEngine.stop();
+              state.previewingMelody = null;
+            } else {
+              audioEngine.start(m.id);
+              state.previewingMelody = m.id;
+            }
+            renderMelodyList();
+          });
+
+          const selectMelody = () => {
+            state.selectedMelody = m.id;
+            if (state.previewingMelody && state.previewingMelody !== m.id) {
+              audioEngine.start(m.id);
+              state.previewingMelody = m.id;
+            }
+            renderMelodyList();
+          };
+
+          card.addEventListener('click', selectMelody);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectMelody();
+            }
+          });
+
+          card.appendChild(info);
+          card.appendChild(previewBtn);
+          melodyListEl.appendChild(card);
+        });
+      }
+
+      /* ================= PLAY MODE LINE REVEAL ================= */
+      function clearLineTimers() {
+        state.lineTimers.forEach((id) => clearTimeout(id));
+        state.lineTimers = [];
+      }
+
+      function prepareMessageLines(rawMsg) {
+        clearLineTimers();
+        messageLinesContainer.innerHTML = '';
+
+        const lines = rawMsg
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0);
+
+        if (lines.length === 0) {
+          const p = document.createElement('p');
+          p.className = 'message-line';
+          p.textContent = 'Một giai điệu nhỏ gửi đến bạn thay lời muốn nói.';
+          messageLinesContainer.appendChild(p);
+          return;
+        }
+
+        lines.forEach((line) => {
+          const p = document.createElement('p');
+          p.className = 'message-line';
+          p.textContent = line;
+          messageLinesContainer.appendChild(p);
+        });
+      }
+
+      function revealMessageLinesStaggered() {
+        clearLineTimers();
+        const lineEls = Array.from(messageLinesContainer.querySelectorAll('.message-line'));
+        lineEls.forEach((el) => el.classList.remove('is-visible'));
+
+        // Wait briefly for the tonearm to drop onto the vinyl groove before first line enters
+        const initialDelay = 450;
+        const stepDelay = 700;
+
+        lineEls.forEach((el, index) => {
+          const timer = setTimeout(() => {
+            el.classList.add('is-visible');
+          }, initialDelay + index * stepDelay);
+          state.lineTimers.push(timer);
+        });
+      }
+
+      /* ================= PLAYBACK CONTROL ================= */
+      function setVinylPlaying(shouldPlay) {
+        state.isVinylPlaying = shouldPlay;
+        if (shouldPlay) {
+          turntablePlinth.classList.add('is-playing');
+          turntableStatusText.textContent = 'Đang phát giai điệu';
+          btnTogglePlay.textContent = 'Nhấc kim & Tạm dừng';
+          audioEngine.start(state.playData.melody);
+          revealMessageLinesStaggered();
+        } else {
+          turntablePlinth.classList.remove('is-playing');
+          turntableStatusText.textContent = 'Đang tạm dừng';
+          btnTogglePlay.textContent = 'Hạ kim & Phát nhạc';
+          audioEngine.stop();
+        }
+      }
+
+      /* ================= MODE SWITCHING ================= */
+      function enterCreateMode() {
+        setVinylPlaying(false);
+        audioEngine.stop();
+        state.previewingMelody = null;
+        state.mode = 'create';
+
+        if (location.hash) {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+
+        playView.classList.remove('is-active');
+        createView.classList.add('is-active');
+        btnSwitchCreate.style.display = 'none';
+        renderMelodyList();
+      }
+
+      function enterPlayMode(data) {
+        audioEngine.stop();
+        state.previewingMelody = null;
+        state.mode = 'play';
+        state.playData = {
+          to: (data.to || '').trim() || 'Bạn thương',
+          msg: data.msg || '',
+          melody: data.melody || MELODIES[0].id
+        };
+
+        const melodyObj = MELODIES.find((m) => m.id === state.playData.melody) || MELODIES[0];
+
+        labelTrackName.textContent = melodyObj.name;
+        labelRecipient.textContent = `Dành tặng ${state.playData.to}`;
+        playRecipientTitle.textContent = `Dành tặng ${state.playData.to}`;
+        playTrackMeta.textContent = `Giai điệu: ${melodyObj.name}`;
+
+        prepareMessageLines(state.playData.msg);
+        turntablePlinth.classList.remove('is-playing');
+        turntableStatusText.textContent = 'Đang chờ hạ kim';
+        btnTogglePlay.textContent = 'Hạ kim & Phát nhạc';
+        state.isVinylPlaying = false;
+
+        createView.classList.remove('is-active');
+        playView.classList.add('is-active');
+        btnSwitchCreate.style.display = 'inline-flex';
+      }
+
+      /* ================= EVENT LISTENERS ================= */
+      btnShareLink.addEventListener('click', async () => {
+        const to = recipientInput.value.trim();
+        const msg = messageInput.value.trim();
+
+        if (!to) {
+          showToast('Vui lòng nhập tên người nhận.');
+          recipientInput.focus();
+          return;
+        }
+        if (!msg) {
+          showToast('Hãy viết đôi dòng lời nhắn trước khi tạo link.');
+          messageInput.focus();
+          return;
+        }
+
+        const hash = encodeGiftToHash({
+          to,
+          msg,
+          melody: state.selectedMelody
+        });
+
+        const shareUrl = `${location.origin === 'null' ? location.href.split('#')[0] : location.origin + location.pathname + location.search}#${hash}`;
+        location.hash = hash;
+
+        const copied = await copyToClipboard(shareUrl);
+        if (copied) {
+          showToast('Đã tạo và sao chép link quà tặng!');
+        } else {
+          showToast('Đã tạo link trên thanh địa chỉ, hãy sao chép để gửi.');
+        }
+      });
+
+      btnPreviewPlay.addEventListener('click', () => {
+        const to = recipientInput.value.trim() || 'Người thương';
+        const msg = messageInput.value.trim() || 'Giai điệu này dành riêng cho bạn.\nMong mọi điều dịu dàng nhất sẽ đến.';
+        enterPlayMode({
+          to,
+          msg,
+          melody: state.selectedMelody
+        });
+        setVinylPlaying(true);
+      });
+
+      btnSwitchCreate.addEventListener('click', () => {
+        enterCreateMode();
+      });
+
+      btnTogglePlay.addEventListener('click', () => {
+        setVinylPlaying(!state.isVinylPlaying);
+      });
+
+      btnReplayLines.addEventListener('click', () => {
+        revealMessageLinesStaggered();
+        showToast('Đang hiện lại từng dòng lời nhắn...');
+      });
+
+      window.addEventListener('hashchange', () => {
+        const decoded = decodeGiftFromHash(location.hash);
+        if (decoded) {
+          enterPlayMode(decoded);
+        }
+      });
+
+      /* ================= INITIALIZATION ================= */
+      const initialGift = decodeGiftFromHash(location.hash);
+      if (initialGift) {
+        enterPlayMode(initialGift);
+      } else {
+        enterCreateMode();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#f2f4f8" />
+  <title>Vé Máy Bay Du Lịch Mơ Ước — Boarding Pass</title>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+      --bg: #f2f4f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-faint: #94a3b8;
+
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --ticket-header-from: #0f172a;
+      --ticket-header-to: #0369a1;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -8px rgba(15, 23, 42, 0.08);
+      --shadow-ticket: 0 2px 4px rgba(15, 23, 42, 0.04), 0 24px 48px -12px rgba(15, 23, 42, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(2, 132, 199, 0.08), transparent 60%),
+        radial-gradient(800px 500px at 90% 10%, rgba(99, 102, 241, 0.06), transparent 60%),
+        var(--bg);
+      padding:
+        calc(16px + env(safe-area-inset-top, 0px))
+        calc(16px + env(safe-area-inset-right, 0px))
+        calc(32px + env(safe-area-inset-bottom, 0px))
+        calc(16px + env(safe-area-inset-left, 0px));
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      font-size: 16px; /* Minimum 16px to prevent iOS Safari zoom on focus */
+      color: var(--ink);
+    }
+
+    button, a, [role="button"], .chip {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--ticket-header-from), var(--ticket-header-to));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    /* Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Form Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .preset-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .chip.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .chip:hover:not(.is-active) {
+        background: #eef2f6;
+        color: var(--ink);
+      }
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Theme swatches */
+    .theme-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      position: relative;
+      transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+    }
+    .swatch:active {
+      transform: scale(0.92);
+    }
+    .swatch.is-active {
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink);
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--ticket-header-from), var(--ticket-header-to));
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.45);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        filter: brightness(1.06);
+      }
+      .btn-secondary:hover {
+        background: #eef2f6;
+      }
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px;
+    }
+
+    .stage-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .stage-hint {
+      font-size: 0.8125rem;
+      color: var(--ink-faint);
+    }
+
+    /* Boarding Pass Card */
+    .ticket-wrap {
+      width: 100%;
+      filter: drop-shadow(0 20px 34px rgba(15, 23, 42, 0.14));
+    }
+
+    .boarding-pass {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 230px;
+      background: #ffffff;
+      border-radius: 22px;
+      overflow: hidden;
+      color: #0f172a;
+      /* Cutout notches using radial-gradient mask */
+      -webkit-mask-image:
+        radial-gradient(circle 14px at calc(100% - 230px) 0%, transparent 13.5px, #000 14px),
+        radial-gradient(circle 14px at calc(100% - 230px) 100%, transparent 13.5px, #000 14px);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        radial-gradient(circle 14px at calc(100% - 230px) 0%, transparent 13.5px, #000 14px),
+        radial-gradient(circle 14px at calc(100% - 230px) 100%, transparent 13.5px, #000 14px);
+      mask-composite: intersect;
+    }
+
+    .bp-main {
+      display: flex;
+      flex-direction: column;
+      border-right: 2px dashed rgba(15, 23, 42, 0.14);
+      min-width: 0;
+    }
+
+    .bp-stub {
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+      min-width: 0;
+    }
+
+    .bp-header {
+      background: linear-gradient(120deg, var(--ticket-header-from), var(--ticket-header-to));
+      color: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bp-stub .bp-header {
+      padding: 16px 18px;
+    }
+
+    .bp-airline {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .bp-class-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      white-space: nowrap;
+    }
+
+    .bp-body {
+      padding: 22px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    /* Route Row */
+    .bp-route {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
+
+    .bp-airport {
+      min-width: 0;
+    }
+
+    .bp-airport.is-dest {
+      text-align: right;
+    }
+
+    .bp-code {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .bp-city {
+      margin-top: 4px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bp-arc {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent);
+      min-width: 90px;
+    }
+
+    .bp-arc-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .bp-arc-dots {
+      flex: 1;
+      height: 1px;
+      border-top: 2px dashed rgba(2, 132, 199, 0.35);
+    }
+
+    .bp-flight-tag {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Meta Grid */
+    .bp-meta {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.75fr 0.75fr;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-item {
+      min-width: 0;
+    }
+
+    .meta-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+      margin-bottom: 3px;
+    }
+
+    .meta-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta-value.mono {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    /* Dream Note + Barcode Footer */
+    .bp-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .bp-note-box {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bp-note-text {
+      font-size: 0.875rem;
+      font-style: italic;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .bp-barcode-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .bp-barcode-svg {
+      display: block;
+      height: 36px;
+      width: 150px;
+    }
+
+    .bp-barcode-num {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-faint);
+    }
+
+    /* Stub */
+    .bp-stub-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .stub-route-mini {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--ink);
+    }
+
+    .stub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .qr-box {
+      align-self: center;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-svg {
+      width: 104px;
+      height: 104px;
+      display: block;
+    }
+
+    /* Mobile Boarding Pass Responsive */
+    @media (max-width: 680px) {
+      .boarding-pass {
+        grid-template-columns: 1fr;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .bp-main {
+        border-right: none;
+        border-bottom: 2px dashed rgba(15, 23, 42, 0.14);
+      }
+
+      .bp-meta {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .bp-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .bp-barcode-wrap {
+        align-items: flex-start;
+      }
+
+      .bp-stub-body {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .stub-info-col {
+        flex: 1;
+        min-width: 150px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+
+    /* Toast Notification (No alert()) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 260ms var(--ease-out), opacity 220ms var(--ease-out);
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Vé Máy Bay Du Lịch Mơ Ước</h1>
+          <p class="brand-sub">Thiết kế thẻ Boarding Pass cá nhân hóa &amp; tải ảnh PNG sắc nét</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Form Controls -->
+      <section class="panel" aria-label="Thông tin chuyến bay">
+        <h2 class="panel-title">
+          <span>Thông tin hành trình</span>
+          <span style="font-size: 0.75rem; font-weight: 500; color: var(--ink-faint);">Xem trước trực tiếp</span>
+        </h2>
+
+        <div class="preset-row" role="group" aria-label="Gợi ý điểm đến mơ ước">
+          <button type="button" class="chip is-active" data-preset="tokyo">Tokyo 🇯🇵</button>
+          <button type="button" class="chip" data-preset="paris">Paris 🇫🇷</button>
+          <button type="button" class="chip" data-preset="santorini">Santorini 🇬🇷</button>
+          <button type="button" class="chip" data-preset="zurich">Thụy Sĩ 🇨🇭</button>
+          <button type="button" class="chip" data-preset="reykjavik">Iceland 🇮🇸</button>
+        </div>
+
+        <form class="form-grid" id="ticketForm" onsubmit="return false;">
+          <div class="field">
+            <label for="passengerInput">Tên hành khách</label>
+            <input id="passengerInput" class="input" type="text" maxlength="40" placeholder="VD: NGUYEN MINH ANH" value="NGUYEN MINH ANH" autocomplete="name" enterkeyhint="next" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="originInput">Điểm đi</label>
+              <input id="originInput" class="input" type="text" maxlength="32" placeholder="TP. Hồ Chí Minh (SGN)" value="TP. Hồ Chí Minh (SGN)" enterkeyhint="next" />
+            </div>
+            <div class="field">
+              <label for="destInput">Điểm đến</label>
+              <input id="destInput" class="input" type="text" maxlength="32" placeholder="Tokyo (HND)" value="Tokyo (HND)" enterkeyhint="next" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="dateInput">Ngày đi</label>
+              <input id="dateInput" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="classSelect">Hạng vé</label>
+              <select id="classSelect" class="select">
+                <option value="FIRST CLASS">First Class</option>
+                <option value="DREAMLINER">Dreamliner</option>
+                <option value="BUSINESS">Business</option>
+                <option value="ECONOMY">Economy</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="noteInput">Lời nhắn mơ ước</label>
+            <textarea id="noteInput" class="textarea" maxlength="110" placeholder="Viết lời nhắn cho chuyến đi trong mơ của bạn..." enterkeyhint="done">Ngắm hoa anh đào nở rộ bên núi Phú Sĩ cùng tách matcha nóng.</textarea>
+          </div>
+
+          <div class="field">
+            <label>Màu sắc thẻ vé</label>
+            <div class="theme-row" role="radiogroup" aria-label="Chọn màu vé">
+              <button type="button" class="swatch is-active" data-theme="cobalt" style="background: linear-gradient(135deg, #0f172a, #0284c7);" aria-label="Xanh Cobalt"></button>
+              <button type="button" class="swatch" data-theme="coral" style="background: linear-gradient(135deg, #4c1d95, #e11d48);" aria-label="Hoàng hôn Coral"></button>
+              <button type="button" class="swatch" data-theme="emerald" style="background: linear-gradient(135deg, #064e3b, #059669);" aria-label="Ngọc lục bảo"></button>
+              <button type="button" class="swatch" data-theme="gold" style="background: linear-gradient(135deg, #1c1917, #b45309);" aria-label="Vàng hổ phách"></button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="downloadBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Tải PNG sắc nét</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="shuffleBtn" title="Đổi số ghế &amp; mã chuyến bay" aria-label="Đổi số ghế và mã chuyến bay">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"/>
+                <line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/>
+                <line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+              <span>Đổi ghế</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Live Boarding Pass Preview -->
+      <section class="preview-stage" aria-label="Xem trước thẻ Boarding Pass">
+        <div class="stage-bar">
+          <span class="stage-label">Xem trước thẻ lên máy bay</span>
+          <span class="stage-hint">Xuất ảnh 1920 × 860 px</span>
+        </div>
+
+        <div class="ticket-wrap">
+          <article class="boarding-pass" id="boardingPass">
+            <!-- Left Main Section -->
+            <div class="bp-main">
+              <div class="bp-header">
+                <div class="bp-airline">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                  </svg>
+                  <span>DREAM AIRWAYS</span>
+                </div>
+                <span class="bp-class-pill" id="pvClass">FIRST CLASS</span>
+              </div>
+
+              <div class="bp-body">
+                <div class="bp-route">
+                  <div class="bp-airport">
+                    <div class="bp-code" id="pvOriginCode">SGN</div>
+                    <div class="bp-city" id="pvOriginCity">TP. Hồ Chí Minh</div>
+                  </div>
+
+                  <div class="bp-arc">
+                    <div class="bp-arc-line">
+                      <span class="bp-arc-dots"></span>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="rotate(90 12 12)"/>
+                      </svg>
+                      <span class="bp-arc-dots"></span>
+                    </div>
+                    <span class="bp-flight-tag" id="pvFlightTag">DR 777 • NON-STOP</span>
+                  </div>
+
+                  <div class="bp-airport is-dest">
+                    <div class="bp-code" id="pvDestCode">HND</div>
+                    <div class="bp-city" id="pvDestCity">Tokyo</div>
+                  </div>
+                </div>
+
+                <div class="bp-meta">
+                  <div class="meta-item">
+                    <div class="meta-label">Hành khách / Passenger</div>
+                    <div class="meta-value" id="pvPassenger">NGUYEN MINH ANH</div>
+                  </div>
+                  <div class="meta-item">
+                    <div class="meta-label">Ngày đi / Date</div>
+                    <div class="meta-value mono" id="pvDate">15/04/2026</div>
+                  </div>
+                  <div class="meta-item">
+                    <div class="meta-label">Cổng / Gate</div>
+                    <div class="meta-value mono" id="pvGate">A12</div>
+                  </div>
+                  <div class="meta-item">
+                    <div class="meta-label">Ghế / Seat</div>
+                    <div class="meta-value mono" id="pvSeat">01A</div>
+                  </div>
+                </div>
+
+                <div class="bp-footer">
+                  <div class="bp-note-box">
+                    <div class="meta-label">Lời nhắn / Dream Note</div>
+                    <div class="bp-note-text" id="pvNote">“Ngắm hoa anh đào nở rộ bên núi Phú Sĩ cùng tách matcha nóng.”</div>
+                  </div>
+                  <div class="bp-barcode-wrap">
+                    <svg class="bp-barcode-svg" id="pvBarcodeSvg" viewBox="0 0 150 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    <span class="bp-barcode-num" id="pvTicketSerial">DR777-01A-SGN-HND</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Tear-off Stub -->
+            <div class="bp-stub">
+              <div class="bp-header">
+                <span style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">BOARDING PASS</span>
+              </div>
+              <div class="bp-stub-body">
+                <div class="stub-info-col">
+                  <div class="stub-route-mini">
+                    <span id="pvStubOrigin">SGN</span>
+                    <span style="color: var(--accent); font-size: 0.9rem;">→</span>
+                    <span id="pvStubDest">HND</span>
+                  </div>
+
+                  <div class="stub-grid">
+                    <div class="meta-item">
+                      <div class="meta-label">Chuyến bay</div>
+                      <div class="meta-value mono" id="pvStubFlight">DR 777</div>
+                    </div>
+                    <div class="meta-item">
+                      <div class="meta-label">Ghế</div>
+                      <div class="meta-value mono" id="pvStubSeat">01A</div>
+                    </div>
+                    <div class="meta-item">
+                      <div class="meta-label">Giờ lên tàu</div>
+                      <div class="meta-value mono" id="pvStubTime">08:30</div>
+                    </div>
+                    <div class="meta-item">
+                      <div class="meta-label">Ngày</div>
+                      <div class="meta-value mono" id="pvStubDate">15/04</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="qr-box">
+                  <svg class="qr-svg" id="pvQrSvg" viewBox="0 0 25 25" shape-rendering="crispEdges" aria-label="Mã QR vé máy bay"></svg>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const THEMES = {
+        cobalt: {
+          from: '#0f172a',
+          to: '#0284c7',
+          accent: '#0284c7',
+          accentDark: '#0369a1',
+          accentSoft: 'rgba(2, 132, 199, 0.12)'
+        },
+        coral: {
+          from: '#4c1d95',
+          to: '#e11d48',
+          accent: '#e11d48',
+          accentDark: '#be123c',
+          accentSoft: 'rgba(225, 29, 72, 0.12)'
+        },
+        emerald: {
+          from: '#064e3b',
+          to: '#059669',
+          accent: '#059669',
+          accentDark: '#047857',
+          accentSoft: 'rgba(5, 150, 105, 0.12)'
+        },
+        gold: {
+          from: '#1c1917',
+          to: '#b45309',
+          accent: '#b45309',
+          accentDark: '#92400e',
+          accentSoft: 'rgba(180, 83, 9, 0.12)'
+        }
+      };
+
+      const PRESETS = {
+        tokyo: {
+          origin: 'TP. Hồ Chí Minh (SGN)',
+          dest: 'Tokyo (HND)',
+          note: 'Ngắm hoa anh đào nở rộ bên núi Phú Sĩ cùng tách matcha nóng.'
+        },
+        paris: {
+          origin: 'Hà Nội (HAN)',
+          dest: 'Paris (CDG)',
+          note: 'Dạo bước bên dòng sông Seine và ngắm tháp Eiffel lên đèn.'
+        },
+        santorini: {
+          origin: 'Đà Nẵng (DAD)',
+          dest: 'Santorini (JTR)',
+          note: 'Đón hoàng hôn rực rỡ trên mái nhà trắng xanh tại Oia.'
+        },
+        zurich: {
+          origin: 'TP. Hồ Chí Minh (SGN)',
+          dest: 'Zurich (ZRH)',
+          note: 'Chuyến tàu xuyên dãy Alps qua những thung lũng tuyết trắng.'
+        },
+        reykjavik: {
+          origin: 'Hà Nội (HAN)',
+          dest: 'Reykjavik (KEF)',
+          note: 'Săn cực quang phương Bắc dưới bầu trời đêm đầy sao.'
+        }
+      };
+
+      const state = {
+        passenger: 'NGUYEN MINH ANH',
+        originRaw: 'TP. Hồ Chí Minh (SGN)',
+        destRaw: 'Tokyo (HND)',
+        dateRaw: '',
+        flightClass: 'FIRST CLASS',
+        note: 'Ngắm hoa anh đào nở rộ bên núi Phú Sĩ cùng tách matcha nóng.',
+        flightNo: 'DR 777',
+        seat: '01A',
+        gate: 'A12',
+        boardingTime: '08:30',
+        theme: 'cobalt'
+      };
+
+      // DOM elements
+      const passengerInput = document.getElementById('passengerInput');
+      const originInput = document.getElementById('originInput');
+      const destInput = document.getElementById('destInput');
+      const dateInput = document.getElementById('dateInput');
+      const classSelect = document.getElementById('classSelect');
+      const noteInput = document.getElementById('noteInput');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const shuffleBtn = document.getElementById('shuffleBtn');
+      const toastEl = document.getElementById('toast');
+
+      // Set default date (+30 days)
+      const defaultDate = new Date(Date.now() + 30 * 86400000);
+      const yyyy = defaultDate.getFullYear();
+      const mm = String(defaultDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(defaultDate.getDate()).padStart(2, '0');
+      state.dateRaw = `${yyyy}-${mm}-${dd}`;
+      dateInput.value = state.dateRaw;
+
+      // Helpers
+      function hashString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function stripDiacritics(str) {
+        return str
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D');
+      }
+
+      function parsePlace(raw, fallbackCode) {
+        const clean = (raw || '').trim();
+        if (!clean) return { code: fallbackCode, city: 'Chưa xác định' };
+
+        // Match "(ABC)" at end or anywhere
+        const parenMatch = clean.match(/\(([A-Za-z]{3})\)/);
+        if (parenMatch) {
+          const code = parenMatch[1].toUpperCase();
+          const city = clean.replace(parenMatch[0], '').trim() || code;
+          return { code, city };
+        }
+
+        // If user typed 3 letters directly
+        if (/^[A-Za-z]{3}$/.test(clean)) {
+          return { code: clean.toUpperCase(), city: clean.toUpperCase() };
+        }
+
+        // Derive 3-letter code from words
+        const ascii = stripDiacritics(clean).toUpperCase().replace(/[^A-Z\s]/g, '').trim();
+        const words = ascii.split(/\s+/).filter(Boolean);
+        let code = fallbackCode;
+        if (words.length >= 3) {
+          code = words[0][0] + words[1][0] + words[2][0];
+        } else if (words.length === 2) {
+          code = (words[0].slice(0, 2) + words[1][0]).slice(0, 3);
+        } else if (words.length === 1 && words[0].length >= 3) {
+          code = words[0].slice(0, 3);
+        } else if (words.length === 1 && words[0].length > 0) {
+          code = words[0].padEnd(3, 'X');
+        }
+        return { code, city: clean };
+      }
+
+      function formatDateFull(iso) {
+        if (!iso) return '--/--/----';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function formatDateShort(iso) {
+        if (!iso) return '--/--';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}/${parts[1]}`;
+      }
+
+      // Deterministic 25x25 QR-style matrix with genuine 7x7 finder patterns
+      function buildQrMatrix(seedText) {
+        const size = 25;
+        const grid = Array.from({ length: size }, () => Array(size).fill(0));
+        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function placeFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              reserved[rr][cc] = true;
+              if (r === -1 || r === 7 || c === -1 || c === 7) {
+                grid[rr][cc] = 0;
+              } else if (r === 0 || r === 6 || c === 0 || c === 6) {
+                grid[rr][cc] = 1;
+              } else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) {
+                grid[rr][cc] = 1;
+              } else {
+                grid[rr][cc] = 0;
+              }
+            }
+          }
+        }
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          reserved[6][i] = true;
+          grid[6][i] = i % 2 === 0 ? 1 : 0;
+          reserved[i][6] = true;
+          grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+
+        // Small alignment pattern at (16, 16)
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            const rr = 16 + r;
+            const cc = 16 + c;
+            reserved[rr][cc] = true;
+            const edge = Math.abs(r) === 2 || Math.abs(c) === 2;
+            const center = r === 0 && c === 0;
+            grid[rr][cc] = (edge || center) ? 1 : 0;
+          }
+        }
+
+        // Fill remaining cells deterministically
+        let h = hashString(seedText);
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!reserved[r][c]) {
+              h = (Math.imul(h ^ (r * 31 + c), 1664525) + 1013904223) >>> 0;
+              grid[r][c] = (h >>> 24) & 1;
+            }
+          }
+        }
+        return grid;
+      }
+
+      // Deterministic barcode bar widths
+      function buildBarcodeBars(seedText) {
+        const bars = [];
+        let h = hashString(seedText);
+        let x = 0;
+        // Start guard
+        bars.push({ x: 0, w: 2 }, { x: 4, w: 1 });
+        x = 7;
+        while (x < 141) {
+          h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+          const w = ((h >>> 28) % 3) + 1; // 1..3
+          const gap = ((h >>> 24) % 3) + 1;
+          if (x + w <= 143) {
+            bars.push({ x, w });
+          }
+          x += w + gap;
+        }
+        // End guard
+        bars.push({ x: 145, w: 1 }, { x: 148, w: 2 });
+        return bars;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function applyTheme(themeKey) {
+        state.theme = themeKey;
+        const t = THEMES[themeKey] || THEMES.cobalt;
+        const root = document.documentElement.style;
+        root.setProperty('--ticket-header-from', t.from);
+        root.setProperty('--ticket-header-to', t.to);
+        root.setProperty('--accent', t.accent);
+        root.setProperty('--accent-dark', t.accentDark);
+        root.setProperty('--accent-soft', t.accentSoft);
+
+        document.querySelectorAll('.swatch').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.theme === themeKey);
+        });
+      }
+
+      function renderPreview() {
+        const origin = parsePlace(state.originRaw, 'SGN');
+        const dest = parsePlace(state.destRaw, 'HND');
+        const passengerDisplay = (state.passenger || 'HANH KHACH').trim().toUpperCase();
+        const noteDisplay = (state.note || '').trim();
+        const dateFull = formatDateFull(state.dateRaw);
+        const dateShort = formatDateShort(state.dateRaw);
+        const serial = `${state.flightNo.replace(/\s+/g, '')}-${state.seat}-${origin.code}-${dest.code}`;
+
+        document.getElementById('pvClass').textContent = state.flightClass;
+        document.getElementById('pvOriginCode').textContent = origin.code;
+        document.getElementById('pvOriginCity').textContent = origin.city;
+        document.getElementById('pvDestCode').textContent = dest.code;
+        document.getElementById('pvDestCity').textContent = dest.city;
+        document.getElementById('pvFlightTag').textContent = `${state.flightNo} • NON-STOP`;
+        document.getElementById('pvPassenger').textContent = passengerDisplay;
+        document.getElementById('pvDate').textContent = dateFull;
+        document.getElementById('pvGate').textContent = state.gate;
+        document.getElementById('pvSeat').textContent = state.seat;
+        document.getElementById('pvNote').textContent = noteDisplay
+          ? `“${noteDisplay}”`
+          : '“Chúc bạn có một chuyến bay thật nhiều niềm vui và kỷ niệm đẹp.”';
+        document.getElementById('pvTicketSerial').textContent = serial;
+
+        // Stub
+        document.getElementById('pvStubOrigin').textContent = origin.code;
+        document.getElementById('pvStubDest').textContent = dest.code;
+        document.getElementById('pvStubFlight').textContent = state.flightNo;
+        document.getElementById('pvStubSeat').textContent = state.seat;
+        document.getElementById('pvStubTime').textContent = state.boardingTime;
+        document.getElementById('pvStubDate').textContent = dateShort;
+
+        // Render Barcode SVG
+        const seed = `${passengerDisplay}|${origin.code}|${dest.code}|${state.dateRaw}|${state.flightNo}|${state.seat}|${noteDisplay}`;
+        const bars = buildBarcodeBars(seed);
+        const barcodeSvg = document.getElementById('pvBarcodeSvg');
+        barcodeSvg.innerHTML = bars
+          .map((b) => `<rect x="${b.x}" y="0" width="${b.w}" height="36" fill="#0f172a"/>`)
+          .join('');
+
+        // Render QR SVG
+        const qr = buildQrMatrix(seed);
+        const qrSvg = document.getElementById('pvQrSvg');
+        let qrRects = '';
+        for (let r = 0; r < qr.length; r++) {
+          for (let c = 0; c < qr[r].length; c++) {
+            if (qr[r][c]) {
+              qrRects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
+            }
+          }
+        }
+        qrSvg.innerHTML = qrRects;
+      }
+
+      // Canvas 2D High-DPI PNG Export (1920 x 860)
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawTicketSilhouettePath(ctx, x, y, w, h, r, splitX, notchR) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(splitX - notchR, y);
+        ctx.arc(splitX, y, notchR, Math.PI, 0, true);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(splitX + notchR, y + h);
+        ctx.arc(splitX, y + h, notchR, 0, Math.PI, true);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function wrapTextLines(ctx, text, maxWidth, maxLines) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = '';
+        for (let i = 0; i < words.length; i++) {
+          const test = current ? current + ' ' + words[i] : words[i];
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            current = words[i];
+            if (lines.length === maxLines) break;
+          }
+        }
+        if (current && lines.length < maxLines) {
+          lines.push(current);
+        }
+        if (lines.length === maxLines && words.length > 0) {
+          let last = lines[maxLines - 1];
+          while (ctx.measureText(last + '…').width > maxWidth && last.length > 1) {
+            last = last.slice(0, -1);
+          }
+          if (lines.join(' ').length < text.length) {
+            lines[maxLines - 1] = last + '…';
+          }
+        }
+        return lines;
+      }
+
+      function drawAirplaneIcon(ctx, cx, cy, scale, angleRad, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angleRad);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = color;
+        const p = new Path2D('M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z');
+        ctx.translate(-12, -12);
+        ctx.fill(p);
+        ctx.restore();
+      }
+
+      function exportBoardingPassPng() {
+        const W = 1920;
+        const H = 860;
+        const pad = 40;
+        const cardX = pad;
+        const cardY = pad;
+        const cardW = W - pad * 2; // 1840
+        const cardH = H - pad * 2; // 780
+        const splitX = cardX + 1320;
+        const headerH = 116;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const theme = THEMES[state.theme] || THEMES.cobalt;
+        const origin = parsePlace(state.originRaw, 'SGN');
+        const dest = parsePlace(state.destRaw, 'HND');
+        const passengerDisplay = (state.passenger || 'HANH KHACH').trim().toUpperCase();
+        const noteDisplay = (state.note || '').trim()
+          ? `“${state.note.trim()}”`
+          : '“Chúc bạn có một chuyến bay thật nhiều niềm vui và kỷ niệm đẹp.”';
+        const dateFull = formatDateFull(state.dateRaw);
+        const dateShort = formatDateShort(state.dateRaw);
+        const serial = `${state.flightNo.replace(/\s+/g, '')}-${state.seat}-${origin.code}-${dest.code}`;
+        const seed = `${passengerDisplay}|${origin.code}|${dest.code}|${state.dateRaw}|${state.flightNo}|${state.seat}|${state.note}`;
+
+        // Outer subtle shadow
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+        ctx.shadowBlur = 36;
+        ctx.shadowOffsetY = 14;
+        drawTicketSilhouettePath(ctx, cardX, cardY, cardW, cardH, 36, splitX, 24);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+
+        // Clip to exact ticket silhouette
+        ctx.save();
+        drawTicketSilhouettePath(ctx, cardX, cardY, cardW, cardH, 36, splitX, 24);
+        ctx.clip();
+
+        // Main white & stub tint
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cardX, cardY, splitX - cardX, cardH);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(splitX, cardY, cardX + cardW - splitX, cardH);
+
+        // Header gradient
+        const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + headerH);
+        grad.addColorStop(0, theme.from);
+        grad.addColorStop(1, theme.to);
+        ctx.fillStyle = grad;
+        ctx.fillRect(cardX, cardY, cardW, headerH);
+
+        // Header Main Content
+        drawAirplaneIcon(ctx, cardX + 68, cardY + headerH / 2, 1.5, 0, '#ffffff');
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('DREAM AIRWAYS', cardX + 104, cardY + headerH / 2 + 1);
+
+        // Class Pill
+        ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const pillText = state.flightClass;
+        const pillW = ctx.measureText(pillText).width + 44;
+        const pillH = 44;
+        const pillX = splitX - 48 - pillW;
+        const pillY = cardY + (headerH - pillH) / 2;
+        drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 22);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(pillText, pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+        // Header Stub Title
+        ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('BOARDING PASS', splitX + 44, cardY + headerH / 2 + 1);
+
+        // Perforation Dashed Line
+        ctx.save();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        ctx.moveTo(splitX, cardY + headerH);
+        ctx.lineTo(splitX, cardY + cardH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Route Section
+        const mainLeft = cardX + 56;
+        const mainRight = splitX - 56;
+        const routeY = cardY + headerH + 102;
+
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 96px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(origin.code, mainLeft, routeY);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(dest.code, mainRight, routeY);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(origin.city.slice(0, 24), mainLeft, routeY + 40);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(dest.city.slice(0, 24), mainRight, routeY + 40);
+
+        // Center flight arc
+        const centerX = (mainLeft + mainRight) / 2;
+        const arcY = routeY - 34;
+        ctx.save();
+        ctx.strokeStyle = theme.accent;
+        ctx.globalAlpha = 0.4;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(centerX - 180, arcY);
+        ctx.lineTo(centerX - 38, arcY);
+        ctx.moveTo(centerX + 38, arcY);
+        ctx.lineTo(centerX + 180, arcY);
+        ctx.stroke();
+        ctx.restore();
+
+        drawAirplaneIcon(ctx, centerX, arcY, 1.8, Math.PI / 2, theme.accent);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 22px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${state.flightNo} • NON-STOP`, centerX, arcY + 42);
+
+        // Divider 1
+        const metaTop = routeY + 78;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mainLeft, metaTop);
+        ctx.lineTo(mainRight, metaTop);
+        ctx.stroke();
+
+        // Meta Grid
+        const labelY = metaTop + 40;
+        const valY = metaTop + 80;
+        const cols = [
+          { x: mainLeft, label: 'HÀNH KHÁCH / PASSENGER', val: passengerDisplay.slice(0, 26), mono: false },
+          { x: mainLeft + 520, label: 'NGÀY ĐI / DATE', val: dateFull, mono: true },
+          { x: mainLeft + 810, label: 'CỔNG / GATE', val: state.gate, mono: true },
+          { x: mainLeft + 1020, label: 'GHẾ / SEAT', val: state.seat, mono: true }
+        ];
+
+        cols.forEach((col) => {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.fillText(col.label, col.x, labelY);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = col.mono
+            ? '700 32px "SF Mono", ui-monospace, Menlo, Consolas, monospace'
+            : '700 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.fillText(col.val, col.x, valY);
+        });
+
+        // Divider 2
+        const footerTop = metaTop + 122;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(mainLeft, footerTop);
+        ctx.lineTo(mainRight, footerTop);
+        ctx.stroke();
+
+        // Dream Note
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('LỜI NHẮN / DREAM NOTE', mainLeft, footerTop + 38);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 27px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const noteLines = wrapTextLines(ctx, noteDisplay, 760, 2);
+        noteLines.forEach((line, idx) => {
+          ctx.fillText(line, mainLeft, footerTop + 78 + idx * 36);
+        });
+
+        // Barcode in Main Footer
+        const bars = buildBarcodeBars(seed);
+        const bcWidth = 340;
+        const bcHeight = 76;
+        const bcX = mainRight - bcWidth;
+        const bcY = footerTop + 26;
+        const bcScale = bcWidth / 150;
+        ctx.fillStyle = '#0f172a';
+        bars.forEach((b) => {
+          ctx.fillRect(bcX + b.x * bcScale, bcY, b.w * bcScale, bcHeight);
+        });
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 18px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(serial, mainRight, bcY + bcHeight + 24);
+
+        // Stub Content
+        const stubLeft = splitX + 44;
+        const stubRight = cardX + cardW - 44;
+        const stubRouteY = cardY + headerH + 68;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 44px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(origin.code, stubLeft, stubRouteY);
+        ctx.textAlign = 'right';
+        ctx.fillText(dest.code, stubRight, stubRouteY);
+
+        ctx.fillStyle = theme.accent;
+        ctx.font = '700 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('→', (stubLeft + stubRight) / 2, stubRouteY - 2);
+
+        const stubMetaY = stubRouteY + 56;
+        const stubItems = [
+          { x: stubLeft, y: stubMetaY, label: 'CHUYẾN BAY', val: state.flightNo },
+          { x: stubLeft + 215, y: stubMetaY, label: 'GHẾ', val: state.seat },
+          { x: stubLeft, y: stubMetaY + 86, label: 'GIỜ LÊN TÀU', val: state.boardingTime },
+          { x: stubLeft + 215, y: stubMetaY + 86, label: 'NGÀY', val: dateShort }
+        ];
+
+        stubItems.forEach((it) => {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.fillText(it.label, it.x, it.y);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 30px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillText(it.val, it.x, it.y + 36);
+        });
+
+        // QR Code Box on Stub
+        const qrBoxSize = 250;
+        const qrBoxX = (stubLeft + stubRight - qrBoxSize) / 2;
+        const qrBoxY = stubMetaY + 168;
+        drawRoundedRectPath(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 20);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.1)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const qrMatrix = buildQrMatrix(seed);
+        const qrInner = 210;
+        const cell = qrInner / qrMatrix.length;
+        const qrStartX = qrBoxX + (qrBoxSize - qrInner) / 2;
+        const qrStartY = qrBoxY + (qrBoxSize - qrInner) / 2;
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < qrMatrix.length; r++) {
+          for (let c = 0; c < qrMatrix[r].length; c++) {
+            if (qrMatrix[r][c]) {
+              ctx.fillRect(
+                Math.floor(qrStartX + c * cell),
+                Math.floor(qrStartY + r * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+
+        ctx.restore();
+
+        const fileName = `boarding-pass-${origin.code.toLowerCase()}-${dest.code.toLowerCase()}.png`;
+
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              showToast('Không thể tạo ảnh PNG. Vui lòng thử lại.');
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast(`Đã tải xuống ${fileName}`);
+          }, 'image/png');
+        } else {
+          const url = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`Đã tải xuống ${fileName}`);
+        }
+      }
+
+      // Event Listeners
+      passengerInput.addEventListener('input', (e) => {
+        state.passenger = e.target.value;
+        renderPreview();
+      });
+
+      originInput.addEventListener('input', (e) => {
+        state.originRaw = e.target.value;
+        renderPreview();
+      });
+
+      destInput.addEventListener('input', (e) => {
+        state.destRaw = e.target.value;
+        renderPreview();
+      });
+
+      dateInput.addEventListener('input', (e) => {
+        state.dateRaw = e.target.value;
+        renderPreview();
+      });
+
+      classSelect.addEventListener('change', (e) => {
+        state.flightClass = e.target.value;
+        renderPreview();
+      });
+
+      noteInput.addEventListener('input', (e) => {
+        state.note = e.target.value;
+        renderPreview();
+      });
+
+      document.querySelectorAll('.chip[data-preset]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const key = chip.dataset.preset;
+          const p = PRESETS[key];
+          if (!p) return;
+
+          document.querySelectorAll('.chip[data-preset]').forEach((c) => {
+            c.classList.toggle('is-active', c === chip);
+          });
+
+          state.originRaw = p.origin;
+          state.destRaw = p.dest;
+          state.note = p.note;
+
+          originInput.value = p.origin;
+          destInput.value = p.dest;
+          noteInput.value = p.note;
+          renderPreview();
+        });
+      });
+
+      document.querySelectorAll('.swatch[data-theme]').forEach((swatch) => {
+        swatch.addEventListener('click', () => {
+          applyTheme(swatch.dataset.theme);
+        });
+      });
+
+      shuffleBtn.addEventListener('click', () => {
+        const num = Math.floor(100 + Math.random() * 899);
+        const row = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
+        const col = ['A', 'C', 'D', 'F', 'K'][Math.floor(Math.random() * 5)];
+        const gateChar = ['A', 'B', 'C', 'D'][Math.floor(Math.random() * 4)];
+        const gateNum = Math.floor(1 + Math.random() * 24);
+        const hrs = String(Math.floor(6 + Math.random() * 16)).padStart(2, '0');
+        const mins = ['00', '15', '30', '45'][Math.floor(Math.random() * 4)];
+
+        state.flightNo = `DR ${num}`;
+        state.seat = `${row}${col}`;
+        state.gate = `${gateChar}${gateNum}`;
+        state.boardingTime = `${hrs}:${mins}`;
+
+        renderPreview();
+        showToast(`Đã đổi sang chuyến ${state.flightNo} • Ghế ${state.seat}`);
+      });
+
+      downloadBtn.addEventListener('click', exportBoardingPassPng);
+
+      // Initial render
+      applyTheme('cobalt');
+      renderPreview();
+    })();
+  </script>
+</body>
+</html>

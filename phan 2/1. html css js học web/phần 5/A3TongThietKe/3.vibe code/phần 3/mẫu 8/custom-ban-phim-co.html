@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0f14" />
+  <title>Tự phối màu bàn phím cơ 75% — Custom Studio</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #151821;
+      --surface-2: #1c202b;
+      --surface-3: #242938;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f5f8;
+      --text-muted: #9aa3b2;
+      --text-dim: #6b7485;
+      --accent: #ff6b4a;
+      --accent-soft: rgba(255, 107, 74, 0.14);
+      --success: #2dd4bf;
+      --success-soft: rgba(45, 212, 191, 0.14);
+      --danger: #fb7185;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      background:
+        radial-gradient(900px 420px at 50% -80px, rgba(255, 107, 74, 0.08), transparent 70%),
+        var(--bg);
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 16px 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff6b4a, #ff926b);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #0d0f14;
+      letter-spacing: -0.02em;
+      box-shadow: 0 6px 18px rgba(255, 107, 74, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 140ms ease, opacity 140ms ease;
+      flex-shrink: 0;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    .sound-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      opacity: 0.9;
+    }
+
+    /* Main Layout */
+    .studio {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 960px) {
+      .studio {
+        grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.9fr);
+        align-items: start;
+        gap: 24px;
+        padding-top: 8px;
+      }
+    }
+
+    /* Keyboard Stage */
+    .stage-wrap {
+      position: sticky;
+      top: calc(8px + env(safe-area-inset-top));
+      z-index: 20;
+    }
+
+    @media (max-width: 959px) {
+      .stage-wrap {
+        top: env(safe-area-inset-top);
+        margin: 0 -16px;
+        padding: 8px 12px 10px;
+        background: rgba(13, 15, 20, 0.88);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .stage-card {
+      background: linear-gradient(180deg, #171b25 0%, #12151d 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 12px 12px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (min-width: 768px) {
+      .stage-card {
+        padding: 20px 20px 16px;
+      }
+    }
+
+    .stage-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .layout-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .layout-pill strong {
+      color: var(--text);
+    }
+
+    .stage-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .kb-svg-box {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    #keyboard-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .key-group {
+      cursor: pointer;
+      transition: transform 80ms var(--ease-out);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .key-group.is-pressed {
+      transform: translateY(2px) scale(0.985);
+    }
+
+    /* Preset Strip */
+    .presets-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 2px 2px;
+      scrollbar-width: none;
+    }
+
+    .presets-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), border-color 140ms ease, color 140ms ease;
+    }
+
+    .preset-chip:active {
+      transform: scale(0.96);
+    }
+
+    .preset-chip.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .preset-dots {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .preset-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      margin-left: -3px;
+    }
+
+    .preset-dots span:first-child {
+      margin-left: 0;
+    }
+
+    /* Configurator Panels */
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-badge {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .swatch-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+    }
+
+    .swatch-btn {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      background: var(--swatch-color, #fff);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 150ms var(--ease-out), border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.92);
+    }
+
+    .swatch-btn.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.45);
+      transform: scale(1.04);
+    }
+
+    .swatch-btn::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    .color-picker-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px dashed var(--border-strong);
+      background: conic-gradient(from 90deg, #ff6b4a, #facc15, #4ade80, #38bdf8, #a78bfa, #f472b6, #ff6b4a);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 150ms var(--ease-out);
+    }
+
+    .color-picker-tile:active {
+      transform: scale(0.92);
+    }
+
+    .color-picker-tile span {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+
+    .color-picker-tile input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Zone Tabs for Keycaps */
+    .zone-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .zone-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 8px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+    }
+
+    .zone-tab:active {
+      transform: scale(0.97);
+    }
+
+    .zone-tab.active {
+      background: var(--surface-3);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .zone-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+    }
+
+    /* Switch Cards */
+    .switch-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .switch-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 150ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .switch-card:active {
+      transform: scale(0.985);
+    }
+
+    .switch-card.active {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(255, 107, 74, 0.12), rgba(255, 107, 74, 0.04));
+    }
+
+    .switch-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .switch-stem {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .switch-stem-cross {
+      width: 14px;
+      height: 14px;
+      position: relative;
+    }
+
+    .switch-stem-cross::before,
+    .switch-stem-cross::after {
+      content: "";
+      position: absolute;
+      background: currentColor;
+      border-radius: 2px;
+    }
+
+    .switch-stem-cross::before {
+      top: 0;
+      bottom: 0;
+      left: 5px;
+      width: 4px;
+    }
+
+    .switch-stem-cross::after {
+      left: 0;
+      right: 0;
+      top: 5px;
+      height: 4px;
+    }
+
+    .switch-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .switch-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .switch-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .switch-price {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Order Summary & Form */
+    .summary-rows {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+    }
+
+    .summary-row strong {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+
+    .total-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .total-value {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      background: #202533;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .form-error {
+      font-size: 12.5px;
+      color: var(--danger);
+      min-height: 18px;
+      margin-top: 2px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      border: 0;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #ff6b4a, #ff8566);
+      color: #0d0f14;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 107, 74, 0.28);
+      transition: transform 150ms var(--ease-out), opacity 150ms ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Inline Order Confirmation */
+    .order-confirm {
+      display: none;
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--success-soft);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      animation: popIn 240ms var(--ease-out);
+    }
+
+    .order-confirm.visible {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .confirm-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .confirm-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #0d0f14;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .confirm-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .confirm-code {
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .confirm-details {
+      margin: 0 0 12px;
+      padding-left: 16px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .confirm-reset {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .confirm-reset:active {
+      transform: scale(0.97);
+    }
+
+    /* Sticky Mobile Bottom Bar */
+    .mobile-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(15, 18, 25, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (min-width: 960px) {
+      .mobile-bar {
+        display: none;
+      }
+      body {
+        padding-bottom: calc(36px + env(safe-area-inset-bottom));
+      }
+    }
+
+    .mobile-bar-total {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-bar-total span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .mobile-bar-total strong {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mobile-bar-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 18px;
+      background: linear-gradient(135deg, #ff6b4a, #ff8566);
+      color: #0d0f14;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .mobile-bar-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">75%</div>
+      <div>
+        <h1 class="brand-title">Custom Bàn Phím Cơ 75%</h1>
+        <p class="brand-sub">84 phím • Nhôm CNC • Hot-swap</p>
+      </div>
+    </div>
+    <button type="button" class="sound-btn" id="sound-toggle" aria-pressed="true">
+      <span class="sound-dot" id="sound-dot"></span>
+      <span id="sound-label">Âm switch: Bật</span>
+    </button>
+  </header>
+
+  <main class="studio">
+    <!-- Live 75% SVG Keyboard Preview -->
+    <section class="stage-wrap" aria-label="Xem trước bàn phím 75%">
+      <div class="stage-card">
+        <div class="stage-meta">
+          <span class="layout-pill">Layout <strong>75% • 84 phím</strong></span>
+          <span class="stage-hint">Chạm phím để gõ thử</span>
+        </div>
+        <div class="kb-svg-box">
+          <svg id="keyboard-svg" viewBox="0 0 880 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bàn phím cơ 75% 84 phím tùy chỉnh màu sắc">
+            <defs>
+              <linearGradient id="case-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" id="case-stop-top" stop-color="#2c313d" />
+                <stop offset="100%" id="case-stop-bot" stop-color="#191c24" />
+              </linearGradient>
+              <filter id="case-shadow" x="-5%" y="-5%" width="110%" height="115%">
+                <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.45" />
+              </filter>
+            </defs>
+            <!-- Outer CNC Aluminum Case -->
+            <rect id="kb-case-outer" x="8" y="8" width="864" height="340" rx="18" fill="url(#case-grad)" filter="url(#case-shadow)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+            <!-- Inner Bezel Chamfer -->
+            <rect id="kb-case-bezel" x="20" y="20" width="840" height="316" rx="12" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <!-- Recessed Switch Plate -->
+            <rect x="24" y="24" width="832" height="308" rx="9" fill="#0b0d12" />
+            <!-- Keys Container -->
+            <g id="kb-keys-layer"></g>
+          </svg>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="presets-row" id="presets-row" aria-label="Bộ phối màu gợi ý"></div>
+      </div>
+    </section>
+
+    <!-- Configurator Controls -->
+    <div class="controls-col">
+      <!-- Case Color -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">1. Màu vỏ nhôm CNC (Case)</h2>
+          <span class="panel-badge" id="case-label">Đen Anode</span>
+        </div>
+        <div class="swatch-grid" id="case-swatches"></div>
+      </section>
+
+      <!-- Keycap Zones -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">2. Phối màu Keycap PBT</h2>
+          <span class="panel-badge" id="active-zone-hex">#EAE6DF</span>
+        </div>
+        <div class="zone-tabs" role="tablist">
+          <button type="button" class="zone-tab active" data-zone="alphas" role="tab" aria-selected="true">
+            <span class="zone-dot" id="dot-alphas"></span>
+            Alphas
+          </button>
+          <button type="button" class="zone-tab" data-zone="mods" role="tab" aria-selected="false">
+            <span class="zone-dot" id="dot-mods"></span>
+            Modifiers
+          </button>
+          <button type="button" class="zone-tab" data-zone="accents" role="tab" aria-selected="false">
+            <span class="zone-dot" id="dot-accents"></span>
+            Esc / Enter
+          </button>
+        </div>
+        <div class="swatch-grid" id="keycap-swatches"></div>
+      </section>
+
+      <!-- Switch Type -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">3. Chọn loại Switch (84 cái)</h2>
+          <span class="panel-badge">Hot-swap 5-pin</span>
+        </div>
+        <div class="switch-list" id="switch-list"></div>
+      </section>
+
+      <!-- Order Summary & Inline Checkout -->
+      <section class="panel" id="order-section">
+        <div class="panel-head">
+          <h2 class="panel-title">4. Tổng kết & Đặt lắp ráp</h2>
+          <span class="panel-badge">Bảo hành 12 tháng</span>
+        </div>
+
+        <div class="summary-rows">
+          <div class="summary-row">
+            <span>Kit 75% nhôm CNC + Keycap PBT</span>
+            <strong id="sum-base">1.890.000 ₫</strong>
+          </div>
+          <div class="summary-row">
+            <span>Vỏ Case: <em id="sum-case-name" style="font-style:normal;color:var(--text)">Đen Anode</em></span>
+            <strong id="sum-case-price">+0 ₫</strong>
+          </div>
+          <div class="summary-row">
+            <span>Switch: <em id="sum-switch-name" style="font-style:normal;color:var(--text)">Linear</em></span>
+            <strong id="sum-switch-price">+0 ₫</strong>
+          </div>
+        </div>
+
+        <div class="total-row">
+          <span class="total-label">Tổng thanh toán</span>
+          <span class="total-value" id="total-price">1.890.000 ₫</span>
+        </div>
+
+        <form id="order-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cust-name">Họ và tên</label>
+              <input id="cust-name" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="cust-phone">Số điện thoại</label>
+              <input id="cust-phone" type="tel" placeholder="Ví dụ: 0912 345 678" autocomplete="tel" required />
+            </div>
+            <div class="field">
+              <label for="cust-note">Ghi chú lắp ráp (tuỳ chọn)</label>
+              <textarea id="cust-note" placeholder="Ví dụ: Lube switch, cân stab kỹ, lót foam đáy..."></textarea>
+            </div>
+            <div class="form-error" id="form-error" aria-live="polite"></div>
+            <button type="submit" class="cta-btn" id="submit-order-btn">Đặt lắp ráp</button>
+          </div>
+        </form>
+
+        <div class="order-confirm" id="order-confirm" aria-live="polite">
+          <div class="confirm-head">
+            <div class="confirm-icon">✓</div>
+            <div>
+              <h3 class="confirm-title">Đã tiếp nhận đơn lắp ráp!</h3>
+              <div class="confirm-code" id="confirm-code">Mã đơn: #KB75-0000</div>
+            </div>
+          </div>
+          <ul class="confirm-details" id="confirm-details"></ul>
+          <button type="button" class="confirm-reset" id="confirm-reset-btn">Chỉnh sửa / Phối bộ khác</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Mobile Sticky Bottom Summary -->
+  <div class="mobile-bar">
+    <div class="mobile-bar-total">
+      <span>Tổng cộng</span>
+      <strong id="mobile-total-price">1.890.000 ₫</strong>
+    </div>
+    <button type="button" class="mobile-bar-btn" id="mobile-scroll-order">Đặt lắp ráp</button>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const BASE_PRICE = 1890000;
+
+      const CASE_OPTIONS = [
+        { id: "black", name: "Đen Anode", color: "#232731", price: 0 },
+        { id: "silver", name: "Bạc Anode", color: "#c9cfd8", price: 0 },
+        { id: "ewhite", name: "Trắng E-White", color: "#eceae4", price: 150000 },
+        { id: "navy", name: "Xanh Navy", color: "#1d314d", price: 120000 },
+        { id: "forest", name: "Xanh Rêu", color: "#223b32", price: 120000 },
+        { id: "burgundy", name: "Đỏ Rượu", color: "#5c202a", price: 150000 }
+      ];
+
+      const KEYCAP_PALETTE = [
+        "#f2efe9", "#d8d4cb", "#2b2f3a", "#171920",
+        "#ff6b4a", "#e89cae", "#3d6b58", "#2d5a88",
+        "#eab308", "#7c3aed", "#0d9488", "#991b1b"
+      ];
+
+      const PRESETS = [
+        { name: "Olivia", caseId: "black", alphas: "#f2efe9", mods: "#2b2f3a", accents: "#e89cae" },
+        { name: "Botanical", caseId: "ewhite", alphas: "#f2efe9", mods: "#3d6b58", accents: "#99b898" },
+        { name: "Dolch Cam", caseId: "silver", alphas: "#8a8f99", mods: "#2b2f3a", accents: "#ff6b4a" },
+        { name: "Navy Gold", caseId: "navy", alphas: "#f2efe9", mods: "#1d314d", accents: "#eab308" },
+        { name: "Stealth", caseId: "black", alphas: "#2b2f3a", mods: "#171920", accents: "#ff6b4a" }
+      ];
+
+      const SWITCH_OPTIONS = [
+        {
+          id: "Linear",
+          name: "Linear",
+          tag: "Gateron Milky Yellow",
+          desc: "Hành trình mượt mà, không khấc, lực nhấn 50g.",
+          stemColor: "#facc15",
+          stemBg: "rgba(250, 204, 21, 0.14)",
+          price: 0
+        },
+        {
+          id: "Tactile",
+          name: "Tactile",
+          tag: "Boba U4T 62g",
+          desc: "Khấc phản hồi rõ nét, âm trầm đục (thock).",
+          stemColor: "#fb923c",
+          stemBg: "rgba(251, 146, 60, 0.14)",
+          price: 350000
+        },
+        {
+          id: "Silent",
+          name: "Silent",
+          tag: "TTC Frozen V2",
+          desc: "Giảm chấn kép siêu êm, phù hợp văn phòng.",
+          stemColor: "#38bdf8",
+          stemBg: "rgba(56, 189, 248, 0.14)",
+          price: 420000
+        }
+      ];
+
+      // Exact 84-key 75% layout (16u wide x 6u tall)
+      const LAYOUT_75 = [
+        // Row 0: 16 keys
+        [
+          { l: "Esc", w: 1, z: "accents" },
+          { l: "F1", w: 1, z: "alphas" }, { l: "F2", w: 1, z: "alphas" }, { l: "F3", w: 1, z: "alphas" }, { l: "F4", w: 1, z: "alphas" },
+          { l: "F5", w: 1, z: "mods" }, { l: "F6", w: 1, z: "mods" }, { l: "F7", w: 1, z: "mods" }, { l: "F8", w: 1, z: "mods" },
+          { l: "F9", w: 1, z: "alphas" }, { l: "F10", w: 1, z: "alphas" }, { l: "F11", w: 1, z: "alphas" }, { l: "F12", w: 1, z: "alphas" },
+          { l: "PrtSc", w: 1, z: "mods" }, { l: "Ins", w: 1, z: "mods" }, { l: "Del", w: 1, z: "mods" }
+        ],
+        // Row 1: 15 keys
+        [
+          { l: "`", w: 1, z: "alphas" },
+          { l: "1", w: 1, z: "alphas" }, { l: "2", w: 1, z: "alphas" }, { l: "3", w: 1, z: "alphas" }, { l: "4", w: 1, z: "alphas" },
+          { l: "5", w: 1, z: "alphas" }, { l: "6", w: 1, z: "alphas" }, { l: "7", w: 1, z: "alphas" }, { l: "8", w: 1, z: "alphas" },
+          { l: "9", w: 1, z: "alphas" }, { l: "0", w: 1, z: "alphas" }, { l: "-", w: 1, z: "alphas" }, { l: "=", w: 1, z: "alphas" },
+          { l: "Bksp", w: 2, z: "mods" }, { l: "Home", w: 1, z: "mods" }
+        ],
+        // Row 2: 15 keys
+        [
+          { l: "Tab", w: 1.5, z: "mods" },
+          { l: "Q", w: 1, z: "alphas" }, { l: "W", w: 1, z: "alphas" }, { l: "E", w: 1, z: "alphas" }, { l: "R", w: 1, z: "alphas" },
+          { l: "T", w: 1, z: "alphas" }, { l: "Y", w: 1, z: "alphas" }, { l: "U", w: 1, z: "alphas" }, { l: "I", w: 1, z: "alphas" },
+          { l: "O", w: 1, z: "alphas" }, { l: "P", w: 1, z: "alphas" }, { l: "[", w: 1, z: "alphas" }, { l: "]", w: 1, z: "alphas" },
+          { l: "\\", w: 1.5, z: "alphas" }, { l: "PgUp", w: 1, z: "mods" }
+        ],
+        // Row 3: 14 keys
+        [
+          { l: "Caps", w: 1.75, z: "mods" },
+          { l: "A", w: 1, z: "alphas" }, { l: "S", w: 1, z: "alphas" }, { l: "D", w: 1, z: "alphas" }, { l: "F", w: 1, z: "alphas" },
+          { l: "G", w: 1, z: "alphas" }, { l: "H", w: 1, z: "alphas" }, { l: "J", w: 1, z: "alphas" }, { l: "K", w: 1, z: "alphas" },
+          { l: "L", w: 1, z: "alphas" }, { l: ";", w: 1, z: "alphas" }, { l: "'", w: 1, z: "alphas" },
+          { l: "Enter", w: 2.25, z: "accents" }, { l: "PgDn", w: 1, z: "mods" }
+        ],
+        // Row 4: 14 keys
+        [
+          { l: "Shift", w: 2.25, z: "mods" },
+          { l: "Z", w: 1, z: "alphas" }, { l: "X", w: 1, z: "alphas" }, { l: "C", w: 1, z: "alphas" }, { l: "V", w: 1, z: "alphas" },
+          { l: "B", w: 1, z: "alphas" }, { l: "N", w: 1, z: "alphas" }, { l: "M", w: 1, z: "alphas" }, { l: ",", w: 1, z: "alphas" },
+          { l: ".", w: 1, z: "alphas" }, { l: "/", w: 1, z: "alphas" },
+          { l: "Shift", w: 1.75, z: "mods" }, { l: "↑", w: 1, z: "mods" }, { l: "End", w: 1, z: "mods" }
+        ],
+        // Row 5: 10 keys
+        [
+          { l: "Ctrl", w: 1.25, z: "mods" }, { l: "Win", w: 1.25, z: "mods" }, { l: "Alt", w: 1.25, z: "mods" },
+          { l: "", w: 6.25, z: "alphas", isSpace: true },
+          { l: "Alt", w: 1, z: "mods" }, { l: "Fn", w: 1, z: "mods" }, { l: "Ctrl", w: 1, z: "mods" },
+          { l: "←", w: 1, z: "mods" }, { l: "↓", w: 1, z: "mods" }, { l: "→", w: 1, z: "mods" }
+        ]
+      ];
+
+      const state = {
+        caseId: "black",
+        alphas: "#f2efe9",
+        mods: "#2b2f3a",
+        accents: "#ff6b4a",
+        activeZone: "alphas",
+        switchId: "Linear",
+        soundEnabled: true,
+        presetName: "Tuỳ chỉnh"
+      };
+
+      const vndFmt = new Intl.NumberFormat("vi-VN");
+      const formatVND = (n) => `${vndFmt.format(n)} ₫`;
+
+      // Color helpers
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        const num = parseInt(clean.length === 3
+          ? clean.split("").map((c) => c + c).join("")
+          : clean, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      function adjustHex(hex, amount) {
+        const { r, g, b } = hexToRgb(hex);
+        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        const nr = clamp(r + amount);
+        const ng = clamp(g + amount);
+        const nb = clamp(b + amount);
+        return `#${((1 << 24) + (nr << 16) + (ng << 8) + nb).toString(16).slice(1)}`;
+      }
+
+      function getContrastLegend(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return lum > 0.6 ? "#1b1e26" : "#f3f5f8";
+      }
+
+      // Lightweight Web Audio switch sound synthesizer
+      let audioCtx = null;
+      function playSwitchSound() {
+        if (!state.soundEnabled) return;
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        const profile = {
+          Linear: { freq: 190, endFreq: 75, gain: 0.14, dur: 0.045, q: 1.5 },
+          Tactile: { freq: 270, endFreq: 95, gain: 0.18, dur: 0.055, q: 2.2 },
+          Silent: { freq: 120, endFreq: 55, gain: 0.05, dur: 0.032, q: 0.9 }
+        }[state.switchId];
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(profile.freq, now);
+        osc.frequency.exponentialRampToValueAtTime(profile.endFreq, now + profile.dur);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1100, now);
+        filter.Q.value = profile.q;
+
+        gain.gain.setValueAtTime(profile.gain, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + profile.dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + profile.dur + 0.01);
+      }
+
+      // Build 84-key SVG once, then update colors live
+      const keysLayer = document.getElementById("kb-keys-layer");
+      const keyElements = [];
+
+      function buildKeyboardSVG() {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const unit = 51.5;
+        const gap = 3.5;
+        const startX = 28;
+        const startY = 28;
+        const rowStep = 50.5;
+        const keyH = 47;
+
+        LAYOUT_75.forEach((row, rIdx) => {
+          let cursorX = startX;
+          const y = startY + rIdx * rowStep;
+
+          row.forEach((key) => {
+            const w = key.w * unit - gap;
+            const g = document.createElementNS(SVG_NS, "g");
+            g.setAttribute("class", "key-group");
+            g.dataset.zone = key.z;
+
+            // Keycap skirt (3D side wall)
+            const skirt = document.createElementNS(SVG_NS, "rect");
+            skirt.setAttribute("x", cursorX);
+            skirt.setAttribute("y", y);
+            skirt.setAttribute("width", w);
+            skirt.setAttribute("height", keyH);
+            skirt.setAttribute("rx", 6);
+
+            // Keycap top dish
+            const top = document.createElementNS(SVG_NS, "rect");
+            top.setAttribute("x", cursorX + 3.5);
+            top.setAttribute("y", y + 2.5);
+            top.setAttribute("width", w - 7);
+            top.setAttribute("height", keyH - 8.5);
+            top.setAttribute("rx", 4.5);
+
+            // Specular top edge
+            const shine = document.createElementNS(SVG_NS, "rect");
+            shine.setAttribute("x", cursorX + 5);
+            shine.setAttribute("y", y + 3);
+            shine.setAttribute("width", Math.max(4, w - 10));
+            shine.setAttribute("height", 1.2);
+            shine.setAttribute("rx", 0.6);
+            shine.setAttribute("fill", "rgba(255,255,255,0.28)");
+
+            g.appendChild(skirt);
+            g.appendChild(top);
+            g.appendChild(shine);
+
+            let textEl = null;
+            if (key.l) {
+              textEl = document.createElementNS(SVG_NS, "text");
+              const isSmall = key.l.length > 2;
+              textEl.setAttribute("x", cursorX + 9);
+              textEl.setAttribute("y", y + 17);
+              textEl.setAttribute("font-family", "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif");
+              textEl.setAttribute("font-size", isSmall ? "9.5" : "11.5");
+              textEl.setAttribute("font-weight", "700");
+              textEl.textContent = key.l;
+              g.appendChild(textEl);
+            } else if (key.isSpace) {
+              // Subtle homing bar on spacebar
+              const bar = document.createElementNS(SVG_NS, "rect");
+              bar.setAttribute("x", cursorX + w / 2 - 18);
+              bar.setAttribute("y", y + keyH - 13);
+              bar.setAttribute("width", 36);
+              bar.setAttribute("height", 2);
+              bar.setAttribute("rx", 1);
+              bar.setAttribute("fill", "rgba(128,128,128,0.35)");
+              g.appendChild(bar);
+            }
+
+            g.addEventListener("pointerdown", () => {
+              g.classList.add("is-pressed");
+              playSwitchSound();
+              setTimeout(() => g.classList.remove("is-pressed"), 110);
+            });
+
+            keysLayer.appendChild(g);
+            keyElements.push({ zone: key.z, skirt, top, textEl });
+            cursorX += key.w * unit;
+          });
+        });
+      }
+
+      function updateKeyboardColors() {
+        const selectedCase = CASE_OPTIONS.find((c) => c.id === state.caseId) || CASE_OPTIONS[0];
+        document.getElementById("case-stop-top").setAttribute("stop-color", adjustHex(selectedCase.color, 18));
+        document.getElementById("case-stop-bot").setAttribute("stop-color", adjustHex(selectedCase.color, -14));
+
+        keyElements.forEach(({ zone, skirt, top, textEl }) => {
+          const base = state[zone];
+          top.setAttribute("fill", base);
+          skirt.setAttribute("fill", adjustHex(base, -26));
+          if (textEl) {
+            textEl.setAttribute("fill", getContrastLegend(base));
+          }
+        });
+
+        // Update zone indicator dots
+        document.getElementById("dot-alphas").style.background = state.alphas;
+        document.getElementById("dot-mods").style.background = state.mods;
+        document.getElementById("dot-accents").style.background = state.accents;
+        document.getElementById("active-zone-hex").textContent = state[state.activeZone].toUpperCase();
+      }
+
+      function updateTotals() {
+        const caseObj = CASE_OPTIONS.find((c) => c.id === state.caseId) || CASE_OPTIONS[0];
+        const swObj = SWITCH_OPTIONS.find((s) => s.id === state.switchId) || SWITCH_OPTIONS[0];
+        const total = BASE_PRICE + caseObj.price + swObj.price;
+
+        document.getElementById("case-label").textContent = caseObj.name;
+        document.getElementById("sum-case-name").textContent = caseObj.name;
+        document.getElementById("sum-case-price").textContent = `+${formatVND(caseObj.price)}`;
+        document.getElementById("sum-switch-name").textContent = `${swObj.name} (${swObj.tag})`;
+        document.getElementById("sum-switch-price").textContent = `+${formatVND(swObj.price)}`;
+        document.getElementById("total-price").textContent = formatVND(total);
+        document.getElementById("mobile-total-price").textContent = formatVND(total);
+      }
+
+      // Render Controls
+      function renderPresets() {
+        const container = document.getElementById("presets-row");
+        container.innerHTML = "";
+        PRESETS.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `preset-chip${state.presetName === p.name ? " active" : ""}`;
+          btn.innerHTML = `
+            <span class="preset-dots">
+              <span style="background:${p.alphas}"></span>
+              <span style="background:${p.mods}"></span>
+              <span style="background:${p.accents}"></span>
+            </span>
+            ${p.name}
+          `;
+          btn.addEventListener("click", () => {
+            state.caseId = p.caseId;
+            state.alphas = p.alphas;
+            state.mods = p.mods;
+            state.accents = p.accents;
+            state.presetName = p.name;
+            syncAllUI();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderCaseSwatches() {
+        const container = document.getElementById("case-swatches");
+        container.innerHTML = "";
+        CASE_OPTIONS.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `swatch-btn${state.caseId === c.id ? " active" : ""}`;
+          btn.style.setProperty("--swatch-color", c.color);
+          btn.title = `${c.name}${c.price ? ` (+${formatVND(c.price)})` : ""}`;
+          btn.setAttribute("aria-label", c.name);
+          btn.addEventListener("click", () => {
+            state.caseId = c.id;
+            state.presetName = "Tuỳ chỉnh";
+            syncAllUI();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderKeycapSwatches() {
+        const container = document.getElementById("keycap-swatches");
+        container.innerHTML = "";
+        const currentHex = state[state.activeZone].toLowerCase();
+
+        KEYCAP_PALETTE.forEach((hex) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `swatch-btn${currentHex === hex.toLowerCase() ? " active" : ""}`;
+          btn.style.setProperty("--swatch-color", hex);
+          btn.setAttribute("aria-label", `Chọn màu ${hex}`);
+          btn.addEventListener("click", () => {
+            state[state.activeZone] = hex;
+            state.presetName = "Tuỳ chỉnh";
+            syncAllUI();
+          });
+          container.appendChild(btn);
+        });
+
+        // Custom color input tile
+        const pickerWrap = document.createElement("label");
+        pickerWrap.className = "color-picker-tile";
+        pickerWrap.title = "Chọn màu tự do";
+        pickerWrap.innerHTML = `<span>+</span><input type="color" value="${state[state.activeZone]}" aria-label="Chọn mã màu tuỳ chỉnh" />`;
+        const input = pickerWrap.querySelector("input");
+        input.addEventListener("input", (e) => {
+          state[state.activeZone] = e.target.value;
+          state.presetName = "Tuỳ chỉnh";
+          updateKeyboardColors();
+          document.getElementById("active-zone-hex").textContent = state[state.activeZone].toUpperCase();
+        });
+        input.addEventListener("change", () => syncAllUI());
+        container.appendChild(pickerWrap);
+      }
+
+      function renderSwitches() {
+        const container = document.getElementById("switch-list");
+        container.innerHTML = "";
+        SWITCH_OPTIONS.forEach((sw) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `switch-card${state.switchId === sw.id ? " active" : ""}`;
+          btn.innerHTML = `
+            <div class="switch-left">
+              <div class="switch-stem" style="color:${sw.stemColor};background:${sw.stemBg}">
+                <div class="switch-stem-cross"></div>
+              </div>
+              <div>
+                <div class="switch-name">${sw.name} <span class="switch-tag">${sw.tag}</span></div>
+                <div class="switch-desc">${sw.desc}</div>
+              </div>
+            </div>
+            <div class="switch-price">${sw.price === 0 ? "Tiêu chuẩn" : `+${formatVND(sw.price)}`}</div>
+          `;
+          btn.addEventListener("click", () => {
+            state.switchId = sw.id;
+            playSwitchSound();
+            syncAllUI();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function syncAllUI() {
+        updateKeyboardColors();
+        updateTotals();
+        renderPresets();
+        renderCaseSwatches();
+        renderKeycapSwatches();
+        renderSwitches();
+      }
+
+      // Zone tab switching
+      document.querySelectorAll(".zone-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".zone-tab").forEach((t) => {
+            t.classList.remove("active");
+            t.setAttribute("aria-selected", "false");
+          });
+          tab.classList.add("active");
+          tab.setAttribute("aria-selected", "true");
+          state.activeZone = tab.dataset.zone;
+          document.getElementById("active-zone-hex").textContent = state[state.activeZone].toUpperCase();
+          renderKeycapSwatches();
+        });
+      });
+
+      // Sound toggle
+      const soundBtn = document.getElementById("sound-toggle");
+      soundBtn.addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        soundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+        document.getElementById("sound-label").textContent = state.soundEnabled ? "Âm switch: Bật" : "Âm switch: Tắt";
+        document.getElementById("sound-dot").style.background = state.soundEnabled ? "var(--success)" : "var(--text-dim)";
+      });
+
+      // Mobile sticky bar scroll to checkout
+      document.getElementById("mobile-scroll-order").addEventListener("click", () => {
+        document.getElementById("order-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      // Inline Order Submission (no alert)
+      const orderForm = document.getElementById("order-form");
+      const orderConfirm = document.getElementById("order-confirm");
+      const formError = document.getElementById("form-error");
+
+      orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("cust-name").value.trim();
+        const phone = document.getElementById("cust-phone").value.trim();
+        const note = document.getElementById("cust-note").value.trim();
+
+        if (name.length < 2) {
+          formError.textContent = "Vui lòng nhập họ tên của bạn.";
+          document.getElementById("cust-name").focus();
+          return;
+        }
+        if (!/^[0-9+\s.-]{8,15}$/.test(phone)) {
+          formError.textContent = "Vui lòng nhập số điện thoại hợp lệ.";
+          document.getElementById("cust-phone").focus();
+          return;
+        }
+
+        formError.textContent = "";
+        const caseObj = CASE_OPTIONS.find((c) => c.id === state.caseId) || CASE_OPTIONS[0];
+        const swObj = SWITCH_OPTIONS.find((s) => s.id === state.switchId) || SWITCH_OPTIONS[0];
+        const total = BASE_PRICE + caseObj.price + swObj.price;
+        const code = `KB75-${Math.floor(1000 + Math.random() * 9000)}`;
+
+        document.getElementById("confirm-code").textContent = `Mã đơn: #${code}`;
+        document.getElementById("confirm-details").innerHTML = `
+          <li><strong>Khách hàng:</strong> ${escapeHtml(name)} (${escapeHtml(phone)})</li>
+          <li><strong>Cấu hình:</strong> Case ${escapeHtml(caseObj.name)} • Switch ${escapeHtml(swObj.name)} (${escapeHtml(swObj.tag)})</li>
+          <li><strong>Phối màu Keycap:</strong> Alphas <code>${state.alphas.toUpperCase()}</code> • Modifiers <code>${state.mods.toUpperCase()}</code> • Accent <code>${state.accents.toUpperCase()}</code></li>
+          ${note ? `<li><strong>Ghi chú:</strong> ${escapeHtml(note)}</li>` : ""}
+          <li><strong>Tổng thanh toán:</strong> <strong>${formatVND(total)}</strong></li>
+        `;
+
+        orderForm.style.display = "none";
+        orderConfirm.classList.add("visible");
+      });
+
+      document.getElementById("confirm-reset-btn").addEventListener("click", () => {
+        orderConfirm.classList.remove("visible");
+        orderForm.style.display = "block";
+      });
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      // Init
+      buildKeyboardSVG();
+      syncAllUI();
+    })();
+  </script>
+</body>
+</html>

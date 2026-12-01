@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07131e" />
+  <title>Sút Penalty Săn Voucher 20%</title>
+  <style>
+    :root {
+      --bg-night: #07131e;
+      --bg-stadium: #0d2235;
+      --turf-dark: #14532d;
+      --turf-light: #166534;
+      --accent-gold: #facc15;
+      --accent-emerald: #22c55e;
+      --accent-rose: #f43f5e;
+      --accent-sky: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-night);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding:
+        calc(env(safe-area-inset-top, 0px) + 12px)
+        calc(env(safe-area-inset-right, 0px) + 14px)
+        calc(env(safe-area-inset-bottom, 0px) + 16px)
+        calc(env(safe-area-inset-left, 0px) + 14px);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg-night) 0%, var(--bg-stadium) 45%, var(--turf-dark) 45.5%, #0f3f22 100%);
+      overflow: hidden;
+    }
+
+    /* Stadium floodlights */
+    .floodlight {
+      position: absolute;
+      top: -30px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .floodlight.left { left: -20px; }
+    .floodlight.right { right: -20px; }
+
+    /* Top HUD */
+    .hud {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: var(--accent-gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .score-pill span {
+      color: var(--accent-emerald);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .scoreboard-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .scoreboard-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .scoreboard-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .kicks-track {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kick-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-muted);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kick-dot.active {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      transform: scale(1.1);
+    }
+
+    .kick-dot.goal {
+      background: var(--accent-emerald);
+      border-color: #86efac;
+      color: #052e16;
+      transform: scale(1.05);
+    }
+
+    .kick-dot.miss {
+      background: var(--accent-rose);
+      border-color: #fda4af;
+      color: #4c0519;
+    }
+
+    /* Pitch & Goal Stage */
+    .stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 6px;
+      min-height: 0;
+    }
+
+    /* Turf stripes */
+    .turf-stripes {
+      position: absolute;
+      inset: 42% -20px -20px -20px;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(22, 101, 52, 0.55) 0px,
+        rgba(22, 101, 52, 0.55) 28px,
+        rgba(20, 83, 45, 0.55) 28px,
+        rgba(20, 83, 45, 0.55) 56px
+      );
+      border-top: 2px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Goal container */
+    .goal-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 16 / 9.2;
+      margin-top: 4px;
+    }
+
+    .goal-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+    }
+
+    .goal-net-pulse {
+      transform-origin: center top;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .goal-net-pulse.rippled {
+      transform: scaleY(1.04) scaleX(1.015);
+    }
+
+    /* Interactive target zones inside goal */
+    .target-zones {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 12%;
+      bottom: 12%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      z-index: 3;
+    }
+
+    .zone-hit {
+      position: relative;
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 6px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .zone-hit:active {
+      transform: scale(0.97);
+    }
+
+    .zone-hit.selected {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.85);
+    }
+
+    .zone-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+      background: rgba(15, 23, 42, 0.55);
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Goalkeeper layer */
+    .gk-layer {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 8%;
+      height: 68%;
+      pointer-events: none;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .goalkeeper {
+      width: 72px;
+      height: 100%;
+      max-height: 118px;
+      will-change: transform;
+      transform: translateX(0px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .goalkeeper svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Feedback banner */
+    .feedback-banner {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate3d(-50%, -50%, 0) scale(0.85);
+      opacity: 0;
+      z-index: 10;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      pointer-events: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .feedback-banner.show {
+      opacity: 1;
+      transform: translate3d(-50%, -50%, 0) scale(1);
+    }
+
+    .feedback-banner.goal {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      border: 2px solid #bbf7d0;
+    }
+
+    .feedback-banner.save {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff1f2;
+      border: 2px solid #fecdd3;
+    }
+
+    /* Penalty spot & Ball */
+    .penalty-area {
+      position: relative;
+      width: 100%;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .penalty-spot {
+      position: absolute;
+      bottom: 22px;
+      width: 18px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
+    }
+
+    .ball-shadow {
+      position: absolute;
+      bottom: 18px;
+      width: 48px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.48);
+      will-change: transform, opacity;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .ball {
+      position: absolute;
+      bottom: 20px;
+      width: 54px;
+      height: 54px;
+      will-change: transform, opacity;
+      transform: translate3d(0, 0, 0) scale(1);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .ball svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+    }
+
+    /* Bottom controls */
+    .controls {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hint-text {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .zone-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kick-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 14px 8px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+      transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .kick-btn:active:not(:disabled) {
+      transform: scale(0.95);
+      border-color: var(--accent-gold);
+    }
+
+    .kick-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .kick-btn .arrow {
+      font-size: 18px;
+      line-height: 1;
+      color: var(--accent-gold);
+    }
+
+    /* Result Modal Overlay */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(7, 19, 30, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #132238 0%, #0b1626 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+      transform: translate3d(0, 16px, 0) scale(0.95);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .modal-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+
+    .modal-icon.win {
+      background: rgba(34, 197, 94, 0.18);
+      border: 2px solid rgba(34, 197, 94, 0.5);
+    }
+
+    .modal-icon.lose {
+      background: rgba(244, 63, 94, 0.18);
+      border: 2px solid rgba(244, 63, 94, 0.5);
+    }
+
+    .modal-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .voucher-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      background: rgba(250, 204, 21, 0.09);
+      border: 1.5px dashed rgba(250, 204, 21, 0.55);
+    }
+
+    .voucher-box.visible {
+      display: flex;
+    }
+
+    .voucher-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-gold);
+    }
+
+    .voucher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 10px;
+      padding: 8px 10px 8px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      color: #fef08a;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: var(--accent-gold);
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.18s ease;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .copy-btn.copied {
+      background: var(--accent-emerald);
+      color: #052e16;
+    }
+
+    .replay-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .replay-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="floodlight left"></div>
+    <div class="floodlight right"></div>
+
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-top">
+        <div class="brand-badge">⚽ Săn Voucher 20%</div>
+        <div class="score-pill">Bàn thắng: <span id="scoreText">0/3</span></div>
+      </div>
+      <div class="scoreboard">
+        <div class="scoreboard-info">
+          <div class="scoreboard-title">Loạt Sút Penalty</div>
+          <div class="scoreboard-sub" id="roundStatus">Ghi ≥ 2/3 bàn để mở khóa mã giảm 20%</div>
+        </div>
+        <div class="kicks-track" id="kicksTrack">
+          <div class="kick-dot active" data-kick="0">1</div>
+          <div class="kick-dot" data-kick="1">2</div>
+          <div class="kick-dot" data-kick="2">3</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Pitch & Goal -->
+    <main class="stage">
+      <div class="turf-stripes"></div>
+
+      <div class="goal-wrap" id="goalWrap">
+        <svg class="goal-svg" viewBox="0 0 400 230" aria-label="Khung thành bóng đá">
+          <defs>
+            <pattern id="netPattern" width="16" height="16" patternUnits="userSpaceOnUse">
+              <path d="M 16 0 L 0 0 0 16" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+            </pattern>
+            <linearGradient id="postGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </linearGradient>
+          </defs>
+
+          <!-- Goal shadow on turf -->
+          <polygon points="28,208 372,208 386,222 14,222" fill="rgba(0,0,0,0.28)" />
+
+          <!-- Net background -->
+          <g class="goal-net-pulse" id="goalNet">
+            <polygon points="28,26 372,26 356,204 44,204" fill="rgba(15, 23, 42, 0.25)" />
+            <polygon points="28,26 372,26 356,204 44,204" fill="url(#netPattern)" />
+            <!-- Side nets -->
+            <polygon points="28,26 44,204 28,208 20,34" fill="url(#netPattern)" opacity="0.7" />
+            <polygon points="372,26 356,204 372,208 380,34" fill="url(#netPattern)" opacity="0.7" />
+          </g>
+
+          <!-- Goal Frame (Posts & Crossbar) -->
+          <rect x="20" y="20" width="10" height="190" rx="4" fill="url(#postGrad)" />
+          <rect x="370" y="20" width="10" height="190" rx="4" fill="url(#postGrad)" />
+          <rect x="20" y="18" width="360" height="11" rx="5" fill="url(#postGrad)" />
+
+          <!-- Goal line -->
+          <line x1="8" y1="210" x2="392" y2="210" stroke="rgba(255,255,255,0.75)" stroke-width="3" stroke-linecap="round" />
+        </svg>
+
+        <!-- 3 Target Zones -->
+        <div class="target-zones" id="targetZones">
+          <div class="zone-hit" data-zone="left" role="button" aria-label="Sút Trái">
+            <span class="zone-tag">Trái</span>
+          </div>
+          <div class="zone-hit" data-zone="center" role="button" aria-label="Sút Giữa">
+            <span class="zone-tag">Giữa</span>
+          </div>
+          <div class="zone-hit" data-zone="right" role="button" aria-label="Sút Phải">
+            <span class="zone-tag">Phải</span>
+          </div>
+        </div>
+
+        <!-- Animated Goalkeeper -->
+        <div class="gk-layer" id="gkLayer">
+          <div class="goalkeeper" id="goalkeeper">
+            <svg viewBox="0 0 80 120" aria-label="Thủ môn">
+              <!-- Shadow -->
+              <ellipse cx="40" cy="116" rx="22" ry="4" fill="rgba(0,0,0,0.4)" />
+              <!-- Legs -->
+              <rect x="27" y="76" width="10" height="32" rx="4" fill="#0f172a" />
+              <rect x="43" y="76" width="10" height="32" rx="4" fill="#0f172a" />
+              <!-- Boots -->
+              <rect x="24" y="104" width="14" height="8" rx="4" fill="#facc15" />
+              <rect x="42" y="104" width="14" height="8" rx="4" fill="#facc15" />
+              <!-- Torso / Jersey -->
+              <path d="M22 42 C22 36, 58 36, 58 42 L55 80 L25 80 Z" fill="#f97316" stroke="#ffedd5" stroke-width="1.5" />
+              <!-- Arms outstretched -->
+              <path d="M23 44 L6 56 L10 64 L25 54 Z" fill="#f97316" />
+              <path d="M57 44 L74 56 L70 64 L55 54 Z" fill="#f97316" />
+              <!-- Gloves -->
+              <circle cx="7" cy="61" r="6.5" fill="#f8fafc" stroke="#22c55e" stroke-width="2" />
+              <circle cx="73" cy="61" r="6.5" fill="#f8fafc" stroke="#22c55e" stroke-width="2" />
+              <!-- Head -->
+              <circle cx="40" cy="24" r="12" fill="#fed7aa" />
+              <!-- Hair / Cap -->
+              <path d="M28 22 C28 11, 52 11, 52 22 Z" fill="#1e293b" />
+              <!-- Jersey Number -->
+              <text x="40" y="64" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">1</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback Banner -->
+      <div class="feedback-banner" id="feedbackBanner">VÀO! ⚽</div>
+
+      <!-- Penalty Spot & Ball -->
+      <div class="penalty-area" id="penaltyArea">
+        <div class="penalty-spot"></div>
+        <div class="ball-shadow" id="ballShadow"></div>
+        <div class="ball" id="ball">
+          <svg viewBox="0 0 64 64" aria-label="Quả bóng">
+            <circle cx="32" cy="32" r="30" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5" />
+            <polygon points="32,18 44,27 39,41 25,41 20,27" fill="#0f172a" />
+            <path d="M32,18 L32,3 M44,27 L59,22 M39,41 L50,55 M25,41 L14,55 M20,27 L5,22" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="24" cy="20" r="6" fill="rgba(255,255,255,0.35)" />
+          </svg>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="controls">
+      <div class="hint-text" id="hintText">Canh thời điểm thủ môn di chuyển và chọn góc sút!</div>
+      <div class="zone-buttons">
+        <button type="button" class="kick-btn" data-zone="left">
+          <span class="arrow">↖</span>
+          <span>Trái</span>
+        </button>
+        <button type="button" class="kick-btn" data-zone="center">
+          <span class="arrow">↑</span>
+          <span>Giữa</span>
+        </button>
+        <button type="button" class="kick-btn" data-zone="right">
+          <span class="arrow">↗</span>
+          <span>Phải</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- End-of-Game Modal -->
+    <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <div class="modal-icon" id="modalIcon">🏆</div>
+        <h2 class="modal-title" id="modalTitle">Chúc mừng!</h2>
+        <p class="modal-desc" id="modalDesc">Bạn đã ghi 2/3 bàn và mở khóa ưu đãi giảm 20%.</p>
+
+        <div class="voucher-box" id="voucherBox">
+          <div class="voucher-label">Mã Voucher Giảm 20%</div>
+          <div class="voucher-row">
+            <span class="voucher-code" id="voucherCode">PENALTY20</span>
+            <button type="button" class="copy-btn" id="copyBtn">Sao chép</button>
+          </div>
+        </div>
+
+        <button type="button" class="replay-btn" id="replayBtn">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MAX_KICKS = 3;
+      const VOUCHER_CODE = "PENALTY20";
+
+      const goalkeeperEl = document.getElementById("goalkeeper");
+      const gkLayerEl = document.getElementById("gkLayer");
+      const goalWrapEl = document.getElementById("goalWrap");
+      const goalNetEl = document.getElementById("goalNet");
+      const ballEl = document.getElementById("ball");
+      const ballShadowEl = document.getElementById("ballShadow");
+      const feedbackBannerEl = document.getElementById("feedbackBanner");
+      const scoreTextEl = document.getElementById("scoreText");
+      const roundStatusEl = document.getElementById("roundStatus");
+      const hintTextEl = document.getElementById("hintText");
+      const kicksTrackEl = document.getElementById("kicksTrack");
+      const zoneButtons = Array.from(document.querySelectorAll(".kick-btn"));
+      const zoneHits = Array.from(document.querySelectorAll(".zone-hit"));
+
+      const resultModalEl = document.getElementById("resultModal");
+      const modalIconEl = document.getElementById("modalIcon");
+      const modalTitleEl = document.getElementById("modalTitle");
+      const modalDescEl = document.getElementById("modalDesc");
+      const voucherBoxEl = document.getElementById("voucherBox");
+      const copyBtnEl = document.getElementById("copyBtn");
+      const replayBtnEl = document.getElementById("replayBtn");
+
+      let currentKick = 0;
+      let goals = 0;
+      let isShooting = false;
+      let gameOver = false;
+      let gkPhase = 0;
+      let lastFrameTime = performance.now();
+      let gkOffsetX = 0;
+      let gkMaxOffset = 90;
+
+      function measureGkBounds() {
+        const layerWidth = gkLayerEl.clientWidth || 300;
+        const gkWidth = goalkeeperEl.clientWidth || 72;
+        gkMaxOffset = Math.max(40, (layerWidth - gkWidth) / 2);
+      }
+
+      // Smooth 60fps goalkeeper glide left-center-right using transform: translateX
+      function animateGoalkeeper(now) {
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = now;
+
+        if (!isShooting && !gameOver) {
+          // Smooth sinusoidal glide across left-center-right (~2.4s full cycle)
+          gkPhase += dt * 2.6;
+          gkOffsetX = Math.sin(gkPhase) * gkMaxOffset;
+          goalkeeperEl.style.transform = `translateX(${gkOffsetX.toFixed(2)}px)`;
+        }
+
+        requestAnimationFrame(animateGoalkeeper);
+      }
+
+      function setControlsDisabled(disabled) {
+        zoneButtons.forEach((btn) => {
+          btn.disabled = disabled;
+        });
+      }
+
+      function clearZoneSelection() {
+        zoneHits.forEach((el) => el.classList.remove("selected"));
+      }
+
+      function updateHUD() {
+        scoreTextEl.textContent = `${goals}/${MAX_KICKS}`;
+        const dots = kicksTrackEl.querySelectorAll(".kick-dot");
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle("active", idx === currentKick && !gameOver);
+        });
+      }
+
+      function showBanner(text, type) {
+        feedbackBannerEl.textContent = text;
+        feedbackBannerEl.className = `feedback-banner ${type} show`;
+      }
+
+      function hideBanner() {
+        feedbackBannerEl.classList.remove("show");
+      }
+
+      function resetBall() {
+        ballEl.style.transform = "translate3d(0px, 0px, 0) scale(1) rotate(0deg)";
+        ballEl.style.opacity = "1";
+        ballShadowEl.style.transform = "translate3d(0px, 0px, 0) scale(1)";
+        ballShadowEl.style.opacity = "0.48";
+      }
+
+      function getTargetDelta(zone) {
+        const ballRect = ballEl.getBoundingClientRect();
+        const zoneEl = document.querySelector(`.zone-hit[data-zone="${zone}"]`);
+        const zoneRect = zoneEl.getBoundingClientRect();
+
+        const ballCenterX = ballRect.left + ballRect.width / 2;
+        const ballCenterY = ballRect.top + ballRect.height / 2;
+
+        const targetCenterX = zoneRect.left + zoneRect.width / 2;
+        const targetCenterY = zoneRect.top + zoneRect.height * 0.56;
+
+        return {
+          dx: targetCenterX - ballCenterX,
+          dy: targetCenterY - ballCenterY,
+          targetCenterX
+        };
+      }
+
+      function checkGoal(zone) {
+        // Determine goalkeeper's horizontal zone at moment of shot
+        const normalized = gkMaxOffset > 0 ? gkOffsetX / gkMaxOffset : 0;
+        let gkZone = "center";
+        if (normalized < -0.34) gkZone = "left";
+        else if (normalized > 0.34) gkZone = "right";
+
+        return gkZone !== zone;
+      }
+
+      function shoot(zone) {
+        if (isShooting || gameOver) return;
+        isShooting = true;
+        setControlsDisabled(true);
+        clearZoneSelection();
+
+        const selectedZoneEl = document.querySelector(`.zone-hit[data-zone="${zone}"]`);
+        if (selectedZoneEl) selectedZoneEl.classList.add("selected");
+
+        hintTextEl.textContent = "Đang sút...";
+
+        const { dx, dy } = getTargetDelta(zone);
+        const isGoal = checkGoal(zone);
+
+        // Animate ball with requestAnimationFrame using transform: translate3d + scale
+        const duration = 420;
+        const startTime = performance.now();
+        const spinDirection = zone === "left" ? -1 : zone === "right" ? 1 : 0.4;
+
+        function stepBall(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / duration, 1);
+          // Ease out cubic for snappy kick
+          const ease = 1 - Math.pow(1 - t, 3);
+
+          // Slight arc lift mid-flight
+          const arcLift = Math.sin(t * Math.PI) * -28;
+          const curX = dx * ease;
+          const curY = dy * ease + arcLift;
+          const curScale = 1 - 0.46 * ease;
+          const curRot = 360 * spinDirection * ease;
+
+          ballEl.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${curScale.toFixed(3)}) rotate(${curRot.toFixed(1)}deg)`;
+
+          // Shadow tracks ground projection
+          ballShadowEl.style.transform = `translate3d(${curX.toFixed(2)}px, ${(dy * ease * 0.85).toFixed(2)}px, 0) scale(${(1 - 0.55 * ease).toFixed(3)})`;
+          ballShadowEl.style.opacity = (0.48 * (1 - 0.6 * ease)).toFixed(2);
+
+          if (t < 1) {
+            requestAnimationFrame(stepBall);
+          } else {
+            finishKick(isGoal);
+          }
+        }
+
+        requestAnimationFrame(stepBall);
+      }
+
+      function finishKick(isGoal) {
+        const dots = kicksTrackEl.querySelectorAll(".kick-dot");
+        const dot = dots[currentKick];
+
+        if (isGoal) {
+          goals += 1;
+          dot.classList.remove("active");
+          dot.classList.add("goal");
+          dot.textContent = "✓";
+          goalNetEl.classList.add("rippled");
+          showBanner("VÀO! ⚽", "goal");
+        } else {
+          dot.classList.remove("active");
+          dot.classList.add("miss");
+          dot.textContent = "✕";
+          // Ball rebounds slightly when saved
+          ballEl.style.opacity = "0.7";
+          showBanner("CẢN PHÁ!", "save");
+        }
+
+        currentKick += 1;
+        updateHUD();
+
+        setTimeout(() => {
+          goalNetEl.classList.remove("rippled");
+          hideBanner();
+          clearZoneSelection();
+
+          if (currentKick >= MAX_KICKS) {
+            endGame();
+          } else {
+            resetBall();
+            isShooting = false;
+            setControlsDisabled(false);
+            hintTextEl.textContent = `Lượt sút ${currentKick + 1}/${MAX_KICKS} — Chọn góc sút!`;
+            updateHUD();
+          }
+        }, 950);
+      }
+
+      function endGame() {
+        gameOver = true;
+        isShooting = false;
+        setControlsDisabled(true);
+
+        const won = goals >= 2;
+        if (won) {
+          modalIconEl.className = "modal-icon win";
+          modalIconEl.textContent = "🏆";
+          modalTitleEl.textContent = "Tuyệt vời! Bạn đã thắng";
+          modalDescEl.textContent = `Bạn ghi được ${goals}/${MAX_KICKS} bàn thắng và mở khóa voucher giảm 20%.`;
+          voucherBoxEl.classList.add("visible");
+          roundStatusEl.textContent = "Đã mở khóa Voucher 20%!";
+        } else {
+          modalIconEl.className = "modal-icon lose";
+          modalIconEl.textContent = "🧤";
+          modalTitleEl.textContent = "Thủ môn quá xuất sắc!";
+          modalDescEl.textContent = `Bạn ghi được ${goals}/${MAX_KICKS} bàn. Cần ít nhất 2 bàn để nhận voucher 20%.`;
+          voucherBoxEl.classList.remove("visible");
+          roundStatusEl.textContent = "Chưa đạt 2/3 bàn — Thử lại nhé!";
+        }
+
+        copyBtnEl.textContent = "Sao chép";
+        copyBtnEl.classList.remove("copied");
+        resultModalEl.classList.add("open");
+      }
+
+      function resetGame() {
+        currentKick = 0;
+        goals = 0;
+        isShooting = false;
+        gameOver = false;
+
+        resultModalEl.classList.remove("open");
+        hideBanner();
+        clearZoneSelection();
+        resetBall();
+
+        const dots = kicksTrackEl.querySelectorAll(".kick-dot");
+        dots.forEach((dot, idx) => {
+          dot.className = "kick-dot" + (idx === 0 ? " active" : "");
+          dot.textContent = String(idx + 1);
+        });
+
+        roundStatusEl.textContent = "Ghi ≥ 2/3 bàn để mở khóa mã giảm 20%";
+        hintTextEl.textContent = "Canh thời điểm thủ môn di chuyển và chọn góc sút!";
+        updateHUD();
+        setControlsDisabled(false);
+      }
+
+      function copyVoucher() {
+        const done = () => {
+          copyBtnEl.textContent = "Đã sao chép ✓";
+          copyBtnEl.classList.add("copied");
+          setTimeout(() => {
+            copyBtnEl.textContent = "Sao chép";
+            copyBtnEl.classList.remove("copied");
+          }, 2200);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(VOUCHER_CODE).then(done).catch(() => fallbackCopy(done));
+        } else {
+          fallbackCopy(done);
+        }
+      }
+
+      function fallbackCopy(onSuccess) {
+        const ta = document.createElement("textarea");
+        ta.value = VOUCHER_CODE;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onSuccess();
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      // Event bindings
+      zoneButtons.forEach((btn) => {
+        btn.addEventListener("click", () => shoot(btn.dataset.zone));
+      });
+
+      zoneHits.forEach((zoneEl) => {
+        zoneEl.addEventListener("click", () => shoot(zoneEl.dataset.zone));
+      });
+
+      copyBtnEl.addEventListener("click", copyVoucher);
+      replayBtnEl.addEventListener("click", resetGame);
+      window.addEventListener("resize", measureGkBounds);
+
+      // Initialize
+      measureGkBounds();
+      updateHUD();
+      requestAnimationFrame(animateGoalkeeper);
+    })();
+  </script>
+</body>
+</html>

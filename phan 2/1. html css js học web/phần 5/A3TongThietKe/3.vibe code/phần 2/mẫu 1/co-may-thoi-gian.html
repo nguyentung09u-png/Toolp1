@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cỗ máy thời gian — Gửi thư cho tương lai</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <style>
+    :root {
+      --bg-page: #f7f2ea;
+      --bg-paper: #fffdf9;
+      --bg-paper-edge: #efe6d8;
+      --bg-envelope: #e9dcc9;
+      --bg-envelope-flap: #dfd0b8;
+      --bg-envelope-inner: #d4c2a7;
+      --ink-primary: #2d241e;
+      --ink-secondary: #6e5f53;
+      --ink-muted: #9a8b7d;
+      --accent-wax: #a63429;
+      --accent-wax-dark: #7f2219;
+      --accent-gold: #c2954d;
+      --border-soft: rgba(110, 95, 83, 0.18);
+      --shadow-paper: 0 14px 36px rgba(45, 36, 30, 0.08), 0 2px 8px rgba(45, 36, 30, 0.04);
+      --shadow-seal: 0 6px 14px rgba(127, 34, 25, 0.35);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --font-serif: "Georgia", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(194, 149, 77, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(166, 52, 41, 0.06) 0%, transparent 50%);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding: 32px 16px 64px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(194, 149, 77, 0.14);
+      color: #87632a;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--ink-secondary);
+      font-size: 15px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      perspective: 1200px;
+      margin-bottom: 40px;
+    }
+
+    /* Paper Composer */
+    .letter-card {
+      position: relative;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-paper);
+      padding: 28px 26px 26px;
+      will-change: transform, opacity;
+      transform-origin: center center;
+    }
+
+    .letter-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px dashed var(--border-soft);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .letter-date {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--ink-secondary);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    textarea.letter-input {
+      width: 100%;
+      min-height: 210px;
+      padding: 14px 16px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--ink-primary);
+      background: #fcfaf5;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea.letter-input:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(194, 149, 77, 0.16);
+    }
+
+    textarea.letter-input::placeholder {
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* Milestone Pills */
+    .milestone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .milestone-btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: #fcfaf5;
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      cursor: pointer;
+      text-align: center;
+      color: var(--ink-primary);
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .milestone-btn:hover {
+      border-color: var(--accent-gold);
+      transform: translateY(-1px);
+    }
+
+    .milestone-btn.active {
+      background: rgba(194, 149, 77, 0.14);
+      border-color: var(--accent-gold);
+      box-shadow: inset 0 0 0 1px var(--accent-gold);
+    }
+
+    .milestone-title {
+      display: block;
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .milestone-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Email Input */
+    input.email-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background: #fcfaf5;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input.email-input:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(194, 149, 77, 0.16);
+    }
+
+    /* Inline Feedback (no alert) */
+    .feedback-msg {
+      min-height: 22px;
+      font-size: 13px;
+      color: var(--accent-wax);
+      margin-bottom: 12px;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .feedback-msg.visible {
+      opacity: 1;
+    }
+
+    /* Primary Button */
+    .seal-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px 20px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fffaf5;
+      background: linear-gradient(135deg, var(--accent-wax) 0%, var(--accent-wax-dark) 100%);
+      box-shadow: 0 8px 20px rgba(166, 52, 41, 0.25);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .seal-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(166, 52, 41, 0.32);
+    }
+
+    .seal-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .seal-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    /* Animation Overlay: Envelope + Fold + Wax Seal */
+    .seal-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      perspective: 1100px;
+      will-change: transform, opacity;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: min(360px, 90vw);
+      height: 230px;
+      perspective: 1000px;
+      will-change: transform, opacity;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-envelope-inner);
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(45, 36, 30, 0.14);
+    }
+
+    .folded-sheet {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 18px;
+      height: 175px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(45, 36, 30, 0.08);
+      transform-origin: center bottom;
+      will-change: transform, opacity;
+      overflow: hidden;
+    }
+
+    .folded-sheet-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .folded-sheet-line {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(110, 95, 83, 0.14);
+    }
+
+    .folded-sheet-line.short {
+      width: 65%;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-pocket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, var(--bg-envelope) 0%, #efe4d4 100%);
+      clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .envelope-pocket::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(45, 36, 30, 0.05);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 132px;
+      background: var(--bg-envelope-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: 50% 0%;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      filter: drop-shadow(0 4px 6px rgba(45, 36, 30, 0.1));
+      will-change: transform, opacity;
+    }
+
+    .wax-seal-stamp {
+      position: absolute;
+      left: 50%;
+      top: 112px;
+      width: 66px;
+      height: 66px;
+      margin-left: -33px;
+      margin-top: -33px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #c9473b 0%, var(--accent-wax) 58%, var(--accent-wax-dark) 100%);
+      box-shadow: var(--shadow-seal), inset 0 2px 5px rgba(255, 220, 210, 0.35), inset 0 -4px 8px rgba(60, 12, 8, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f9dfd7;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      border: 2px solid rgba(127, 34, 25, 0.6);
+      will-change: transform, opacity;
+    }
+
+    .wax-seal-ring {
+      position: absolute;
+      left: 50%;
+      top: 112px;
+      width: 66px;
+      height: 66px;
+      margin-left: -33px;
+      margin-top: -33px;
+      border-radius: 50%;
+      border: 2px solid rgba(166, 52, 41, 0.45);
+      will-change: transform, opacity;
+    }
+
+    .seal-confirmation {
+      margin-top: 26px;
+      text-align: center;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-paper);
+      max-width: 420px;
+      will-change: transform, opacity;
+    }
+
+    .seal-confirmation h2 {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      margin-bottom: 6px;
+      color: var(--ink-primary);
+    }
+
+    .seal-confirmation p {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+
+    .write-another-btn {
+      appearance: none;
+      border: 1px solid var(--accent-gold);
+      background: rgba(194, 149, 77, 0.12);
+      color: #7c5922;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .write-another-btn:hover {
+      background: rgba(194, 149, 77, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Vault Section */
+    .vault-section {
+      margin-top: 16px;
+    }
+
+    .vault-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .vault-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .vault-count {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .vault-empty {
+      text-align: center;
+      padding: 32px 20px;
+      background: rgba(255, 253, 249, 0.65);
+      border: 1px dashed var(--border-soft);
+      border-radius: var(--radius-md);
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .vault-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .capsule-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(45, 36, 30, 0.04);
+      will-change: transform, opacity;
+    }
+
+    .capsule-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .capsule-recipient {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-seal {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #c9473b 0%, var(--accent-wax) 65%, var(--accent-wax-dark) 100%);
+      color: #fff2ee;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(127, 34, 25, 0.25);
+    }
+
+    .capsule-email {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .capsule-dates {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(194, 149, 77, 0.14);
+      color: #7c5922;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .countdown-pill.unlocked {
+      background: rgba(58, 125, 82, 0.14);
+      color: #2b6640;
+    }
+
+    .capsule-body {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      background: #fcfaf5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1px solid rgba(110, 95, 83, 0.1);
+    }
+
+    .capsule-body.sealed-text {
+      font-style: italic;
+      color: var(--ink-muted);
+    }
+
+    .capsule-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .text-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .text-btn:hover {
+      color: var(--accent-wax);
+      background: rgba(166, 52, 41, 0.08);
+    }
+
+    .text-btn.open-btn {
+      color: #2b6640;
+    }
+
+    .text-btn.open-btn:hover {
+      background: rgba(58, 125, 82, 0.1);
+    }
+
+    @media (max-width: 540px) {
+      .letter-card {
+        padding: 22px 18px 20px;
+      }
+
+      .milestone-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .capsule-top {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="header-badge">⏳ Cỗ máy thời gian</div>
+      <h1>Gửi thư cho tương lai</h1>
+      <p>Viết vài dòng tâm sự cho chính mình hoặc người thương, chọn mốc thời gian và niêm phong bằng dấu sáp.</p>
+    </header>
+
+    <section class="stage" aria-label="Khu vực soạn và niêm phong thư">
+      <form id="letterForm" class="letter-card" novalidate>
+        <div class="letter-meta">
+          <span class="letter-date" id="todayLabel">Hôm nay</span>
+          <span>Bản thảo riêng tư</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="letterContent">Tâm sự gửi tương lai</label>
+          <textarea
+            id="letterContent"
+            class="letter-input"
+            placeholder="Gửi tôi của những năm tháng sau này... Hôm nay bạn đang cảm thấy thế nào, mong ước điều gì?"
+          ></textarea>
+          <div class="char-count" id="charCount">0 ký tự</div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Chọn mốc thời gian nhận thư</span>
+          <div class="milestone-grid" role="radiogroup" aria-label="Mốc thời gian nhận thư">
+            <button type="button" class="milestone-btn active" data-months="6" aria-checked="true" role="radio">
+              <span class="milestone-title">6 tháng tới</span>
+              <span class="milestone-sub" id="preview-6"></span>
+            </button>
+            <button type="button" class="milestone-btn" data-months="12" aria-checked="false" role="radio">
+              <span class="milestone-title">1 năm tới</span>
+              <span class="milestone-sub" id="preview-12"></span>
+            </button>
+            <button type="button" class="milestone-btn" data-months="60" aria-checked="false" role="radio">
+              <span class="milestone-title">5 năm tới</span>
+              <span class="milestone-sub" id="preview-60"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="recipientEmail">Email người nhận</label>
+          <input
+            id="recipientEmail"
+            type="email"
+            class="email-input"
+            placeholder="tenban@example.com"
+            autocomplete="email"
+          />
+        </div>
+
+        <div id="feedbackMsg" class="feedback-msg" role="status" aria-live="polite"></div>
+
+        <button type="submit" id="sealBtn" class="seal-btn">
+          <span>✉️</span>
+          <span>Niêm phong bức thư</span>
+        </button>
+      </form>
+
+      <!-- GSAP Animation Stage -->
+      <div id="sealStage" class="seal-stage" aria-hidden="true">
+        <div id="envelopeWrap" class="envelope-wrap">
+          <div class="envelope-back"></div>
+          <div id="foldedSheet" class="folded-sheet">
+            <div class="folded-sheet-lines">
+              <div class="folded-sheet-line"></div>
+              <div class="folded-sheet-line"></div>
+              <div class="folded-sheet-line short"></div>
+            </div>
+          </div>
+          <div class="envelope-pocket"></div>
+          <div id="envelopeFlap" class="envelope-flap"></div>
+          <div id="waxSealRing" class="wax-seal-ring"></div>
+          <div id="waxSealStamp" class="wax-seal-stamp">T</div>
+        </div>
+
+        <div id="sealConfirmation" class="seal-confirmation">
+          <h2>Bức thư đã được niêm phong</h2>
+          <p id="confirmationDetail"></p>
+          <button type="button" id="writeAnotherBtn" class="write-another-btn">Viết bức thư khác</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="vault-section" aria-label="Danh sách thư đã niêm phong">
+      <div class="vault-header">
+        <h2>Hộp thư đã niêm phong</h2>
+        <span class="vault-count" id="vaultCount">0 bức thư</span>
+      </div>
+      <div id="vaultContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "time_capsule_letters_v1";
+
+      const letterForm = document.getElementById("letterForm");
+      const letterContent = document.getElementById("letterContent");
+      const charCount = document.getElementById("charCount");
+      const recipientEmail = document.getElementById("recipientEmail");
+      const feedbackMsg = document.getElementById("feedbackMsg");
+      const sealBtn = document.getElementById("sealBtn");
+      const todayLabel = document.getElementById("todayLabel");
+      const milestoneBtns = Array.from(document.querySelectorAll(".milestone-btn"));
+
+      const sealStage = document.getElementById("sealStage");
+      const envelopeWrap = document.getElementById("envelopeWrap");
+      const foldedSheet = document.getElementById("foldedSheet");
+      const envelopeFlap = document.getElementById("envelopeFlap");
+      const waxSealStamp = document.getElementById("waxSealStamp");
+      const waxSealRing = document.getElementById("waxSealRing");
+      const sealConfirmation = document.getElementById("sealConfirmation");
+      const confirmationDetail = document.getElementById("confirmationDetail");
+      const writeAnotherBtn = document.getElementById("writeAnotherBtn");
+
+      const vaultContainer = document.getElementById("vaultContainer");
+      const vaultCount = document.getElementById("vaultCount");
+
+      let selectedMonths = 6;
+      let isAnimating = false;
+      let pendingDeleteId = null;
+
+      function formatDateVi(date) {
+        return new Intl.DateTimeFormat("vi-VN", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        }).format(date);
+      }
+
+      function addMonths(date, months) {
+        const result = new Date(date.getTime());
+        result.setMonth(result.getMonth() + months);
+        return result;
+      }
+
+      function updateDatePreviews() {
+        const now = new Date();
+        todayLabel.textContent = "Hôm nay, " + formatDateVi(now);
+        document.getElementById("preview-6").textContent = formatDateVi(addMonths(now, 6));
+        document.getElementById("preview-12").textContent = formatDateVi(addMonths(now, 12));
+        document.getElementById("preview-60").textContent = formatDateVi(addMonths(now, 60));
+      }
+
+      function showFeedback(message) {
+        feedbackMsg.textContent = message;
+        feedbackMsg.classList.add("visible");
+        if (window.gsap) {
+          gsap.fromTo(
+            feedbackMsg,
+            { x: -6, autoAlpha: 0 },
+            { x: 0, autoAlpha: 1, duration: 0.28, ease: "power2.out" }
+          );
+        }
+      }
+
+      function clearFeedback() {
+        feedbackMsg.textContent = "";
+        feedbackMsg.classList.remove("visible");
+      }
+
+      function loadLetters() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveLetters(letters) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(letters));
+      }
+
+      function formatCountdown(unlockTimestamp) {
+        const diff = unlockTimestamp - Date.now();
+        if (diff <= 0) {
+          return { unlocked: true, text: "Đã đến ngày mở thư" };
+        }
+        const totalMinutes = Math.floor(diff / 60000);
+        const days = Math.floor(totalMinutes / (60 * 24));
+        const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+        const minutes = totalMinutes % 60;
+
+        if (days > 0) {
+          return { unlocked: false, text: `Còn ${days} ngày ${hours} giờ` };
+        }
+        if (hours > 0) {
+          return { unlocked: false, text: `Còn ${hours} giờ ${minutes} phút` };
+        }
+        return { unlocked: false, text: `Còn ${Math.max(1, minutes)} phút` };
+      }
+
+      function milestoneLabel(months) {
+        if (months === 6) return "6 tháng";
+        if (months === 12) return "1 năm";
+        return "5 năm";
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function renderVault(animateNewest) {
+        const letters = loadLetters();
+        vaultCount.textContent = `${letters.length} bức thư`;
+
+        if (letters.length === 0) {
+          vaultContainer.innerHTML =
+            '<div class="vault-empty">Chưa có bức thư nào được niêm phong. Hãy viết dòng đầu tiên cho tương lai.</div>';
+          return;
+        }
+
+        const listEl = document.createElement("div");
+        listEl.className = "vault-list";
+
+        letters.forEach((item) => {
+          const countdown = formatCountdown(item.unlockAt);
+          const card = document.createElement("article");
+          card.className = "capsule-card";
+          card.dataset.id = item.id;
+
+          const bodyHtml = item.opened && countdown.unlocked
+            ? `<div class="capsule-body">${escapeHtml(item.content).replace(/\n/g, "<br>")}</div>`
+            : `<div class="capsule-body sealed-text">🔒 Bức thư đang được niêm phong cẩn mật cho đến ngày ${formatDateVi(new Date(item.unlockAt))}.</div>`;
+
+          const openBtnHtml = countdown.unlocked && !item.opened
+            ? `<button type="button" class="text-btn open-btn" data-action="open" data-id="${item.id}">Mở bức thư</button>`
+            : "";
+
+          const deleteLabel = pendingDeleteId === item.id ? "Xác nhận xóa?" : "Xóa";
+
+          card.innerHTML = `
+            <div class="capsule-top">
+              <div class="capsule-recipient">
+                <div class="mini-seal" aria-hidden="true">T</div>
+                <div>
+                  <div class="capsule-email">${escapeHtml(item.email)}</div>
+                  <div class="capsule-dates">Gửi ${formatDateVi(new Date(item.createdAt))} · Mốc ${milestoneLabel(item.months)} · Mở ${formatDateVi(new Date(item.unlockAt))}</div>
+                </div>
+              </div>
+              <span class="countdown-pill ${countdown.unlocked ? "unlocked" : ""}" data-unlock="${item.unlockAt}">
+                ${countdown.unlocked ? "✨" : "⏳"} ${countdown.text}
+              </span>
+            </div>
+            ${bodyHtml}
+            <div class="capsule-actions">
+              ${openBtnHtml}
+              <button type="button" class="text-btn" data-action="delete" data-id="${item.id}">${deleteLabel}</button>
+            </div>
+          `;
+
+          listEl.appendChild(card);
+        });
+
+        vaultContainer.innerHTML = "";
+        vaultContainer.appendChild(listEl);
+
+        if (animateNewest && window.gsap) {
+          const firstCard = listEl.querySelector(".capsule-card");
+          if (firstCard) {
+            const mm = gsap.matchMedia();
+            mm.add("(prefers-reduced-motion: no-preference)", () => {
+              gsap.from(firstCard, {
+                y: -16,
+                autoAlpha: 0,
+                duration: 0.45,
+                ease: "power2.out"
+              });
+            });
+          }
+        }
+      }
+
+      function updateCountdownsOnly() {
+        const pills = vaultContainer.querySelectorAll(".countdown-pill[data-unlock]");
+        pills.forEach((pill) => {
+          const unlockAt = Number(pill.dataset.unlock);
+          const status = formatCountdown(unlockAt);
+          pill.textContent = `${status.unlocked ? "✨" : "⏳"} ${status.text}`;
+          if (status.unlocked) {
+            pill.classList.add("unlocked");
+          }
+        });
+      }
+
+      function runSealAnimation(unlockDateText, emailText) {
+        isAnimating = true;
+        sealBtn.disabled = true;
+        sealStage.setAttribute("aria-hidden", "false");
+
+        confirmationDetail.textContent = `Thư gửi tới ${emailText} sẽ được mở khóa vào ngày ${unlockDateText}.`;
+
+        const mm = gsap.matchMedia();
+
+        mm.add(
+          {
+            reduceMotion: "(prefers-reduced-motion: reduce)"
+          },
+          (context) => {
+            const { reduceMotion } = context.conditions;
+
+            if (reduceMotion) {
+              gsap.set(letterForm, { autoAlpha: 0 });
+              gsap.set(sealStage, { autoAlpha: 1 });
+              gsap.set([envelopeWrap, sealConfirmation], { autoAlpha: 1, scale: 1, y: 0 });
+              gsap.set(foldedSheet, { y: 40, scale: 0.85, autoAlpha: 0 });
+              gsap.set(envelopeFlap, { rotationX: 0 });
+              gsap.set(waxSealStamp, { scale: 1, autoAlpha: 1, rotation: 0 });
+              gsap.set(waxSealRing, { autoAlpha: 0 });
+              isAnimating = false;
+              sealBtn.disabled = false;
+              return;
+            }
+
+            // Reset initial transform/opacity states for 60fps compositor-only animation
+            gsap.set(sealStage, { autoAlpha: 1 });
+            gsap.set(envelopeWrap, { y: 24, scale: 0.92, autoAlpha: 0 });
+            gsap.set(foldedSheet, { y: -90, scaleY: 1, scaleX: 1, rotationX: 0, autoAlpha: 1 });
+            gsap.set(envelopeFlap, { rotationX: -175, zIndex: 1 });
+            gsap.set(waxSealStamp, { scale: 2.3, rotation: -14, autoAlpha: 0, zIndex: 4 });
+            gsap.set(waxSealRing, { scale: 0.8, autoAlpha: 0, zIndex: 3 });
+            gsap.set(sealConfirmation, { y: 18, autoAlpha: 0 });
+
+            const tl = gsap.timeline({
+              onComplete: () => {
+                isAnimating = false;
+                sealBtn.disabled = false;
+              }
+            });
+
+            // 1. Fold & shrink the composer card away
+            tl.to(letterForm, {
+              scaleY: 0.86,
+              scaleX: 0.95,
+              y: 16,
+              autoAlpha: 0,
+              duration: 0.42,
+              ease: "power2.in"
+            })
+              // 2. Bring envelope into view
+              .to(
+                envelopeWrap,
+                {
+                  y: 0,
+                  scale: 1,
+                  autoAlpha: 1,
+                  duration: 0.42,
+                  ease: "power2.out"
+                },
+                "-=0.12"
+              )
+              // 3. Fold letter sheet & tuck inside envelope pocket
+              .to(foldedSheet, {
+                scaleY: 0.62,
+                rotationX: 28,
+                duration: 0.34,
+                ease: "power2.inOut"
+              })
+              .to(foldedSheet, {
+                y: 26,
+                scale: 0.88,
+                autoAlpha: 0,
+                duration: 0.32,
+                ease: "power2.in"
+              })
+              // 4. Close the top flap
+              .to(envelopeFlap, {
+                rotationX: 0,
+                duration: 0.44,
+                ease: "power3.inOut",
+                onStart: () => {
+                  gsap.set(envelopeFlap, { zIndex: 2 });
+                }
+              })
+              // 5. Stamp the crimson wax seal
+              .to(waxSealStamp, {
+                scale: 1,
+                rotation: 0,
+                autoAlpha: 1,
+                duration: 0.36,
+                ease: "back.out(1.6)"
+              })
+              // 6. Subtle shockwave ring on impact
+              .fromTo(
+                waxSealRing,
+                { scale: 0.85, autoAlpha: 0.65 },
+                { scale: 1.75, autoAlpha: 0, duration: 0.45, ease: "power2.out" },
+                "-=0.2"
+              )
+              // 7. Reveal confirmation card
+              .to(
+                sealConfirmation,
+                {
+                  y: 0,
+                  autoAlpha: 1,
+                  duration: 0.38,
+                  ease: "power2.out"
+                },
+                "-=0.15"
+              );
+          }
+        );
+      }
+
+      function resetComposer() {
+        if (isAnimating) return;
+        letterContent.value = "";
+        charCount.textContent = "0 ký tự";
+        clearFeedback();
+        sealStage.setAttribute("aria-hidden", "true");
+
+        const mm = gsap.matchMedia();
+        mm.add(
+          {
+            reduceMotion: "(prefers-reduced-motion: reduce)"
+          },
+          (context) => {
+            const { reduceMotion } = context.conditions;
+            if (reduceMotion) {
+              gsap.set(sealStage, { autoAlpha: 0 });
+              gsap.set(letterForm, { autoAlpha: 1, scaleX: 1, scaleY: 1, y: 0 });
+              return;
+            }
+            gsap.timeline()
+              .to(sealStage, { autoAlpha: 0, duration: 0.25, ease: "power2.in" })
+              .fromTo(
+                letterForm,
+                { y: 14, scaleX: 0.97, scaleY: 0.97, autoAlpha: 0 },
+                { y: 0, scaleX: 1, scaleY: 1, autoAlpha: 1, duration: 0.38, ease: "power2.out" }
+              );
+          }
+        );
+      }
+
+      // Event Listeners
+      milestoneBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          milestoneBtns.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-checked", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-checked", "true");
+          selectedMonths = Number(btn.dataset.months);
+        });
+      });
+
+      letterContent.addEventListener("input", () => {
+        charCount.textContent = `${letterContent.value.length} ký tự`;
+        if (feedbackMsg.classList.contains("visible")) {
+          clearFeedback();
+        }
+      });
+
+      recipientEmail.addEventListener("input", () => {
+        if (feedbackMsg.classList.contains("visible")) {
+          clearFeedback();
+        }
+      });
+
+      letterForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (isAnimating) return;
+
+        const content = letterContent.value.trim();
+        const email = recipientEmail.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!content) {
+          showFeedback("Hãy viết đôi dòng tâm sự trước khi niêm phong bức thư.");
+          letterContent.focus();
+          return;
+        }
+
+        if (!email || !emailRegex.test(email)) {
+          showFeedback("Vui lòng nhập địa chỉ email người nhận hợp lệ.");
+          recipientEmail.focus();
+          return;
+        }
+
+        clearFeedback();
+
+        const now = new Date();
+        const unlockDate = addMonths(now, selectedMonths);
+
+        const newLetter = {
+          id: "letter_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          content,
+          email,
+          months: selectedMonths,
+          createdAt: now.getTime(),
+          unlockAt: unlockDate.getTime(),
+          opened: false
+        };
+
+        const letters = loadLetters();
+        letters.unshift(newLetter);
+        saveLetters(letters);
+
+        renderVault(true);
+        runSealAnimation(formatDateVi(unlockDate), email);
+      });
+
+      writeAnotherBtn.addEventListener("click", resetComposer);
+
+      vaultContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const letters = loadLetters();
+
+        if (action === "delete") {
+          if (pendingDeleteId !== id) {
+            pendingDeleteId = id;
+            renderVault(false);
+            return;
+          }
+          pendingDeleteId = null;
+          const updated = letters.filter((item) => item.id !== id);
+          saveLetters(updated);
+          renderVault(false);
+        } else if (action === "open") {
+          const updated = letters.map((item) =>
+            item.id === id && item.unlockAt <= Date.now() ? { ...item, opened: true } : item
+          );
+          saveLetters(updated);
+          renderVault(false);
+        }
+      });
+
+      // Initialize
+      updateDatePreviews();
+      renderVault(false);
+      setInterval(updateCountdownsOnly, 30000);
+    })();
+  </script>
+</body>
+</html>

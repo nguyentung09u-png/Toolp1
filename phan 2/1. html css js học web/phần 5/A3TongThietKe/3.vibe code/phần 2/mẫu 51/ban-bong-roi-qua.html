@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bắn Bóng Rơi Quà</title>
+  <style>
+    :root {
+      --bg-top: #120c2b;
+      --bg-mid: #1e1647;
+      --bg-bot: #2b1d5e;
+      --panel: rgba(255, 255, 255, 0.1);
+      --panel-border: rgba(255, 255, 255, 0.18);
+      --text: #ffffff;
+      --muted: #c7c3e6;
+      --accent: #fbbf24;
+      --accent-2: #ff3b5c;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .stat-pill span.label {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+      background: radial-gradient(circle at 50% 25%, rgba(99, 102, 241, 0.18), rgba(10, 7, 26, 0.72));
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .hint-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+      white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .swap-btn {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(18, 12, 43, 0.75);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.12s ease;
+    }
+
+    .swap-btn:active {
+      transform: scale(0.94);
+    }
+
+    .swap-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      display: inline-block;
+    }
+
+    /* Modal Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 5, 20, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(160deg, #271b59 0%, #160f36 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-emoji {
+      font-size: 52px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .voucher-box {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1.5px dashed var(--accent);
+      border-radius: 16px;
+      padding: 14px 12px;
+      margin-bottom: 16px;
+    }
+
+    .voucher-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .voucher-code {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .voucher-value {
+      font-size: 12px;
+      color: #a7f3d0;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #1f1300;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.32);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-copied {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(16, 185, 129, 0.95);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="hud-group">
+        <div class="stat-pill" title="Hộp quà đã rơi">
+          <span>🎁</span>
+          <span id="giftCount">0/3</span>
+        </div>
+        <div class="stat-pill" title="Lượt bắn còn lại">
+          <span class="label">Lượt</span>
+          <span id="shotsLeft">25</span>
+        </div>
+        <div class="stat-pill" title="Điểm số">
+          <span class="label">Điểm</span>
+          <span id="scoreVal">0</span>
+        </div>
+      </div>
+      <div class="hud-group">
+        <button class="icon-btn" id="soundBtn" aria-label="Bật tắt âm thanh">🔊</button>
+        <button class="icon-btn" id="restartTopBtn" aria-label="Chơi lại">↻</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas"></canvas>
+      <button class="swap-btn" id="swapBtn" type="button">
+        <span class="swap-dot" id="nextColorDot"></span>
+        <span>Đổi bóng</span>
+      </button>
+      <div class="hint-bar">Kéo để ngắm • Thả để bắn rơi hộp quà</div>
+    </div>
+  </div>
+
+  <!-- Victory / Game Over Modal -->
+  <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-emoji" id="modalEmoji">🎁</div>
+      <h2 class="modal-title" id="modalTitle">Chúc mừng!</h2>
+      <p class="modal-desc" id="modalDesc">Bạn đã bắn rơi toàn bộ hộp quà và mở khóa mã ưu đãi!</p>
+
+      <div class="voucher-box" id="voucherBox">
+        <div class="voucher-label">Mã Voucher Của Bạn</div>
+        <div class="voucher-code" id="voucherCode">QUATANG50K</div>
+        <div class="voucher-value">Giảm ngay 50.000đ cho đơn từ 199.000đ</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="copyBtn" type="button">Sao chép mã</button>
+        <button class="btn btn-secondary" id="playAgainBtn" type="button">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Đã sao chép mã voucher!</div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // DOM Elements
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+      const giftCountEl = document.getElementById('giftCount');
+      const shotsLeftEl = document.getElementById('shotsLeft');
+      const scoreValEl = document.getElementById('scoreVal');
+      const soundBtn = document.getElementById('soundBtn');
+      const restartTopBtn = document.getElementById('restartTopBtn');
+      const swapBtn = document.getElementById('swapBtn');
+      const nextColorDot = document.getElementById('nextColorDot');
+
+      const resultModal = document.getElementById('resultModal');
+      const modalEmoji = document.getElementById('modalEmoji');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const voucherBox = document.getElementById('voucherBox');
+      const voucherCodeEl = document.getElementById('voucherCode');
+      const copyBtn = document.getElementById('copyBtn');
+      const playAgainBtn = document.getElementById('playAgainBtn');
+      const toastEl = document.getElementById('toast');
+
+      // 3 vibrant high-contrast bubble colors
+      const COLORS = [
+        { id: 0, name: 'red',  main: '#ff3b5c', light: '#ff8da1', dark: '#b81432', glow: 'rgba(255, 59, 92, 0.45)' },
+        { id: 1, name: 'blue', main: '#38bdf8', light: '#bae6fd', dark: '#0284c7', glow: 'rgba(56, 189, 248, 0.45)' },
+        { id: 2, name: 'gold', main: '#fbbf24', light: '#fef08a', dark: '#d97706', glow: 'rgba(251, 191, 36, 0.45)' }
+      ];
+
+      const VOUCHERS = ['QUATANG50K', 'ROIQUA2026', 'LUCKY50K', 'BANBONG50K'];
+
+      // Audio (Web Audio API synth)
+      let soundOn = true;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      function playTone(freq, endFreq, dur, type = 'sine', vol = 0.12) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+          }
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch {}
+      }
+
+      function playShootSfx() { playTone(280, 520, 0.11, 'triangle', 0.12); }
+      function playBounceSfx() { playTone(420, 340, 0.06, 'sine', 0.08); }
+      function playPopSfx(count = 3) {
+        const base = 440 + Math.min(count, 8) * 35;
+        playTone(base, base * 1.45, 0.14, 'sine', 0.14);
+      }
+      function playGiftSfx() {
+        playTone(523.25, 659.25, 0.12, 'triangle', 0.16);
+        setTimeout(() => playTone(659.25, 1046.5, 0.22, 'triangle', 0.16), 90);
+      }
+      function playWinSfx() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playTone(f, f, 0.22, 'triangle', 0.14), i * 95);
+        });
+      }
+
+      // Game Layout & State
+      const COLS = 8;
+      const MAX_ROWS = 12;
+      const INITIAL_SHOTS = 25;
+
+      let width = 360;
+      let height = 600;
+      let dpr = 1;
+      let R = 20; // bubble radius
+      let rowH = 34;
+      let gridLeft = 0;
+      let gridTop = 26;
+      let cannonX = 180;
+      let cannonY = 540;
+      let dangerY = 470;
+
+      // Grid: array of rows; even rows have COLS cells, odd rows have COLS - 1 cells
+      // cell = null | { type: 'bubble', color: 0..2, scale: 1 } | { type: 'gift', id: number, bob: number }
+      let grid = [];
+      let totalGifts = 3;
+      let giftsCollected = 0;
+      let shotsLeft = INITIAL_SHOTS;
+      let score = 0;
+      let gameOver = false;
+      let gameWon = false;
+
+      // Cannon & Aiming
+      let currentColor = 0;
+      let nextColor = 1;
+      let aimAngle = -Math.PI / 2;
+      let isAiming = false;
+      let activePointerId = null;
+
+      // Flying shot
+      let shot = null; // { x, y, vx, vy, color }
+
+      // Falling items & particles
+      let falling = []; // { x, y, vx, vy, rot, vrot, type, color }
+      let particles = []; // { x, y, vx, vy, r, color, life, maxLife }
+      let floatingTexts = []; // { x, y, text, color, life, maxLife }
+      let bgStars = [];
+
+      function colsInRow(r) {
+        return r % 2 === 0 ? COLS : COLS - 1;
+      }
+
+      function cellCenter(r, c) {
+        const offset = (r % 2 === 1) ? R : 0;
+        return {
+          x: gridLeft + R + offset + c * (R * 2),
+          y: gridTop + R + r * rowH
+        };
+      }
+
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        width = Math.max(280, rect.width);
+        height = Math.max(380, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Compute bubble radius so 8 columns fit nicely with side margins
+        const maxPlayW = Math.min(width - 20, 420);
+        R = Math.floor(maxPlayW / (COLS * 2));
+        R = Math.max(15, Math.min(R, 25));
+        rowH = R * Math.sqrt(3);
+        gridLeft = (width - COLS * R * 2) / 2;
+        gridTop = Math.max(18, Math.round(height * 0.035));
+
+        cannonX = width / 2;
+        cannonY = height - Math.max(46, R * 2.2);
+        dangerY = cannonY - R * 3.1;
+
+        if (bgStars.length === 0) {
+          for (let i = 0; i < 36; i++) {
+            bgStars.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              r: 0.7 + Math.random() * 1.5,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+
+      function getNeighbors(r, c) {
+        const even = r % 2 === 0;
+        const dirs = even
+          ? [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]]
+          : [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]];
+        const out = [];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < MAX_ROWS && nc >= 0 && nc < colsInRow(nr)) {
+            out.push([nr, nc]);
+          }
+        }
+        return out;
+      }
+
+      function buildLevel() {
+        grid = Array.from({ length: MAX_ROWS }, (_, r) =>
+          Array.from({ length: colsInRow(r) }, () => null)
+        );
+
+        // Hand-crafted + randomized solvable cluster with 3 gift boxes supported by color clusters
+        // Rows 0..4 populated
+        const pattern = [
+          [0, 0, 1, 1, 2, 2, 0, 0],
+          [0, 1, 1, 2, 2, 0, 0],
+          [1, 1, -1, 2, -1, 0, 1, 1], // -1 = gift box
+          [2, 2, 1, 1, 0, 0, 2],
+          [2, 0, 0, -1, 1, 1, 2, 2]
+        ];
+
+        // Randomize color permutation each round so every game feels fresh
+        const perm = [0, 1, 2].sort(() => Math.random() - 0.5);
+
+        let giftId = 0;
+        for (let r = 0; r < pattern.length; r++) {
+          for (let c = 0; c < pattern[r].length; c++) {
+            const val = pattern[r][c];
+            if (val === -1) {
+              grid[r][c] = { type: 'gift', id: giftId++, bob: Math.random() * Math.PI * 2 };
+            } else {
+              grid[r][c] = { type: 'bubble', color: perm[val], scale: 1 };
+            }
+          }
+        }
+
+        totalGifts = giftId;
+        giftsCollected = 0;
+        shotsLeft = INITIAL_SHOTS;
+        score = 0;
+        gameOver = false;
+        gameWon = false;
+        shot = null;
+        falling = [];
+        particles = [];
+        floatingTexts = [];
+        aimAngle = -Math.PI / 2;
+
+        currentColor = pickAvailableColor();
+        nextColor = pickAvailableColor();
+        updateHUD();
+      }
+
+      function getAvailableColors() {
+        const set = new Set();
+        for (let r = 0; r < MAX_ROWS; r++) {
+          for (let c = 0; c < colsInRow(r); c++) {
+            const cell = grid[r][c];
+            if (cell && cell.type === 'bubble') set.add(cell.color);
+          }
+        }
+        return Array.from(set);
+      }
+
+      function pickAvailableColor() {
+        const avail = getAvailableColors();
+        if (avail.length === 0) return Math.floor(Math.random() * COLORS.length);
+        return avail[Math.floor(Math.random() * avail.length)];
+      }
+
+      function updateHUD() {
+        giftCountEl.textContent = `${giftsCollected}/${totalGifts}`;
+        shotsLeftEl.textContent = String(shotsLeft);
+        scoreValEl.textContent = String(score);
+        nextColorDot.style.background = COLORS[nextColor].main;
+      }
+
+      function spawnBurst(x, y, colorHex, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 70 + Math.random() * 170;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 30,
+            r: 2.5 + Math.random() * 3.5,
+            color: colorHex,
+            life: 0,
+            maxLife: 0.45 + Math.random() * 0.25
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color = '#ffffff') {
+        floatingTexts.push({ x, y, text, color, life: 0, maxLife: 0.85 });
+      }
+
+      function findMatchCluster(startR, startC, color) {
+        const visited = new Set([`${startR},${startC}`]);
+        const queue = [[startR, startC]];
+        const cluster = [];
+
+        while (queue.length > 0) {
+          const [r, c] = queue.shift();
+          cluster.push([r, c]);
+          for (const [nr, nc] of getNeighbors(r, c)) {
+            const key = `${nr},${nc}`;
+            if (visited.has(key)) continue;
+            const cell = grid[nr][nc];
+            if (cell && cell.type === 'bubble' && cell.color === color) {
+              visited.add(key);
+              queue.push([nr, nc]);
+            }
+          }
+        }
+        return cluster;
+      }
+
+      function dropDisconnected() {
+        const connected = new Set();
+        const queue = [];
+
+        // Row 0 bubbles/gifts are anchored to the ceiling
+        for (let c = 0; c < colsInRow(0); c++) {
+          if (grid[0][c]) {
+            connected.add(`0,${c}`);
+            queue.push([0, c]);
+          }
+        }
+
+        while (queue.length > 0) {
+          const [r, c] = queue.shift();
+          for (const [nr, nc] of getNeighbors(r, c)) {
+            const key = `${nr},${nc}`;
+            if (!connected.has(key) && grid[nr][nc]) {
+              connected.add(key);
+              queue.push([nr, nc]);
+            }
+          }
+        }
+
+        let droppedGifts = 0;
+        let droppedBubbles = 0;
+
+        for (let r = 0; r < MAX_ROWS; r++) {
+          for (let c = 0; c < colsInRow(r); c++) {
+            const cell = grid[r][c];
+            if (!cell) continue;
+            if (!connected.has(`${r},${c}`)) {
+              const pos = cellCenter(r, c);
+              falling.push({
+                x: pos.x,
+                y: pos.y,
+                vx: (Math.random() - 0.5) * 90,
+                vy: -40 + Math.random() * 40,
+                rot: 0,
+                vrot: (Math.random() - 0.5) * 6,
+                type: cell.type,
+                color: cell.type === 'bubble' ? cell.color : 0
+              });
+              if (cell.type === 'gift') {
+                droppedGifts++;
+                giftsCollected++;
+                score += 500;
+                spawnBurst(pos.x, pos.y, '#fbbf24', 22);
+                addFloatingText(pos.x, pos.y - 10, '+500 🎁', '#fbbf24');
+              } else {
+                droppedBubbles++;
+                score += 50;
+              }
+              grid[r][c] = null;
+            }
+          }
+        }
+
+        if (droppedGifts > 0) {
+          playGiftSfx();
+        }
+        if (droppedBubbles > 0) {
+          addFloatingText(width / 2, height * 0.42, `Rơi ${droppedBubbles} bóng!`, '#a7f3d0');
+        }
+      }
+
+      function snapShotToGrid(sx, sy, color) {
+        let bestR = 0;
+        let bestC = 0;
+        let bestDist = Infinity;
+
+        for (let r = 0; r < MAX_ROWS; r++) {
+          for (let c = 0; c < colsInRow(r); c++) {
+            if (grid[r][c] !== null) continue;
+            const pos = cellCenter(r, c);
+            const dx = pos.x - sx;
+            const dy = pos.y - sy;
+            const d = dx * dx + dy * dy;
+            if (d < bestDist) {
+              bestDist = d;
+              bestR = r;
+              bestC = c;
+            }
+          }
+        }
+
+        grid[bestR][bestC] = { type: 'bubble', color, scale: 1.15 };
+        const snapPos = cellCenter(bestR, bestC);
+
+        // Check match 3+
+        const cluster = findMatchCluster(bestR, bestC, color);
+        if (cluster.length >= 3) {
+          playPopSfx(cluster.length);
+          for (const [r, c] of cluster) {
+            const p = cellCenter(r, c);
+            spawnBurst(p.x, p.y, COLORS[color].main, 12);
+            grid[r][c] = null;
+          }
+          const pts = cluster.length * 100;
+          score += pts;
+          addFloatingText(snapPos.x, snapPos.y, `+${pts}`, COLORS[color].light);
+          dropDisconnected();
+        } else {
+          playBounceSfx();
+        }
+
+        // Refresh cannon colors to ensure they exist on board
+        const avail = getAvailableColors();
+        if (avail.length > 0) {
+          if (!avail.includes(currentColor)) currentColor = pickAvailableColor();
+          if (!avail.includes(nextColor)) nextColor = pickAvailableColor();
+        }
+
+        updateHUD();
+        checkEndState();
+      }
+
+      function checkEndState() {
+        if (giftsCollected >= totalGifts && !gameWon) {
+          gameWon = true;
+          playWinSfx();
+          setTimeout(() => showResultModal(true), 520);
+          return;
+        }
+
+        // Check if any cell crossed dangerY
+        let crossedDanger = false;
+        for (let r = 0; r < MAX_ROWS; r++) {
+          for (let c = 0; c < colsInRow(r); c++) {
+            if (grid[r][c]) {
+              const p = cellCenter(r, c);
+              if (p.y + R >= dangerY) {
+                crossedDanger = true;
+                break;
+              }
+            }
+          }
+          if (crossedDanger) break;
+        }
+
+        if ((shotsLeft <= 0 || crossedDanger) && !gameWon && !gameOver) {
+          gameOver = true;
+          setTimeout(() => showResultModal(false), 380);
+        }
+      }
+
+      function showResultModal(won) {
+        if (won) {
+          const code = VOUCHERS[Math.floor(Math.random() * VOUCHERS.length)];
+          voucherCodeEl.textContent = code;
+          modalEmoji.textContent = '🎁';
+          modalTitle.textContent = 'Chúc mừng!';
+          modalDesc.textContent = `Bạn đã bắn rơi ${totalGifts}/${totalGifts} hộp quà với ${score} điểm!`;
+          voucherBox.style.display = 'block';
+          copyBtn.style.display = 'block';
+          copyBtn.textContent = 'Sao chép mã';
+          copyBtn.className = 'btn btn-primary';
+        } else {
+          modalEmoji.textContent = '💫';
+          modalTitle.textContent = 'Hết lượt rồi!';
+          modalDesc.textContent = `Bạn đã rơi ${giftsCollected}/${totalGifts} hộp quà. Thử lại để nhận voucher nhé!`;
+          voucherBox.style.display = 'none';
+          copyBtn.style.display = 'none';
+        }
+        resultModal.classList.add('open');
+      }
+
+      function hideResultModal() {
+        resultModal.classList.remove('open');
+      }
+
+      // Aiming & Shooting
+      function updateAimFromPoint(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        let dx = px - cannonX;
+        let dy = py - cannonY;
+        if (dy > -24) dy = -24; // Clamp upward
+        let ang = Math.atan2(dy, dx);
+        const minAng = -Math.PI + 0.22;
+        const maxAng = -0.22;
+        ang = Math.max(minAng, Math.min(maxAng, ang));
+        aimAngle = ang;
+      }
+
+      function fireShot() {
+        if (shot || gameWon || gameOver || shotsLeft <= 0) return;
+        const speed = Math.max(680, height * 1.25);
+        shot = {
+          x: cannonX + Math.cos(aimAngle) * (R * 1.4),
+          y: cannonY + Math.sin(aimAngle) * (R * 1.4),
+          vx: Math.cos(aimAngle) * speed,
+          vy: Math.sin(aimAngle) * speed,
+          color: currentColor
+        };
+        shotsLeft--;
+        currentColor = nextColor;
+        nextColor = pickAvailableColor();
+        updateHUD();
+        playShootSfx();
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (gameWon || gameOver || shot) return;
+        ensureAudio();
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        isAiming = true;
+        updateAimFromPoint(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isAiming || e.pointerId !== activePointerId) return;
+        updateAimFromPoint(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        if (!isAiming || e.pointerId !== activePointerId) return;
+        isAiming = false;
+        activePointerId = null;
+        updateAimFromPoint(e.clientX, e.clientY);
+        fireShot();
+      });
+
+      canvas.addEventListener('pointercancel', () => {
+        isAiming = false;
+        activePointerId = null;
+      });
+
+      swapBtn.addEventListener('click', () => {
+        if (shot || gameWon || gameOver) return;
+        const tmp = currentColor;
+        currentColor = nextColor;
+        nextColor = tmp;
+        updateHUD();
+        playTone(360, 480, 0.07, 'sine', 0.08);
+      });
+
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '🔊' : '🔇';
+      });
+
+      function restartGame() {
+        hideResultModal();
+        buildLevel();
+      }
+
+      restartTopBtn.addEventListener('click', restartGame);
+      playAgainBtn.addEventListener('click', restartGame);
+
+      copyBtn.addEventListener('click', async () => {
+        const code = voucherCodeEl.textContent;
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(code);
+            copied = true;
+          }
+        } catch {}
+
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            copied = true;
+          } catch {}
+        }
+
+        if (copied) {
+          copyBtn.textContent = 'Đã sao chép ✓';
+          copyBtn.className = 'btn btn-copied';
+          toastEl.classList.add('show');
+          setTimeout(() => toastEl.classList.remove('show'), 2000);
+        }
+      });
+
+      // Physics Update
+      function update(dt, nowSec) {
+        // Animate bubble snap settle
+        for (let r = 0; r < MAX_ROWS; r++) {
+          for (let c = 0; c < colsInRow(r); c++) {
+            const cell = grid[r][c];
+            if (!cell) continue;
+            if (cell.type === 'bubble' && cell.scale > 1) {
+              cell.scale = Math.max(1, cell.scale - dt * 2.5);
+            }
+          }
+        }
+
+        // Update flying shot with sub-steps
+        if (shot) {
+          const steps = 4;
+          const subDt = dt / steps;
+          const leftWall = gridLeft + R;
+          const rightWall = gridLeft + COLS * R * 2 - R;
+
+          for (let s = 0; s < steps; s++) {
+            shot.x += shot.vx * subDt;
+            shot.y += shot.vy * subDt;
+
+            if (shot.x <= leftWall) {
+              shot.x = leftWall;
+              shot.vx = Math.abs(shot.vx);
+              playBounceSfx();
+            } else if (shot.x >= rightWall) {
+              shot.x = rightWall;
+              shot.vx = -Math.abs(shot.vx);
+              playBounceSfx();
+            }
+
+            // Check ceiling collision
+            let hit = shot.y <= gridTop + R;
+
+            // Check grid bubble/gift collision
+            if (!hit) {
+              const hitDistSq = (R * 1.88) * (R * 1.88);
+              outer: for (let r = 0; r < MAX_ROWS; r++) {
+                for (let c = 0; c < colsInRow(r); c++) {
+                  if (!grid[r][c]) continue;
+                  const p = cellCenter(r, c);
+                  const dx = shot.x - p.x;
+                  const dy = shot.y - p.y;
+                  if (dx * dx + dy * dy <= hitDistSq) {
+                    hit = true;
+                    break outer;
+                  }
+                }
+              }
+            }
+
+            if (hit) {
+              const sx = shot.x;
+              const sy = shot.y;
+              const col = shot.color;
+              shot = null;
+              snapShotToGrid(sx, sy, col);
+              break;
+            }
+          }
+        }
+
+        // Falling detached bubbles & gifts
+        for (let i = falling.length - 1; i >= 0; i--) {
+          const f = falling[i];
+          f.vy += 980 * dt;
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          f.rot += f.vrot * dt;
+          if (f.y > height + 60) {
+            falling.splice(i, 1);
+          }
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += dt;
+          p.vy += 320 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.life >= p.maxLife) particles.splice(i, 1);
+        }
+
+        // Floating score texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.life += dt;
+          ft.y -= 42 * dt;
+          if (ft.life >= ft.maxLife) floatingTexts.splice(i, 1);
+        }
+      }
+
+      // Drawing Helpers
+      function drawBubble(x, y, radius, colorIdx, scale = 1) {
+        const c = COLORS[colorIdx];
+        const r = radius * scale;
+
+        ctx.save();
+        // Outer glow
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.12, x, y, r);
+        grad.addColorStop(0, c.light);
+        grad.addColorStop(0.45, c.main);
+        grad.addColorStop(1, c.dark);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Crisp rim
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.stroke();
+
+        // Specular highlight
+        ctx.beginPath();
+        ctx.ellipse(x - r * 0.3, y - r * 0.34, r * 0.28, r * 0.16, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGiftBox(x, y, radius, bobPhase, rot = 0) {
+        const s = radius * 1.55;
+        const half = s / 2;
+        ctx.save();
+        ctx.translate(x, y + Math.sin(bobPhase) * 1.6);
+        ctx.rotate(rot);
+
+        // Soft golden aura
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.55)';
+        ctx.shadowBlur = 12;
+
+        // Box body
+        ctx.fillStyle = '#e11d48';
+        ctx.strokeStyle = '#fda4af';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-half, -half * 0.85, s, s * 0.92, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+
+        // Gold vertical & horizontal ribbons
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-s * 0.12, -half * 0.85, s * 0.24, s * 0.92);
+        ctx.fillRect(-half, -s * 0.12, s, s * 0.22);
+
+        // Bow on top
+        ctx.beginPath();
+        ctx.ellipse(-s * 0.16, -half * 0.92, s * 0.16, s * 0.1, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(s * 0.16, -half * 0.92, s * 0.16, s * 0.1, 0.35, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawAimTrajectory() {
+        const leftWall = gridLeft + R;
+        const rightWall = gridLeft + COLS * R * 2 - R;
+        let x = cannonX + Math.cos(aimAngle) * (R * 1.4);
+        let y = cannonY + Math.sin(aimAngle) * (R * 1.4);
+        let vx = Math.cos(aimAngle);
+        let vy = Math.sin(aimAngle);
+
+        const step = 10;
+        const maxSteps = 56;
+        const hitDistSq = (R * 1.88) * (R * 1.88);
+        const pts = [{ x, y }];
+
+        for (let i = 0; i < maxSteps; i++) {
+          x += vx * step;
+          y += vy * step;
+
+          if (x <= leftWall) {
+            x = leftWall;
+            vx = Math.abs(vx);
+          } else if (x >= rightWall) {
+            x = rightWall;
+            vx = -Math.abs(vx);
+          }
+
+          pts.push({ x, y });
+          if (y <= gridTop + R) break;
+
+          let hit = false;
+          for (let r = 0; r < MAX_ROWS; r++) {
+            for (let c = 0; c < colsInRow(r); c++) {
+              if (!grid[r][c]) continue;
+              const p = cellCenter(r, c);
+              const dx = x - p.x;
+              const dy = y - p.y;
+              if (dx * dx + dy * dy <= hitDistSq) {
+                hit = true;
+                break;
+              }
+            }
+            if (hit) break;
+          }
+          if (hit) break;
+        }
+
+        ctx.save();
+        for (let i = 1; i < pts.length; i += 2) {
+          const alpha = Math.max(0.15, 1 - i / pts.length);
+          ctx.beginPath();
+          ctx.arc(pts[i].x, pts[i].y, 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.75})`;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawCannon() {
+        ctx.save();
+        ctx.translate(cannonX, cannonY);
+
+        // Base ring
+        ctx.beginPath();
+        ctx.arc(0, 0, R * 1.25, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.stroke();
+
+        // Rotating barrel
+        ctx.save();
+        ctx.rotate(aimAngle + Math.PI / 2);
+        ctx.fillStyle = '#33276b';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-R * 0.52, -R * 1.55, R * 1.04, R * 1.35, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+
+        // Loaded bubble
+        if (!shot && !gameWon && !gameOver) {
+          drawBubble(cannonX, cannonY, R * 0.92, currentColor);
+        }
+      }
+
+      function render(nowSec) {
+        ctx.clearRect(0, 0, width, height);
+
+        // Twinkling stars
+        for (const st of bgStars) {
+          const a = 0.2 + 0.35 * (0.5 + 0.5 * Math.sin(nowSec * 2 + st.phase));
+          ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Playfield side guides
+        const playLeft = gridLeft;
+        const playRight = gridLeft + COLS * R * 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(playLeft, 0);
+        ctx.lineTo(playLeft, dangerY);
+        ctx.moveTo(playRight, 0);
+        ctx.lineTo(playRight, dangerY);
+        ctx.stroke();
+
+        // Danger line
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(255, 59, 92, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(playLeft, dangerY);
+        ctx.lineTo(playRight, dangerY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Grid bubbles and gift boxes
+        for (let r = 0; r < MAX_ROWS; r++) {
+          for (let c = 0; c < colsInRow(r); c++) {
+            const cell = grid[r][c];
+            if (!cell) continue;
+            const p = cellCenter(r, c);
+            if (cell.type === 'bubble') {
+              drawBubble(p.x, p.y, R - 1, cell.color, cell.scale);
+            } else {
+              drawGiftBox(p.x, p.y, R - 1, nowSec * 3.2 + cell.bob);
+            }
+          }
+        }
+
+        // Aim guide
+        if (!shot && !gameWon && !gameOver) {
+          drawAimTrajectory();
+        }
+
+        // Flying shot
+        if (shot) {
+          drawBubble(shot.x, shot.y, R - 1, shot.color);
+        }
+
+        // Falling detached items
+        for (const f of falling) {
+          if (f.type === 'gift') {
+            drawGiftBox(f.x, f.y, R - 1, 0, f.rot);
+          } else {
+            drawBubble(f.x, f.y, R - 1, f.color);
+          }
+        }
+
+        // Particles
+        for (const p of particles) {
+          const alpha = 1 - p.life / p.maxLife;
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating texts
+        for (const ft of floatingTexts) {
+          const alpha = 1 - ft.life / ft.maxLife;
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.font = '800 15px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        // Cannon
+        drawCannon();
+      }
+
+      // Main 60fps loop
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const nowSec = now / 1000;
+
+        update(dt, nowSec);
+        render(nowSec);
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      buildLevel();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

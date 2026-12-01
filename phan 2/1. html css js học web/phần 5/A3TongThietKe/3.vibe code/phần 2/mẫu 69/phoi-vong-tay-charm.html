@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tự Phối Vòng Tay Hạt Charm</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EFE9;
+      --ink: #1F1A16;
+      --ink-muted: #766C64;
+      --accent: #B8864B;
+      --accent-dark: #976B35;
+      --accent-soft: rgba(184, 134, 75, 0.12);
+      --border: rgba(31, 26, 22, 0.09);
+      --danger: #C2413B;
+      --success: #2E7D5B;
+      --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+      --shadow-sm: 0 2px 8px rgba(31, 26, 22, 0.05);
+      --shadow-md: 0 8px 24px rgba(31, 26, 22, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      transition: transform 180ms var(--ease-out-expo), opacity 180ms var(--ease-out-expo), background-color 180ms ease, border-color 180ms ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 248, 245, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-reset {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-reset:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Bracelet Stage */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .charm-counter-pill {
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .bracelet-wrap {
+      width: min(76vw, 300px);
+      height: min(76vw, 300px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 4px 0 8px;
+    }
+
+    .bracelet-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      user-select: none;
+    }
+
+    .stage-center-info {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 28px;
+    }
+
+    .center-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .center-price {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .center-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      max-width: 140px;
+    }
+
+    /* SVG Charm Entrance & Removal */
+    .charm-node-anim {
+      transform-box: fill-box;
+      transform-origin: center;
+      cursor: pointer;
+      animation: charmPopIn 360ms var(--ease-out-expo) both;
+      transition: transform 200ms var(--ease-out-expo), opacity 200ms var(--ease-out-expo);
+    }
+
+    .charm-node-anim.is-removing {
+      transform: scale(0.4);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .charm-node-anim:active {
+      transform: scale(0.9);
+    }
+
+    @keyframes charmPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.45);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Chain Material Selector */
+    .material-selector {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .material-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1.5px solid transparent;
+      text-align: center;
+    }
+
+    .material-btn.is-active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px rgba(184, 134, 75, 0.16);
+    }
+
+    .material-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .swatch-silver {
+      background: linear-gradient(135deg, #F5F7FA 0%, #B8C0CC 50%, #E6E9EF 100%);
+    }
+
+    .swatch-gold {
+      background: linear-gradient(135deg, #FFF3C4 0%, #D4A14A 50%, #F7DC88 100%);
+    }
+
+    .swatch-cord {
+      background: repeating-linear-gradient(
+        45deg,
+        #3A322D,
+        #3A322D 3px,
+        #524740 3px,
+        #524740 6px
+      );
+    }
+
+    .material-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .material-price {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Toast feedback */
+    .inline-toast {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 220ms var(--ease-out-expo), transform 220ms var(--ease-out-expo);
+      pointer-events: none;
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .inline-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Section Heading */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Category Filter */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex: 0 0 auto;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .filter-chip.is-active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Charm Tray Grid */
+    .charm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .charm-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .charm-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .charm-card.has-items {
+      border-color: rgba(184, 134, 75, 0.5);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FCF8F2 100%);
+    }
+
+    .charm-card-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .charm-preview {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .charm-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .charm-price {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-dark);
+    }
+
+    /* Selected Charms Strip */
+    .selected-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .selected-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-pill);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .selected-chip-remove {
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    /* Inline Order Confirmation Panel */
+    .order-panel {
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 300ms var(--ease-out-expo), transform 300ms var(--ease-out-expo);
+    }
+
+    .order-panel.is-open {
+      display: block;
+    }
+
+    .order-panel.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .order-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .order-panel-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .btn-close-panel {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+    }
+
+    .order-summary-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-row.is-total {
+      border-top: 1px dashed rgba(31, 26, 22, 0.16);
+      padding-top: 8px;
+      margin-top: 4px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      font-size: 16px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(31, 26, 22, 0.18);
+      background: #FFFFFF;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 180ms ease;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-error {
+      font-size: 12.5px;
+      color: var(--danger);
+      font-weight: 500;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .order-success-box {
+      text-align: center;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .success-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(46, 125, 91, 0.12);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .order-code {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: var(--surface-soft);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Sticky Bottom Bar */
+    .checkout-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .checkout-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .checkout-total-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .checkout-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .checkout-total {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .btn-order-cta {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(31, 26, 22, 0.18);
+    }
+
+    /* Hover only for fine pointers */
+    @media (hover: hover) and (pointer: fine) {
+      .btn-reset:hover {
+        background: var(--surface-soft);
+      }
+      .material-btn:hover {
+        border-color: rgba(184, 134, 75, 0.5);
+      }
+      .charm-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+      .filter-chip:hover {
+        border-color: var(--ink-muted);
+      }
+      .btn-order-cta:hover, .btn-primary:hover {
+        opacity: 0.92;
+      }
+      .charm-node-anim:hover {
+        transform: scale(1.1);
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-eyebrow">Atelier Charm</span>
+        <h1 class="brand-title">Tự phối vòng tay hạt charm</h1>
+      </div>
+      <button type="button" class="btn-reset" id="btnReset" disabled>Làm mới</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Circular Bracelet Stage -->
+    <section class="stage-card" aria-label="Xem trước vòng tay">
+      <div class="stage-meta">
+        <span>Chạm hạt trên vòng để gỡ</span>
+        <span class="charm-counter-pill tabular-nums" id="charmCountPill">0 / 12 hạt</span>
+      </div>
+
+      <div class="bracelet-wrap">
+        <svg class="bracelet-svg" id="braceletSvg" viewBox="0 0 340 340" role="img" aria-label="Vòng tay hạt charm">
+          <defs>
+            <!-- Silver 925 -->
+            <linearGradient id="gradSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F2F4F8" />
+              <stop offset="35%" stop-color="#B0B8C5" />
+              <stop offset="70%" stop-color="#E6EAF0" />
+              <stop offset="100%" stop-color="#8E97A6" />
+            </linearGradient>
+            <!-- Gold 18K -->
+            <linearGradient id="gradGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF2B8" />
+              <stop offset="35%" stop-color="#D49E3D" />
+              <stop offset="70%" stop-color="#F9DE86" />
+              <stop offset="100%" stop-color="#A87420" />
+            </linearGradient>
+            <!-- Cord -->
+            <linearGradient id="gradCord" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4A403A" />
+              <stop offset="50%" stop-color="#2B2420" />
+              <stop offset="100%" stop-color="#52463F" />
+            </linearGradient>
+            <filter id="charmShadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1F1A16" flood-opacity="0.22" />
+            </filter>
+          </defs>
+
+          <!-- Subtle studio ring -->
+          <circle cx="170" cy="170" r="126" fill="none" stroke="rgba(31,26,22,0.04)" stroke-width="18" />
+
+          <!-- Bracelet Strand -->
+          <g id="strandGroup">
+            <circle id="strandMain" cx="170" cy="170" r="118" fill="none" stroke="url(#gradSilver)" stroke-width="7.5" />
+            <circle id="strandTexture" cx="170" cy="170" r="118" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="3 5" />
+            <!-- Clasp at 12 o'clock -->
+            <g id="claspGroup" transform="translate(170, 52)">
+              <rect x="-10" y="-6" width="20" height="12" rx="6" fill="url(#gradSilver)" stroke="rgba(31,26,22,0.22)" stroke-width="1" />
+              <circle cx="0" cy="0" r="2.2" fill="rgba(31,26,22,0.35)" />
+            </g>
+          </g>
+
+          <!-- Charms Layer -->
+          <g id="charmsLayer"></g>
+        </svg>
+
+        <div class="stage-center-info">
+          <span class="center-label" id="centerChainLabel">Bạc 925</span>
+          <span class="center-price tabular-nums" id="centerTotalPrice">320.000₫</span>
+          <span class="center-hint" id="centerHint">Chọn hạt bên dưới để thêm vào vòng</span>
+        </div>
+      </div>
+
+      <!-- Chain Material Selector -->
+      <div class="material-selector" role="radiogroup" aria-label="Chất liệu dây vòng">
+        <button type="button" class="material-btn is-active" data-material="silver" role="radio" aria-checked="true">
+          <span class="material-swatch swatch-silver"></span>
+          <span class="material-name">Bạc 925</span>
+          <span class="material-price tabular-nums">320.000₫</span>
+        </button>
+        <button type="button" class="material-btn" data-material="gold" role="radio" aria-checked="false">
+          <span class="material-swatch swatch-gold"></span>
+          <span class="material-name">Vàng 18K</span>
+          <span class="material-price tabular-nums">850.000₫</span>
+        </button>
+        <button type="button" class="material-btn" data-material="cord" role="radio" aria-checked="false">
+          <span class="material-swatch swatch-cord"></span>
+          <span class="material-name">Dây dù</span>
+          <span class="material-price tabular-nums">120.000₫</span>
+        </button>
+      </div>
+
+      <div class="inline-toast" id="inlineToast" aria-live="polite"></div>
+    </section>
+
+    <!-- Selected Charms Quick Strip -->
+    <section class="selected-strip" id="selectedStrip" hidden>
+      <div class="section-header" style="margin-bottom: 0;">
+        <h2 class="section-title" style="font-size: 14px;">Hạt đã phối trên vòng</h2>
+        <span class="section-sub">Chạm để gỡ</span>
+      </div>
+      <div class="selected-chips" id="selectedChips"></div>
+    </section>
+
+    <!-- Charm Tray -->
+    <section aria-label="Khay chọn hạt charm">
+      <div class="section-header">
+        <h2 class="section-title">Khay hạt charm</h2>
+        <span class="section-sub">Chạm để thêm</span>
+      </div>
+
+      <div class="filter-row" id="filterRow" role="tablist" aria-label="Lọc hạt charm">
+        <button type="button" class="filter-chip is-active" data-cat="all" role="tab" aria-selected="true">Tất cả</button>
+        <button type="button" class="filter-chip" data-cat="lucky" role="tab" aria-selected="false">May mắn</button>
+        <button type="button" class="filter-chip" data-cat="love" role="tab" aria-selected="false">Tình yêu</button>
+        <button type="button" class="filter-chip" data-cat="gem" role="tab" aria-selected="false">Đá & Ngọc</button>
+      </div>
+
+      <div class="charm-grid" id="charmGrid"></div>
+    </section>
+
+    <!-- Inline Order Confirmation Panel -->
+    <section class="order-panel" id="orderPanel" aria-label="Xác nhận đặt làm vòng">
+      <div id="orderFormWrap">
+        <div class="order-panel-header">
+          <h2 class="order-panel-title">Xác nhận đặt làm vòng</h2>
+          <button type="button" class="btn-close-panel" id="btnCloseOrder">Thu gọn</button>
+        </div>
+
+        <div class="order-summary-box" id="orderSummaryBox"></div>
+
+        <form id="orderForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="customerName">Họ và tên *</label>
+            <input class="form-input" id="customerName" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="customerPhone">Số điện thoại *</label>
+            <input class="form-input" id="customerPhone" type="tel" inputmode="numeric" placeholder="09xx xxx xxx" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="wristSize">Chu vi cổ tay</label>
+            <select class="form-select" id="wristSize">
+              <option value="14 cm (Nữ tay nhỏ)">14 cm (Nữ tay nhỏ)</option>
+              <option value="15 cm (Nữ tiêu chuẩn)" selected>15 cm (Nữ tiêu chuẩn)</option>
+              <option value="16 cm (Vừa vặn)">16 cm (Vừa vặn)</option>
+              <option value="17 cm (Nam / Tay lớn)">17 cm (Nam / Tay lớn)</option>
+              <option value="18 cm (Rộng thoải mái)">18 cm (Rộng thoải mái)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="orderNote">Ghi chú khắc chữ / lời nhắn (tuỳ chọn)</label>
+            <textarea class="form-textarea" id="orderNote" rows="2" placeholder="Ví dụ: Gói quà tặng sinh nhật..."></textarea>
+          </div>
+
+          <div class="form-error" id="formError" role="alert"></div>
+
+          <button type="submit" class="btn-primary btn-accent">Xác nhận đặt làm</button>
+        </form>
+      </div>
+
+      <div class="order-success-box" id="orderSuccessWrap" hidden>
+        <div class="success-badge">✓</div>
+        <h3 style="margin: 0; font-family: Georgia, serif; font-size: 19px;">Đã tiếp nhận đơn phối vòng!</h3>
+        <span class="order-code tabular-nums" id="orderCodeText">MÃ ĐƠN: #CHM-0000</span>
+        <p style="margin: 0; font-size: 13.5px; color: var(--ink-muted); max-width: 340px;" id="orderSuccessDesc"></p>
+        <button type="button" class="btn-primary" id="btnNewDesign" style="margin-top: 6px;">Phối thêm vòng mới</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Checkout Bar -->
+  <footer class="checkout-bar">
+    <div class="checkout-inner">
+      <div class="checkout-total-wrap">
+        <span class="checkout-sub tabular-nums" id="checkoutSummaryText">Bạc 925 • 0 hạt charm</span>
+        <span class="checkout-total tabular-nums" id="checkoutTotalPrice">320.000₫</span>
+      </div>
+      <button type="button" class="btn-order-cta" id="btnOpenOrder">Đặt làm vòng này</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const MAX_CHARMS = 12;
+
+      const MATERIALS = {
+        silver: {
+          id: 'silver',
+          name: 'Bạc 925',
+          price: 320000,
+          stroke: 'url(#gradSilver)',
+          width: 7.5,
+          dash: '3 5',
+          texColor: 'rgba(255,255,255,0.5)'
+        },
+        gold: {
+          id: 'gold',
+          name: 'Vàng 18K',
+          price: 850000,
+          stroke: 'url(#gradGold)',
+          width: 7.5,
+          dash: '3 5',
+          texColor: 'rgba(255,248,220,0.55)'
+        },
+        cord: {
+          id: 'cord',
+          name: 'Dây dù',
+          price: 120000,
+          stroke: 'url(#gradCord)',
+          width: 6.5,
+          dash: '4 3',
+          texColor: 'rgba(255,255,255,0.2)'
+        }
+      };
+
+      const CHARMS = [
+        {
+          id: 'heart',
+          name: 'Trái tim',
+          price: 145000,
+          cat: 'love',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#B8864B" stroke-width="2"/>
+                <path d="M0 11 C-10 3 -14 -4 -9 -9 C-5 -13 0 -9 0 -6 C0 -9 5 -13 9 -9 C14 -4 10 3 0 11Z" fill="#D95B66" stroke="#8C2F39" stroke-width="1.2"/>
+                <circle cx="-4" cy="-5" r="1.8" fill="rgba(255,255,255,0.65)"/>`
+        },
+        {
+          id: 'clover',
+          name: 'Cỏ 4 lá',
+          price: 165000,
+          cat: 'lucky',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#B8864B" stroke-width="2"/>
+                <circle cx="-5" cy="-4" r="5" fill="#4E9F6E" stroke="#2D6A46" stroke-width="1"/>
+                <circle cx="5" cy="-4" r="5" fill="#4E9F6E" stroke="#2D6A46" stroke-width="1"/>
+                <circle cx="-5" cy="5" r="5" fill="#4E9F6E" stroke="#2D6A46" stroke-width="1"/>
+                <circle cx="5" cy="5" r="5" fill="#4E9F6E" stroke="#2D6A46" stroke-width="1"/>
+                <circle cx="0" cy="0.5" r="2.2" fill="#E8C766"/>`
+        },
+        {
+          id: 'star',
+          name: 'Ngôi sao',
+          price: 135000,
+          cat: 'lucky',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#B8864B" stroke-width="2"/>
+                <polygon points="0,-11 3.4,-3.8 11.2,-2.8 5.5,2.6 6.9,10.4 0,6.6 -6.9,10.4 -5.5,2.6 -11.2,-2.8 -3.4,-3.8" fill="#F2C94C" stroke="#A67C1E" stroke-width="1.2"/>`
+        },
+        {
+          id: 'moon',
+          name: 'Mặt trăng',
+          price: 150000,
+          cat: 'lucky',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#9AA3B2" stroke-width="2"/>
+                <path d="M4 -10 A11 11 0 1 0 9 7 A8.5 8.5 0 1 1 4 -10Z" fill="#E5C158" stroke="#9C7A22" stroke-width="1.2"/>`
+        },
+        {
+          id: 'sakura',
+          name: 'Hoa anh đào',
+          price: 175000,
+          cat: 'love',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#B8864B" stroke-width="2"/>
+                <g fill="#F4A8B8" stroke="#C46A7E" stroke-width="1">
+                  <ellipse cx="0" cy="-6" rx="3.8" ry="5.5"/>
+                  <ellipse cx="5.7" cy="-1.8" rx="3.8" ry="5.5" transform="rotate(72 5.7 -1.8)"/>
+                  <ellipse cx="3.5" cy="4.8" rx="3.8" ry="5.5" transform="rotate(144 3.5 4.8)"/>
+                  <ellipse cx="-3.5" cy="4.8" rx="3.8" ry="5.5" transform="rotate(-144 -3.5 4.8)"/>
+                  <ellipse cx="-5.7" cy="-1.8" rx="3.8" ry="5.5" transform="rotate(-72 -5.7 -1.8)"/>
+                </g>
+                <circle cx="0" cy="0" r="2.6" fill="#F7D560"/>`
+        },
+        {
+          id: 'pearl',
+          name: 'Ngọc trai',
+          price: 190000,
+          cat: 'gem',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#B8864B" stroke-width="2"/>
+                <circle cx="0" cy="0" r="10" fill="#F6F1EA" stroke="#C8BEB2" stroke-width="1.2"/>
+                <ellipse cx="-3.5" cy="-3.5" rx="3" ry="2" transform="rotate(-30 -3.5 -3.5)" fill="#FFFFFF"/>`
+        },
+        {
+          id: 'ruby',
+          name: 'Đá Ruby',
+          price: 220000,
+          cat: 'gem',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#B8864B" stroke-width="2"/>
+                <polygon points="0,-10 9,-2 5,10 -5,10 -9,-2" fill="#C93B52" stroke="#7A1C2B" stroke-width="1.2"/>
+                <polygon points="0,-10 4,-2 0,6 -4,-2" fill="rgba(255,255,255,0.28)"/>`
+        },
+        {
+          id: 'sapphire',
+          name: 'Đá Sapphire',
+          price: 210000,
+          cat: 'gem',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#9AA3B2" stroke-width="2"/>
+                <polygon points="0,-11 10,0 0,11 -10,0" fill="#3B6FD4" stroke="#1E428A" stroke-width="1.2"/>
+                <polygon points="0,-6 5,0 0,6 -5,0" fill="rgba(255,255,255,0.28)"/>`
+        },
+        {
+          id: 'crown',
+          name: 'Vương miện',
+          price: 185000,
+          cat: 'lucky',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#B8864B" stroke-width="2"/>
+                <path d="M-10 7 L-11 -4 L-4 1 L0 -7 L4 1 L11 -4 L10 7 Z" fill="#E8B948" stroke="#8C6514" stroke-width="1.2"/>
+                <rect x="-10" y="7" width="20" height="3.5" rx="1.5" fill="#D49E3D"/>`
+        },
+        {
+          id: 'infinity',
+          name: 'Vô cực',
+          price: 155000,
+          cat: 'love',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#9AA3B2" stroke-width="2"/>
+                <path d="M-6 -4 C-11 -4 -11 4 -6 4 C-2 4 2 -4 6 -4 C11 -4 11 4 6 4 C2 4 -2 -4 -6 -4 Z" fill="none" stroke="#8D96A5" stroke-width="3.2"/>`
+        },
+        {
+          id: 'lock',
+          name: 'Khóa tình yêu',
+          price: 160000,
+          cat: 'love',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#B8864B" stroke-width="2"/>
+                <path d="M-5 -3 V-7 A5 5 0 0 1 5 -7 V-3" fill="none" stroke="#B8864B" stroke-width="2.2"/>
+                <rect x="-8" y="-3" width="16" height="12" rx="3" fill="#E6C378" stroke="#9A7225" stroke-width="1.2"/>
+                <circle cx="0" cy="3" r="2" fill="#6E4E14"/>`
+        },
+        {
+          id: 'bell',
+          name: 'Chuông nhỏ',
+          price: 140000,
+          cat: 'lucky',
+          svg: `<circle cx="0" cy="-14" r="3" fill="none" stroke="#B8864B" stroke-width="2"/>
+                <path d="M-8 6 C-8 -3 -5 -9 0 -9 C5 -9 8 -3 8 6 L10 8 H-10 Z" fill="#DFB85C" stroke="#8E6B1E" stroke-width="1.2"/>
+                <circle cx="0" cy="9.5" r="2.2" fill="#8E6B1E"/>`
+        }
+      ];
+
+      // State
+      const state = {
+        material: 'silver',
+        selectedCharms: [], // array of { uid, id }
+        activeFilter: 'all',
+        uidCounter: 1,
+        toastTimer: null
+      };
+
+      // DOM refs
+      const strandMain = document.getElementById('strandMain');
+      const strandTexture = document.getElementById('strandTexture');
+      const claspGroup = document.getElementById('claspGroup');
+      const charmsLayer = document.getElementById('charmsLayer');
+      const charmCountPill = document.getElementById('charmCountPill');
+      const centerChainLabel = document.getElementById('centerChainLabel');
+      const centerTotalPrice = document.getElementById('centerTotalPrice');
+      const centerHint = document.getElementById('centerHint');
+      const charmGrid = document.getElementById('charmGrid');
+      const selectedStrip = document.getElementById('selectedStrip');
+      const selectedChips = document.getElementById('selectedChips');
+      const checkoutSummaryText = document.getElementById('checkoutSummaryText');
+      const checkoutTotalPrice = document.getElementById('checkoutTotalPrice');
+      const btnReset = document.getElementById('btnReset');
+      const inlineToast = document.getElementById('inlineToast');
+      const filterRow = document.getElementById('filterRow');
+      const orderPanel = document.getElementById('orderPanel');
+      const orderFormWrap = document.getElementById('orderFormWrap');
+      const orderSuccessWrap = document.getElementById('orderSuccessWrap');
+      const orderSummaryBox = document.getElementById('orderSummaryBox');
+      const orderForm = document.getElementById('orderForm');
+      const formError = document.getElementById('formError');
+      const btnOpenOrder = document.getElementById('btnOpenOrder');
+      const btnCloseOrder = document.getElementById('btnCloseOrder');
+      const btnNewDesign = document.getElementById('btnNewDesign');
+
+      function formatVND(amount) {
+        return amount.toLocaleString('vi-VN') + '₫';
+      }
+
+      function getCharmById(id) {
+        return CHARMS.find(c => c.id === id);
+      }
+
+      function calculateTotal() {
+        const matPrice = MATERIALS[state.material].price;
+        const charmsPrice = state.selectedCharms.reduce((sum, item) => {
+          const c = getCharmById(item.id);
+          return sum + (c ? c.price : 0);
+        }, 0);
+        return matPrice + charmsPrice;
+      }
+
+      function showToast(msg) {
+        inlineToast.textContent = msg;
+        inlineToast.classList.add('is-visible');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          inlineToast.classList.remove('is-visible');
+        }, 2200);
+      }
+
+      function updateMaterialVisuals() {
+        const mat = MATERIALS[state.material];
+        strandMain.setAttribute('stroke', mat.stroke);
+        strandMain.setAttribute('stroke-width', mat.width);
+        strandTexture.setAttribute('stroke', mat.texColor);
+        strandTexture.setAttribute('stroke-dasharray', mat.dash);
+        claspGroup.querySelector('rect').setAttribute('fill', mat.stroke);
+
+        document.querySelectorAll('.material-btn').forEach(btn => {
+          const active = btn.dataset.material === state.material;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+      }
+
+      function renderBraceletCharms() {
+        const count = state.selectedCharms.length;
+        charmsLayer.innerHTML = '';
+
+        if (count === 0) return;
+
+        // Distribute charms evenly around the bottom-centered arc so 1st charm sits at 6 o'clock (90 deg)
+        // and up to 12 charms wrap symmetrically without overlapping the 12 o'clock clasp (-90 deg).
+        const maxArc = 285;
+        const step = count === 1 ? 0 : Math.min(34, maxArc / count);
+        const startAngle = 90 - ((count - 1) * step) / 2;
+        const radius = 118;
+        const cx = 170;
+        const cy = 170;
+
+        state.selectedCharms.forEach((item, idx) => {
+          const charm = getCharmById(item.id);
+          if (!charm) return;
+
+          const deg = startAngle + idx * step;
+          const rad = (deg * Math.PI) / 180;
+          // Position charm slightly outside the strand with its jump ring resting on the strand
+          const x = cx + (radius + 14) * Math.cos(rad);
+          const y = cy + (radius + 14) * Math.sin(rad);
+
+          const outerG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          outerG.setAttribute('transform', `translate(${x.toFixed(2)}, ${y.toFixed(2)})`);
+
+          const innerG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          innerG.setAttribute('class', 'charm-node-anim');
+          innerG.setAttribute('filter', 'url(#charmShadow)');
+          innerG.setAttribute('data-uid', String(item.uid));
+          innerG.setAttribute('role', 'button');
+          innerG.setAttribute('aria-label', `Gỡ hạt ${charm.name}`);
+          // Rotate slightly outward so jump ring faces the bracelet center
+          const tilt = deg - 90;
+          innerG.innerHTML = `<g transform="rotate(${tilt.toFixed(1)})">${charm.svg}</g>`;
+
+          innerG.addEventListener('click', () => removeCharmByUid(item.uid, innerG));
+
+          outerG.appendChild(innerG);
+          charmsLayer.appendChild(outerG);
+        });
+      }
+
+      function renderTray() {
+        const counts = {};
+        state.selectedCharms.forEach(item => {
+          counts[item.id] = (counts[item.id] || 0) + 1;
+        });
+
+        const filtered = state.activeFilter === 'all'
+          ? CHARMS
+          : CHARMS.filter(c => c.cat === state.activeFilter);
+
+        charmGrid.innerHTML = '';
+        filtered.forEach(charm => {
+          const qty = counts[charm.id] || 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'charm-card' + (qty > 0 ? ' has-items' : '');
+          btn.setAttribute('aria-label', `Thêm hạt ${charm.name} giá ${formatVND(charm.price)}`);
+
+          btn.innerHTML = `
+            ${qty > 0 ? `<span class="charm-card-badge tabular-nums">×${qty}</span>` : ''}
+            <span class="charm-preview">
+              <svg width="40" height="40" viewBox="-16 -18 32 32" aria-hidden="true">${charm.svg}</svg>
+            </span>
+            <span class="charm-name">${charm.name}</span>
+            <span class="charm-price tabular-nums">${formatVND(charm.price)}</span>
+          `;
+
+          btn.addEventListener('click', () => addCharm(charm.id));
+          charmGrid.appendChild(btn);
+        });
+      }
+
+      function renderSelectedStrip() {
+        if (state.selectedCharms.length === 0) {
+          selectedStrip.hidden = true;
+          selectedChips.innerHTML = '';
+          return;
+        }
+        selectedStrip.hidden = false;
+        selectedChips.innerHTML = '';
+
+        state.selectedCharms.forEach(item => {
+          const charm = getCharmById(item.id);
+          if (!charm) return;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'selected-chip';
+          chip.innerHTML = `<span>${charm.name}</span><span class="selected-chip-remove">×</span>`;
+          chip.addEventListener('click', () => removeCharmByUid(item.uid));
+          selectedChips.appendChild(chip);
+        });
+      }
+
+      function updatePricingAndMeta() {
+        const mat = MATERIALS[state.material];
+        const count = state.selectedCharms.length;
+        const total = calculateTotal();
+        const formatted = formatVND(total);
+
+        charmCountPill.textContent = `${count} / ${MAX_CHARMS} hạt`;
+        centerChainLabel.textContent = mat.name;
+        centerTotalPrice.textContent = formatted;
+        centerHint.textContent = count === 0
+          ? 'Chọn hạt bên dưới để thêm vào vòng'
+          : `Đang phối ${count} hạt charm`;
+
+        checkoutSummaryText.textContent = `${mat.name} • ${count} hạt charm`;
+        checkoutTotalPrice.textContent = formatted;
+
+        btnReset.disabled = count === 0 && state.material === 'silver';
+        if (orderPanel.classList.contains('is-open')) {
+          renderOrderSummary();
+        }
+      }
+
+      function addCharm(charmId) {
+        if (state.selectedCharms.length >= MAX_CHARMS) {
+          showToast(`Vòng đã đủ tối đa ${MAX_CHARMS} hạt charm`);
+          return;
+        }
+        const charm = getCharmById(charmId);
+        if (!charm) return;
+
+        state.selectedCharms.push({
+          uid: state.uidCounter++,
+          id: charmId
+        });
+
+        renderBraceletCharms();
+        renderTray();
+        renderSelectedStrip();
+        updatePricingAndMeta();
+        showToast(`Đã thêm ${charm.name}`);
+      }
+
+      function removeCharmByUid(uid, svgNode) {
+        const index = state.selectedCharms.findIndex(item => item.uid === uid);
+        if (index === -1) return;
+        const charm = getCharmById(state.selectedCharms[index].id);
+
+        const applyRemoval = () => {
+          state.selectedCharms.splice(index, 1);
+          renderBraceletCharms();
+          renderTray();
+          renderSelectedStrip();
+          updatePricingAndMeta();
+          if (charm) showToast(`Đã gỡ ${charm.name}`);
+        };
+
+        if (svgNode) {
+          svgNode.classList.add('is-removing');
+          setTimeout(applyRemoval, 160);
+        } else {
+          applyRemoval();
+        }
+      }
+
+      function renderOrderSummary() {
+        const mat = MATERIALS[state.material];
+        const counts = {};
+        state.selectedCharms.forEach(item => {
+          counts[item.id] = (counts[item.id] || 0) + 1;
+        });
+
+        let html = `
+          <div class="summary-row">
+            <span>Dây vòng: <strong>${mat.name}</strong></span>
+            <span class="tabular-nums">${formatVND(mat.price)}</span>
+          </div>
+        `;
+
+        const entries = Object.entries(counts);
+        if (entries.length === 0) {
+          html += `<div class="summary-row" style="color: var(--ink-muted);"><span>Chưa chọn hạt charm (vòng trơn)</span><span>0₫</span></div>`;
+        } else {
+          entries.forEach(([id, qty]) => {
+            const c = getCharmById(id);
+            if (!c) return;
+            html += `
+              <div class="summary-row">
+                <span>${c.name} × ${qty}</span>
+                <span class="tabular-nums">${formatVND(c.price * qty)}</span>
+              </div>
+            `;
+          });
+        }
+
+        html += `
+          <div class="summary-row is-total">
+            <span>Tổng cộng</span>
+            <span class="tabular-nums" style="color: var(--accent-dark);">${formatVND(calculateTotal())}</span>
+          </div>
+        `;
+        orderSummaryBox.innerHTML = html;
+      }
+
+      function openOrderPanel() {
+        orderFormWrap.hidden = false;
+        orderSuccessWrap.hidden = true;
+        formError.classList.remove('is-visible');
+        renderOrderSummary();
+        orderPanel.classList.add('is-open');
+        requestAnimationFrame(() => {
+          orderPanel.classList.add('is-visible');
+          orderPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+
+      function closeOrderPanel() {
+        orderPanel.classList.remove('is-visible');
+        setTimeout(() => {
+          orderPanel.classList.remove('is-open');
+        }, 220);
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.material-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.material = btn.dataset.material;
+          updateMaterialVisuals();
+          updatePricingAndMeta();
+          showToast(`Đã chọn dây ${MATERIALS[state.material].name}`);
+        });
+      });
+
+      filterRow.addEventListener('click', (e) => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        state.activeFilter = chip.dataset.cat;
+        filterRow.querySelectorAll('.filter-chip').forEach(el => {
+          const active = el === chip;
+          el.classList.toggle('is-active', active);
+          el.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        renderTray();
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.material = 'silver';
+        state.selectedCharms = [];
+        updateMaterialVisuals();
+        renderBraceletCharms();
+        renderTray();
+        renderSelectedStrip();
+        updatePricingAndMeta();
+        showToast('Đã làm mới thiết kế vòng');
+      });
+
+      btnOpenOrder.addEventListener('click', openOrderPanel);
+      btnCloseOrder.addEventListener('click', closeOrderPanel);
+
+      orderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('customerName').value.trim();
+        const phone = document.getElementById('customerPhone').value.replace(/\s+/g, '');
+        const wristSize = document.getElementById('wristSize').value;
+
+        if (!name) {
+          formError.textContent = 'Vui lòng nhập họ và tên của bạn.';
+          formError.classList.add('is-visible');
+          document.getElementById('customerName').focus();
+          return;
+        }
+        if (!/^[0-9]{9,11}$/.test(phone)) {
+          formError.textContent = 'Số điện thoại chưa hợp lệ (9–11 chữ số).';
+          formError.classList.add('is-visible');
+          document.getElementById('customerPhone').focus();
+          return;
+        }
+
+        formError.classList.remove('is-visible');
+        const code = '#CHM-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('orderCodeText').textContent = `MÃ ĐƠN: ${code}`;
+        document.getElementById('orderSuccessDesc').textContent =
+          `Cảm ơn ${name}! Vòng ${MATERIALS[state.material].name} (${state.selectedCharms.length} hạt, size ${wristSize}) tổng ${formatVND(calculateTotal())} sẽ được thợ kim hoàn hoàn thiện trong 1–2 ngày.`;
+
+        orderFormWrap.hidden = true;
+        orderSuccessWrap.hidden = false;
+      });
+
+      btnNewDesign.addEventListener('click', () => {
+        orderForm.reset();
+        closeOrderPanel();
+        state.selectedCharms = [];
+        renderBraceletCharms();
+        renderTray();
+        renderSelectedStrip();
+        updatePricingAndMeta();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Init
+      updateMaterialVisuals();
+      renderTray();
+      updatePricingAndMeta();
+    })();
+  </script>
+</body>
+</html>

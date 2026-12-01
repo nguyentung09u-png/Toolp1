@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#140f12">
+  <title>Đồng Hồ Cát Kỷ Niệm</title>
+  <style>
+    :root {
+      --bg-base: #140f12;
+      --bg-elevated: rgba(34, 25, 30, 0.78);
+      --bg-card: rgba(44, 32, 39, 0.65);
+      --border-subtle: rgba(232, 196, 168, 0.16);
+      --border-glow: rgba(232, 196, 168, 0.35);
+      --text-primary: #faf3ee;
+      --text-secondary: #cbb9b3;
+      --text-muted: #937d78;
+      --accent-gold: #e7c288;
+      --accent-rose: #e69aa6;
+      --accent-warm: #d4896a;
+      --shadow-soft: 0 18px 42px rgba(0, 0, 0, 0.45);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(230, 154, 166, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(231, 194, 136, 0.1) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(212, 137, 106, 0.08) 0%, transparent 50%),
+        var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 8px 4px 4px;
+    }
+
+    .header-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .header-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 5vw, 2rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .header-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Glass Card */
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Inputs Section */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .field input {
+      width: 100%;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: rgba(20, 15, 18, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      outline: none;
+      touch-action: manipulation;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      color-scheme: dark;
+    }
+
+    .field input:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(231, 194, 136, 0.15);
+    }
+
+    .date-warning {
+      font-size: 0.8rem;
+      color: var(--accent-rose);
+      margin-top: 8px;
+      display: none;
+    }
+
+    .date-warning.visible {
+      display: block;
+    }
+
+    /* Hourglass Stage */
+    .stage-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 16px 20px;
+      overflow: hidden;
+    }
+
+    .couple-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .couple-heart {
+      display: inline-block;
+      color: var(--accent-rose);
+      animation: heartbeat 1.6s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      14% { transform: scale(1.22); opacity: 1; }
+      28% { transform: scale(1); opacity: 0.92; }
+      42% { transform: scale(1.16); opacity: 1; }
+      70% { transform: scale(1); opacity: 0.9; }
+    }
+
+    .hourglass-wrap {
+      position: relative;
+      width: 210px;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 12px;
+    }
+
+    .hourglass-aura {
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(231, 194, 136, 0.2) 0%, rgba(230, 154, 166, 0.08) 45%, transparent 72%);
+      pointer-events: none;
+      animation: auraPulse 4s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.7; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    #hourglassCanvas {
+      width: 210px;
+      height: 250px;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Live Counter */
+    .counter-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .counter-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+      text-align: center;
+    }
+
+    .counter-value {
+      font-size: clamp(1.35rem, 5vw, 1.85rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .counter-cell.highlight .counter-value {
+      color: var(--accent-gold);
+    }
+
+    .counter-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .milestone-pill {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(231, 194, 136, 0.1);
+      border: 1px solid rgba(231, 194, 136, 0.24);
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Moments Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(230, 154, 166, 0.12);
+      color: var(--accent-rose);
+      margin-bottom: 2px;
+    }
+
+    .stat-card:nth-child(2) .stat-icon {
+      background: rgba(231, 194, 136, 0.12);
+      color: var(--accent-gold);
+    }
+
+    .stat-card:nth-child(3) .stat-icon {
+      background: rgba(212, 137, 106, 0.14);
+      color: var(--accent-warm);
+    }
+
+    .stat-value {
+      font-size: clamp(1.02rem, 3.6vw, 1.25rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .stat-note {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    /* Export Button */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-export {
+      width: 100%;
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1c1216;
+      background: linear-gradient(135deg, #f0d39d 0%, #e69aa6 100%);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 10px 26px rgba(230, 154, 166, 0.24);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn-export:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+
+    .btn-export:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(34, 25, 30, 0.95);
+      border: 1px solid var(--border-glow);
+      color: var(--text-primary);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 390px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .stat-card {
+        flex-direction: row;
+        text-align: left;
+        padding: 12px 14px;
+        gap: 12px;
+      }
+      .stat-icon {
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+      .stat-body {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .couple-heart, .hourglass-aura {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div class="header-eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M5 2h14M5 22h14M6 2v6l6 4-6 4v6M18 2v6l-6 4 6 4v6"/>
+        </svg>
+        <span>Lưu giữ từng khoảnh khắc</span>
+      </div>
+      <h1 class="header-title">Đồng Hồ Cát Kỷ Niệm</h1>
+      <p class="header-subtitle">Mỗi hạt cát rơi là một giây phút bên nhau</p>
+    </header>
+
+    <section class="card" aria-label="Thông tin cặp đôi">
+      <div class="inputs-grid">
+        <div class="field">
+          <label for="nameOne">Tên bạn</label>
+          <input id="nameOne" type="text" maxlength="24" placeholder="Minh Anh" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="nameTwo">Tên người ấy</label>
+          <input id="nameTwo" type="text" maxlength="24" placeholder="Gia Huy" autocomplete="off">
+        </div>
+        <div class="field field-full">
+          <label for="startDate">Ngày bắt đầu yêu</label>
+          <input id="startDate" type="date">
+        </div>
+      </div>
+      <p id="dateWarning" class="date-warning" role="status">Ngày bắt đầu đang ở tương lai — đồng hồ đang chờ khoảnh khắc đầu tiên.</p>
+    </section>
+
+    <section class="card stage-card" aria-label="Đồng hồ cát và bộ đếm thời gian">
+      <div class="couple-banner" id="coupleBanner">
+        <span id="displayOne">Minh Anh</span>
+        <span class="couple-heart" aria-hidden="true">♥</span>
+        <span id="displayTwo">Gia Huy</span>
+      </div>
+
+      <div class="hourglass-wrap">
+        <div class="hourglass-aura"></div>
+        <canvas id="hourglassCanvas" width="210" height="250" aria-label="Hình ảnh đồng hồ cát chuyển động"></canvas>
+      </div>
+
+      <div class="counter-grid" aria-live="off">
+        <div class="counter-cell highlight">
+          <div class="counter-value" id="valDays">0</div>
+          <div class="counter-label">Ngày</div>
+        </div>
+        <div class="counter-cell">
+          <div class="counter-value" id="valHours">00</div>
+          <div class="counter-label">Giờ</div>
+        </div>
+        <div class="counter-cell">
+          <div class="counter-value" id="valMinutes">00</div>
+          <div class="counter-label">Phút</div>
+        </div>
+        <div class="counter-cell">
+          <div class="counter-value" id="valSeconds">00</div>
+          <div class="counter-label">Giây</div>
+        </div>
+      </div>
+
+      <div class="milestone-pill" id="milestonePill">Cột mốc tiếp theo: 100 ngày</div>
+    </section>
+
+    <section class="stats-grid" aria-label="Ước tính khoảnh khắc">
+      <article class="stat-card">
+        <div class="stat-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statHeartbeats">0</div>
+          <div class="stat-label">Nhịp tim chung</div>
+          <div class="stat-note">~144 nhịp/phút</div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 11a4 4 0 0 0-5-3.87A4 4 0 0 0 7 11c0 4 5 8 5 8s5-4 5-8Z"/>
+            <path d="M3 12c0 3.5 3 6.5 6 8.5M21 12c0 3.5-3 6.5-6 8.5"/>
+          </svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statHugs">0</div>
+          <div class="stat-label">Cái ôm ấm áp</div>
+          <div class="stat-note">~4 cái ôm/ngày</div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statCoffees">0</div>
+          <div class="stat-label">Ly cà phê chung</div>
+          <div class="stat-note">~1.5 ly/ngày</div>
+        </div>
+      </article>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn-export" id="exportBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Xuất thẻ kỷ niệm PNG</span>
+      </button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'dong_ho_cat_ky_niem_v1';
+
+      const nameOneInput = document.getElementById('nameOne');
+      const nameTwoInput = document.getElementById('nameTwo');
+      const startDateInput = document.getElementById('startDate');
+      const dateWarning = document.getElementById('dateWarning');
+
+      const displayOne = document.getElementById('displayOne');
+      const displayTwo = document.getElementById('displayTwo');
+      const valDays = document.getElementById('valDays');
+      const valHours = document.getElementById('valHours');
+      const valMinutes = document.getElementById('valMinutes');
+      const valSeconds = document.getElementById('valSeconds');
+      const milestonePill = document.getElementById('milestonePill');
+
+      const statHeartbeats = document.getElementById('statHeartbeats');
+      const statHugs = document.getElementById('statHugs');
+      const statCoffees = document.getElementById('statCoffees');
+
+      const exportBtn = document.getElementById('exportBtn');
+      const toastEl = document.getElementById('toast');
+      const hgCanvas = document.getElementById('hourglassCanvas');
+      const hgCtx = hgCanvas.getContext('2d');
+
+      const viFormat = new Intl.NumberFormat('vi-VN');
+
+      function toLocalDateInputValue(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function defaultStartDateStr() {
+        const d = new Date();
+        d.setDate(d.getDate() - 365);
+        return toLocalDateInputValue(d);
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              nameOne: parsed.nameOne || 'Minh Anh',
+              nameTwo: parsed.nameTwo || 'Gia Huy',
+              startDate: parsed.startDate || defaultStartDateStr()
+            };
+          }
+        } catch (_) {}
+        return {
+          nameOne: 'Minh Anh',
+          nameTwo: 'Gia Huy',
+          startDate: defaultStartDateStr()
+        };
+      }
+
+      const state = loadState();
+      nameOneInput.value = state.nameOne;
+      nameTwoInput.value = state.nameTwo;
+      startDateInput.value = state.startDate;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function parseStartTimestamp(dateStr) {
+        if (!dateStr) return Date.now();
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return Date.now();
+        return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0).getTime();
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      function syncCoupleNames() {
+        const n1 = state.nameOne.trim() || 'Bạn';
+        const n2 = state.nameTwo.trim() || 'Người ấy';
+        displayOne.textContent = n1;
+        displayTwo.textContent = n2;
+      }
+
+      nameOneInput.addEventListener('input', () => {
+        state.nameOne = nameOneInput.value;
+        syncCoupleNames();
+        saveState();
+      });
+
+      nameTwoInput.addEventListener('input', () => {
+        state.nameTwo = nameTwoInput.value;
+        syncCoupleNames();
+        saveState();
+      });
+
+      startDateInput.addEventListener('change', () => {
+        if (startDateInput.value) {
+          state.startDate = startDateInput.value;
+          saveState();
+        }
+      });
+
+      syncCoupleNames();
+
+      // Setup high-DPI hourglass canvas
+      const HG_W = 210;
+      const HG_H = 250;
+      function resizeHourglassCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        hgCanvas.width = HG_W * dpr;
+        hgCanvas.height = HG_H * dpr;
+        hgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeHourglassCanvas();
+
+      // Sand grains for falling stream & ambient shimmer
+      const grains = Array.from({ length: 28 }, (_, i) => ({
+        y: (i / 28),
+        xOffset: (Math.random() - 0.5) * 3.2,
+        speed: 0.75 + Math.random() * 0.55,
+        size: 1.1 + Math.random() * 1.1,
+        alpha: 0.45 + Math.random() * 0.55
+      }));
+
+      const sparkles = Array.from({ length: 14 }, (_, i) => ({
+        x: 34 + Math.random() * (HG_W - 68),
+        y: 26 + Math.random() * (HG_H - 52),
+        phase: i * 0.7,
+        radius: 0.8 + Math.random() * 1.4
+      }));
+
+      function drawHourglass(ctx, w, h, progress, timeSec, isLive) {
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const topY = 26;
+        const botY = h - 26;
+        const midY = h / 2;
+        const bulbHalfW = 58;
+        const neckHalfW = 4.5;
+
+        // Helper for glass bulb path
+        function traceGlassPath() {
+          ctx.beginPath();
+          ctx.moveTo(cx - bulbHalfW, topY);
+          ctx.lineTo(cx + bulbHalfW, topY);
+          ctx.bezierCurveTo(
+            cx + bulbHalfW, topY + 46,
+            cx + neckHalfW, midY - 18,
+            cx + neckHalfW, midY
+          );
+          ctx.bezierCurveTo(
+            cx + neckHalfW, midY + 18,
+            cx + bulbHalfW, botY - 46,
+            cx + bulbHalfW, botY
+          );
+          ctx.lineTo(cx - bulbHalfW, botY);
+          ctx.bezierCurveTo(
+            cx - bulbHalfW, botY - 46,
+            cx - neckHalfW, midY + 18,
+            cx - neckHalfW, midY
+          );
+          ctx.bezierCurveTo(
+            cx - neckHalfW, midY - 18,
+            cx - bulbHalfW, topY + 46,
+            cx - bulbHalfW, topY
+          );
+          ctx.closePath();
+        }
+
+        // Subtle glass interior fill
+        ctx.save();
+        traceGlassPath();
+        const glassBg = ctx.createLinearGradient(cx - bulbHalfW, topY, cx + bulbHalfW, botY);
+        glassBg.addColorStop(0, 'rgba(255, 240, 232, 0.08)');
+        glassBg.addColorStop(0.5, 'rgba(230, 154, 166, 0.04)');
+        glassBg.addColorStop(1, 'rgba(231, 194, 136, 0.08)');
+        ctx.fillStyle = glassBg;
+        ctx.fill();
+        ctx.clip();
+
+        // Sand gradient
+        const sandGrad = ctx.createLinearGradient(cx, topY, cx, botY);
+        sandGrad.addColorStop(0, '#f3d49b');
+        sandGrad.addColorStop(0.5, '#e8b38e');
+        sandGrad.addColorStop(1, '#df8d9b');
+
+        // Top bulb sand (depletes as progress goes 0 -> 1)
+        const topRemain = Math.max(0.02, 1 - progress);
+        const topSandHeight = (midY - topY - 10) * topRemain;
+        const topSurfaceY = midY - 4 - topSandHeight;
+
+        ctx.fillStyle = sandGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx - bulbHalfW - 6, topSurfaceY);
+        ctx.quadraticCurveTo(cx, topSurfaceY + 6 * (1 - topRemain * 0.5), cx + bulbHalfW + 6, topSurfaceY);
+        ctx.lineTo(cx + bulbHalfW + 6, midY);
+        ctx.lineTo(cx - bulbHalfW - 6, midY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bottom bulb sand mound (accumulates as progress goes 0 -> 1)
+        const botFill = Math.max(0.06, progress);
+        const botSandHeight = (botY - midY - 12) * botFill;
+        const botPeakY = botY - botSandHeight;
+
+        ctx.beginPath();
+        ctx.moveTo(cx - bulbHalfW - 6, botY + 2);
+        ctx.lineTo(cx - bulbHalfW - 6, botPeakY + 18 * botFill);
+        ctx.quadraticCurveTo(cx, botPeakY - 10, cx + bulbHalfW + 6, botPeakY + 18 * botFill);
+        ctx.lineTo(cx + bulbHalfW + 6, botY + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Falling sand stream
+        if (isLive) {
+          const streamEndY = botPeakY + 4;
+          const streamGrad = ctx.createLinearGradient(cx, midY, cx, streamEndY);
+          streamGrad.addColorStop(0, 'rgba(243, 212, 155, 0.95)');
+          streamGrad.addColorStop(1, 'rgba(223, 141, 155, 0.65)');
+          ctx.strokeStyle = streamGrad;
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.moveTo(cx, midY - 2);
+          ctx.lineTo(cx, streamEndY);
+          ctx.stroke();
+
+          // Animated falling grains
+          for (const g of grains) {
+            const gy = midY + ((g.y + timeSec * g.speed) % 1) * Math.max(12, streamEndY - midY);
+            const gx = cx + g.xOffset * (0.4 + 0.6 * ((gy - midY) / (botY - midY)));
+            ctx.fillStyle = `rgba(250, 224, 178, ${g.alpha})`;
+            ctx.beginPath();
+            ctx.arc(gx, gy, g.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Glass specular highlight
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - bulbHalfW + 10, topY + 14);
+        ctx.quadraticCurveTo(cx - bulbHalfW + 14, topY + 44, cx - neckHalfW - 10, midY - 18);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx - neckHalfW - 10, midY + 22);
+        ctx.quadraticCurveTo(cx - bulbHalfW + 14, botY - 42, cx - bulbHalfW + 10, botY - 12);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Glass outline
+        ctx.save();
+        traceGlassPath();
+        ctx.strokeStyle = 'rgba(231, 194, 136, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Top & bottom rose-gold caps
+        function drawCap(yPos) {
+          const capW = bulbHalfW * 2 + 24;
+          const capH = 10;
+          const x = cx - capW / 2;
+          const y = yPos - capH / 2;
+          const capGrad = ctx.createLinearGradient(x, y, x + capW, y);
+          capGrad.addColorStop(0, '#a87d56');
+          capGrad.addColorStop(0.5, '#f0d29c');
+          capGrad.addColorStop(1, '#b87b86');
+
+          ctx.fillStyle = capGrad;
+          ctx.beginPath();
+          ctx.roundRect(x, y, capW, capH, 5);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255, 245, 235, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        drawCap(topY);
+        drawCap(botY);
+
+        // Ambient sparkles
+        for (const sp of sparkles) {
+          const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(timeSec * 2.4 + sp.phase));
+          ctx.fillStyle = `rgba(247, 218, 168, ${twinkle * 0.55})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function computeMetrics(nowMs) {
+        const startMs = parseStartTimestamp(state.startDate);
+        const diffMs = Math.max(0, nowMs - startMs);
+        const isFuture = nowMs < startMs;
+
+        const totalSeconds = Math.floor(diffMs / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        // Continuous fractional days for smooth stat estimation
+        const exactDays = diffMs / 86400000;
+        const exactMinutes = diffMs / 60000;
+
+        const heartbeats = Math.floor(exactMinutes * 144); // ~72 bpm * 2 hearts
+        const hugs = Math.floor(exactDays * 4);
+        const coffees = Math.floor(exactDays * 1.5);
+
+        // Next milestone
+        const milestones = [100, 200, 365, 500, 730, 1000, 1095, 1460, 1825, 2000, 3650];
+        let nextMilestone = milestones.find(m => m > days);
+        if (!nextMilestone) {
+          nextMilestone = Math.ceil((days + 1) / 500) * 500;
+        }
+        const daysLeft = Math.max(0, nextMilestone - days);
+
+        return {
+          isFuture,
+          diffMs,
+          days,
+          hours,
+          minutes,
+          seconds,
+          heartbeats,
+          hugs,
+          coffees,
+          nextMilestone,
+          daysLeft
+        };
+      }
+
+      let lastSecondRendered = -1;
+
+      function tick(rafNow) {
+        const nowMs = Date.now();
+        const m = computeMetrics(nowMs);
+
+        dateWarning.classList.toggle('visible', m.isFuture);
+
+        // Update DOM counter & stats when second changes (or first run)
+        if (m.seconds !== lastSecondRendered || lastSecondRendered === -1) {
+          lastSecondRendered = m.seconds;
+          valDays.textContent = viFormat.format(m.days);
+          valHours.textContent = String(m.hours).padStart(2, '0');
+          valMinutes.textContent = String(m.minutes).padStart(2, '0');
+          valSeconds.textContent = String(m.seconds).padStart(2, '0');
+
+          statHeartbeats.textContent = viFormat.format(m.heartbeats);
+          statHugs.textContent = viFormat.format(m.hugs);
+          statCoffees.textContent = viFormat.format(m.coffees);
+
+          milestonePill.textContent = m.isFuture
+            ? 'Sẵn sàng đếm ngược từ ngày bắt đầu'
+            : `Cột mốc ${viFormat.format(m.nextMilestone)} ngày: còn ${viFormat.format(m.daysLeft)} ngày`;
+        }
+
+        // 60fps smooth hourglass sand cycle (60-second cycle synced to real-time seconds + ms)
+        const secProgress = ((nowMs % 60000) / 60000);
+        const progress = m.isFuture ? 0.05 : secProgress;
+        drawHourglass(hgCtx, HG_W, HG_H, progress, rafNow / 1000, !m.isFuture);
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+
+      // Export Keepsake Card PNG via Canvas 2D API
+      function renderKeepsakeCard() {
+        const W = 1080;
+        const H = 1350;
+        const card = document.createElement('canvas');
+        card.width = W;
+        card.height = H;
+        const ctx = card.getContext('2d');
+
+        const nowMs = Date.now();
+        const m = computeMetrics(nowMs);
+        const n1 = state.nameOne.trim() || 'Bạn';
+        const n2 = state.nameTwo.trim() || 'Người ấy';
+
+        // Background
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#181115');
+        bg.addColorStop(0.55, '#21161c');
+        bg.addColorStop(1, '#130e11');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft radial glows
+        const glow1 = ctx.createRadialGradient(240, 220, 20, 240, 220, 460);
+        glow1.addColorStop(0, 'rgba(230, 154, 166, 0.18)');
+        glow1.addColorStop(1, 'rgba(230, 154, 166, 0)');
+        ctx.fillStyle = glow1;
+        ctx.fillRect(0, 0, W, H);
+
+        const glow2 = ctx.createRadialGradient(840, 1060, 20, 840, 1060, 520);
+        glow2.addColorStop(0, 'rgba(231, 194, 136, 0.16)');
+        glow2.addColorStop(1, 'rgba(231, 194, 136, 0)');
+        ctx.fillStyle = glow2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Decorative outer & inner border
+        ctx.strokeStyle = 'rgba(231, 194, 136, 0.35)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(42, 42, W - 84, H - 84, 36);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(230, 154, 166, 0.18)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(58, 58, W - 116, H - 116, 28);
+        ctx.stroke();
+
+        // Header eyebrow
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e7c288';
+        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText('ĐỒNG HỒ CÁT KỶ NIỆM', W / 2, 132);
+
+        // Couple names
+        ctx.fillStyle = '#faf3ee';
+        ctx.font = '600 54px Georgia, "Times New Roman", serif';
+        ctx.fillText(`${n1}  ♥  ${n2}`, W / 2, 208);
+
+        // Start date formatted dd/mm/yyyy
+        const parts = (state.startDate || '').split('-');
+        const formattedDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : state.startDate;
+        ctx.fillStyle = '#cbb9b3';
+        ctx.font = '400 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText(`Bắt đầu từ ngày ${formattedDate}`, W / 2, 258);
+
+        // Draw crisp scaled hourglass in center
+        ctx.save();
+        ctx.translate(W / 2 - (HG_W * 1.45) / 2, 295);
+        ctx.scale(1.45, 1.45);
+        drawHourglass(ctx, HG_W, HG_H, 0.42, 1.2, false);
+        ctx.restore();
+
+        // Big Day Counter
+        ctx.fillStyle = '#e7c288';
+        ctx.font = '700 108px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText(`${viFormat.format(m.days)} NGÀY`, W / 2, 775);
+
+        // Sub-counter HH:MM:SS
+        const hStr = String(m.hours).padStart(2, '0');
+        const mStr = String(m.minutes).padStart(2, '0');
+        const sStr = String(m.seconds).padStart(2, '0');
+        ctx.fillStyle = '#e69aa6';
+        ctx.font = '600 34px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText(`${hStr} giờ  •  ${mStr} phút  •  ${sStr} giây`, W / 2, 835);
+
+        // Divider
+        const divGrad = ctx.createLinearGradient(160, 895, W - 160, 895);
+        divGrad.addColorStop(0, 'rgba(231, 194, 136, 0)');
+        divGrad.addColorStop(0.5, 'rgba(231, 194, 136, 0.45)');
+        divGrad.addColorStop(1, 'rgba(231, 194, 136, 0)');
+        ctx.strokeStyle = divGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(160, 895);
+        ctx.lineTo(W - 160, 895);
+        ctx.stroke();
+
+        // 3 Stat boxes
+        const stats = [
+          { label: 'Nhịp tim chung', value: viFormat.format(m.heartbeats), color: '#e69aa6' },
+          { label: 'Cái ôm ấm áp', value: viFormat.format(m.hugs), color: '#e7c288' },
+          { label: 'Ly cà phê chung', value: viFormat.format(m.coffees), color: '#d4896a' }
+        ];
+
+        const boxW = 286;
+        const boxH = 165;
+        const gap = 24;
+        const startX = (W - (boxW * 3 + gap * 2)) / 2;
+        const boxY = 945;
+
+        stats.forEach((st, idx) => {
+          const bx = startX + idx * (boxW + gap);
+          ctx.fillStyle = 'rgba(44, 32, 39, 0.78)';
+          ctx.beginPath();
+          ctx.roundRect(bx, boxY, boxW, boxH, 22);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(232, 196, 168, 0.2)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = st.color;
+          ctx.font = '700 36px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText(st.value, bx + boxW / 2, boxY + 78);
+
+          ctx.fillStyle = '#cbb9b3';
+          ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText(st.label, bx + boxW / 2, boxY + 124);
+        });
+
+        // Footer quote + timestamp
+        ctx.fillStyle = '#937d78';
+        ctx.font = 'italic 24px Georgia, "Times New Roman", serif';
+        ctx.fillText('“Thời gian trôi qua, nhưng từng khoảnh khắc bên nhau còn mãi.”', W / 2, 1205);
+
+        const now = new Date();
+        const exportedStr = `Xuất thẻ ngày ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        ctx.fillStyle = 'rgba(203, 185, 179, 0.55)';
+        ctx.font = '400 20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText(exportedStr, W / 2, 1258);
+
+        return card;
+      }
+
+      exportBtn.addEventListener('click', () => {
+        exportBtn.disabled = true;
+        try {
+          const cardCanvas = renderKeepsakeCard();
+          const dataUrl = cardCanvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          const safeDate = state.startDate || 'ky-niem';
+          link.download = `the-ky-niem-${safeDate}.png`;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Đã xuất thẻ kỷ niệm PNG!');
+        } catch (err) {
+          showToast('Không thể xuất ảnh trên trình duyệt này.');
+        } finally {
+          exportBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

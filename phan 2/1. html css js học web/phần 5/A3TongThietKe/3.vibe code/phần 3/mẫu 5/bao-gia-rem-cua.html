@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <title>Báo giá rèm cửa tự động</title>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE4;
+      --ink: #1C1A17;
+      --ink-muted: #6C665D;
+      --border: #E5DFD3;
+      --accent: #9A633C;
+      --accent-dark: #7E4E2D;
+      --accent-soft: #F3EAE2;
+      --success: #2F6B4F;
+      --success-soft: #E8F3ED;
+      --danger: #B33A3A;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-card: 0 2px 12px rgba(28, 26, 23, 0.04);
+      --shadow-float: 0 -4px 20px rgba(28, 26, 23, 0.08);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        calc(104px + env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      body {
+        padding-bottom: max(36px, env(safe-area-inset-bottom));
+      }
+      .app-shell {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+        gap: 20px;
+      }
+      .sticky-col {
+        position: sticky;
+        top: max(16px, env(safe-area-inset-top));
+      }
+    }
+
+    /* Header */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px 2px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .pill-tag {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Preview Canvas */
+    .preview-box {
+      position: relative;
+      background: linear-gradient(180deg, #EDE9DF 0%, #E5E0D4 100%);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 12px 10px 10px;
+      overflow: hidden;
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .dot-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+    }
+
+    svg#curtainSvg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 290px;
+      user-select: none;
+    }
+
+    .preview-controls {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(28, 26, 23, 0.12);
+    }
+
+    .open-slider-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .open-slider-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 28px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .wing-toggle {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border-radius: 8px;
+      padding: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .wing-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out), background-color 0.16s ease;
+    }
+
+    .wing-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .wing-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Form Controls - strictly font-size: 16px on inputs to prevent iOS zoom */
+    .dim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input[type="number"],
+    .form-input {
+      width: 100%;
+      font-size: 16px;
+      line-height: 1.3;
+      font-weight: 600;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 40px 11px 12px;
+      outline: none;
+      appearance: none;
+      -moz-appearance: textfield;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .form-input {
+      padding: 11px 12px;
+      font-weight: 500;
+    }
+
+    .input-wrap input[type="number"]::-webkit-outer-spin-button,
+    .input-wrap input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input-wrap input[type="number"]:focus,
+    .form-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .unit-suffix {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 7px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s ease;
+    }
+
+    .preset-chip:active {
+      transform: scale(0.96);
+    }
+
+    .preset-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    /* Fabric selector */
+    .fabric-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .fabric-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.16s var(--ease-out), border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .fabric-card:active {
+      transform: scale(0.985);
+    }
+
+    .fabric-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .fabric-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .fabric-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+
+    .fabric-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .fabric-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .fabric-price {
+      text-align: right;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fabric-price strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .fabric-price span {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Color swatches */
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .swatch-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .swatches {
+      display: flex;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px rgba(28, 26, 23, 0.22);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.16s var(--ease-out);
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.9);
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px var(--accent);
+      transform: scale(1.08);
+    }
+
+    /* Pleat fullness */
+    .pleat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .pleat-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 6px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.16s var(--ease-out), border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .pleat-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pleat-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .pleat-ratio {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pleat-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* Quote Breakdown */
+    .quote-card {
+      background: var(--surface);
+    }
+
+    .quote-hero {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .metric-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .metric-value.accent {
+      color: var(--accent-dark);
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .breakdown-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .breakdown-name {
+      color: var(--ink-muted);
+    }
+
+    .breakdown-name small {
+      display: block;
+      font-size: 11.5px;
+      opacity: 0.85;
+    }
+
+    .breakdown-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .cta-btn {
+      width: 100%;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      padding: 14px 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out), background-color 0.16s ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.98);
+    }
+
+    .cta-btn.secondary {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .desktop-cta {
+      display: none;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .desktop-cta {
+        display: block;
+      }
+      .mobile-sticky-bar {
+        display: none !important;
+      }
+    }
+
+    /* Mobile Bottom Sticky Bar */
+    .mobile-sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+      padding:
+        10px
+        max(14px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.25s var(--ease-out), opacity 0.22s var(--ease-out);
+    }
+
+    .mobile-sticky-bar.is-hidden {
+      transform: translateY(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sticky-price-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .sticky-meters {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sticky-total {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .mobile-sticky-bar .cta-btn {
+      width: auto;
+      flex-shrink: 0;
+      padding: 12px 16px;
+      font-size: 14.5px;
+    }
+
+    /* Inline Booking Section (60fps transform/opacity reveal) */
+    .booking-panel {
+      grid-column: 1 / -1;
+      overflow: hidden;
+      transition: opacity 0.28s var(--ease-out), transform 0.28s var(--ease-out);
+    }
+
+    .booking-panel[hidden] {
+      display: none;
+    }
+
+    .booking-panel.entering {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .booking-panel.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .booking-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .booking-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .booking-grid .full-span {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .slot-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .slot-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.15s var(--ease-out), border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .slot-btn:active {
+      transform: scale(0.96);
+    }
+
+    .slot-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .form-error {
+      font-size: 12.5px;
+      color: var(--danger);
+      font-weight: 600;
+      min-height: 18px;
+      margin-top: 2px;
+    }
+
+    .booking-summary-strip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .booking-summary-strip strong {
+      color: var(--ink);
+    }
+
+    .booking-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .booking-actions .secondary {
+      flex: 0 0 auto;
+      width: auto;
+      padding: 14px 16px;
+    }
+
+    /* Inline Confirmed State */
+    .confirm-box {
+      background: var(--success-soft);
+      border: 1px solid rgba(47, 107, 79, 0.25);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out);
+    }
+
+    .confirm-box.entering {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+
+    .confirm-box.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .confirm-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .confirm-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 17px;
+    }
+
+    .confirm-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .confirm-code {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .confirm-details {
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 12px;
+    }
+
+    .confirm-details div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 3px 0;
+    }
+
+    .confirm-details span:first-child {
+      color: var(--ink-muted);
+    }
+
+    .confirm-details span:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .close-inline-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-eyebrow">Xưởng may đo nội thất</span>
+        <h1>Báo giá rèm cửa tự động</h1>
+      </div>
+      <span class="pill-tag">Khổ vải 280 cm</span>
+    </header>
+
+    <!-- Left/Top Column: Live SVG Preview + Quote Summary -->
+    <div class="sticky-col" style="display: flex; flex-direction: column; gap: 14px;">
+      <section class="card" aria-label="Xem trước cửa sổ và rèm">
+        <div class="section-head">
+          <h2 class="section-title">Mô phỏng cửa sổ &amp; nếp rèm</h2>
+          <span class="section-hint" id="previewDimLabel">240 × 260 cm</span>
+        </div>
+
+        <div class="preview-box">
+          <div class="preview-meta">
+            <span class="preview-badge">
+              <span class="dot-swatch" id="previewSwatchDot"></span>
+              <span id="previewFabricLabel">Cản sáng 100%</span>
+            </span>
+            <span id="previewFoldInfo">Nhún 2.2x · 5.72 m vải</span>
+          </div>
+
+          <svg id="curtainSvg" viewBox="0 0 360 270" role="img" aria-label="Minh họa rèm cửa theo kích thước thực tế">
+            <defs>
+              <!-- Sunlight glow through window -->
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#DCEBF5" />
+                <stop offset="65%" stop-color="#F6F1E2" />
+                <stop offset="100%" stop-color="#ECE6D6" />
+              </linearGradient>
+
+              <!-- Pleat shading gradient -->
+              <linearGradient id="pleatShade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(0,0,0,0.22)" />
+                <stop offset="32%" stop-color="rgba(255,255,255,0.16)" />
+                <stop offset="68%" stop-color="rgba(0,0,0,0.06)" />
+                <stop offset="100%" stop-color="rgba(0,0,0,0.24)" />
+              </linearGradient>
+
+              <!-- Voan sheer pattern -->
+              <pattern id="voanTexture" width="6" height="6" patternUnits="userSpaceOnUse">
+                <path d="M0 3 H6 M3 0 V6" stroke="rgba(255,255,255,0.22)" stroke-width="0.6" />
+              </pattern>
+
+              <!-- Linen / Vai Bo crosshatch texture -->
+              <pattern id="linenTexture" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M0 2 H8 M0 6 H8 M2 0 V8 M6 0 V8" stroke="rgba(30,24,18,0.09)" stroke-width="0.7" />
+              </pattern>
+
+              <!-- Blackout matte subtle grain -->
+              <pattern id="blackoutTexture" width="10" height="10" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="0.6" fill="rgba(255,255,255,0.05)" />
+                <circle cx="7" cy="7" r="0.6" fill="rgba(0,0,0,0.06)" />
+              </pattern>
+
+              <clipPath id="curtainClip">
+                <rect id="clipRect" x="30" y="22" width="300" height="220" rx="2" />
+              </clipPath>
+            </defs>
+
+            <!-- Wall baseboard / subtle shadow -->
+            <rect x="0" y="242" width="360" height="28" fill="#DED8CB" />
+            <line x1="0" y1="242" x2="360" y2="242" stroke="#CFC7B8" stroke-width="1" />
+
+            <!-- Window Frame Group -->
+            <g id="windowGroup"></g>
+
+            <!-- Curtain Panels Group -->
+            <g id="curtainGroup" clip-path="url(#curtainClip)"></g>
+
+            <!-- Curtain Rod / Rail -->
+            <g id="railGroup"></g>
+
+            <!-- Dimension Guides -->
+            <g id="dimensionGroup"></g>
+          </svg>
+
+          <div class="preview-controls">
+            <label class="open-slider-wrap" for="openRatio">
+              <span>Độ mở</span>
+              <input id="openRatio" type="range" min="15" max="95" value="42" />
+            </label>
+            <div class="wing-toggle" role="group" aria-label="Kiểu mở rèm">
+              <button type="button" class="wing-btn active" data-wings="2">2 cánh</button>
+              <button type="button" class="wing-btn" data-wings="1">1 cánh</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quote Summary Card -->
+      <section class="card quote-card" aria-label="Chi tiết báo giá">
+        <div class="section-head">
+          <h2 class="section-title">Dự toán chi phí</h2>
+          <span class="section-hint" id="heightNoteBadge">Khổ chuẩn</span>
+        </div>
+
+        <div class="quote-hero">
+          <div>
+            <div class="metric-label">Số mét vải cần dùng</div>
+            <div class="metric-value" id="outMeters">5.72 m</div>
+            <div class="metric-sub" id="outMetersFormula">(2.4m + 0.2m) × 2.2</div>
+          </div>
+          <div>
+            <div class="metric-label">Tổng chi phí dự kiến</div>
+            <div class="metric-value accent" id="outTotal">2.262.000 ₫</div>
+            <div class="metric-sub">Đã gồm công may &amp; lắp đặt</div>
+          </div>
+        </div>
+
+        <ul class="breakdown-list">
+          <li class="breakdown-row">
+            <span class="breakdown-name">
+              Vải rèm (<span id="bdFabricName">Cản sáng 100%</span>)
+              <small id="bdFabricCalc">5.72 m × 285.000 ₫/m</small>
+            </span>
+            <span class="breakdown-val" id="bdFabricCost">1.630.000 ₫</span>
+          </li>
+          <li class="breakdown-row">
+            <span class="breakdown-name">
+              Thanh treo hợp kim &amp; phụ kiện
+              <small id="bdRailCalc">2.60 m phủ bì × 160.000 ₫/m</small>
+            </span>
+            <span class="breakdown-val" id="bdRailCost">416.000 ₫</span>
+          </li>
+          <li class="breakdown-row">
+            <span class="breakdown-name">
+              Công may xếp ly &amp; lắp đặt tận nơi
+              <small id="bdLaborCalc">2.40 m ngang × 90.000 ₫/m</small>
+            </span>
+            <span class="breakdown-val" id="bdLaborCost">216.000 ₫</span>
+          </li>
+        </ul>
+
+        <div class="desktop-cta">
+          <button type="button" class="cta-btn" id="desktopBookBtn">
+            Đặt thợ đo tại nhà
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right/Bottom Column: Inputs -->
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <!-- Dimensions -->
+      <section class="card" aria-label="Kích thước cửa sổ">
+        <div class="section-head">
+          <h2 class="section-title">1. Kích thước cửa sổ (cm)</h2>
+          <span class="section-hint">Cộng phủ bì +20 cm</span>
+        </div>
+
+        <div class="dim-grid">
+          <div class="field">
+            <label for="inputWidth">Chiều rộng</label>
+            <div class="input-wrap">
+              <input id="inputWidth" type="number" inputmode="numeric" min="60" max="600" step="5" value="240" />
+              <span class="unit-suffix">cm</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inputHeight">Chiều cao</label>
+            <div class="input-wrap">
+              <input id="inputHeight" type="number" inputmode="numeric" min="80" max="420" step="5" value="260" />
+              <span class="unit-suffix">cm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="preset-row" aria-label="Kích thước phổ biến">
+          <button type="button" class="preset-chip" data-w="160" data-h="180">Cửa sổ 160×180</button>
+          <button type="button" class="preset-chip active" data-w="240" data-h="260">Ban công 240×260</button>
+          <button type="button" class="preset-chip" data-w="320" data-h="270">Cửa lớn 320×270</button>
+        </div>
+      </section>
+
+      <!-- Fabric Type -->
+      <section class="card" aria-label="Chất liệu vải">
+        <div class="section-head">
+          <h2 class="section-title">2. Chọn chất liệu vải</h2>
+          <span class="section-hint">Đơn giá theo mét vải</span>
+        </div>
+
+        <div class="fabric-list" id="fabricList">
+          <button type="button" class="fabric-card active" data-fabric="blackout">
+            <div class="fabric-left">
+              <div class="fabric-thumb" style="background: linear-gradient(135deg, #525B66, #3C434D);"></div>
+              <div>
+                <div class="fabric-name">Cản sáng 100%</div>
+                <div class="fabric-desc">Dệt 3 lớp cách nhiệt, chống nắng tuyệt đối</div>
+              </div>
+            </div>
+            <div class="fabric-price">
+              <strong>285.000 ₫</strong>
+              <span>/ mét vải</span>
+            </div>
+          </button>
+
+          <button type="button" class="fabric-card" data-fabric="voan">
+            <div class="fabric-left">
+              <div class="fabric-thumb" style="background: linear-gradient(135deg, #FAF8F2, #EAE4D5);"></div>
+              <div>
+                <div class="fabric-name">Voan mỏng</div>
+                <div class="fabric-desc">Xuyên sáng dịu nhẹ, bay bổng lãng mạn</div>
+              </div>
+            </div>
+            <div class="fabric-price">
+              <strong>165.000 ₫</strong>
+              <span>/ mét vải</span>
+            </div>
+          </button>
+
+          <button type="button" class="fabric-card" data-fabric="linen">
+            <div class="fabric-left">
+              <div class="fabric-thumb" style="background: linear-gradient(135deg, #D5C7B2, #B8A58B);"></div>
+              <div>
+                <div class="fabric-name">Vải Bố</div>
+                <div class="fabric-desc">Vân thô tự nhiên, cản sáng 80–85%</div>
+              </div>
+            </div>
+            <div class="fabric-price">
+              <strong>240.000 ₫</strong>
+              <span>/ mét vải</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="swatch-row">
+          <span class="swatch-label">Tông màu mẫu: <strong id="colorNameLabel">Xám khói</strong></span>
+          <div class="swatches" id="swatchGroup"></div>
+        </div>
+      </section>
+
+      <!-- Pleat Fullness -->
+      <section class="card" aria-label="Độ nhún xếp ly">
+        <div class="section-head">
+          <h2 class="section-title">3. Độ nhún (hệ số xếp ly)</h2>
+          <span class="section-hint" id="pleatHint">Sóng rèm cân đối</span>
+        </div>
+
+        <div class="pleat-grid" id="pleatGrid">
+          <button type="button" class="pleat-btn" data-pleat="2.0" data-desc="Gọn, ít sóng">
+            <span class="pleat-ratio">2.0×</span>
+            <span class="pleat-label">Tiết kiệm</span>
+          </button>
+          <button type="button" class="pleat-btn active" data-pleat="2.2" data-desc="Sóng rèm cân đối">
+            <span class="pleat-ratio">2.2×</span>
+            <span class="pleat-label">Tiêu chuẩn</span>
+          </button>
+          <button type="button" class="pleat-btn" data-pleat="2.5" data-desc="Sóng sâu, mềm mại">
+            <span class="pleat-ratio">2.5×</span>
+            <span class="pleat-label">Bồng bềnh</span>
+          </button>
+          <button type="button" class="pleat-btn" data-pleat="2.8" data-desc="Dày dặn, sang trọng">
+            <span class="pleat-ratio">2.8×</span>
+            <span class="pleat-label">Cao cấp</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Inline Booking Confirmation Panel -->
+    <section class="card booking-panel" id="bookingPanel" hidden aria-label="Đặt lịch thợ đo tại nhà">
+      <div class="section-head" style="margin-bottom: 8px;">
+        <h2 class="section-title">Đặt lịch thợ đo &amp; mang mẫu vải tại nhà</h2>
+        <button type="button" class="close-inline-btn" id="closeBookingBtn">Thu gọn ✕</button>
+      </div>
+
+      <form id="bookingForm" novalidate>
+        <div class="booking-summary-strip" id="bookingQuoteSnap"></div>
+
+        <div class="booking-grid">
+          <div class="field">
+            <label for="custName">Họ và tên</label>
+            <input id="custName" class="form-input" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="custPhone">Số điện thoại</label>
+            <input id="custPhone" class="form-input" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="tel" required />
+          </div>
+          <div class="field full-span">
+            <label for="custAddress">Địa chỉ đo đạc</label>
+            <input id="custAddress" class="form-input" type="text" placeholder="Số nhà, đường, phường/quận..." autocomplete="street-address" required />
+          </div>
+          <div class="field full-span">
+            <label>Khung giờ thợ ghé đo (miễn phí)</label>
+            <div class="slot-row" id="slotGroup">
+              <button type="button" class="slot-btn active" data-slot="Sáng (08:30 – 11:30)">Sáng 8:30–11:30</button>
+              <button type="button" class="slot-btn" data-slot="Chiều (13:30 – 17:30)">Chiều 13:30–17:30</button>
+              <button type="button" class="slot-btn" data-slot="Cuối tuần / Ngoài giờ">Cuối tuần</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-error" id="bookingError" role="status" aria-live="polite"></div>
+
+        <div class="booking-actions">
+          <button type="button" class="cta-btn secondary" id="cancelBookingBtn">Hủy</button>
+          <button type="submit" class="cta-btn" style="flex: 1;">Xác nhận đặt lịch đo</button>
+        </div>
+      </form>
+
+      <div id="bookingConfirmed" class="confirm-box" hidden>
+        <div class="confirm-head">
+          <div class="confirm-icon">✓</div>
+          <div>
+            <h3 class="confirm-title">Đã xác nhận lịch thợ đo tại nhà</h3>
+            <div class="confirm-code" id="confirmCode">Mã lịch hẹn: #RC-0000</div>
+          </div>
+        </div>
+
+        <div class="confirm-details" id="confirmDetails"></div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="cta-btn secondary" id="editBookingBtn" style="flex: 1;">Sửa thông tin</button>
+          <button type="button" class="cta-btn" id="doneBookingBtn" style="flex: 1;">Hoàn tất</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Sticky Summary & CTA -->
+  <div class="mobile-sticky-bar" id="mobileStickyBar">
+    <div class="sticky-price-col">
+      <span class="sticky-meters" id="stickyMeters">5.72 m vải · Nhún 2.2×</span>
+      <span class="sticky-total" id="stickyTotal">2.262.000 ₫</span>
+    </div>
+    <button type="button" class="cta-btn" id="mobileBookBtn">Đặt thợ đo tại nhà</button>
+  </div>
+
+  <script>
+    (() => {
+      const FABRICS = {
+        blackout: {
+          name: 'Cản sáng 100%',
+          pricePerMeter: 285000,
+          opacity: 0.98,
+          sheer: false,
+          pattern: 'url(#blackoutTexture)',
+          colors: [
+            { name: 'Xám khói', hex: '#4F5761', light: '#68717D', dark: '#373D45' },
+            { name: 'Nâu Cacao', hex: '#6E5A4F', light: '#887266', dark: '#524138' },
+            { name: 'Xanh Navy', hex: '#384B61', light: '#4E647D', dark: '#263547' }
+          ]
+        },
+        voan: {
+          name: 'Voan mỏng',
+          pricePerMeter: 165000,
+          opacity: 0.62,
+          sheer: true,
+          pattern: 'url(#voanTexture)',
+          colors: [
+            { name: 'Trắng sữa', hex: '#F6F3EB', light: '#FFFFFF', dark: '#DED8C8' },
+            { name: 'Kem vani', hex: '#F2E7D3', light: '#FBF5E8', dark: '#D6C6AA' },
+            { name: 'Xám sương', hex: '#E1E3E6', light: '#F4F5F7', dark: '#BFC4CA' }
+          ]
+        },
+        linen: {
+          name: 'Vải Bố',
+          pricePerMeter: 240000,
+          opacity: 0.9,
+          sheer: false,
+          pattern: 'url(#linenTexture)',
+          colors: [
+            { name: 'Cát tự nhiên', hex: '#CBBBA4', light: '#DFD2BE', dark: '#A6957D' },
+            { name: 'Xanh Ô-liu', hex: '#7D8771', light: '#98A38B', dark: '#5F6855' },
+            { name: 'Đất nung', hex: '#B5795A', light: '#CD9375', dark: '#915C41' }
+          ]
+        }
+      };
+
+      const RAIL_PRICE_PER_M = 160000;
+      const LABOR_PRICE_PER_M = 90000;
+
+      const state = {
+        widthCm: 240,
+        heightCm: 260,
+        fabricKey: 'blackout',
+        colorIndex: 0,
+        pleat: 2.2,
+        pleatDesc: 'Sóng rèm cân đối',
+        wings: 2,
+        openRatio: 42,
+        slot: 'Sáng (08:30 – 11:30)',
+        bookingOpen: false
+      };
+
+      const el = {
+        inputWidth: document.getElementById('inputWidth'),
+        inputHeight: document.getElementById('inputHeight'),
+        fabricList: document.getElementById('fabricList'),
+        swatchGroup: document.getElementById('swatchGroup'),
+        colorNameLabel: document.getElementById('colorNameLabel'),
+        pleatGrid: document.getElementById('pleatGrid'),
+        pleatHint: document.getElementById('pleatHint'),
+        openRatio: document.getElementById('openRatio'),
+        previewDimLabel: document.getElementById('previewDimLabel'),
+        previewSwatchDot: document.getElementById('previewSwatchDot'),
+        previewFabricLabel: document.getElementById('previewFabricLabel'),
+        previewFoldInfo: document.getElementById('previewFoldInfo'),
+        heightNoteBadge: document.getElementById('heightNoteBadge'),
+        outMeters: document.getElementById('outMeters'),
+        outMetersFormula: document.getElementById('outMetersFormula'),
+        outTotal: document.getElementById('outTotal'),
+        bdFabricName: document.getElementById('bdFabricName'),
+        bdFabricCalc: document.getElementById('bdFabricCalc'),
+        bdFabricCost: document.getElementById('bdFabricCost'),
+        bdRailCalc: document.getElementById('bdRailCalc'),
+        bdRailCost: document.getElementById('bdRailCost'),
+        bdLaborCalc: document.getElementById('bdLaborCalc'),
+        bdLaborCost: document.getElementById('bdLaborCost'),
+        stickyMeters: document.getElementById('stickyMeters'),
+        stickyTotal: document.getElementById('stickyTotal'),
+        mobileStickyBar: document.getElementById('mobileStickyBar'),
+        desktopBookBtn: document.getElementById('desktopBookBtn'),
+        mobileBookBtn: document.getElementById('mobileBookBtn'),
+        bookingPanel: document.getElementById('bookingPanel'),
+        bookingForm: document.getElementById('bookingForm'),
+        bookingConfirmed: document.getElementById('bookingConfirmed'),
+        bookingQuoteSnap: document.getElementById('bookingQuoteSnap'),
+        bookingError: document.getElementById('bookingError'),
+        confirmCode: document.getElementById('confirmCode'),
+        confirmDetails: document.getElementById('confirmDetails'),
+        custName: document.getElementById('custName'),
+        custPhone: document.getElementById('custPhone'),
+        custAddress: document.getElementById('custAddress'),
+        slotGroup: document.getElementById('slotGroup'),
+        closeBookingBtn: document.getElementById('closeBookingBtn'),
+        cancelBookingBtn: document.getElementById('cancelBookingBtn'),
+        editBookingBtn: document.getElementById('editBookingBtn'),
+        doneBookingBtn: document.getElementById('doneBookingBtn'),
+        windowGroup: document.getElementById('windowGroup'),
+        curtainGroup: document.getElementById('curtainGroup'),
+        railGroup: document.getElementById('railGroup'),
+        dimensionGroup: document.getElementById('dimensionGroup'),
+        clipRect: document.getElementById('clipRect')
+      };
+
+      const vnd = (n) => Math.round(n / 1000) * 1000;
+      const fmtVnd = (n) => vnd(n).toLocaleString('vi-VN') + ' ₫';
+      const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+
+      function calculateQuote() {
+        const wCm = clamp(Number(state.widthCm) || 60, 60, 600);
+        const hCm = clamp(Number(state.heightCm) || 80, 80, 420);
+        const fabric = FABRICS[state.fabricKey];
+
+        const wM = wCm / 100;
+        const railM = (wCm + 20) / 100; // +10cm each side overlap
+        const isTall = hCm > 275;
+        const heightMultiplier = isTall ? 1.25 : 1; // Khổ vải chuẩn 2.8m; cao > 275cm cần nối khổ
+
+        const rawMeters = railM * state.pleat * heightMultiplier;
+        const fabricMeters = Math.round(rawMeters * 100) / 100;
+
+        const fabricCost = vnd(fabricMeters * fabric.pricePerMeter);
+        const railCost = vnd(railM * RAIL_PRICE_PER_M);
+        const laborCost = vnd(wM * LABOR_PRICE_PER_M);
+        const totalCost = fabricCost + railCost + laborCost;
+
+        return {
+          wCm,
+          hCm,
+          wM,
+          railM,
+          isTall,
+          fabric,
+          fabricMeters,
+          fabricCost,
+          railCost,
+          laborCost,
+          totalCost
+        };
+      }
+
+      function renderSwatches() {
+        const colors = FABRICS[state.fabricKey].colors;
+        if (state.colorIndex >= colors.length) state.colorIndex = 0;
+
+        el.swatchGroup.innerHTML = '';
+        colors.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn' + (idx === state.colorIndex ? ' active' : '');
+          btn.style.backgroundColor = c.hex;
+          btn.setAttribute('aria-label', c.name);
+          btn.addEventListener('click', () => {
+            state.colorIndex = idx;
+            renderAll();
+          });
+          el.swatchGroup.appendChild(btn);
+        });
+
+        el.colorNameLabel.textContent = colors[state.colorIndex].name;
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, v);
+        }
+        return node;
+      }
+
+      function renderPreviewSVG(q) {
+        const color = q.fabric.colors[state.colorIndex];
+        const maxDrawW = 240;
+        const maxDrawH = 192;
+        const aspect = q.wCm / q.hCm;
+
+        let winW, winH;
+        if (aspect >= maxDrawW / maxDrawH) {
+          winW = maxDrawW;
+          winH = Math.max(84, Math.min(maxDrawH, winW / aspect));
+        } else {
+          winH = maxDrawH;
+          winW = Math.max(76, Math.min(maxDrawW, winH * aspect));
+        }
+
+        const cx = 180;
+        const topY = 30;
+        const winX = cx - winW / 2;
+        const winY = topY + 8;
+
+        // Rail extends slightly beyond window
+        const padX = Math.max(12, winW * 0.08);
+        const railX = winX - padX;
+        const railW = winW + padX * 2;
+        const curtainH = winH + 14;
+
+        // Update clip rect so curtain never leaks outside its rail span
+        el.clipRect.setAttribute('x', railX);
+        el.clipRect.setAttribute('y', topY + 2);
+        el.clipRect.setAttribute('width', railW);
+        el.clipRect.setAttribute('height', curtainH + 4);
+
+        // 1. Window Frame + Glass + Mullions
+        el.windowGroup.innerHTML = '';
+        el.windowGroup.appendChild(svgEl('rect', {
+          x: winX,
+          y: winY,
+          width: winW,
+          height: winH,
+          rx: 2,
+          fill: '#FFFDF8',
+          stroke: '#B5ADA0',
+          'stroke-width': 3
+        }));
+
+        const glassPad = 6;
+        const gx = winX + glassPad;
+        const gy = winY + glassPad;
+        const gw = Math.max(20, winW - glassPad * 2);
+        const gh = Math.max(20, winH - glassPad * 2);
+
+        el.windowGroup.appendChild(svgEl('rect', {
+          x: gx,
+          y: gy,
+          width: gw,
+          height: gh,
+          fill: 'url(#skyGrad)',
+          stroke: '#C8C1B4',
+          'stroke-width': 1
+        }));
+
+        // Sunbeams inside window
+        el.windowGroup.appendChild(svgEl('polygon', {
+          points: `${gx},${gy + gh * 0.25} ${gx + gw * 0.55},${gy} ${gx + gw * 0.85},${gy} ${gx},${gy + gh * 0.65}`,
+          fill: 'rgba(255,255,255,0.45)'
+        }));
+
+        // Mullions based on width
+        const cols = q.wCm >= 260 ? 3 : 2;
+        for (let i = 1; i < cols; i++) {
+          const mx = gx + (gw / cols) * i;
+          el.windowGroup.appendChild(svgEl('line', {
+            x1: mx, y1: gy, x2: mx, y2: gy + gh,
+            stroke: '#C5BEB0', 'stroke-width': 2
+          }));
+        }
+        el.windowGroup.appendChild(svgEl('line', {
+          x1: gx, y1: gy + gh * 0.52, x2: gx + gw, y2: gy + gh * 0.52,
+          stroke: '#C5BEB0', 'stroke-width': 1.8
+        }));
+
+        // 2. Curtain Panels with Pleats
+        el.curtainGroup.innerHTML = '';
+        const openFrac = state.openRatio / 100; // 0.15 (nearly closed) .. 0.95 (wide open)
+        const coverage = 1 - openFrac * 0.72;   // how much of rail width is covered by curtain
+
+        // Number of pleats scales directly with fullness & rail width
+        const totalPleats = Math.round((railW / 18) * (state.pleat / 2.0));
+
+        function drawPanel(px, pw, pleatCount) {
+          if (pw <= 2) return;
+          const panelG = svgEl('g', { opacity: q.fabric.opacity });
+
+          // Base fabric fill
+          panelG.appendChild(svgEl('rect', {
+            x: px,
+            y: topY + 3,
+            width: pw,
+            height: curtainH,
+            fill: color.hex
+          }));
+
+          // Fabric weave texture overlay
+          panelG.appendChild(svgEl('rect', {
+            x: px,
+            y: topY + 3,
+            width: pw,
+            height: curtainH,
+            fill: q.fabric.pattern
+          }));
+
+          // Individual pleat folds
+          const foldW = pw / Math.max(2, pleatCount);
+          for (let i = 0; i < pleatCount; i++) {
+            const fx = px + i * foldW;
+            panelG.appendChild(svgEl('rect', {
+              x: fx,
+              y: topY + 3,
+              width: foldW,
+              height: curtainH,
+              fill: 'url(#pleatShade)',
+              opacity: q.fabric.sheer ? 0.52 : 0.78
+            }));
+            // Top pinch pleat header notch
+            panelG.appendChild(svgEl('path', {
+              d: `M${fx + foldW * 0.2},${topY + 3} L${fx + foldW * 0.5},${topY + 12} L${fx + foldW * 0.8},${topY + 3}`,
+              fill: 'none',
+              stroke: color.dark,
+              'stroke-width': 0.8,
+              opacity: 0.45
+            }));
+          }
+
+          // Bottom hem shadow
+          panelG.appendChild(svgEl('line', {
+            x1: px,
+            y1: topY + curtainH + 1,
+            x2: px + pw,
+            y2: topY + curtainH + 1,
+            stroke: color.dark,
+            'stroke-width': 1.5,
+            opacity: 0.55
+          }));
+
+          el.curtainGroup.appendChild(panelG);
+        }
+
+        if (state.wings === 2) {
+          const panelW = (railW * coverage) / 2;
+          const pleatsPerSide = Math.max(3, Math.round(totalPleats / 2));
+          drawPanel(railX, panelW, pleatsPerSide);
+          drawPanel(railX + railW - panelW, panelW, pleatsPerSide);
+        } else {
+          const panelW = railW * coverage;
+          drawPanel(railX, panelW, Math.max(5, totalPleats));
+        }
+
+        // 3. Curtain Rail & Finials
+        el.railGroup.innerHTML = '';
+        el.railGroup.appendChild(svgEl('rect', {
+          x: railX - 6,
+          y: topY,
+          width: railW + 12,
+          height: 4,
+          rx: 2,
+          fill: '#4C463E'
+        }));
+        el.railGroup.appendChild(svgEl('circle', {
+          cx: railX - 7,
+          cy: topY + 2,
+          r: 4,
+          fill: '#8E613E'
+        }));
+        el.railGroup.appendChild(svgEl('circle', {
+          cx: railX + railW + 7,
+          cy: topY + 2,
+          r: 4,
+          fill: '#8E613E'
+        }));
+
+        // 4. Dimension Lines
+        el.dimensionGroup.innerHTML = '';
+        const dimY = winY + winH + 22;
+        el.dimensionGroup.appendChild(svgEl('line', {
+          x1: winX, y1: dimY, x2: winX + winW, y2: dimY,
+          stroke: '#6C665D', 'stroke-width': 1, 'stroke-dasharray': '3 2'
+        }));
+        el.dimensionGroup.appendChild(svgEl('line', {
+          x1: winX, y1: dimY - 4, x2: winX, y2: dimY + 4,
+          stroke: '#6C665D', 'stroke-width': 1.2
+        }));
+        el.dimensionGroup.appendChild(svgEl('line', {
+          x1: winX + winW, y1: dimY - 4, x2: winX + winW, y2: dimY + 4,
+          stroke: '#6C665D', 'stroke-width': 1.2
+        }));
+
+        const wText = svgEl('text', {
+          x: cx,
+          y: dimY + 13,
+          'text-anchor': 'middle',
+          'font-size': 11,
+          'font-weight': 700,
+          fill: '#4B463E'
+        });
+        wText.textContent = `Rộng ${q.wCm} cm`;
+        el.dimensionGroup.appendChild(wText);
+
+        // Height dimension on right side
+        const dimX = railX + railW + 18;
+        el.dimensionGroup.appendChild(svgEl('line', {
+          x1: dimX, y1: winY, x2: dimX, y2: winY + winH,
+          stroke: '#6C665D', 'stroke-width': 1, 'stroke-dasharray': '3 2'
+        }));
+        el.dimensionGroup.appendChild(svgEl('line', {
+          x1: dimX - 4, y1: winY, x2: dimX + 4, y2: winY,
+          stroke: '#6C665D', 'stroke-width': 1.2
+        }));
+        el.dimensionGroup.appendChild(svgEl('line', {
+          x1: dimX - 4, y1: winY + winH, x2: dimX + 4, y2: winY + winH,
+          stroke: '#6C665D', 'stroke-width': 1.2
+        }));
+
+        const hText = svgEl('text', {
+          x: dimX + 6,
+          y: winY + winH / 2 + 4,
+          'font-size': 10.5,
+          'font-weight': 700,
+          fill: '#4B463E'
+        });
+        hText.textContent = `${q.hCm}cm`;
+        el.dimensionGroup.appendChild(hText);
+      }
+
+      function renderAll() {
+        renderSwatches();
+        const q = calculateQuote();
+        const color = q.fabric.colors[state.colorIndex];
+
+        // Labels & Preview meta
+        el.previewDimLabel.textContent = `${q.wCm} × ${q.hCm} cm`;
+        el.previewSwatchDot.style.backgroundColor = color.hex;
+        el.previewFabricLabel.textContent = `${q.fabric.name} · ${color.name}`;
+        el.previewFoldInfo.textContent = `Nhún ${state.pleat.toFixed(1)}× · ${q.fabricMeters.toFixed(2)} m vải`;
+        el.heightNoteBadge.textContent = q.isTall ? 'Cao > 275cm (+25% nối khổ)' : 'Khổ chuẩn ≤ 275cm';
+
+        // Main quote numbers
+        el.outMeters.textContent = `${q.fabricMeters.toFixed(2)} m`;
+        el.outMetersFormula.textContent = `${q.railM.toFixed(2)}m phủ bì × ${state.pleat.toFixed(1)}${q.isTall ? ' × 1.25' : ''}`;
+        el.outTotal.textContent = fmtVnd(q.totalCost);
+
+        el.bdFabricName.textContent = q.fabric.name;
+        el.bdFabricCalc.textContent = `${q.fabricMeters.toFixed(2)} m × ${q.fabric.pricePerMeter.toLocaleString('vi-VN')} ₫/m`;
+        el.bdFabricCost.textContent = fmtVnd(q.fabricCost);
+
+        el.bdRailCalc.textContent = `${q.railM.toFixed(2)} m phủ bì × ${RAIL_PRICE_PER_M.toLocaleString('vi-VN')} ₫/m`;
+        el.bdRailCost.textContent = fmtVnd(q.railCost);
+
+        el.bdLaborCalc.textContent = `${q.wM.toFixed(2)} m ngang × ${LABOR_PRICE_PER_M.toLocaleString('vi-VN')} ₫/m`;
+        el.bdLaborCost.textContent = fmtVnd(q.laborCost);
+
+        // Mobile bar
+        el.stickyMeters.textContent = `${q.fabricMeters.toFixed(2)} m vải · Nhún ${state.pleat.toFixed(1)}×`;
+        el.stickyTotal.textContent = fmtVnd(q.totalCost);
+
+        // Booking snapshot
+        el.bookingQuoteSnap.innerHTML =
+          `<strong>Cấu hình rèm:</strong> Cửa ${q.wCm} × ${q.hCm} cm · ` +
+          `${q.fabric.name} (${color.name}) · Độ nhún ${state.pleat.toFixed(1)}× · ` +
+          `<strong>${q.fabricMeters.toFixed(2)} m vải</strong> — Dự toán: <strong>${fmtVnd(q.totalCost)}</strong>`;
+
+        // Sync preset chips
+        document.querySelectorAll('.preset-chip').forEach((chip) => {
+          const match = Number(chip.dataset.w) === q.wCm && Number(chip.dataset.h) === q.hCm;
+          chip.classList.toggle('active', match);
+        });
+
+        renderPreviewSVG(q);
+      }
+
+      // Booking Panel Open/Close with smooth 60fps transform/opacity
+      function openBookingPanel() {
+        state.bookingOpen = true;
+        el.bookingPanel.hidden = false;
+        el.bookingPanel.classList.add('entering');
+        el.bookingPanel.classList.remove('visible');
+        el.mobileStickyBar.classList.add('is-hidden');
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.bookingPanel.classList.remove('entering');
+            el.bookingPanel.classList.add('visible');
+          });
+        });
+
+        el.bookingPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function closeBookingPanel() {
+        state.bookingOpen = false;
+        el.bookingPanel.classList.remove('visible');
+        el.bookingPanel.classList.add('entering');
+        el.mobileStickyBar.classList.remove('is-hidden');
+        setTimeout(() => {
+          if (!state.bookingOpen) {
+            el.bookingPanel.hidden = true;
+          }
+        }, 260);
+      }
+
+      // Dimension input handlers
+      function syncDimFromInputs() {
+        const w = Number(el.inputWidth.value);
+        const h = Number(el.inputHeight.value);
+        if (w >= 40) state.widthCm = clamp(w, 60, 600);
+        if (h >= 50) state.heightCm = clamp(h, 80, 420);
+        renderAll();
+      }
+
+      el.inputWidth.addEventListener('input', syncDimFromInputs);
+      el.inputHeight.addEventListener('input', syncDimFromInputs);
+      el.inputWidth.addEventListener('blur', () => {
+        el.inputWidth.value = clamp(Number(el.inputWidth.value) || 240, 60, 600);
+        state.widthCm = Number(el.inputWidth.value);
+        renderAll();
+      });
+      el.inputHeight.addEventListener('blur', () => {
+        el.inputHeight.value = clamp(Number(el.inputHeight.value) || 260, 80, 420);
+        state.heightCm = Number(el.inputHeight.value);
+        renderAll();
+      });
+
+      // Dimension preset chips
+      document.querySelectorAll('.preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.widthCm = Number(chip.dataset.w);
+          state.heightCm = Number(chip.dataset.h);
+          el.inputWidth.value = state.widthCm;
+          el.inputHeight.value = state.heightCm;
+          renderAll();
+        });
+      });
+
+      // Fabric selection
+      el.fabricList.querySelectorAll('.fabric-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          el.fabricList.querySelectorAll('.fabric-card').forEach((c) => c.classList.remove('active'));
+          card.classList.add('active');
+          state.fabricKey = card.dataset.fabric;
+          state.colorIndex = 0;
+          renderAll();
+        });
+      });
+
+      // Pleat fullness selection
+      el.pleatGrid.querySelectorAll('.pleat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.pleatGrid.querySelectorAll('.pleat-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.pleat = Number(btn.dataset.pleat);
+          state.pleatDesc = btn.dataset.desc;
+          el.pleatHint.textContent = state.pleatDesc;
+          renderAll();
+        });
+      });
+
+      // Preview controls
+      el.openRatio.addEventListener('input', (e) => {
+        state.openRatio = Number(e.target.value);
+        renderPreviewSVG(calculateQuote());
+      });
+
+      document.querySelectorAll('.wing-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.wing-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.wings = Number(btn.dataset.wings);
+          renderPreviewSVG(calculateQuote());
+        });
+      });
+
+      // Booking slot selection
+      el.slotGroup.querySelectorAll('.slot-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.slotGroup.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.slot = btn.dataset.slot;
+        });
+      });
+
+      el.desktopBookBtn.addEventListener('click', openBookingPanel);
+      el.mobileBookBtn.addEventListener('click', openBookingPanel);
+      el.closeBookingBtn.addEventListener('click', closeBookingPanel);
+      el.cancelBookingBtn.addEventListener('click', closeBookingPanel);
+      el.doneBookingBtn.addEventListener('click', closeBookingPanel);
+
+      el.editBookingBtn.addEventListener('click', () => {
+        el.bookingConfirmed.hidden = true;
+        el.bookingForm.hidden = false;
+      });
+
+      el.bookingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = el.custName.value.trim();
+        const phone = el.custPhone.value.trim();
+        const address = el.custAddress.value.trim();
+
+        if (!name) {
+          el.bookingError.textContent = 'Vui lòng nhập họ và tên liên hệ.';
+          el.custName.focus();
+          return;
+        }
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length < 9 || digits.length > 11) {
+          el.bookingError.textContent = 'Vui lòng nhập số điện thoại hợp lệ (9–11 chữ số).';
+          el.custPhone.focus();
+          return;
+        }
+        if (!address) {
+          el.bookingError.textContent = 'Vui lòng nhập địa chỉ để thợ đến đo đạc.';
+          el.custAddress.focus();
+          return;
+        }
+
+        el.bookingError.textContent = '';
+        const q = calculateQuote();
+        const color = q.fabric.colors[state.colorIndex];
+        const code = 'RC-' + String(Math.floor(1000 + Math.random() * 9000));
+
+        el.confirmCode.textContent = `Mã lịch hẹn: #${code}`;
+        el.confirmDetails.innerHTML = `
+          <div><span>Khách hàng</span><span>${escapeHtml(name)} · ${escapeHtml(phone)}</span></div>
+          <div><span>Địa chỉ đo</span><span>${escapeHtml(address)}</span></div>
+          <div><span>Khung giờ</span><span>${escapeHtml(state.slot)}</span></div>
+          <div><span>Kích thước cửa</span><span>${q.wCm} × ${q.hCm} cm (${state.wings} cánh)</span></div>
+          <div><span>Chất liệu &amp; độ nhún</span><span>${q.fabric.name} (${color.name}) · ${state.pleat.toFixed(1)}×</span></div>
+          <div><span>Số mét vải dự kiến</span><span>${q.fabricMeters.toFixed(2)} m</span></div>
+          <div><span>Tổng tạm tính</span><span>${fmtVnd(q.totalCost)}</span></div>
+        `;
+
+        el.bookingForm.hidden = true;
+        el.bookingConfirmed.hidden = false;
+        el.bookingConfirmed.classList.add('entering');
+        el.bookingConfirmed.classList.remove('visible');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.bookingConfirmed.classList.remove('entering');
+            el.bookingConfirmed.classList.add('visible');
+          });
+        });
+      });
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

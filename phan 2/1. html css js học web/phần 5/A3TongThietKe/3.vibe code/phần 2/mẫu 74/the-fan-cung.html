@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <title>Tạo Thẻ Thành Viên Fan Cứng</title>
+  <style>
+    :root {
+      --bg-page: #0b0e14;
+      --bg-surface: #131823;
+      --bg-surface-2: #1b2232;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.08), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.07), transparent 40%),
+        var(--bg-page);
+      color: var(--text-primary);
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    button, input, select, label {
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    input, select {
+      font-size: 16px;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #f6d365, #d97706);
+      display: grid;
+      place-items: center;
+      color: #111318;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28);
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: clamp(18px, 4.2vw, 24px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .app-subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      body {
+        padding-bottom: max(36px, env(safe-area-inset-bottom));
+      }
+      .workspace {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 28px;
+      }
+      .preview-column {
+        position: sticky;
+        top: max(20px, env(safe-area-inset-top));
+      }
+    }
+
+    /* Card Preview Stage */
+    .preview-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-stage {
+      width: 100%;
+      max-width: 460px;
+      perspective: 1000px;
+      position: relative;
+      user-select: none;
+    }
+
+    .card-ambient-glow {
+      position: absolute;
+      inset: 12% 8%;
+      border-radius: 28px;
+      filter: blur(28px);
+      opacity: 0.48;
+      z-index: 0;
+      pointer-events: none;
+      transform: translate3d(0, 8px, 0);
+      transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+    }
+
+    .member-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      aspect-ratio: 1.5875 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      padding: 5.2% 5.6%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transform: rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1);
+      transition: transform 0.28s var(--ease-out);
+      will-change: transform;
+      container-type: inline-size;
+    }
+
+    .member-card.is-tilting {
+      transition: transform 0.08s linear;
+    }
+
+    .card-pattern {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.12;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.22) 0px,
+          rgba(255, 255, 255, 0.22) 1px,
+          transparent 1px,
+          transparent 14px
+        );
+    }
+
+    .card-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+    }
+
+    .card-orb--tr {
+      width: 56%;
+      aspect-ratio: 1;
+      top: -26%;
+      right: -14%;
+      opacity: 0.32;
+    }
+
+    .card-orb--bl {
+      width: 44%;
+      aspect-ratio: 1;
+      bottom: -24%;
+      left: -12%;
+      opacity: 0.24;
+    }
+
+    .card-border-ring {
+      position: absolute;
+      inset: 1.8%;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+    }
+
+    .card-sheen {
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        115deg,
+        transparent 34%,
+        rgba(255, 255, 255, 0.08) 45%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0.08) 55%,
+        transparent 66%
+      );
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-20%, -10%, 0);
+      transition: opacity 0.25s ease, transform 0.35s var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .card-stage:hover .card-sheen,
+    .member-card.is-tilting .card-sheen {
+      opacity: 0.85;
+    }
+
+    /* Card Top Row */
+    .card-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-brand {
+      display: flex;
+      align-items: center;
+      gap: 2.5cqw;
+    }
+
+    .card-emblem {
+      width: 7.5cqw;
+      height: 7.5cqw;
+      border-radius: 2.2cqw;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-emblem svg {
+      width: 4.5cqw;
+      height: 4.5cqw;
+    }
+
+    .card-brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-club-name {
+      font-size: 3.4cqw;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.05;
+    }
+
+    .card-club-sub {
+      font-size: 1.85cqw;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      opacity: 0.72;
+      margin-top: 0.6cqw;
+    }
+
+    .card-vip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.2cqw;
+      padding: 1.1cqw 2.4cqw;
+      border-radius: 999px;
+      font-size: 2cqw;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+
+    .card-vip-dot {
+      width: 1.5cqw;
+      height: 1.5cqw;
+      border-radius: 50%;
+    }
+
+    /* Card Middle Row */
+    .card-middle {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 4.2cqw;
+      margin: 1cqw 0;
+    }
+
+    .card-avatar-wrap {
+      position: relative;
+      width: 22cqw;
+      height: 22cqw;
+      flex-shrink: 0;
+    }
+
+    .card-avatar-ring {
+      width: 100%;
+      height: 100%;
+      border-radius: 4.4cqw;
+      padding: 0.75cqw;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    .card-avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 3.7cqw;
+      object-fit: cover;
+      display: block;
+      background: #171c28;
+    }
+
+    .card-verified-badge {
+      position: absolute;
+      right: -1cqw;
+      bottom: -1cqw;
+      width: 5.6cqw;
+      height: 5.6cqw;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 0.65cqw solid #111318;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-verified-badge svg {
+      width: 3.2cqw;
+      height: 3.2cqw;
+    }
+
+    .card-identity {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1cqw;
+    }
+
+    .card-label {
+      font-size: 1.85cqw;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+
+    .card-nickname {
+      font-size: 6.2cqw;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-status-chip {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 1.2cqw;
+      padding: 0.85cqw 2.1cqw;
+      border-radius: 1.6cqw;
+      font-size: 1.95cqw;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-top: 0.8cqw;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Card Bottom Row */
+    .card-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 3cqw;
+      padding-top: 2cqw;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .card-meta-group {
+      display: flex;
+      gap: 5.5cqw;
+      min-width: 0;
+    }
+
+    .card-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6cqw;
+    }
+
+    .card-meta-value {
+      font-size: 2.95cqw;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .card-meta-value--mono {
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+    }
+
+    .card-barcode {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.45cqw;
+      height: 6cqw;
+      opacity: 0.82;
+      flex-shrink: 0;
+    }
+
+    .card-barcode span {
+      display: block;
+      height: 100%;
+      border-radius: 0.2cqw;
+      background: currentColor;
+    }
+
+    /* Preview Hint & Desktop CTA */
+    .preview-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .desktop-download-wrap {
+      display: none;
+      width: 100%;
+      max-width: 460px;
+      gap: 10px;
+    }
+
+    @media (min-width: 860px) {
+      .desktop-download-wrap {
+        display: flex;
+      }
+    }
+
+    /* Control Panel */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    @media (min-width: 600px) {
+      .panel {
+        padding: 22px;
+        gap: 20px;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .field-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Photo Controls */
+    .photo-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-surface-2);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .photo-controls.is-dragover {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .thumb-preview {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #0f131d;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .photo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-out), background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Text & Date Inputs */
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      color-scheme: dark;
+    }
+
+    .text-input--with-clear {
+      padding-right: 42px;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-clear {
+      position: absolute;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-clear:active {
+      transform: scale(0.9);
+    }
+
+    .two-col-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 480px) {
+      .two-col-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Member ID Box */
+    .id-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 6px 8px 6px 14px;
+    }
+
+    .id-display {
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.18s var(--ease-out), background-color 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn svg {
+      transition: transform 0.45s var(--ease-out);
+    }
+
+    .icon-btn.is-spinning svg {
+      transform: rotate(360deg);
+    }
+
+    /* Theme Selector */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 460px) {
+      .theme-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .theme-chip {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.16s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .theme-chip:active {
+      transform: scale(0.97);
+    }
+
+    .theme-chip[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .theme-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .theme-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Primary CTA */
+    .btn-primary {
+      appearance: none;
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #111318;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      padding: 12px 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28);
+      transition: transform 0.18s var(--ease-out), opacity 0.18s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.975);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Mobile Sticky Bottom Bar */
+    .mobile-sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    @media (min-width: 860px) {
+      .mobile-sticky-bar {
+        display: none;
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      z-index: 60;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-50%, 14px, 0) scale(0.96);
+      transition: transform 0.24s var(--ease-out), opacity 0.24s ease;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+    }
+
+    @media (min-width: 860px) {
+      .toast {
+        bottom: max(26px, env(safe-area-inset-bottom));
+      }
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-title-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L14.85 8.28L21.22 9.21L16.61 13.7L17.7 20.04L12 17.04L6.3 20.04L7.39 13.7L2.78 9.21L9.15 8.28L12 2.5Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">Tạo Thẻ Thành Viên Fan Cứng</h1>
+          <p class="app-subtitle">Thiết kế thẻ VIP cá nhân &amp; xuất ảnh PNG sắc nét</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Live Card Preview Column -->
+      <section class="preview-column" aria-label="Xem trước thẻ thành viên">
+        <div class="card-stage" id="cardStage">
+          <div class="card-ambient-glow" id="cardAmbientGlow" aria-hidden="true"></div>
+          <div class="member-card" id="memberCard">
+            <div class="card-pattern" aria-hidden="true"></div>
+            <div class="card-orb card-orb--tr" id="cardOrbTr" aria-hidden="true"></div>
+            <div class="card-orb card-orb--bl" id="cardOrbBl" aria-hidden="true"></div>
+            <div class="card-border-ring" id="cardBorderRing" aria-hidden="true"></div>
+            <div class="card-sheen" id="cardSheen" aria-hidden="true"></div>
+
+            <!-- Top -->
+            <div class="card-top">
+              <div class="card-brand">
+                <div class="card-emblem" id="cardEmblem">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2.5L14.85 8.28L21.22 9.21L16.61 13.7L17.7 20.04L12 17.04L6.3 20.04L7.39 13.7L2.78 9.21L9.15 8.28L12 2.5Z" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="card-brand-text">
+                  <span class="card-club-name" id="cardClubName">FAN CỨNG</span>
+                  <span class="card-club-sub">OFFICIAL MEMBERSHIP</span>
+                </div>
+              </div>
+              <div class="card-vip-pill" id="cardVipPill">
+                <span class="card-vip-dot" id="cardVipDot"></span>
+                <span id="cardTierText">VIP MEMBER</span>
+              </div>
+            </div>
+
+            <!-- Middle -->
+            <div class="card-middle">
+              <div class="card-avatar-wrap">
+                <div class="card-avatar-ring" id="cardAvatarRing">
+                  <img class="card-avatar-img" id="cardAvatarImg" alt="Ảnh thành viên Fan Cứng">
+                </div>
+                <div class="card-verified-badge" id="cardVerifiedBadge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M9.5 16.2L5.3 12L6.7 10.6L9.5 13.4L17.3 5.6L18.7 7L9.5 16.2Z" fill="currentColor"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="card-identity">
+                <span class="card-label">BIỆT DANH THÀNH VIÊN</span>
+                <div class="card-nickname" id="cardNickname">Minh Anh</div>
+                <div class="card-status-chip" id="cardStatusChip">
+                  <span>★</span>
+                  <span>CHỨNG NHẬN CHÍNH HIỆU</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom -->
+            <div class="card-bottom">
+              <div class="card-meta-group">
+                <div class="card-meta-item">
+                  <span class="card-label">NGÀY GIA NHẬP</span>
+                  <span class="card-meta-value" id="cardJoinDate">01/12/2026</span>
+                </div>
+                <div class="card-meta-item">
+                  <span class="card-label">MÃ THÀNH VIÊN</span>
+                  <span class="card-meta-value card-meta-value--mono" id="cardMemberId">FAN-000000</span>
+                </div>
+              </div>
+              <div class="card-barcode" id="cardBarcode" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2Zm1 15h-2v-6h2Zm0-8h-2V7h2Z" fill="currentColor"/>
+          </svg>
+          <span>Chạm hoặc nghiêng thẻ để xem hiệu ứng ánh kim trực tiếp</span>
+        </div>
+
+        <div class="desktop-download-wrap">
+          <button type="button" class="btn-primary" id="downloadBtnDesktop">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 15.5L7 10.5L8.4 9.05L11 11.65V4H13V11.65L15.6 9.05L17 10.5L12 15.5ZM5 20C4.45 20 3.98 19.8 3.59 19.41C3.2 19.02 3 18.55 3 18V15H5V18H19V15H21V18C21 18.55 20.8 19.02 20.41 19.41C20.02 19.8 19.55 20 19 20H5Z" fill="currentColor"/>
+            </svg>
+            <span>Tải ảnh thẻ PNG</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Controls Column -->
+      <section class="panel" aria-label="Tùy chỉnh thông tin thẻ">
+        <!-- Photo Upload -->
+        <div class="field-group">
+          <div class="field-header">
+            <label class="field-label" for="photoInput">Ảnh đại diện thành viên</label>
+            <span class="field-meta" id="photoStatusText">Ảnh SVG mẫu</span>
+          </div>
+          <div class="photo-controls" id="photoDropZone">
+            <img class="thumb-preview" id="thumbPreview" alt="Ảnh đại diện đang chọn">
+            <div class="photo-actions">
+              <button type="button" class="btn-secondary" id="uploadPhotoBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M11 16V7.85L8.4 10.45L7 9L12 4L17 9L15.6 10.45L13 7.85V16H11ZM5 20C4.45 20 3.98 19.8 3.59 19.41C3.2 19.02 3 18.55 3 18V15H5V18H19V15H21V18C21 18.55 20.8 19.02 20.41 19.41C20.02 19.8 19.55 20 19 20H5Z" fill="currentColor"/>
+                </svg>
+                <span>Tải ảnh lên</span>
+              </button>
+              <button type="button" class="btn-secondary" id="sampleAvatarBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="currentColor"/>
+                </svg>
+                <span>Đổi ảnh mẫu</span>
+              </button>
+              <input type="file" id="photoInput" class="file-input-hidden" accept="image/*">
+            </div>
+          </div>
+        </div>
+
+        <!-- Nickname -->
+        <div class="field-group">
+          <div class="field-header">
+            <label class="field-label" for="nicknameInput">Biệt danh (Nickname)</label>
+            <span class="field-meta" id="nicknameCounter">8/24</span>
+          </div>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="nicknameInput"
+              class="text-input text-input--with-clear"
+              maxlength="24"
+              value="Minh Anh"
+              placeholder="Nhập biệt danh của bạn..."
+              autocomplete="off"
+            >
+            <button type="button" class="btn-clear" id="clearNicknameBtn" aria-label="Xóa biệt danh">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M18.3 5.71L12 12L18.3 18.29L16.89 19.7L10.59 13.41L4.3 19.7L2.89 18.29L9.18 12L2.89 5.71L4.3 4.3L10.59 10.59L16.89 4.3L18.3 5.71Z" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Join Date & Member ID -->
+        <div class="two-col-row">
+          <div class="field-group">
+            <div class="field-header">
+              <label class="field-label" for="joinDateInput">Ngày gia nhập</label>
+            </div>
+            <input type="date" id="joinDateInput" class="text-input">
+          </div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <label class="field-label" for="memberIdText">Mã thành viên</label>
+            </div>
+            <div class="id-box">
+              <span class="id-display" id="memberIdText">FAN-000000</span>
+              <button type="button" class="icon-btn" id="copyIdBtn" aria-label="Sao chép mã thành viên" title="Sao chép mã">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                </svg>
+              </button>
+              <button type="button" class="icon-btn" id="regenIdBtn" aria-label="Tạo lại mã thành viên" title="Tạo mã mới">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M17.65 6.35A7.958 7.958 0 0 0 12 4C7.58 4 4.01 7.58 4.01 12C4.01 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme Selector -->
+        <div class="field-group">
+          <div class="field-header">
+            <span class="field-label">Phong cách thẻ (Theme)</span>
+            <span class="field-meta" id="themeNameLabel">Vàng Hoàng Gia</span>
+          </div>
+          <div class="theme-grid" id="themeGrid" role="group" aria-label="Chọn giao diện thẻ"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Sticky Download Bar -->
+  <div class="mobile-sticky-bar">
+    <button type="button" class="btn-primary" id="downloadBtnMobile">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 15.5L7 10.5L8.4 9.05L11 11.65V4H13V11.65L15.6 9.05L17 10.5L12 15.5ZM5 20C4.45 20 3.98 19.8 3.59 19.41C3.2 19.02 3 18.55 3 18V15H5V18H19V15H21V18C21 18.55 20.8 19.02 20.41 19.41C20.02 19.8 19.55 20 19 20H5Z" fill="currentColor"/>
+      </svg>
+      <span>Tải ảnh thẻ PNG</span>
+    </button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Built-in SVG sample avatars (encoded as safe UTF-8 Data URLs so Canvas 2D never gets tainted)
+      const SAMPLE_AVATARS = [
+        {
+          label: 'Mẫu Mascot Vàng',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+            <defs>
+              <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+              <linearGradient id="acc1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde68a"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="320" fill="url(#bg1)"/>
+            <circle cx="160" cy="140" r="110" fill="#f59e0b" opacity="0.14"/>
+            <path d="M52 320c6-58 49-92 108-92s102 34 108 92z" fill="url(#acc1)"/>
+            <circle cx="160" cy="138" r="64" fill="#fde68a"/>
+            <path d="M96 132c4-44 34-68 64-68s60 24 64 68c-16-20-38-28-64-28s-48 8-64 28z" fill="#1e293b"/>
+            <circle cx="137" cy="144" r="7.5" fill="#111827"/>
+            <circle cx="183" cy="144" r="7.5" fill="#111827"/>
+            <circle cx="139" cy="141.5" r="2.2" fill="#ffffff"/>
+            <circle cx="185" cy="141.5" r="2.2" fill="#ffffff"/>
+            <path d="M142 167c5 8 31 8 36 0" stroke="#92400e" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M160 40l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#fbbf24"/>
+          </svg>`
+        },
+        {
+          label: 'Mẫu Cyber Neon',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+            <defs>
+              <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#170f36"/>
+                <stop offset="100%" stop-color="#090718"/>
+              </linearGradient>
+              <linearGradient id="acc2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="100%" stop-color="#c084fc"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="320" fill="url(#bg2)"/>
+            <circle cx="240" cy="70" r="85" fill="#22d3ee" opacity="0.16"/>
+            <circle cx="70" cy="250" r="95" fill="#e879f9" opacity="0.16"/>
+            <path d="M56 320c10-56 48-88 104-88s94 32 104 88z" fill="url(#acc2)"/>
+            <circle cx="160" cy="136" r="60" fill="#e2e8f0"/>
+            <rect x="114" y="122" width="92" height="26" rx="13" fill="#0f172a"/>
+            <rect x="122" y="128" width="32" height="14" rx="7" fill="#22d3ee"/>
+            <rect x="166" y="128" width="32" height="14" rx="7" fill="#e879f9"/>
+            <path d="M104 114c10-34 36-50 56-50s46 16 56 50c-22-12-40-16-56-16s-34 4-56 16z" fill="#312e81"/>
+            <path d="M145 168c9 6 21 6 30 0" stroke="#334155" stroke-width="5" stroke-linecap="round" fill="none"/>
+          </svg>`
+        },
+        {
+          label: 'Mẫu Ruby Star',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+            <defs>
+              <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2c0b18"/>
+                <stop offset="100%" stop-color="#14060c"/>
+              </linearGradient>
+              <linearGradient id="acc3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fda4af"/>
+                <stop offset="100%" stop-color="#e11d48"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="320" fill="url(#bg3)"/>
+            <circle cx="160" cy="142" r="105" fill="#fb7185" opacity="0.16"/>
+            <path d="M54 320c8-56 48-90 106-90s98 34 106 90z" fill="url(#acc3)"/>
+            <circle cx="160" cy="138" r="62" fill="#ffe4e6"/>
+            <path d="M98 136c6-48 36-74 62-74s56 26 62 74c-14-26-34-40-62-40s-48 14-62 40z" fill="#4c0519"/>
+            <circle cx="137" cy="144" r="7" fill="#1f2937"/>
+            <circle cx="183" cy="144" r="7" fill="#1f2937"/>
+            <circle cx="125" cy="158" r="9" fill="#fb7185" opacity="0.45"/>
+            <circle cx="195" cy="158" r="9" fill="#fb7185" opacity="0.45"/>
+            <path d="M146 168c7 7 21 7 28 0" stroke="#881337" stroke-width="5" stroke-linecap="round" fill="none"/>
+          </svg>`
+        }
+      ];
+
+      function svgToDataUrl(svgString) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
+      }
+
+      const THEMES = {
+        gold: {
+          id: 'gold',
+          name: 'Vàng Hoàng Gia',
+          tier: 'VIP GOLD',
+          bgStart: '#121318',
+          bgMid: '#1a1712',
+          bgEnd: '#261e10',
+          accentA: '#fde68a',
+          accentB: '#d97706',
+          textPrimary: '#fffbeb',
+          textMuted: 'rgba(254, 243, 199, 0.7)',
+          orbA: '#fbbf24',
+          orbB: '#d97706',
+          border: 'rgba(251, 191, 36, 0.34)',
+          emblemBg: 'linear-gradient(135deg, #fde68a, #d97706)',
+          emblemColor: '#1a1205',
+          ringBg: 'linear-gradient(135deg, #fef08a, #b45309)',
+          badgeBg: '#fbbf24',
+          badgeColor: '#1a1205',
+          glow: 'radial-gradient(circle, rgba(245,158,11,0.55), transparent 70%)',
+          swatch: 'linear-gradient(135deg, #1b1710 0%, #fbbf24 100%)',
+          ctaBg: 'linear-gradient(135deg, #fbbf24, #d97706)',
+          ctaColor: '#111318'
+        },
+        neon: {
+          id: 'neon',
+          name: 'Cyber Neon',
+          tier: 'CYBER VIP',
+          bgStart: '#0b091e',
+          bgMid: '#130e30',
+          bgEnd: '#1e1042',
+          accentA: '#22d3ee',
+          accentB: '#e879f9',
+          textPrimary: '#f0f9ff',
+          textMuted: 'rgba(186, 230, 253, 0.72)',
+          orbA: '#22d3ee',
+          orbB: '#e879f9',
+          border: 'rgba(34, 211, 238, 0.36)',
+          emblemBg: 'linear-gradient(135deg, #22d3ee, #a855f7)',
+          emblemColor: '#090718',
+          ringBg: 'linear-gradient(135deg, #22d3ee, #e879f9)',
+          badgeBg: '#22d3ee',
+          badgeColor: '#082f49',
+          glow: 'radial-gradient(circle, rgba(34,211,238,0.48), transparent 70%)',
+          swatch: 'linear-gradient(135deg, #130e30 0%, #22d3ee 55%, #e879f9 100%)',
+          ctaBg: 'linear-gradient(135deg, #22d3ee, #c084fc)',
+          ctaColor: '#090718'
+        },
+        ruby: {
+          id: 'ruby',
+          name: 'Hồng Ngọc',
+          tier: 'RUBY ELITE',
+          bgStart: '#190810',
+          bgMid: '#2a0b18',
+          bgEnd: '#3b0e20',
+          accentA: '#fda4af',
+          accentB: '#e11d48',
+          textPrimary: '#fff1f2',
+          textMuted: 'rgba(254, 205, 211, 0.74)',
+          orbA: '#fb7185',
+          orbB: '#be123c',
+          border: 'rgba(251, 113, 133, 0.34)',
+          emblemBg: 'linear-gradient(135deg, #fda4af, #e11d48)',
+          emblemColor: '#2a0712',
+          ringBg: 'linear-gradient(135deg, #fecdd3, #e11d48)',
+          badgeBg: '#fb7185',
+          badgeColor: '#2a0712',
+          glow: 'radial-gradient(circle, rgba(244,63,94,0.5), transparent 70%)',
+          swatch: 'linear-gradient(135deg, #2a0b18 0%, #fb7185 100%)',
+          ctaBg: 'linear-gradient(135deg, #fda4af, #e11d48)',
+          ctaColor: '#1f0710'
+        },
+        emerald: {
+          id: 'emerald',
+          name: 'Ngọc Lục Bảo',
+          tier: 'EMERALD PRO',
+          bgStart: '#061510',
+          bgMid: '#0a241b',
+          bgEnd: '#0f3628',
+          accentA: '#6ee7b7',
+          accentB: '#10b981',
+          textPrimary: '#ecfdf5',
+          textMuted: 'rgba(167, 243, 208, 0.72)',
+          orbA: '#34d399',
+          orbB: '#059669',
+          border: 'rgba(52, 211, 153, 0.34)',
+          emblemBg: 'linear-gradient(135deg, #a7f3d0, #059669)',
+          emblemColor: '#052016',
+          ringBg: 'linear-gradient(135deg, #6ee7b7, #059669)',
+          badgeBg: '#34d399',
+          badgeColor: '#052016',
+          glow: 'radial-gradient(circle, rgba(16,185,129,0.48), transparent 70%)',
+          swatch: 'linear-gradient(135deg, #0a241b 0%, #34d399 100%)',
+          ctaBg: 'linear-gradient(135deg, #6ee7b7, #10b981)',
+          ctaColor: '#052016'
+        },
+        holo: {
+          id: 'holo',
+          name: 'Ánh Xà Cừ',
+          tier: 'PEARL HOLO',
+          bgStart: '#141a29',
+          bgMid: '#1f2942',
+          bgEnd: '#2b2548',
+          accentA: '#93c5fd',
+          accentB: '#f9a8d4',
+          textPrimary: '#f8fafc',
+          textMuted: 'rgba(226, 232, 240, 0.75)',
+          orbA: '#93c5fd',
+          orbB: '#f9a8d4',
+          border: 'rgba(191, 219, 254, 0.36)',
+          emblemBg: 'linear-gradient(135deg, #93c5fd, #f9a8d4, #a7f3d0)',
+          emblemColor: '#0f172a',
+          ringBg: 'linear-gradient(135deg, #93c5fd, #f9a8d4, #a7f3d0)',
+          badgeBg: '#bae6fd',
+          badgeColor: '#0f172a',
+          glow: 'radial-gradient(circle, rgba(147,197,253,0.46), transparent 70%)',
+          swatch: 'linear-gradient(135deg, #1e293b 0%, #93c5fd 55%, #f9a8d4 100%)',
+          ctaBg: 'linear-gradient(135deg, #93c5fd, #f9a8d4)',
+          ctaColor: '#0f172a'
+        }
+      };
+
+      // DOM References
+      const els = {
+        cardStage: document.getElementById('cardStage'),
+        cardAmbientGlow: document.getElementById('cardAmbientGlow'),
+        memberCard: document.getElementById('memberCard'),
+        cardOrbTr: document.getElementById('cardOrbTr'),
+        cardOrbBl: document.getElementById('cardOrbBl'),
+        cardBorderRing: document.getElementById('cardBorderRing'),
+        cardSheen: document.getElementById('cardSheen'),
+        cardEmblem: document.getElementById('cardEmblem'),
+        cardClubName: document.getElementById('cardClubName'),
+        cardVipPill: document.getElementById('cardVipPill'),
+        cardVipDot: document.getElementById('cardVipDot'),
+        cardTierText: document.getElementById('cardTierText'),
+        cardAvatarRing: document.getElementById('cardAvatarRing'),
+        cardAvatarImg: document.getElementById('cardAvatarImg'),
+        cardVerifiedBadge: document.getElementById('cardVerifiedBadge'),
+        cardNickname: document.getElementById('cardNickname'),
+        cardStatusChip: document.getElementById('cardStatusChip'),
+        cardJoinDate: document.getElementById('cardJoinDate'),
+        cardMemberId: document.getElementById('cardMemberId'),
+        cardBarcode: document.getElementById('cardBarcode'),
+        thumbPreview: document.getElementById('thumbPreview'),
+        photoStatusText: document.getElementById('photoStatusText'),
+        photoDropZone: document.getElementById('photoDropZone'),
+        photoInput: document.getElementById('photoInput'),
+        uploadPhotoBtn: document.getElementById('uploadPhotoBtn'),
+        sampleAvatarBtn: document.getElementById('sampleAvatarBtn'),
+        nicknameInput: document.getElementById('nicknameInput'),
+        nicknameCounter: document.getElementById('nicknameCounter'),
+        clearNicknameBtn: document.getElementById('clearNicknameBtn'),
+        joinDateInput: document.getElementById('joinDateInput'),
+        memberIdText: document.getElementById('memberIdText'),
+        copyIdBtn: document.getElementById('copyIdBtn'),
+        regenIdBtn: document.getElementById('regenIdBtn'),
+        themeGrid: document.getElementById('themeGrid'),
+        themeNameLabel: document.getElementById('themeNameLabel'),
+        downloadBtnDesktop: document.getElementById('downloadBtnDesktop'),
+        downloadBtnMobile: document.getElementById('downloadBtnMobile'),
+        toast: document.getElementById('toast')
+      };
+
+      // App State
+      const state = {
+        themeId: 'gold',
+        nickname: 'Minh Anh',
+        joinDate: getTodayISO(),
+        memberId: generateMemberId(),
+        sampleIndex: 0,
+        isCustomPhoto: false,
+        photoSrc: '',
+        loadedImage: null
+      };
+
+      let toastTimer = null;
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatDisplayDate(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+          return '--/--/----';
+        }
+        const [y, m, d] = isoDate.split('-');
+        return `${d}/${m}/${y}`;
+      }
+
+      function generateMemberId() {
+        const num = Math.floor(Math.random() * 1000000);
+        return 'FAN-' + String(num).padStart(6, '0');
+      }
+
+      function showToast(message) {
+        if (!message) return;
+        els.toast.textContent = message;
+        els.toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('is-visible');
+        }, 2600);
+      }
+
+      function loadAvatarSource(src, statusLabel, isCustom) {
+        state.photoSrc = src;
+        state.isCustomPhoto = isCustom;
+        els.photoStatusText.textContent = statusLabel;
+        els.cardAvatarImg.src = src;
+        els.thumbPreview.src = src;
+
+        const img = new Image();
+        img.onload = () => {
+          state.loadedImage = img;
+        };
+        img.onerror = () => {
+          state.loadedImage = null;
+        };
+        img.src = src;
+      }
+
+      function useSampleAvatar(index) {
+        const sample = SAMPLE_AVATARS[index % SAMPLE_AVATARS.length];
+        state.sampleIndex = index % SAMPLE_AVATARS.length;
+        const dataUrl = svgToDataUrl(sample.svg);
+        loadAvatarSource(dataUrl, sample.label, false);
+      }
+
+      function renderBarcode(idString) {
+        const digits = idString.replace(/[^0-9A-Z]/g, '');
+        const bars = [];
+        for (let i = 0; i < 20; i++) {
+          const ch = digits.charCodeAt(i % digits.length) || 48;
+          const weight = ((ch * (i + 3)) % 3) + 1; // 1, 2, or 3
+          bars.push(weight);
+        }
+        els.cardBarcode.innerHTML = bars
+          .map((w, idx) => {
+            const widthCqw = w === 1 ? '0.38cqw' : w === 2 ? '0.68cqw' : '1.0cqw';
+            const heightPct = idx % 4 === 0 ? 100 : 76 + ((idx * 7) % 24);
+            return `<span style="width:${widthCqw};height:${heightPct}%"></span>`;
+          })
+          .join('');
+      }
+
+      function applyTheme(themeId) {
+        const theme = THEMES[themeId] || THEMES.gold;
+        state.themeId = theme.id;
+
+        // Update CSS accent variable
+        document.documentElement.style.setProperty('--accent', theme.accentA);
+        document.documentElement.style.setProperty('--accent-soft', `${theme.accentA}29`);
+
+        els.memberCard.style.background = `linear-gradient(135deg, ${theme.bgStart} 0%, ${theme.bgMid} 52%, ${theme.bgEnd} 100%)`;
+        els.memberCard.style.color = theme.textPrimary;
+
+        els.cardAmbientGlow.style.background = theme.glow;
+        els.cardOrbTr.style.background = `radial-gradient(circle, ${theme.orbA}, transparent 68%)`;
+        els.cardOrbBl.style.background = `radial-gradient(circle, ${theme.orbB}, transparent 68%)`;
+        els.cardBorderRing.style.borderColor = theme.border;
+
+        els.cardEmblem.style.background = theme.emblemBg;
+        els.cardEmblem.style.color = theme.emblemColor;
+        els.cardClubName.style.color = theme.accentA;
+
+        els.cardTierText.textContent = theme.tier;
+        els.cardVipDot.style.background = theme.accentA;
+        els.cardVipPill.style.borderColor = theme.border;
+
+        els.cardAvatarRing.style.background = theme.ringBg;
+        els.cardVerifiedBadge.style.background = theme.badgeBg;
+        els.cardVerifiedBadge.style.color = theme.badgeColor;
+        els.cardVerifiedBadge.style.borderColor = theme.bgMid;
+
+        els.cardStatusChip.style.color = theme.accentA;
+        els.cardStatusChip.style.borderColor = theme.border;
+        els.cardBarcode.style.color = theme.accentA;
+
+        els.themeNameLabel.textContent = theme.name;
+
+        // Update CTA buttons smoothly
+        [els.downloadBtnDesktop, els.downloadBtnMobile].forEach((btn) => {
+          btn.style.background = theme.ctaBg;
+          btn.style.color = theme.ctaColor;
+        });
+
+        // Sync theme buttons aria-pressed
+        const chips = els.themeGrid.querySelectorAll('.theme-chip');
+        chips.forEach((chip) => {
+          chip.setAttribute('aria-pressed', String(chip.dataset.theme === theme.id));
+        });
+      }
+
+      function updateCardText() {
+        const cleanNick = state.nickname.trim();
+        els.cardNickname.textContent = cleanNick || 'THÀNH VIÊN MỚI';
+        els.nicknameCounter.textContent = `${state.nickname.length}/24`;
+        els.clearNicknameBtn.style.opacity = state.nickname.length > 0 ? '0.9' : '0';
+        els.clearNicknameBtn.style.pointerEvents = state.nickname.length > 0 ? 'auto' : 'none';
+
+        // Scale down slightly for very long nicknames in live preview
+        const len = (cleanNick || 'THÀNH VIÊN MỚI').length;
+        if (len > 19) {
+          els.cardNickname.style.fontSize = '4.7cqw';
+        } else if (len > 14) {
+          els.cardNickname.style.fontSize = '5.35cqw';
+        } else {
+          els.cardNickname.style.fontSize = '6.2cqw';
+        }
+
+        els.cardJoinDate.textContent = formatDisplayDate(state.joinDate);
+        els.cardMemberId.textContent = state.memberId;
+        els.memberIdText.textContent = state.memberId;
+        renderBarcode(state.memberId);
+      }
+
+      function buildThemeSelector() {
+        const fragment = document.createDocumentFragment();
+        Object.values(THEMES).forEach((theme) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-chip';
+          btn.dataset.theme = theme.id;
+          btn.setAttribute('aria-pressed', String(theme.id === state.themeId));
+          btn.innerHTML = `
+            <span class="theme-swatch" style="background:${theme.swatch}" aria-hidden="true"></span>
+            <span class="theme-name">${theme.name}</span>
+          `;
+          btn.addEventListener('click', () => {
+            applyTheme(theme.id);
+          });
+          fragment.appendChild(btn);
+        });
+        els.themeGrid.appendChild(fragment);
+      }
+
+      function handlePhotoFile(file) {
+        if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) {
+          showToast('Vui lòng chọn tệp hình ảnh hợp lệ');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target && e.target.result;
+          if (typeof dataUrl === 'string') {
+            loadAvatarSource(dataUrl, 'Ảnh cá nhân', true);
+            showToast('Đã cập nhật ảnh đại diện');
+          }
+        };
+        reader.onerror = () => {
+          showToast('Không thể đọc tệp ảnh này');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // 3D Tilt interaction using only transform & opacity
+      function bindCardTilt() {
+        const stage = els.cardStage;
+        const card = els.memberCard;
+        const sheen = els.cardSheen;
+
+        function setTilt(clientX, clientY) {
+          const rect = stage.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const nx = ((clientX - rect.left) / rect.width) * 2 - 1; // -1 to 1
+          const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+          const clampedX = Math.max(-1, Math.min(1, nx));
+          const clampedY = Math.max(-1, Math.min(1, ny));
+
+          const rotY = clampedX * 9;
+          const rotX = -clampedY * 7;
+
+          card.classList.add('is-tilting');
+          card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.015, 1.015, 1)`;
+          sheen.style.transform = `translate3d(${(clampedX * 26).toFixed(1)}%, ${(clampedY * 18).toFixed(1)}%, 0)`;
+        }
+
+        function resetTilt() {
+          card.classList.remove('is-tilting');
+          card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+          sheen.style.transform = 'translate3d(-20%, -10%, 0)';
+        }
+
+        stage.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'mouse' || e.buttons > 0) {
+            setTilt(e.clientX, e.clientY);
+          }
+        });
+        stage.addEventListener('pointerdown', (e) => {
+          setTilt(e.clientX, e.clientY);
+        });
+        stage.addEventListener('pointerup', resetTilt);
+        stage.addEventListener('pointerleave', resetTilt);
+        stage.addEventListener('pointercancel', resetTilt);
+      }
+
+      // Canvas 2D Export Helpers
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function drawCoverImage(ctx, img, x, y, w, h) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return;
+        const boxRatio = w / h;
+        const imgRatio = iw / ih;
+        let sx = 0;
+        let sy = 0;
+        let sw = iw;
+        let sh = ih;
+        if (imgRatio > boxRatio) {
+          sw = ih * boxRatio;
+          sx = (iw - sw) / 2;
+        } else {
+          sh = iw / boxRatio;
+          sy = (ih - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      }
+
+      function drawStar(ctx, cx, cy, outerR, innerR, points) {
+        ctx.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = (Math.PI * i) / points - Math.PI / 2;
+          const px = cx + Math.cos(angle) * r;
+          const py = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function fitCanvasText(ctx, text, maxWidth, startPx, minPx, weight, family) {
+        let size = startPx;
+        while (size > minPx) {
+          ctx.font = `${weight} ${size}px ${family}`;
+          if (ctx.measureText(text).width <= maxWidth) {
+            return { font: ctx.font, text };
+          }
+          size -= 2;
+        }
+        ctx.font = `${weight} ${minPx}px ${family}`;
+        let truncated = text;
+        while (truncated.length > 1 && ctx.measureText(truncated + '…').width > maxWidth) {
+          truncated = truncated.slice(0, -1);
+        }
+        return {
+          font: ctx.font,
+          text: truncated === text ? text : truncated + '…'
+        };
+      }
+
+      function loadImageAsync(src) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      async function renderCardToCanvas() {
+        const W = 1270;
+        const H = 800;
+        const R = 52;
+        const PAD_X = 72;
+        const PAD_Y = 58;
+        const FONT_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+        const FONT_MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+        const theme = THEMES[state.themeId] || THEMES.gold;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Clip outer rounded card
+        ctx.save();
+        roundRectPath(ctx, 0, 0, W, H, R);
+        ctx.clip();
+
+        // 1. Base gradient background
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, theme.bgStart);
+        bgGrad.addColorStop(0.52, theme.bgMid);
+        bgGrad.addColorStop(1, theme.bgEnd);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Ambient radial orbs
+        const orb1 = ctx.createRadialGradient(W * 0.86, H * 0.14, 10, W * 0.86, H * 0.14, 420);
+        orb1.addColorStop(0, theme.orbA + '52');
+        orb1.addColorStop(1, 'transparent');
+        ctx.fillStyle = orb1;
+        ctx.fillRect(0, 0, W, H);
+
+        const orb2 = ctx.createRadialGradient(W * 0.12, H * 0.88, 10, W * 0.12, H * 0.88, 360);
+        orb2.addColorStop(0, theme.orbB + '42');
+        orb2.addColorStop(1, 'transparent');
+        ctx.fillStyle = orb2;
+        ctx.fillRect(0, 0, W, H);
+
+        // 3. Subtle diagonal texture lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.lineWidth = 2;
+        for (let i = -H; i < W + H; i += 28) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i - H, H);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. Inner hairline frame
+        roundRectPath(ctx, 22, 22, W - 44, H - 44, 38);
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // 5. Top Row: Emblem + Brand
+        const emblemSize = 94;
+        const emblemX = PAD_X;
+        const emblemY = PAD_Y;
+        const emblemGrad = ctx.createLinearGradient(emblemX, emblemY, emblemX + emblemSize, emblemY + emblemSize);
+        emblemGrad.addColorStop(0, theme.accentA);
+        emblemGrad.addColorStop(1, theme.accentB);
+        roundRectPath(ctx, emblemX, emblemY, emblemSize, emblemSize, 26);
+        ctx.fillStyle = emblemGrad;
+        ctx.fill();
+
+        ctx.fillStyle = theme.emblemColor;
+        drawStar(ctx, emblemX + emblemSize / 2, emblemY + emblemSize / 2 + 1, 27, 12, 5);
+        ctx.fill();
+
+        // Brand Text
+        const brandTextX = emblemX + emblemSize + 28;
+        ctx.fillStyle = theme.accentA;
+        ctx.font = `900 42px ${FONT_SANS}`;
+        ctx.textBaseline = 'top';
+        ctx.fillText('FAN CỨNG', brandTextX, emblemY + 8);
+
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = `700 22px ${FONT_SANS}`;
+        ctx.fillText('OFFICIAL MEMBERSHIP', brandTextX, emblemY + 60);
+
+        // Top-right VIP Pill
+        ctx.font = `800 24px ${FONT_SANS}`;
+        const tierLabel = theme.tier;
+        const tierTextW = ctx.measureText(tierLabel).width;
+        const pillW = tierTextW + 76;
+        const pillH = 54;
+        const pillX = W - PAD_X - pillW;
+        const pillY = emblemY + 14;
+
+        roundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+        ctx.fill();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(pillX + 28, pillY + pillH / 2, 8, 0, Math.PI * 2);
+        ctx.fillStyle = theme.accentA;
+        ctx.fill();
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tierLabel, pillX + 48, pillY + pillH / 2 + 1);
+
+        // 6. Middle Row: Avatar + Identity
+        const avatarSize = 276;
+        const avatarX = PAD_X;
+        const avatarY = 236;
+        const avatarR = 54;
+
+        // Metallic Avatar Ring
+        const ringGrad = ctx.createLinearGradient(avatarX, avatarY, avatarX + avatarSize, avatarY + avatarSize);
+        ringGrad.addColorStop(0, theme.accentA);
+        ringGrad.addColorStop(1, theme.accentB);
+        roundRectPath(ctx, avatarX, avatarY, avatarSize, avatarSize, avatarR);
+        ctx.fillStyle = ringGrad;
+        ctx.fill();
+
+        // Avatar Image Clipped Inside Ring
+        const innerPad = 9;
+        const innerSize = avatarSize - innerPad * 2;
+        ctx.save();
+        roundRectPath(ctx, avatarX + innerPad, avatarY + innerPad, innerSize, innerSize, avatarR - 8);
+        ctx.clip();
+        ctx.fillStyle = '#171c28';
+        ctx.fillRect(avatarX + innerPad, avatarY + innerPad, innerSize, innerSize);
+
+        let imgToDraw = state.loadedImage;
+        if (!imgToDraw || !imgToDraw.complete || !imgToDraw.naturalWidth) {
+          imgToDraw = await loadImageAsync(state.photoSrc);
+        }
+        if (imgToDraw) {
+          drawCoverImage(ctx, imgToDraw, avatarX + innerPad, avatarY + innerPad, innerSize, innerSize);
+        }
+        ctx.restore();
+
+        // Verified Checkmark Badge on Avatar
+        const vCx = avatarX + avatarSize - 24;
+        const vCy = avatarY + avatarSize - 24;
+        ctx.beginPath();
+        ctx.arc(vCx, vCy, 34, 0, Math.PI * 2);
+        ctx.fillStyle = theme.badgeBg;
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = theme.bgMid;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(vCx - 13, vCy + 1);
+        ctx.lineTo(vCx - 4, vCy + 11);
+        ctx.lineTo(vCx + 15, vCy - 9);
+        ctx.strokeStyle = theme.badgeColor;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Identity Info (Right of Avatar)
+        const idenX = avatarX + avatarSize + 52;
+        const maxIdenW = W - PAD_X - idenX;
+
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = `700 22px ${FONT_SANS}`;
+        ctx.fillText('BIỆT DANH THÀNH VIÊN', idenX, avatarY + 26);
+
+        const displayNick = state.nickname.trim() || 'THÀNH VIÊN MỚI';
+        const fitted = fitCanvasText(ctx, displayNick, maxIdenW, 74, 46, '800', FONT_SANS);
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = fitted.font;
+        ctx.fillText(fitted.text, idenX, avatarY + 68);
+
+        // Status Chip
+        const chipY = avatarY + 174;
+        const chipText = '★  CHỨNG NHẬN CHÍNH HIỆU';
+        ctx.font = `700 23px ${FONT_SANS}`;
+        const chipW = ctx.measureText(chipText).width + 48;
+        const chipH = 48;
+        roundRectPath(ctx, idenX, chipY, chipW, chipH, 16);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = theme.accentA;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(chipText, idenX + 24, chipY + chipH / 2 + 1);
+
+        // 7. Bottom Divider & Metadata
+        const divY = 588;
+        ctx.beginPath();
+        ctx.moveTo(PAD_X, divY);
+        ctx.lineTo(W - PAD_X, divY);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const metaTopY = 620;
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = `700 21px ${FONT_SANS}`;
+        ctx.fillText('NGÀY GIA NHẬP', PAD_X, metaTopY);
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = `700 36px ${FONT_SANS}`;
+        ctx.fillText(formatDisplayDate(state.joinDate), PAD_X, metaTopY + 34);
+
+        const col2X = PAD_X + 340;
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = `700 21px ${FONT_SANS}`;
+        ctx.fillText('MÃ THÀNH VIÊN', col2X, metaTopY);
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = `700 36px ${FONT_MONO}`;
+        ctx.fillText(state.memberId, col2X, metaTopY + 34);
+
+        // 8. Decorative Barcode on Bottom Right
+        const digits = state.memberId.replace(/[^0-9A-Z]/g, '');
+        let bx = W - PAD_X;
+        const barBaseY = metaTopY + 74;
+        const maxBarH = 68;
+        ctx.fillStyle = theme.accentA;
+        ctx.globalAlpha = 0.85;
+        for (let i = 19; i >= 0; i--) {
+          const ch = digits.charCodeAt(i % digits.length) || 48;
+          const weight = ((ch * (i + 3)) % 3) + 1;
+          const bw = weight === 1 ? 5 : weight === 2 ? 9 : 13;
+          const bh = i % 4 === 0 ? maxBarH : maxBarH * (0.76 + ((i * 7) % 24) / 100);
+          bx -= bw;
+          roundRectPath(ctx, bx, barBaseY - bh, bw, bh, 2);
+          ctx.fill();
+          bx -= 6;
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+        return canvas;
+      }
+
+      async function handleDownloadPNG() {
+        const buttons = [els.downloadBtnDesktop, els.downloadBtnMobile];
+        buttons.forEach((b) => { b.disabled = true; });
+
+        try {
+          const canvas = await renderCardToCanvas();
+          const filename = `the-fan-cung-${state.memberId.toLowerCase()}.png`;
+
+          await new Promise((resolve) => {
+            if (canvas.toBlob) {
+              canvas.toBlob((blob) => {
+                if (blob) {
+                  const url = URL.createObjectURL(blob);
+                  triggerFileDownload(url, filename);
+                  setTimeout(() => URL.revokeObjectURL(url), 4000);
+                  resolve();
+                } else {
+                  triggerFileDownload(canvas.toDataURL('image/png'), filename);
+                  resolve();
+                }
+              }, 'image/png');
+            } else {
+              triggerFileDownload(canvas.toDataURL('image/png'), filename);
+              resolve();
+            }
+          });
+
+          showToast(`Đã tải ảnh thẻ ${state.memberId}.png`);
+        } catch (err) {
+          showToast('Không thể xuất ảnh PNG, hãy thử lại');
+        } finally {
+          buttons.forEach((b) => { b.disabled = false; });
+        }
+      }
+
+      function triggerFileDownload(url, filename) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      // Event Bindings
+      function bindEvents() {
+        els.uploadPhotoBtn.addEventListener('click', () => {
+          els.photoInput.click();
+        });
+
+        els.photoInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            handlePhotoFile(file);
+            e.target.value = '';
+          }
+        });
+
+        els.sampleAvatarBtn.addEventListener('click', () => {
+          const nextIndex = state.isCustomPhoto ? state.sampleIndex : (state.sampleIndex + 1) % SAMPLE_AVATARS.length;
+          useSampleAvatar(nextIndex);
+          showToast(`Đã chọn ${SAMPLE_AVATARS[nextIndex].label}`);
+        });
+
+        // Drag & drop support on photo zone
+        ['dragenter', 'dragover'].forEach((evt) => {
+          els.photoDropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            els.photoDropZone.classList.add('is-dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+          els.photoDropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            els.photoDropZone.classList.remove('is-dragover');
+          });
+        });
+        els.photoDropZone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handlePhotoFile(file);
+        });
+
+        els.nicknameInput.addEventListener('input', (e) => {
+          state.nickname = e.target.value;
+          updateCardText();
+        });
+
+        els.clearNicknameBtn.addEventListener('click', () => {
+          state.nickname = '';
+          els.nicknameInput.value = '';
+          els.nicknameInput.focus();
+          updateCardText();
+        });
+
+        els.joinDateInput.addEventListener('change', (e) => {
+          state.joinDate = e.target.value;
+          updateCardText();
+        });
+
+        els.regenIdBtn.addEventListener('click', () => {
+          state.memberId = generateMemberId();
+          updateCardText();
+          els.regenIdBtn.classList.remove('is-spinning');
+          void els.regenIdBtn.offsetWidth;
+          els.regenIdBtn.classList.add('is-spinning');
+          showToast(`Mã mới: ${state.memberId}`);
+        });
+
+        els.copyIdBtn.addEventListener('click', async () => {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(state.memberId);
+              showToast(`Đã sao chép ${state.memberId}`);
+            } else {
+              showToast(`Mã của bạn: ${state.memberId}`);
+            }
+          } catch {
+            showToast(`Mã của bạn: ${state.memberId}`);
+          }
+        });
+
+        els.downloadBtnDesktop.addEventListener('click', handleDownloadPNG);
+        els.downloadBtnMobile.addEventListener('click', handleDownloadPNG);
+      }
+
+      // Initialize
+      function init() {
+        els.joinDateInput.value = state.joinDate;
+        els.nicknameInput.value = state.nickname;
+        buildThemeSelector();
+        useSampleAvatar(0);
+        applyTheme(state.themeId);
+        updateCardText();
+        bindCardTilt();
+        bindEvents();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

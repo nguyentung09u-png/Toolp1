@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#fdf8f6" />
+  <title>Tạo Avatar Chibi</title>
+  <style>
+    :root {
+      --bg-app: #fdf8f6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f5ece8;
+      --bg-pill: #efe3de;
+      --text-primary: #241b2f;
+      --text-secondary: #6e627a;
+      --accent: #ff5c8a;
+      --accent-dark: #e64573;
+      --accent-soft: #ffe6ee;
+      --border-subtle: rgba(36, 27, 47, 0.08);
+      --shadow-card: 0 10px 30px -10px rgba(36, 27, 47, 0.12);
+      --shadow-float: 0 12px 28px -8px rgba(36, 27, 47, 0.18);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-primary);
+      background: var(--bg-app);
+    }
+
+    body {
+      overscroll-behavior: none;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+    }
+
+    button, [role="button"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--bg-app);
+    }
+
+    /* Top Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ff7aa2, #ff5c8a);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(255, 92, 138, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(36, 27, 47, 0.05);
+      transition: transform 140ms var(--ease-out), background 140ms ease;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.95);
+      background: var(--bg-subtle);
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px -4px rgba(255, 92, 138, 0.48);
+      transition: transform 140ms var(--ease-out), background 140ms ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.95);
+      background: var(--accent-dark);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-icon:hover {
+        background: var(--bg-subtle);
+      }
+      .btn-primary:hover {
+        background: var(--accent-dark);
+      }
+    }
+
+    /* Top Preview Stage */
+    .preview-stage {
+      flex: 1 1 46%;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 16px 12px;
+      position: relative;
+    }
+
+    .avatar-frame {
+      position: relative;
+      width: min(100%, 270px);
+      aspect-ratio: 1 / 1;
+      max-height: 100%;
+      border-radius: 32px;
+      background: var(--bg-surface);
+      padding: 8px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-canvas-wrap {
+      width: 100%;
+      height: 100%;
+      border-radius: 25px;
+      overflow: hidden;
+      position: relative;
+      background: #fff5f8;
+    }
+
+    #chibi-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform-origin: 50% 60%;
+      transition: transform 180ms var(--ease-out);
+      will-change: transform;
+    }
+
+    #chibi-svg.pop {
+      transform: scale(0.965);
+    }
+
+    /* Bottom Controls Sheet */
+    .controls-sheet {
+      flex: 1 1 54%;
+      min-height: 260px;
+      background: var(--bg-surface);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      box-shadow: 0 -8px 30px -12px rgba(36, 27, 47, 0.1);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Category Tabs */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+    }
+
+    .tab-btn {
+      height: 40px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      transition: transform 130ms var(--ease-out), background 150ms ease, color 150ms ease;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tab-btn:not(.active):hover {
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+      }
+    }
+
+    /* Tab Content Scroll Area */
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 14px 16px 20px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .section-block + .section-block {
+      margin-top: 18px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Option Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 360px) {
+      .options-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .btn-primary .btn-label-full {
+        display: none;
+      }
+    }
+
+    .option-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 2px solid transparent;
+      transition: transform 130ms var(--ease-out), border-color 150ms ease, background 150ms ease;
+      min-height: 72px;
+    }
+
+    .option-card:active {
+      transform: scale(0.95);
+    }
+
+    .option-card.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .option-card:not(.selected):hover {
+        background: var(--bg-pill);
+      }
+    }
+
+    .option-emoji {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .option-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Color Swatches */
+    .swatches-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .swatch-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 1px rgba(36, 27, 47, 0.14);
+      position: relative;
+      transition: transform 130ms var(--ease-out), box-shadow 150ms ease;
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.9);
+    }
+
+    .swatch-btn.selected {
+      box-shadow: 0 0 0 2.5px var(--bg-surface), 0 0 0 4.5px var(--accent);
+      transform: scale(1.06);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      background: #241b2f;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-float);
+      transition: transform 320ms var(--ease-out), opacity 260ms ease;
+      z-index: 100;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">✿</div>
+        <h1 class="brand-title">Chibi Studio</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-icon" id="btn-random" title="Ngẫu nhiên">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+          <span>Ngẫu nhiên</span>
+        </button>
+        <button type="button" class="btn-primary" id="btn-download">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Tải ảnh Avatar PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Half: SVG Chibi Preview -->
+    <section class="preview-stage" aria-label="Xem trước nhân vật Chibi">
+      <div class="avatar-frame">
+        <div class="avatar-canvas-wrap">
+          <svg id="chibi-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Nhân vật Chibi">
+            <defs>
+              <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFE6F0" id="bg-stop-1" />
+                <stop offset="100%" stop-color="#FFF5E4" id="bg-stop-2" />
+              </linearGradient>
+              <clipPath id="avatar-clip">
+                <rect x="0" y="0" width="400" height="400" rx="48" />
+              </clipPath>
+            </defs>
+
+            <g clip-path="url(#avatar-clip)">
+              <!-- Background -->
+              <rect x="0" y="0" width="400" height="400" fill="url(#bg-grad)" />
+              <circle cx="72" cy="84" r="34" fill="#ffffff" fill-opacity="0.38" />
+              <circle cx="332" cy="70" r="22" fill="#ffffff" fill-opacity="0.32" />
+              <circle cx="322" cy="316" r="46" fill="#ffffff" fill-opacity="0.28" />
+              <path d="M58 295 L63 283 L68 295 L80 300 L68 305 L63 317 L58 305 L46 300 Z" fill="#ffffff" fill-opacity="0.65" />
+              <path d="M336 135 L339 127 L342 135 L350 138 L342 141 L339 149 L336 141 L328 138 Z" fill="#ffffff" fill-opacity="0.7" />
+
+              <!-- Layer 1: Back Hair -->
+              <g id="layer-hair-back"></g>
+
+              <!-- Layer 2: Body & Outfit -->
+              <g id="layer-body"></g>
+
+              <!-- Layer 3: Ears & Head Base -->
+              <g id="layer-head">
+                <!-- Neck -->
+                <rect x="184" y="256" width="32" height="32" rx="14" fill="#FDE0C8" stroke="#2D2438" stroke-width="4.5" id="chibi-neck" />
+                <path d="M186 266 Q200 276 214 266" fill="none" stroke="#E8B99B" stroke-width="4" stroke-linecap="round" id="chibi-neck-shadow" />
+                <!-- Ears -->
+                <ellipse cx="104" cy="186" rx="18" ry="22" fill="#FDE0C8" stroke="#2D2438" stroke-width="4.5" id="chibi-ear-l" />
+                <path d="M100 180 Q106 186 101 193" fill="none" stroke="#DFA888" stroke-width="3.5" stroke-linecap="round" />
+                <ellipse cx="296" cy="186" rx="18" ry="22" fill="#FDE0C8" stroke="#2D2438" stroke-width="4.5" id="chibi-ear-r" />
+                <path d="M300 180 Q294 186 299 193" fill="none" stroke="#DFA888" stroke-width="3.5" stroke-linecap="round" />
+                <!-- Face -->
+                <path d="M108 170 C108 106, 146 76, 200 76 C254 76, 292 106, 292 170 C292 228, 254 268, 200 268 C146 268, 108 228, 108 170 Z" fill="#FDE0C8" stroke="#2D2438" stroke-width="4.5" id="chibi-face" />
+              </g>
+
+              <!-- Layer 4: Expression (Blush, Eyes, Brows, Mouth) -->
+              <g id="layer-expression"></g>
+
+              <!-- Layer 5: Front Hair / Bangs -->
+              <g id="layer-hair-front"></g>
+
+              <!-- Layer 6: Accessories -->
+              <g id="layer-accessory"></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Half: Controls -->
+    <section class="controls-sheet" aria-label="Tùy chỉnh nhân vật">
+      <nav class="tabs-bar" role="tablist" aria-label="Danh mục tùy chỉnh">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="hair">Kiểu tóc</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="expression">Biểu cảm</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="outfit">Màu áo</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="accessory">Phụ kiện</button>
+      </nav>
+      <div class="panel-scroll" id="panel-content"></div>
+    </section>
+  </div>
+
+  <!-- Non-blocking Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-msg">Đã tải ảnh Avatar PNG!</span>
+  </div>
+
+  <script>
+    (() => {
+      const STROKE = '#2D2438';
+
+      const state = {
+        activeTab: 'hair',
+        hairStyle: 'bob',
+        hairColor: '#4A314D',
+        expression: 'happy',
+        skinColor: '#FDE0C8',
+        outfitStyle: 'tee',
+        outfitColor: '#FF6B9D',
+        accessory: 'none',
+        bgPreset: 'sakura'
+      };
+
+      const HAIR_STYLES = [
+        { id: 'bob', name: 'Tóc Bob', icon: '👧' },
+        { id: 'long', name: 'Tóc Dài', icon: '👩' },
+        { id: 'twintails', name: 'Buộc 2 bên', icon: '🎀' },
+        { id: 'short', name: 'Tóc Ngắn', icon: '🧑' },
+        { id: 'bun', name: 'Búi Cao', icon: '🍡' },
+        { id: 'spiky', name: 'Tóc Cá tính', icon: '⚡' },
+        { id: 'curly', name: 'Tóc Xoăn', icon: '☁️' },
+        { id: 'side', name: 'Mái Lệch', icon: '✨' }
+      ];
+
+      const HAIR_COLORS = [
+        { name: 'Nâu Tím', hex: '#4A314D' },
+        { name: 'Đen Tuyền', hex: '#2B2B36' },
+        { name: 'Nâu Hạt Dẻ', hex: '#7A4934' },
+        { name: 'Vàng Mật', hex: '#F3C15A' },
+        { name: 'Hồng Pastel', hex: '#FF8FB1' },
+        { name: 'Xanh Bạc Hà', hex: '#6DD3C3' },
+        { name: 'Xanh Dương', hex: '#5D8BF4' },
+        { name: 'Bạch Kim', hex: '#E8E4F0' }
+      ];
+
+      const EXPRESSIONS = [
+        { id: 'happy', name: 'Vui vẻ', icon: '😊' },
+        { id: 'wink', name: 'Nháy mắt', icon: '😉' },
+        { id: 'sparkle', name: 'Long lanh', icon: '🤩' },
+        { id: 'cat', name: 'Mèo :3', icon: '😺' },
+        { id: 'shy', name: 'Ngại ngùng', icon: '😳' },
+        { id: 'cool', name: 'Ngầu', icon: '😎' },
+        { id: 'sleepy', name: 'Buồn ngủ', icon: '😴' },
+        { id: 'surprised', name: 'Ngạc nhiên', icon: '😮' }
+      ];
+
+      const SKIN_COLORS = [
+        { name: 'Sáng Hồng', hex: '#FDE0C8', shadow: '#E8B99B' },
+        { name: 'Trắng Sứ', hex: '#FFF0E5', shadow: '#EAD0BE' },
+        { name: 'Tự Nhiên', hex: '#F7C9A6', shadow: '#DDA37C' },
+        { name: 'Nâu Mật', hex: '#D99B72', shadow: '#B87B54' },
+        { name: 'Nâu Ấm', hex: '#A86D4C', shadow: '#875134' }
+      ];
+
+      const OUTFIT_STYLES = [
+        { id: 'tee', name: 'Áo Thun', icon: '👕' },
+        { id: 'hoodie', name: 'Hoodie', icon: '🧥' },
+        { id: 'collar', name: 'Cổ Sen', icon: '👔' },
+        { id: 'sweater', name: 'Áo Len', icon: '🧶' }
+      ];
+
+      const OUTFIT_COLORS = [
+        { name: 'Hồng Dâu', hex: '#FF6B9D' },
+        { name: 'Xanh Trời', hex: '#5CA4FF' },
+        { name: 'Tím Lavender', hex: '#9B7BFF' },
+        { name: 'Xanh Mint', hex: '#4FD1A5' },
+        { name: 'Vàng Nắng', hex: '#FFBE4F' },
+        { name: 'Đỏ Cam', hex: '#FF6B57' },
+        { name: 'Trắng Kem', hex: '#F7F5F2' },
+        { name: 'Đen Than', hex: '#383446' }
+      ];
+
+      const ACCESSORIES = [
+        { id: 'none', name: 'Không có', icon: '🚫' },
+        { id: 'glasses', name: 'Kính Tròn', icon: '👓' },
+        { id: 'shades', name: 'Kính Râm', icon: '🕶️' },
+        { id: 'cat_ears', name: 'Tai Mèo', icon: '🐱' },
+        { id: 'bow', name: 'Nơ Cài', icon: '🎀' },
+        { id: 'beret', name: 'Mũ Beret', icon: '🎨' },
+        { id: 'headphones', name: 'Tai Nghe', icon: '🎧' },
+        { id: 'crown', name: 'Vương Miện', icon: '👑' }
+      ];
+
+      const BG_PRESETS = [
+        { id: 'sakura', name: 'Hồng Phấn', c1: '#FFE6F0', c2: '#FFF5E4' },
+        { id: 'sky', name: 'Bầu Trời', c1: '#DDF2FF', c2: '#F2ECFF' },
+        { id: 'mint', name: 'Bạc Hà', c1: '#DFFAF0', c2: '#FFF9DE' },
+        { id: 'sunset', name: 'Hoàng Hôn', c1: '#FFE3D3', c2: '#FFD6EB' },
+        { id: 'lavender', name: 'Oải Hương', c1: '#ECE5FF', c2: '#FFEAF4' }
+      ];
+
+      // Color utility to darken/lighten hex safely for SVG shading
+      function shadeHex(hex, percent) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const r = Math.min(255, Math.max(0, (num >> 16) + Math.round(2.55 * percent)));
+        const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + Math.round(2.55 * percent)));
+        const b = Math.min(255, Math.max(0, (num & 0x0000FF) + Math.round(2.55 * percent)));
+        return '#' + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
+      }
+
+      // DOM refs
+      const svgEl = document.getElementById('chibi-svg');
+      const layerHairBack = document.getElementById('layer-hair-back');
+      const layerBody = document.getElementById('layer-body');
+      const layerExpression = document.getElementById('layer-expression');
+      const layerHairFront = document.getElementById('layer-hair-front');
+      const layerAccessory = document.getElementById('layer-accessory');
+      const panelContent = document.getElementById('panel-content');
+      const toastEl = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+
+      let popTimer = null;
+      let toastTimer = null;
+
+      function triggerPop() {
+        svgEl.classList.add('pop');
+        clearTimeout(popTimer);
+        popTimer = setTimeout(() => svgEl.classList.remove('pop'), 110);
+      }
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function renderHairBack(style, color) {
+        const dark = shadeHex(color, -14);
+        switch (style) {
+          case 'bob':
+            return `<path d="M90 175 C84 100, 134 52, 200 52 C266 52, 316 100, 310 175 C312 232, 294 268, 272 276 L128 276 C106 268, 88 232, 90 175 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />`;
+          case 'long':
+            return `<path d="M88 175 C82 95, 132 52, 200 52 C268 52, 318 95, 312 175 L322 365 C304 374, 278 368, 266 358 L266 280 L134 280 L134 358 C122 368, 96 374, 78 365 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />`;
+          case 'twintails':
+            return `
+              <path d="M96 155 C62 170, 42 235, 58 312 C72 320, 96 310, 104 282 C108 242, 110 202, 108 170 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+              <path d="M304 155 C338 170, 358 235, 342 312 C328 320, 304 310, 296 282 C292 242, 290 202, 292 170 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+              <circle cx="96" cy="160" r="11" fill="#FF5C8A" stroke="${STROKE}" stroke-width="4" />
+              <circle cx="304" cy="160" r="11" fill="#FF5C8A" stroke="${STROKE}" stroke-width="4" />
+              <path d="M98 175 C94 98, 140 56, 200 56 C260 56, 306 98, 302 175 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" />
+            `;
+          case 'bun':
+            return `
+              <circle cx="200" cy="48" r="34" fill="${color}" stroke="${STROKE}" stroke-width="4.5" />
+              <path d="M180 34 Q200 22 220 34" fill="none" stroke="${dark}" stroke-width="4" stroke-linecap="round" />
+              <path d="M98 175 C94 98, 140 56, 200 56 C260 56, 306 98, 302 175 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" />
+            `;
+          case 'curly':
+            return `
+              <g fill="${color}" stroke="${STROKE}" stroke-width="4.5">
+                <circle cx="95" cy="196" r="28" />
+                <circle cx="98" cy="242" r="30" />
+                <circle cx="118" cy="276" r="26" />
+                <circle cx="305" cy="196" r="28" />
+                <circle cx="302" cy="242" r="30" />
+                <circle cx="282" cy="276" r="26" />
+                <path d="M95 170 C92 92, 138 52, 200 52 C262 52, 308 92, 305 170 Z" />
+              </g>
+            `;
+          case 'short':
+          case 'spiky':
+          case 'side':
+          default:
+            return `<path d="M98 175 C94 98, 140 56, 200 56 C260 56, 306 98, 302 175 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" />`;
+        }
+      }
+
+      function renderHairFront(style, color) {
+        const hi = shadeHex(color, 18);
+        const commonHi = `<path d="M148 92 Q174 80 200 84" fill="none" stroke="${hi}" stroke-width="5" stroke-linecap="round" opacity="0.65" />`;
+        switch (style) {
+          case 'bob':
+          case 'long':
+            return `
+              <path d="M104 166 C104 94, 146 60, 200 60 C254 60, 296 94, 296 166 C284 142, 270 132, 256 146 C244 128, 224 126, 204 144 C186 124, 162 126, 146 146 C132 132, 118 142, 104 166 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+              ${commonHi}
+            `;
+          case 'twintails':
+            return `
+              <path d="M106 168 C106 94, 146 62, 200 62 C254 62, 294 94, 294 168 C280 140, 258 134, 236 144 C224 118, 210 118, 200 144 C190 118, 176 118, 164 144 C142 134, 120 140, 106 168 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+              ${commonHi}
+            `;
+          case 'short':
+            return `
+              <path d="M106 164 C106 92, 146 60, 200 60 C254 60, 294 92, 294 164 C282 130, 260 116, 234 134 C216 110, 186 112, 168 136 C144 118, 120 132, 106 164 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+              ${commonHi}
+            `;
+          case 'bun':
+            return `
+              <path d="M106 164 C108 92, 148 64, 200 64 C252 64, 292 92, 294 164 C276 128, 240 114, 200 124 C160 114, 124 128, 106 164 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+              <path d="M114 142 C110 165, 114 190, 122 204 C126 184, 126 160, 124 142 Z" fill="${color}" stroke="${STROKE}" stroke-width="4" stroke-linejoin="round" />
+              <path d="M286 142 C290 165, 286 190, 278 204 C274 184, 274 160, 276 142 Z" fill="${color}" stroke="${STROKE}" stroke-width="4" stroke-linejoin="round" />
+              ${commonHi}
+            `;
+          case 'spiky':
+            return `
+              <path d="M104 168 L94 128 L120 124 L116 88 L154 96 L176 54 L204 82 L236 52 L252 94 L290 86 L284 124 L308 130 L296 168 C278 132, 250 124, 228 144 L208 118 L190 146 L166 120 C144 132, 122 142, 104 168 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+            `;
+          case 'curly':
+            return `
+              <g fill="${color}" stroke="${STROKE}" stroke-width="4.5">
+                <circle cx="126" cy="126" r="24" />
+                <circle cx="162" cy="108" r="26" />
+                <circle cx="204" cy="104" r="27" />
+                <circle cx="244" cy="110" r="25" />
+                <circle cx="276" cy="128" r="23" />
+              </g>
+              <circle cx="164" cy="96" r="7" fill="${hi}" opacity="0.45" />
+            `;
+          case 'side':
+          default:
+            return `
+              <path d="M106 166 C106 94, 148 60, 202 60 C256 60, 294 94, 294 166 C284 134, 260 122, 224 136 C190 148, 144 148, 106 166 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+              ${commonHi}
+            `;
+        }
+      }
+
+      function renderBody(style, color) {
+        const dark = shadeHex(color, -14);
+        const light = shadeHex(color, 18);
+        const baseTorso = `<path d="M126 392 C128 310, 152 280, 200 280 C248 280, 272 310, 274 392 Z" fill="${color}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />`;
+
+        switch (style) {
+          case 'hoodie':
+            return `
+              ${baseTorso}
+              <path d="M150 288 C164 316, 236 316, 250 288 C234 276, 166 276, 150 288 Z" fill="${dark}" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+              <line x1="184" y1="312" x2="184" y2="352" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="216" y1="312" x2="216" y2="352" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="184" cy="354" r="4" fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.5" />
+              <circle cx="216" cy="354" r="4" fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.5" />
+            `;
+          case 'collar':
+            return `
+              ${baseTorso}
+              <path d="M168 282 L152 312 L192 308 L200 294 L208 308 L248 312 L232 282 Z" fill="#FFFFFF" stroke="${STROKE}" stroke-width="4" stroke-linejoin="round" />
+              <path d="M192 298 L200 318 L208 298 Z" fill="${dark}" stroke="${STROKE}" stroke-width="3.5" stroke-linejoin="round" />
+            `;
+          case 'sweater':
+            return `
+              ${baseTorso}
+              <path d="M162 284 Q200 314 238 284" fill="none" stroke="${light}" stroke-width="10" stroke-linecap="round" />
+              <path d="M162 284 Q200 314 238 284" fill="none" stroke="${STROKE}" stroke-width="4" stroke-linecap="round" />
+              <line x1="164" y1="336" x2="164" y2="386" stroke="${dark}" stroke-width="3.5" stroke-linecap="round" opacity="0.6" />
+              <line x1="236" y1="336" x2="236" y2="386" stroke="${dark}" stroke-width="3.5" stroke-linecap="round" opacity="0.6" />
+            `;
+          case 'tee':
+          default:
+            return `
+              ${baseTorso}
+              <path d="M168 282 Q200 308 232 282" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
+              <path d="M168 282 Q200 308 232 282" fill="none" stroke="${STROKE}" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="200" cy="342" r="10" fill="${light}" opacity="0.7" />
+            `;
+        }
+      }
+
+      function renderExpression(expr) {
+        const blush = `
+          <ellipse cx="136" cy="206" rx="16" ry="9" fill="#FF85A6" fill-opacity="0.48" />
+          <ellipse cx="264" cy="206" rx="16" ry="9" fill="#FF85A6" fill-opacity="0.48" />
+        `;
+        const eyeBase = (cx) => `
+          <ellipse cx="${cx}" cy="178" rx="17" ry="20" fill="${STROKE}" />
+          <circle cx="${cx - 5}" cy="170" r="6.5" fill="#FFFFFF" />
+          <circle cx="${cx + 6}" cy="184" r="3" fill="#FFFFFF" />
+        `;
+
+        switch (expr) {
+          case 'wink':
+            return `
+              ${blush}
+              ${eyeBase(154)}
+              <path d="M230 180 Q246 164 262 180" fill="none" stroke="${STROKE}" stroke-width="5" stroke-linecap="round" />
+              <path d="M188 214 Q200 227 212 214" fill="none" stroke="${STROKE}" stroke-width="4.5" stroke-linecap="round" />
+            `;
+          case 'sparkle':
+            return `
+              ${blush}
+              <ellipse cx="154" cy="178" rx="18" ry="21" fill="${STROKE}" />
+              <path d="M154 162 L157 172 L167 175 L157 178 L154 188 L151 178 L141 175 L151 172 Z" fill="#FFE66D" />
+              <circle cx="162" cy="187" r="3" fill="#FFFFFF" />
+              <ellipse cx="246" cy="178" rx="18" ry="21" fill="${STROKE}" />
+              <path d="M246 162 L249 172 L259 175 L249 178 L246 188 L243 178 L233 175 L243 172 Z" fill="#FFE66D" />
+              <circle cx="254" cy="187" r="3" fill="#FFFFFF" />
+              <path d="M186 213 Q200 232 214 213 Z" fill="#FF6B8B" stroke="${STROKE}" stroke-width="4" stroke-linejoin="round" />
+            `;
+          case 'cat':
+            return `
+              ${blush}
+              ${eyeBase(154)}
+              ${eyeBase(246)}
+              <path d="M184 214 Q192 222 200 214 Q208 222 216 214" fill="none" stroke="${STROKE}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            `;
+          case 'shy':
+            return `
+              <ellipse cx="136" cy="204" rx="20" ry="11" fill="#FF7298" fill-opacity="0.6" />
+              <ellipse cx="264" cy="204" rx="20" ry="11" fill="#FF7298" fill-opacity="0.6" />
+              <line x1="128" y1="201" x2="124" y2="208" stroke="#FF5C8A" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="138" y1="201" x2="134" y2="208" stroke="#FF5C8A" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="258" y1="201" x2="254" y2="208" stroke="#FF5C8A" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="268" y1="201" x2="264" y2="208" stroke="#FF5C8A" stroke-width="2.5" stroke-linecap="round" />
+              ${eyeBase(154)}
+              ${eyeBase(246)}
+              <path d="M188 218 Q194 213 200 218 Q206 223 212 218" fill="none" stroke="${STROKE}" stroke-width="4" stroke-linecap="round" />
+            `;
+          case 'cool':
+            return `
+              ${blush}
+              <path d="M136 164 L170 168" stroke="${STROKE}" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M264 164 L230 168" stroke="${STROKE}" stroke-width="4.5" stroke-linecap="round" />
+              <ellipse cx="154" cy="182" rx="16" ry="13" fill="${STROKE}" />
+              <circle cx="149" cy="178" r="4.5" fill="#FFFFFF" />
+              <ellipse cx="246" cy="182" rx="16" ry="13" fill="${STROKE}" />
+              <circle cx="241" cy="178" r="4.5" fill="#FFFFFF" />
+              <path d="M188 218 Q204 222 215 212" fill="none" stroke="${STROKE}" stroke-width="4.5" stroke-linecap="round" />
+            `;
+          case 'sleepy':
+            return `
+              ${blush}
+              <path d="M136 180 Q154 192 172 180" fill="none" stroke="${STROKE}" stroke-width="4.8" stroke-linecap="round" />
+              <path d="M228 180 Q246 192 264 180" fill="none" stroke="${STROKE}" stroke-width="4.8" stroke-linecap="round" />
+              <circle cx="200" cy="218" r="6" fill="#FF85A6" stroke="${STROKE}" stroke-width="3.8" />
+            `;
+          case 'surprised':
+            return `
+              ${blush}
+              ${eyeBase(154)}
+              ${eyeBase(246)}
+              <ellipse cx="200" cy="218" rx="9" ry="11" fill="#FF6B8B" stroke="${STROKE}" stroke-width="4" />
+            `;
+          case 'happy':
+          default:
+            return `
+              ${blush}
+              ${eyeBase(154)}
+              ${eyeBase(246)}
+              <path d="M185 213 Q200 229 215 213" fill="none" stroke="${STROKE}" stroke-width="4.5" stroke-linecap="round" />
+            `;
+        }
+      }
+
+      function renderAccessory(acc) {
+        switch (acc) {
+          case 'glasses':
+            return `
+              <g fill="none" stroke="${STROKE}" stroke-width="4.5" stroke-linecap="round">
+                <circle cx="154" cy="180" r="28" fill="#FFFFFF" fill-opacity="0.18" />
+                <circle cx="246" cy="180" r="28" fill="#FFFFFF" fill-opacity="0.18" />
+                <path d="M182 180 Q200 174 218 180" />
+                <line x1="112" y1="174" x2="126" y2="178" />
+                <line x1="288" y1="174" x2="274" y2="178" />
+              </g>
+            `;
+          case 'shades':
+            return `
+              <g>
+                <rect x="122" y="158" width="64" height="42" rx="14" fill="#2D2438" stroke="${STROKE}" stroke-width="4" />
+                <rect x="214" y="158" width="64" height="42" rx="14" fill="#2D2438" stroke="${STROKE}" stroke-width="4" />
+                <line x1="186" y1="174" x2="214" y2="174" stroke="${STROKE}" stroke-width="5" />
+                <line x1="134" y1="168" x2="146" y2="188" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.45" />
+                <line x1="226" y1="168" x2="238" y2="188" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.45" />
+              </g>
+            `;
+          case 'cat_ears':
+            return `
+              <g>
+                <path d="M120 98 L104 42 L158 72 Z" fill="#2D2438" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+                <path d="M123 88 L114 54 L147 73 Z" fill="#FF8FB1" />
+                <path d="M280 98 L296 42 L242 72 Z" fill="#2D2438" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+                <path d="M277 88 L286 54 L253 73 Z" fill="#FF8FB1" />
+              </g>
+            `;
+          case 'bow':
+            return `
+              <g transform="translate(262, 86) rotate(18)">
+                <path d="M0 0 L-26 -16 C-32 -6, -32 8, -26 16 Z" fill="#FF5C8A" stroke="${STROKE}" stroke-width="4" stroke-linejoin="round" />
+                <path d="M0 0 L26 -16 C32 -6, 32 8, 26 16 Z" fill="#FF5C8A" stroke="${STROKE}" stroke-width="4" stroke-linejoin="round" />
+                <circle cx="0" cy="0" r="8" fill="#FF8FB1" stroke="${STROKE}" stroke-width="4" />
+              </g>
+            `;
+          case 'beret':
+            return `
+              <g>
+                <path d="M116 96 C112 52, 164 36, 224 44 C272 50, 294 74, 286 98 C250 86, 154 86, 116 96 Z" fill="#E64573" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+                <path d="M204 42 L212 28" stroke="${STROKE}" stroke-width="5" stroke-linecap="round" />
+              </g>
+            `;
+          case 'headphones':
+            return `
+              <g>
+                <path d="M98 176 C94 84, 140 50, 200 50 C260 50, 306 84, 302 176" fill="none" stroke="#3B3355" stroke-width="10" stroke-linecap="round" />
+                <rect x="82" y="156" width="24" height="54" rx="12" fill="#FF5C8A" stroke="${STROKE}" stroke-width="4.5" />
+                <rect x="294" y="156" width="24" height="54" rx="12" fill="#FF5C8A" stroke="${STROKE}" stroke-width="4.5" />
+              </g>
+            `;
+          case 'crown':
+            return `
+              <g>
+                <path d="M156 76 L146 36 L178 56 L200 26 L222 56 L254 36 L244 76 Z" fill="#FFD166" stroke="${STROKE}" stroke-width="4.5" stroke-linejoin="round" />
+                <circle cx="200" cy="58" r="5" fill="#FF5C8A" />
+              </g>
+            `;
+          case 'none':
+          default:
+            return '';
+        }
+      }
+
+      function updateAvatar(animate = true) {
+        // Skin color
+        const skinObj = SKIN_COLORS.find((s) => s.hex === state.skinColor) || SKIN_COLORS[0];
+        document.getElementById('chibi-face').setAttribute('fill', skinObj.hex);
+        document.getElementById('chibi-neck').setAttribute('fill', skinObj.hex);
+        document.getElementById('chibi-neck-shadow').setAttribute('stroke', skinObj.shadow);
+        document.getElementById('chibi-ear-l').setAttribute('fill', skinObj.hex);
+        document.getElementById('chibi-ear-r').setAttribute('fill', skinObj.hex);
+
+        // Background gradient
+        const bg = BG_PRESETS.find((b) => b.id === state.bgPreset) || BG_PRESETS[0];
+        document.getElementById('bg-stop-1').setAttribute('stop-color', bg.c1);
+        document.getElementById('bg-stop-2').setAttribute('stop-color', bg.c2);
+
+        // SVG layers
+        layerHairBack.innerHTML = renderHairBack(state.hairStyle, state.hairColor);
+        layerBody.innerHTML = renderBody(state.outfitStyle, state.outfitColor);
+        layerExpression.innerHTML = renderExpression(state.expression);
+        layerHairFront.innerHTML = renderHairFront(state.hairStyle, state.hairColor);
+        layerAccessory.innerHTML = renderAccessory(state.accessory);
+
+        if (animate) triggerPop();
+      }
+
+      function renderPanel() {
+        const tab = state.activeTab;
+        if (tab === 'hair') {
+          panelContent.innerHTML = `
+            <div class="section-block">
+              <div class="section-label">Kiểu tóc</div>
+              <div class="options-grid">
+                ${HAIR_STYLES.map((item) => `
+                  <button type="button" class="option-card ${state.hairStyle === item.id ? 'selected' : ''}" data-key="hairStyle" data-val="${item.id}">
+                    <span class="option-emoji">${item.icon}</span>
+                    <span class="option-name">${item.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="section-block">
+              <div class="section-label">Màu tóc</div>
+              <div class="swatches-row">
+                ${HAIR_COLORS.map((c) => `
+                  <button type="button" class="swatch-btn ${state.hairColor === c.hex ? 'selected' : ''}" style="background:${c.hex}" title="${c.name}" aria-label="${c.name}" data-key="hairColor" data-val="${c.hex}"></button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'expression') {
+          panelContent.innerHTML = `
+            <div class="section-block">
+              <div class="section-label">Biểu cảm khuôn mặt</div>
+              <div class="options-grid">
+                ${EXPRESSIONS.map((item) => `
+                  <button type="button" class="option-card ${state.expression === item.id ? 'selected' : ''}" data-key="expression" data-val="${item.id}">
+                    <span class="option-emoji">${item.icon}</span>
+                    <span class="option-name">${item.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="section-block">
+              <div class="section-label">Màu da</div>
+              <div class="swatches-row">
+                ${SKIN_COLORS.map((c) => `
+                  <button type="button" class="swatch-btn ${state.skinColor === c.hex ? 'selected' : ''}" style="background:${c.hex}" title="${c.name}" aria-label="${c.name}" data-key="skinColor" data-val="${c.hex}"></button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'outfit') {
+          panelContent.innerHTML = `
+            <div class="section-block">
+              <div class="section-label">Màu áo</div>
+              <div class="swatches-row">
+                ${OUTFIT_COLORS.map((c) => `
+                  <button type="button" class="swatch-btn ${state.outfitColor === c.hex ? 'selected' : ''}" style="background:${c.hex}" title="${c.name}" aria-label="${c.name}" data-key="outfitColor" data-val="${c.hex}"></button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="section-block">
+              <div class="section-label">Kiểu trang phục</div>
+              <div class="options-grid">
+                ${OUTFIT_STYLES.map((item) => `
+                  <button type="button" class="option-card ${state.outfitStyle === item.id ? 'selected' : ''}" data-key="outfitStyle" data-val="${item.id}">
+                    <span class="option-emoji">${item.icon}</span>
+                    <span class="option-name">${item.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'accessory') {
+          panelContent.innerHTML = `
+            <div class="section-block">
+              <div class="section-label">Phụ kiện</div>
+              <div class="options-grid">
+                ${ACCESSORIES.map((item) => `
+                  <button type="button" class="option-card ${state.accessory === item.id ? 'selected' : ''}" data-key="accessory" data-val="${item.id}">
+                    <span class="option-emoji">${item.icon}</span>
+                    <span class="option-name">${item.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="section-block">
+              <div class="section-label">Màu nền Avatar</div>
+              <div class="swatches-row">
+                ${BG_PRESETS.map((b) => `
+                  <button type="button" class="swatch-btn ${state.bgPreset === b.id ? 'selected' : ''}" style="background:linear-gradient(135deg, ${b.c1}, ${b.c2})" title="${b.name}" aria-label="${b.name}" data-key="bgPreset" data-val="${b.id}"></button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextTab = btn.dataset.tab;
+          if (state.activeTab === nextTab) return;
+          state.activeTab = nextTab;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b.dataset.tab === nextTab;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          panelContent.scrollTop = 0;
+          renderPanel();
+        });
+      });
+
+      // Delegated option selection
+      panelContent.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-key]');
+        if (!target) return;
+        const { key, val } = target.dataset;
+        if (state[key] === val) return;
+        state[key] = val;
+        updateAvatar(true);
+        renderPanel();
+      });
+
+      // Randomize character
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      document.getElementById('btn-random').addEventListener('click', () => {
+        state.hairStyle = pick(HAIR_STYLES).id;
+        state.hairColor = pick(HAIR_COLORS).hex;
+        state.expression = pick(EXPRESSIONS).id;
+        state.skinColor = pick(SKIN_COLORS).hex;
+        state.outfitStyle = pick(OUTFIT_STYLES).id;
+        state.outfitColor = pick(OUTFIT_COLORS).hex;
+        state.accessory = pick(ACCESSORIES).id;
+        state.bgPreset = pick(BG_PRESETS).id;
+        updateAvatar(true);
+        renderPanel();
+      });
+
+      // Export SVG -> Canvas 2D -> PNG (High-Res 1024x1024, no alert())
+      document.getElementById('btn-download').addEventListener('click', () => {
+        const size = 1024;
+        const svgClone = svgEl.cloneNode(true);
+        svgClone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        svgClone.setAttribute('width', String(size));
+        svgClone.setAttribute('height', String(size));
+        svgClone.removeAttribute('class');
+
+        const svgString = new XMLSerializer().serializeToString(svgClone);
+        const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          URL.revokeObjectURL(url);
+
+          const pngDataUrl = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.download = `avatar-chibi-${Date.now()}.png`;
+          link.href = pngDataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Đã tải ảnh Avatar PNG (1024×1024)!');
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast('Không thể xuất ảnh PNG, vui lòng thử lại.');
+        };
+        img.src = url;
+      });
+
+      // Initial render
+      updateAvatar(false);
+      renderPanel();
+    })();
+  </script>
+</body>
+</html>

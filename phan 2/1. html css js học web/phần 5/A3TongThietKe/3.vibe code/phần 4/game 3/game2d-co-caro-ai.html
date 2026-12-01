@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Cờ Caro AI — Gomoku 15×15</title>
+<style>
+  :root {
+    --bg: #0f141b;
+    --surface: #18202b;
+    --surface-2: #222d3d;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f3f6fa;
+    --muted: #93a1b5;
+    --accent: #f59e0b;
+    --accent-2: #38bdf8;
+    --win: #22c55e;
+    --lose: #ef4444;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: radial-gradient(circle at 50% 15%, #1a2433 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    padding-top: calc(8px + var(--safe-top));
+    padding-bottom: calc(8px + var(--safe-bottom));
+    padding-left: calc(10px + var(--safe-left));
+    padding-right: calc(10px + var(--safe-right));
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Compact HUD */
+  .hud {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(24, 32, 43, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 10px;
+    backdrop-filter: blur(8px);
+    flex-shrink: 0;
+  }
+
+  .turn-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .stone-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+  .stone-dot.black {
+    background: radial-gradient(circle at 32% 30%, #4b5563, #0b0f14 70%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .stone-dot.white {
+    background: radial-gradient(circle at 32% 30%, #ffffff, #cbd5e1 75%);
+    border: 1px solid rgba(0, 0, 0, 0.25);
+  }
+
+  .stats-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .stats-pill strong {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0 9px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+  }
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+  .icon-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* Board Container */
+  .board-wrap {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 640px;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  canvas#board {
+    display: block;
+    border-radius: 12px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* Optional D-Pad + Place Controls */
+  .controls-bar {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(24, 32, 43, 0.86);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 12px;
+    flex-shrink: 0;
+  }
+
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(2, 34px);
+    gap: 4px;
+    touch-action: none;
+  }
+
+  .dpad-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .dpad-btn:active {
+    background: #314157;
+    transform: scale(0.93);
+  }
+  .dpad-up { grid-column: 2; grid-row: 1; }
+  .dpad-left { grid-column: 1; grid-row: 2; }
+  .dpad-down { grid-column: 2; grid-row: 2; }
+  .dpad-right { grid-column: 3; grid-row: 2; }
+
+  .coord-hint {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .coord-hint strong {
+    display: block;
+    color: var(--text);
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .place-btn {
+    appearance: none;
+    border: none;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #111827;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    touch-action: none;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    transition: transform 0.1s ease, filter 0.15s ease;
+    white-space: nowrap;
+  }
+  .place-btn:active {
+    transform: scale(0.95);
+    filter: brightness(0.95);
+  }
+
+  /* Overlays (Start & End) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 13, 19, 0.82);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 20;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 390px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .modal h1, .modal h2 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    letter-spacing: -0.3px;
+  }
+
+  .modal p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .record-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .record-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 6px;
+  }
+  .record-box .val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .record-box .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .diff-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .diff-btn {
+    flex: 1;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    padding: 10px 8px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .diff-btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent-2);
+    color: var(--text);
+  }
+
+  .primary-btn {
+    width: 100%;
+    appearance: none;
+    border: none;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #111827;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 14px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+  }
+  .primary-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (max-width: 420px) {
+    .stats-pill {
+      font-size: 11px;
+      gap: 6px;
+    }
+    .icon-btn span.btn-lbl {
+      display: none;
+    }
+    .dpad {
+      grid-template-columns: repeat(3, 34px);
+      grid-template-rows: repeat(2, 30px);
+    }
+    .place-btn {
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="turn-pill" id="turnPill">
+      <span class="stone-dot black" id="turnDot"></span>
+      <span id="turnText">Lượt của bạn</span>
+    </div>
+
+    <div class="stats-pill">
+      <span>Thắng: <strong id="hudWins">0</strong></span>
+      <span>Chuỗi: <strong id="hudStreak">0</strong></span>
+    </div>
+
+    <div class="hud-actions">
+      <button class="icon-btn" id="undoBtn" title="Hoàn tác (Z)" aria-label="Hoàn tác">↩ <span class="btn-lbl">Lùi</span></button>
+      <button class="icon-btn" id="restartBtn" title="Chơi lại (R)" aria-label="Chơi lại">↻ <span class="btn-lbl">Mới</span></button>
+      <button class="icon-btn" id="muteBtn" title="Âm thanh (M)" aria-label="Âm thanh">🔊</button>
+    </div>
+  </header>
+
+  <!-- Canvas Board -->
+  <main class="board-wrap" id="boardWrap">
+    <canvas id="board" aria-label="Bàn cờ Caro 15x15"></canvas>
+  </main>
+
+  <!-- Optional D-Pad + Place Controls -->
+  <footer class="controls-bar">
+    <div class="dpad" aria-label="Điều hướng con trỏ">
+      <button class="dpad-btn dpad-up" data-dr="-1" data-dc="0" aria-label="Lên">▲</button>
+      <button class="dpad-btn dpad-left" data-dr="0" data-dc="-1" aria-label="Trái">◀</button>
+      <button class="dpad-btn dpad-down" data-dr="1" data-dc="0" aria-label="Xuống">▼</button>
+      <button class="dpad-btn dpad-right" data-dr="0" data-dc="1" aria-label="Phải">▶</button>
+    </div>
+    <div class="coord-hint">
+      <strong id="cursorCoord">H8</strong>
+      <span>Chạm ô hoặc dùng phím</span>
+    </div>
+    <button class="place-btn" id="placeBtn">ĐẶT QUÂN</button>
+  </footer>
+</div>
+
+<!-- Start Screen -->
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <div class="modal-badge">GOMOKU 15×15 • OFFLINE AI</div>
+    <h1>Cờ Caro Đấu AI</h1>
+    <p>Xếp đủ <strong>5 quân liên tiếp</strong> theo hàng ngang, dọc hoặc chéo để chiến thắng. Chạm trực tiếp lên giao điểm hoặc dùng D-pad.</p>
+
+    <div class="record-grid">
+      <div class="record-box">
+        <div class="val" id="startWins">0</div>
+        <div class="lbl">Số trận thắng</div>
+      </div>
+      <div class="record-box">
+        <div class="val" id="startStreak">0</div>
+        <div class="lbl">Chuỗi hiện tại</div>
+      </div>
+      <div class="record-box">
+        <div class="val" id="startBest">0</div>
+        <div class="lbl">Chuỗi cao nhất</div>
+      </div>
+    </div>
+
+    <div class="diff-row" role="group" aria-label="Độ khó AI">
+      <button class="diff-btn" data-diff="normal">Tiêu chuẩn</button>
+      <button class="diff-btn active" data-diff="master">Cao thủ AI</button>
+    </div>
+
+    <button class="primary-btn" id="startBtn">BẮT ĐẦU CHƠI</button>
+  </div>
+</div>
+
+<!-- Result Screen -->
+<div class="overlay hidden" id="endOverlay">
+  <div class="modal">
+    <div class="modal-badge" id="endBadge">KẾT QUẢ</div>
+    <h2 id="endTitle">Bạn đã thắng!</h2>
+    <p id="endDesc">Tuyệt vời! Bạn đã tạo thành công chuỗi 5 quân.</p>
+
+    <div class="record-grid">
+      <div class="record-box">
+        <div class="val" id="endMoves">0</div>
+        <div class="lbl">Số nước đi</div>
+      </div>
+      <div class="record-box">
+        <div class="val" id="endWins">0</div>
+        <div class="lbl">Tổng thắng</div>
+      </div>
+      <div class="record-box">
+        <div class="val" id="endStreak">0</div>
+        <div class="lbl">Chuỗi thắng</div>
+      </div>
+    </div>
+
+    <button class="primary-btn" id="playAgainBtn">CHƠI LẠI</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SIZE = 15;
+  const EMPTY = 0;
+  const PLAYER = 1; // Black
+  const AI = 2;     // White
+  const COLS = 'ABCDEFGHIJKLMNO';
+  const STAR_POINTS = [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]];
+  const STORAGE_KEY = 'caro_ai_gomoku_stats_v1';
+
+  // DOM
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  const boardWrap = document.getElementById('boardWrap');
+  const turnDot = document.getElementById('turnDot');
+  const turnText = document.getElementById('turnText');
+  const hudWins = document.getElementById('hudWins');
+  const hudStreak = document.getElementById('hudStreak');
+  const undoBtn = document.getElementById('undoBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const placeBtn = document.getElementById('placeBtn');
+  const cursorCoord = document.getElementById('cursorCoord');
+
+  const startOverlay = document.getElementById('startOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const startWins = document.getElementById('startWins');
+  const startStreak = document.getElementById('startStreak');
+  const startBest = document.getElementById('startBest');
+
+  const endOverlay = document.getElementById('endOverlay');
+  const endBadge = document.getElementById('endBadge');
+  const endTitle = document.getElementById('endTitle');
+  const endDesc = document.getElementById('endDesc');
+  const endMoves = document.getElementById('endMoves');
+  const endWins = document.getElementById('endWins');
+  const endStreak = document.getElementById('endStreak');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+
+  // Game State
+  let board = [];
+  let moveHistory = [];
+  let turn = PLAYER;
+  let gameOver = false;
+  let started = false;
+  let aiThinking = false;
+  let aiTimerId = null;
+  let difficulty = 'master';
+  let cursor = { r: 7, c: 7 };
+  let winLine = null; // [{r, c}, ...]
+  let winAnimProgress = 0;
+
+  // Animations for placed stones
+  let stoneAnims = []; // { r, c, progress, duration }
+
+  // Canvas metrics
+  let cssSize = 360;
+  let dpr = 1;
+  let pad = 24;
+  let cell = 20;
+
+  // Stats
+  let stats = loadStats();
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          wins: Number(parsed.wins) || 0,
+          streak: Number(parsed.streak) || 0,
+          bestStreak: Number(parsed.bestStreak) || 0,
+          muted: Boolean(parsed.muted)
+        };
+      }
+    } catch (_) {}
+    return { wins: 0, streak: 0, bestStreak: 0, muted: false };
+  }
+
+  function saveStats() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+    } catch (_) {}
+  }
+
+  // Web Audio API Synth
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playStoneSfx(isAI) {
+    if (stats.muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    // Short crisp stone-on-wood clack
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    const baseFreq = isAI ? 620 : 460;
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.055);
+
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+
+    // Subtle wood knock body
+    const bodyOsc = audioCtx.createOscillator();
+    const bodyGain = audioCtx.createGain();
+    bodyOsc.type = 'sine';
+    bodyOsc.frequency.setValueAtTime(isAI ? 230 : 185, now);
+    bodyOsc.frequency.exponentialRampToValueAtTime(75, now + 0.08);
+    bodyGain.gain.setValueAtTime(0.18, now);
+    bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+    bodyOsc.connect(bodyGain);
+    bodyGain.connect(audioCtx.destination);
+    bodyOsc.start(now);
+    bodyOsc.stop(now + 0.09);
+  }
+
+  function playTickSfx() {
+    if (stats.muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(780, now);
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.03);
+  }
+
+  function playWinSfx() {
+    if (stats.muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    const now = audioCtx.currentTime;
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      const t = now + i * 0.085;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  function playLoseSfx() {
+    if (stats.muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const notes = [392.0, 349.23, 311.13, 261.63];
+    const now = audioCtx.currentTime;
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      const t = now + i * 0.11;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.27);
+    });
+  }
+
+  function playDrawSfx() {
+    if (stats.muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    [440, 440].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const t = now + i * 0.14;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.16);
+    });
+  }
+
+  // Board Init
+  function resetGame() {
+    if (aiTimerId) {
+      clearTimeout(aiTimerId);
+      aiTimerId = null;
+    }
+    board = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
+    moveHistory = [];
+    stoneAnims = [];
+    turn = PLAYER;
+    gameOver = false;
+    aiThinking = false;
+    winLine = null;
+    winAnimProgress = 0;
+    cursor = { r: 7, c: 7 };
+    endOverlay.classList.add('hidden');
+    updateUI();
+  }
+
+  function updateUI() {
+    hudWins.textContent = stats.wins;
+    hudStreak.textContent = stats.streak;
+    startWins.textContent = stats.wins;
+    startStreak.textContent = stats.streak;
+    startBest.textContent = stats.bestStreak;
+    muteBtn.textContent = stats.muted ? '🔇' : '🔊';
+
+    cursorCoord.textContent = `${COLS[cursor.c]}${SIZE - cursor.r}`;
+
+    if (gameOver) {
+      turnText.textContent = 'Kết thúc ván';
+    } else if (aiThinking || turn === AI) {
+      turnDot.className = 'stone-dot white';
+      turnText.textContent = 'AI đang tính...';
+    } else {
+      turnDot.className = 'stone-dot black';
+      turnText.textContent = 'Lượt của bạn';
+    }
+
+    undoBtn.disabled = aiThinking || moveHistory.length < 2 || gameOver;
+    placeBtn.disabled = aiThinking || gameOver || turn !== PLAYER;
+  }
+
+  // Canvas Sizing (DPR-aware)
+  function resizeCanvas() {
+    const rect = boardWrap.getBoundingClientRect();
+    const maxDim = Math.floor(Math.min(rect.width, rect.height));
+    cssSize = Math.max(240, maxDim);
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+    canvas.style.width = cssSize + 'px';
+    canvas.style.height = cssSize + 'px';
+    canvas.width = Math.round(cssSize * dpr);
+    canvas.height = Math.round(cssSize * dpr);
+
+    pad = Math.round(cssSize * 0.068);
+    cell = (cssSize - pad * 2) / (SIZE - 1);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Win Check
+  const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+  function checkWinAt(r, c, who) {
+    for (const [dr, dc] of DIRS) {
+      const line = [{ r, c }];
+      let nr = r + dr, nc = c + dc;
+      while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === who) {
+        line.push({ r: nr, c: nc });
+        nr += dr;
+        nc += dc;
+      }
+      nr = r - dr;
+      nc = c - dc;
+      while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === who) {
+        line.unshift({ r: nr, c: nc });
+        nr -= dr;
+        nc -= dc;
+      }
+      if (line.length >= 5) {
+        return line;
+      }
+    }
+    return null;
+  }
+
+  function placeStone(r, c, who) {
+    if (board[r][c] !== EMPTY || gameOver) return false;
+    board[r][c] = who;
+    moveHistory.push({ r, c, who });
+    stoneAnims.push({ r, c, progress: 0, duration: 0.18 });
+    cursor = { r, c };
+    playStoneSfx(who === AI);
+
+    const line = checkWinAt(r, c, who);
+    if (line) {
+      winLine = line;
+      winAnimProgress = 0;
+      gameOver = true;
+      finishGame(who);
+      return true;
+    }
+
+    if (moveHistory.length === SIZE * SIZE) {
+      gameOver = true;
+      finishGame(EMPTY);
+      return true;
+    }
+
+    turn = who === PLAYER ? AI : PLAYER;
+    updateUI();
+    return true;
+  }
+
+  function finishGame(winner) {
+    if (winner === PLAYER) {
+      stats.wins += 1;
+      stats.streak += 1;
+      if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
+      saveStats();
+      playWinSfx();
+      endBadge.textContent = 'CHIẾN THẮNG';
+      endBadge.style.color = '#22c55e';
+      endBadge.style.background = 'rgba(34, 197, 94, 0.15)';
+      endTitle.textContent = 'Bạn đã thắng AI!';
+      endDesc.textContent = 'Nước đi sắc bén — đủ 5 quân liên tiếp!';
+    } else if (winner === AI) {
+      stats.streak = 0;
+      saveStats();
+      playLoseSfx();
+      endBadge.textContent = 'THẤT BẠI';
+      endBadge.style.color = '#ef4444';
+      endBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+      endTitle.textContent = 'AI đã thắng!';
+      endDesc.textContent = 'AI đã tạo được thế cờ 5 quân. Thử lại ván mới nhé!';
+    } else {
+      playDrawSfx();
+      endBadge.textContent = 'HÒA CỜ';
+      endBadge.style.color = '#38bdf8';
+      endBadge.style.background = 'rgba(56, 189, 248, 0.15)';
+      endTitle.textContent = 'Ván cờ hòa!';
+      endDesc.textContent = 'Bàn cờ đã kín quân mà chưa phân thắng bại.';
+    }
+
+    endMoves.textContent = moveHistory.length;
+    endWins.textContent = stats.wins;
+    endStreak.textContent = stats.streak;
+    updateUI();
+
+    setTimeout(() => {
+      if (gameOver) endOverlay.classList.remove('hidden');
+    }, 650);
+  }
+
+  // =========================================================
+  // SMART GOMOKU AI (Fast Heuristic + Threat & Fork Analysis)
+  // =========================================================
+  function getCandidates() {
+    const seen = new Uint8Array(SIZE * SIZE);
+    const list = [];
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (board[r][c] === EMPTY) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === EMPTY) {
+              const idx = nr * SIZE + nc;
+              if (!seen[idx]) {
+                seen[idx] = 1;
+                list.push({ r: nr, c: nc });
+              }
+            }
+          }
+        }
+      }
+    }
+    return list;
+  }
+
+  // Evaluate placing `who` at (r, c) across all 4 axes
+  function evaluateCellFor(r, c, who) {
+    let total = 0;
+    let open4 = 0;
+    let closed4 = 0;
+    let open3 = 0;
+
+    for (const [dr, dc] of DIRS) {
+      let count = 1;
+      let openEnds = 0;
+
+      // Forward
+      let nr = r + dr, nc = c + dc;
+      while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === who) {
+        count++;
+        nr += dr;
+        nc += dc;
+      }
+      let fGap = false;
+      if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === EMPTY) {
+        openEnds++;
+        // Check 1-gap jump pattern (e.g. XX_X)
+        const jr = nr + dr, jc = nc + dc;
+        if (jr >= 0 && jr < SIZE && jc >= 0 && jc < SIZE && board[jr][jc] === who) {
+          fGap = true;
+        }
+      }
+
+      // Backward
+      nr = r - dr;
+      nc = c - dc;
+      while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === who) {
+        count++;
+        nr -= dr;
+        nc -= dc;
+      }
+      let bGap = false;
+      if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === EMPTY) {
+        openEnds++;
+        const jr = nr - dr, jc = nc - dc;
+        if (jr >= 0 && jr < SIZE && jc >= 0 && jc < SIZE && board[jr][jc] === who) {
+          bGap = true;
+        }
+      }
+
+      if (count >= 5) {
+        return 10000000;
+      } else if (count === 4) {
+        if (openEnds === 2) {
+          open4++;
+          total += 1200000;
+        } else if (openEnds === 1) {
+          closed4++;
+          total += 110000;
+        }
+      } else if (count === 3) {
+        if (openEnds === 2) {
+          open3++;
+          total += 55000;
+        } else if (openEnds === 1) {
+          total += 3200;
+        }
+        if (fGap || bGap) {
+          // Broken 4 threat (XXX_X)
+          closed4++;
+          total += 85000;
+        }
+      } else if (count === 2) {
+        if (openEnds === 2) {
+          total += 1800;
+          if (fGap || bGap) {
+            open3++;
+            total += 22000;
+          }
+        } else if (openEnds === 1) {
+          total += 240;
+          if (fGap || bGap) total += 1600;
+        }
+      } else {
+        if (openEnds === 2) total += 40;
+        else if (openEnds === 1) total += 8;
+        if (fGap && bGap) total += 2400;
+      }
+    }
+
+    // Double-threat / Fork bonuses
+    if (open4 >= 1) total += 1000000;
+    else if (closed4 >= 2) total += 450000;
+    else if (closed4 >= 1 && open3 >= 1) total += 380000;
+    else if (open3 >= 2) total += 260000;
+
+    return total;
+  }
+
+  function scoreCandidate(r, c) {
+    const atk = evaluateCellFor(r, c, AI);
+    const def = evaluateCellFor(r, c, PLAYER);
+    const centerBias = (8 - Math.hypot(r - 7, c - 7)) * 3;
+    // Slight preference to attack when equal, but always block lethal threats
+    return atk * 1.06 + def + centerBias;
+  }
+
+  function chooseAIMove() {
+    if (moveHistory.length === 0) return { r: 7, c: 7 };
+
+    const t0 = performance.now();
+    const candidates = getCandidates();
+    if (candidates.length === 0) return null;
+
+    // 1. Immediate win check for AI
+    for (const m of candidates) {
+      if (evaluateCellFor(m.r, m.c, AI) >= 10000000) return m;
+    }
+
+    // 2. Immediate block check for Player 5-in-a-row
+    for (const m of candidates) {
+      if (evaluateCellFor(m.r, m.c, PLAYER) >= 10000000) return m;
+    }
+
+    // Rank candidates by heuristic
+    const scored = candidates.map(m => ({
+      r: m.r,
+      c: m.c,
+      atk: evaluateCellFor(m.r, m.c, AI),
+      def: evaluateCellFor(m.r, m.c, PLAYER),
+      score: scoreCandidate(m.r, m.c) + Math.random() * 1.5
+    }));
+    scored.sort((a, b) => b.score - a.score);
+
+    // 3. Urgent open-4 or fork threats
+    if (scored[0].atk >= 1000000) return scored[0];
+    const urgentDef = scored.find(s => s.def >= 1000000);
+    if (urgentDef) return urgentDef;
+
+    // 4. Master mode: fast 2-ply lookahead on top 8 candidates within 45ms budget
+    if (difficulty === 'master' && scored.length > 1) {
+      const topK = scored.slice(0, Math.min(8, scored.length));
+      let bestMove = topK[0];
+      let bestNet = -Infinity;
+
+      for (const m of topK) {
+        if (performance.now() - t0 > 45) break;
+
+        board[m.r][m.c] = AI;
+        const replies = getCandidates();
+        let worstReply = 0;
+        // Find player's strongest counter-threat
+        for (let i = 0; i < replies.length; i++) {
+          const rep = replies[i];
+          const pThreat = evaluateCellFor(rep.r, rep.c, PLAYER);
+          const aCounter = evaluateCellFor(rep.r, rep.c, AI) * 0.35;
+          const threatVal = pThreat + aCounter;
+          if (threatVal > worstReply) worstReply = threatVal;
+        }
+        board[m.r][m.c] = EMPTY;
+
+        const net = m.score - worstReply * 0.72;
+        if (net > bestNet) {
+          bestNet = net;
+          bestMove = m;
+        }
+      }
+      return bestMove;
+    }
+
+    return scored[0];
+  }
+
+  function triggerAI() {
+    if (gameOver || turn !== AI) return;
+    aiThinking = true;
+    updateUI();
+
+    aiTimerId = setTimeout(() => {
+      aiTimerId = null;
+      if (gameOver) return;
+      const move = chooseAIMove();
+      aiThinking = false;
+      if (move) {
+        placeStone(move.r, move.c, AI);
+      }
+      updateUI();
+    }, 90);
+  }
+
+  function handlePlayerMove(r, c) {
+    if (!started || gameOver || aiThinking || turn !== PLAYER) return;
+    if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return;
+    if (board[r][c] !== EMPTY) {
+      cursor = { r, c };
+      updateUI();
+      return;
+    }
+    if (placeStone(r, c, PLAYER)) {
+      if (!gameOver) triggerAI();
+    }
+  }
+
+  // Undo (reverts last Player + AI pair)
+  function undoMove() {
+    if (aiThinking || gameOver || moveHistory.length < 2) return;
+    const m1 = moveHistory.pop();
+    board[m1.r][m1.c] = EMPTY;
+    const m2 = moveHistory.pop();
+    board[m2.r][m2.c] = EMPTY;
+    turn = PLAYER;
+    updateUI();
+  }
+
+  // =========================================================
+  // INPUT: Canvas Tap/Click, D-Pad, Keyboard
+  // =========================================================
+  function getCellFromPointer(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const c = Math.round((x - pad) / cell);
+    const r = Math.round((y - pad) / cell);
+    if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return null;
+    const gx = pad + c * cell;
+    const gy = pad + r * cell;
+    const dist = Math.hypot(x - gx, y - gy);
+    if (dist > cell * 0.56) return null;
+    return { r, c };
+  }
+
+  let activePointerId = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    activePointerId = e.pointerId;
+    const target = getCellFromPointer(e.clientX, e.clientY);
+    if (target) {
+      cursor = target;
+      updateUI();
+      handlePlayerMove(target.r, target.c);
+    }
+  });
+
+  // D-Pad controls
+  document.querySelectorAll('.dpad-btn').forEach(btn => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const dr = Number(btn.dataset.dr);
+      const dc = Number(btn.dataset.dc);
+      cursor.r = Math.max(0, Math.min(SIZE - 1, cursor.r + dr));
+      cursor.c = Math.max(0, Math.min(SIZE - 1, cursor.c + dc));
+      playTickSfx();
+      updateUI();
+    });
+  });
+
+  placeBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    handlePlayerMove(cursor.r, cursor.c);
+  });
+
+  // Keyboard support
+  window.addEventListener('keydown', (e) => {
+    if (!started && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      startGame();
+      return;
+    }
+    if (gameOver && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      resetGame();
+      return;
+    }
+    if (!started) return;
+
+    let moved = false;
+    switch (e.key) {
+      case 'ArrowUp': case 'w': case 'W':
+        cursor.r = Math.max(0, cursor.r - 1); moved = true; break;
+      case 'ArrowDown': case 's': case 'S':
+        cursor.r = Math.min(SIZE - 1, cursor.r + 1); moved = true; break;
+      case 'ArrowLeft': case 'a': case 'A':
+        cursor.c = Math.max(0, cursor.c - 1); moved = true; break;
+      case 'ArrowRight': case 'd': case 'D':
+        cursor.c = Math.min(SIZE - 1, cursor.c + 1); moved = true; break;
+      case ' ': case 'Enter':
+        e.preventDefault();
+        handlePlayerMove(cursor.r, cursor.c);
+        return;
+      case 'z': case 'Z': case 'u': case 'U':
+        undoMove();
+        return;
+      case 'r': case 'R':
+        resetGame();
+        return;
+      case 'm': case 'M':
+        toggleMute();
+        return;
+    }
+    if (moved) {
+      e.preventDefault();
+      playTickSfx();
+      updateUI();
+    }
+  });
+
+  // Buttons
+  function toggleMute() {
+    stats.muted = !stats.muted;
+    saveStats();
+    updateUI();
+  }
+
+  function startGame() {
+    ensureAudio();
+    started = true;
+    startOverlay.classList.add('hidden');
+    resetGame();
+  }
+
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      difficulty = btn.dataset.diff;
+    });
+  });
+
+  startBtn.addEventListener('click', startGame);
+  playAgainBtn.addEventListener('click', () => {
+    ensureAudio();
+    resetGame();
+  });
+  undoBtn.addEventListener('click', undoMove);
+  restartBtn.addEventListener('click', resetGame);
+  muteBtn.addEventListener('click', toggleMute);
+
+  // =========================================================
+  // RENDER LOOP (requestAnimationFrame + clamped dt)
+  // =========================================================
+  function easeOutBack(t) {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  function drawBoard(nowSec) {
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // 1. Procedural warm Kaya wood board surface
+    const bgGrad = ctx.createLinearGradient(0, 0, cssSize, cssSize);
+    bgGrad.addColorStop(0, '#dfb877');
+    bgGrad.addColorStop(0.5, '#d4a660');
+    bgGrad.addColorStop(1, '#c6954d');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, cssSize, cssSize);
+
+    // Subtle procedural wood grain lines
+    ctx.strokeStyle = 'rgba(110, 68, 22, 0.06)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < cssSize; i += 9) {
+      ctx.beginPath();
+      ctx.moveTo(0, i);
+      ctx.bezierCurveTo(cssSize * 0.33, i + 2, cssSize * 0.66, i - 2, cssSize, i + 1);
+      ctx.stroke();
+    }
+
+    // Inner bevel frame
+    ctx.strokeStyle = 'rgba(62, 39, 14, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(4, 4, cssSize - 8, cssSize - 8);
+
+    // 2. Grid lines
+    ctx.strokeStyle = 'rgba(42, 27, 12, 0.78)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < SIZE; i++) {
+      const pos = pad + i * cell;
+      // Horizontal
+      ctx.beginPath();
+      ctx.moveTo(pad, pos);
+      ctx.lineTo(cssSize - pad, pos);
+      ctx.stroke();
+      // Vertical
+      ctx.beginPath();
+      ctx.moveTo(pos, pad);
+      ctx.lineTo(pos, cssSize - pad);
+      ctx.stroke();
+    }
+
+    // Outer thicker border of playable grid
+    ctx.strokeStyle = 'rgba(35, 22, 9, 0.9)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(pad, pad, cell * (SIZE - 1), cell * (SIZE - 1));
+
+    // 3. Star points (Hoshi)
+    ctx.fillStyle = '#2b1b0c';
+    const starR = Math.max(2.4, cell * 0.11);
+    for (const [sr, sc] of STAR_POINTS) {
+      ctx.beginPath();
+      ctx.arc(pad + sc * cell, pad + sr * cell, starR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Crisp Grid Coordinates (A-O, 1-15)
+    const fontSize = Math.max(8, Math.floor(pad * 0.42));
+    ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = 'rgba(45, 28, 12, 0.78)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for (let i = 0; i < SIZE; i++) {
+      const pos = pad + i * cell;
+      ctx.fillText(COLS[i], pos, pad * 0.46);
+      ctx.fillText(COLS[i], pos, cssSize - pad * 0.44);
+      const rowLabel = String(SIZE - i);
+      ctx.fillText(rowLabel, pad * 0.45, pos);
+      ctx.fillText(rowLabel, cssSize - pad * 0.45, pos);
+    }
+
+    // 5. Cursor reticle (when player's turn)
+    if (started && !gameOver) {
+      const cx = pad + cursor.c * cell;
+      const cy = pad + cursor.r * cell;
+      const half = cell * 0.44;
+      const len = cell * 0.18;
+      const pulse = 0.65 + 0.35 * Math.sin(nowSec * 5);
+
+      ctx.strokeStyle = `rgba(14, 165, 233, ${pulse})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      // Top-left
+      ctx.moveTo(cx - half, cy - half + len);
+      ctx.lineTo(cx - half, cy - half);
+      ctx.lineTo(cx - half + len, cy - half);
+      // Top-right
+      ctx.moveTo(cx + half - len, cy - half);
+      ctx.lineTo(cx + half, cy - half);
+      ctx.lineTo(cx + half, cy - half + len);
+      // Bottom-right
+      ctx.moveTo(cx + half, cy + half - len);
+      ctx.lineTo(cx + half, cy + half);
+      ctx.lineTo(cx + half - len, cy + half);
+      // Bottom-left
+      ctx.moveTo(cx - half + len, cy + half);
+      ctx.lineTo(cx - half, cy + half);
+      ctx.lineTo(cx - half, cy + half - len);
+      ctx.stroke();
+    }
+
+    // 6. Placed Stones
+    const stoneR = cell * 0.43;
+    const animMap = new Map();
+    for (const a of stoneAnims) {
+      animMap.set(a.r * SIZE + a.c, easeOutBack(Math.min(1, a.progress / a.duration)));
+    }
+
+    const lastMove = moveHistory.length > 0 ? moveHistory[moveHistory.length - 1] : null;
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const who = board[r][c];
+        if (who === EMPTY) continue;
+
+        const x = pad + c * cell;
+        const y = pad + r * cell;
+        const scale = animMap.get(r * SIZE + c) ?? 1;
+        const rad = Math.max(1, stoneR * scale);
+
+        // Drop shadow
+        ctx.beginPath();
+        ctx.arc(x + cell * 0.05, y + cell * 0.07, rad, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.fill();
+
+        // Stone body
+        const grad = ctx.createRadialGradient(
+          x - rad * 0.3, y - rad * 0.3, rad * 0.08,
+          x, y, rad
+        );
+        if (who === PLAYER) {
+          grad.addColorStop(0, '#525d6d');
+          grad.addColorStop(0.45, '#1c232d');
+          grad.addColorStop(1, '#080b0f');
+        } else {
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.65, '#e2e8f0');
+          grad.addColorStop(1, '#94a3b8');
+        }
+
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.strokeStyle = who === PLAYER ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.25)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+
+    // 7. Last-move highlight ring
+    if (lastMove) {
+      const lx = pad + lastMove.c * cell;
+      const ly = pad + lastMove.r * cell;
+      const ringPulse = 1 + 0.08 * Math.sin(nowSec * 5);
+      ctx.beginPath();
+      ctx.arc(lx, ly, stoneR * 0.56 * ringPulse, 0, Math.PI * 2);
+      ctx.strokeStyle = lastMove.who === PLAYER ? '#f59e0b' : '#ef4444';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+
+    // 8. Winning 5-in-a-row laser/line highlight
+    if (winLine && winLine.length >= 5) {
+      const p0 = winLine[0];
+      const p1 = winLine[winLine.length - 1];
+      const x0 = pad + p0.c * cell;
+      const y0 = pad + p0.r * cell;
+      const x1 = pad + p1.c * cell;
+      const y1 = pad + p1.r * cell;
+      const t = Math.min(1, winAnimProgress);
+      const ex = x0 + (x1 - x0) * t;
+      const ey = y0 + (y1 - y0) * t;
+
+      // Outer glow
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(ex, ey);
+      ctx.strokeStyle = 'rgba(34, 197, 94, 0.55)';
+      ctx.lineWidth = Math.max(8, cell * 0.34);
+      ctx.stroke();
+
+      // Core laser
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(ex, ey);
+      ctx.strokeStyle = '#bbf7d0';
+      ctx.lineWidth = Math.max(3, cell * 0.12);
+      ctx.stroke();
+      ctx.restore();
+
+      // Highlight rings on winning stones
+      for (const wp of winLine) {
+        ctx.beginPath();
+        ctx.arc(pad + wp.c * cell, pad + wp.r * cell, stoneR * 0.92, 0, Math.PI * 2);
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    // Update stone pop animations
+    for (let i = stoneAnims.length - 1; i >= 0; i--) {
+      stoneAnims[i].progress += dt;
+      if (stoneAnims[i].progress >= stoneAnims[i].duration + 0.05) {
+        stoneAnims.splice(i, 1);
+      }
+    }
+
+    if (winLine && winAnimProgress < 1) {
+      winAnimProgress = Math.min(1, winAnimProgress + dt * 3.2);
+    }
+
+    drawBoard(now / 1000);
+    requestAnimationFrame(frame);
+  }
+
+  // Boot
+  resizeCanvas();
+  resetGame();
+  updateUI();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tạo Thẻ Bài Nhân Vật Game</title>
+  <style>
+    :root {
+      --bg-base: #090c12;
+      --bg-surface: #121722;
+      --bg-elevated: #1a2130;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-primary: #f4f6fb;
+      --text-secondary: #9aa5b8;
+      --text-muted: #677389;
+      --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+
+      /* Element theme tokens (default: Lửa) */
+      --el-primary: #ff5e3a;
+      --el-secondary: #ffb347;
+      --el-glow: rgba(255, 94, 58, 0.32);
+      --el-surface: rgba(255, 94, 58, 0.14);
+      --el-border: rgba(255, 148, 92, 0.55);
+    }
+
+    [data-element="water"] {
+      --el-primary: #22b8ff;
+      --el-secondary: #70f5ff;
+      --el-glow: rgba(34, 184, 255, 0.32);
+      --el-surface: rgba(34, 184, 255, 0.14);
+      --el-border: rgba(94, 212, 255, 0.55);
+    }
+
+    [data-element="wind"] {
+      --el-primary: #22d68a;
+      --el-secondary: #a6ffcb;
+      --el-glow: rgba(34, 214, 138, 0.3);
+      --el-surface: rgba(34, 214, 138, 0.14);
+      --el-border: rgba(98, 240, 178, 0.55);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      color-scheme: dark;
+      background-color: var(--bg-base);
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 50% 0%, var(--el-glow), transparent 55%),
+        linear-gradient(180deg, #0b0f17 0%, #07090e 100%);
+      padding:
+        calc(16px + env(safe-area-inset-top))
+        calc(16px + env(safe-area-inset-right))
+        calc(24px + env(safe-area-inset-bottom))
+        calc(16px + env(safe-area-inset-left));
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .app-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--el-secondary);
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: clamp(20px, 4.5vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .workspace {
+        grid-template-columns: minmax(320px, 410px) 1fr;
+        gap: 32px;
+      }
+    }
+
+    /* Card Stage & 3D Holographic Tilt */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 12px;
+      background: rgba(18, 23, 34, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .card-perspective {
+      width: 100%;
+      max-width: 340px;
+      perspective: 1100px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tcg-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5 / 7;
+      border-radius: 20px;
+      padding: 10px;
+      background: linear-gradient(145deg, var(--el-secondary), var(--el-primary) 48%, #22293a 100%);
+      box-shadow:
+        0 22px 44px -12px rgba(0, 0, 0, 0.78),
+        0 0 36px -8px var(--el-glow);
+      transform-style: preserve-3d;
+      transform: rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1);
+      transition: transform 0.55s var(--ease-out-quint);
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .tcg-card.is-tilting {
+      transition: transform 0.08s linear;
+    }
+
+    .tcg-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 13px;
+      background:
+        radial-gradient(circle at 50% 28%, var(--el-surface), transparent 62%),
+        linear-gradient(180deg, #151b28 0%, #0d111a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    /* Holographic Foil & Specular Sheen (transform + opacity only) */
+    .holo-foil {
+      position: absolute;
+      inset: -45%;
+      pointer-events: none;
+      background: linear-gradient(
+        118deg,
+        transparent 20%,
+        rgba(255, 110, 199, 0.28) 34%,
+        rgba(105, 240, 255, 0.34) 45%,
+        rgba(255, 243, 130, 0.28) 55%,
+        rgba(142, 255, 180, 0.26) 65%,
+        transparent 78%
+      );
+      mix-blend-mode: color-dodge;
+      opacity: 0.18;
+      transform: translate3d(0, 0, 0) rotate(0deg);
+      transition: opacity 0.45s var(--ease-out-quint), transform 0.55s var(--ease-out-quint);
+      will-change: transform, opacity;
+      z-index: 4;
+    }
+
+    .holo-sheen {
+      position: absolute;
+      inset: -50%;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(255, 255, 255, 0.45) 0%,
+        rgba(255, 255, 255, 0.12) 24%,
+        transparent 56%
+      );
+      mix-blend-mode: overlay;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.45s var(--ease-out-quint), transform 0.55s var(--ease-out-quint);
+      will-change: transform, opacity;
+      z-index: 5;
+    }
+
+    .tcg-card.is-tilting .holo-foil,
+    .tcg-card.is-tilting .holo-sheen {
+      transition: opacity 0.12s linear, transform 0.08s linear;
+    }
+
+    .holo-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.09;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.35) 0px,
+          rgba(255, 255, 255, 0.35) 1px,
+          transparent 1px,
+          transparent 9px
+        );
+      z-index: 3;
+    }
+
+    /* Card Header */
+    .card-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-element-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--el-surface);
+      border: 1px solid var(--el-border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--el-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-element-pill svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+
+    /* Card Artwork */
+    .card-art-frame {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      min-height: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--el-border);
+      background: #0c1018;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.65);
+    }
+
+    .card-art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-rank-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(9, 12, 18, 0.78);
+      border: 1px solid var(--el-border);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--el-secondary);
+      backdrop-filter: blur(4px);
+    }
+
+    .card-power-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(9, 12, 18, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Card Stats */
+    .card-stats {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(7, 10, 16, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-label {
+      color: var(--text-secondary);
+    }
+
+    .stat-val {
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+
+    .stat-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--el-primary), var(--el-secondary));
+      transform-origin: left center;
+      transform: scaleX(0.75);
+      transition: transform 0.25s var(--ease-out-quint);
+      will-change: transform;
+    }
+
+    .card-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .stage-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s var(--ease-out-quint);
+    }
+
+    .text-input:focus {
+      border-color: var(--el-primary);
+    }
+
+    /* Upload row */
+    .upload-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-btn {
+      position: relative;
+      flex: 1 1 180px;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--el-border);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.2s var(--ease-out-quint), opacity 0.2s var(--ease-out-quint);
+    }
+
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .btn-secondary {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.2s var(--ease-out-quint), opacity 0.2s var(--ease-out-quint);
+    }
+
+    /* Element selector */
+    .element-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .el-btn {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.2s var(--ease-out-quint), opacity 0.2s var(--ease-out-quint);
+    }
+
+    .el-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .el-btn[aria-pressed="true"] {
+      background: var(--el-surface);
+      border-color: var(--el-primary);
+      color: #ffffff;
+    }
+
+    /* Sliders */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 520px) {
+      .sliders-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 18px;
+      }
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .slider-num {
+      font-variant-numeric: tabular-nums;
+      color: var(--el-secondary);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--el-secondary), var(--el-primary));
+      border: 2px solid #ffffff;
+      margin-top: -8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--el-secondary), var(--el-primary));
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Primary Export Button */
+    .btn-export {
+      min-height: 52px;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--el-primary), var(--el-secondary));
+      color: #0b0e14;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 10px 26px -6px var(--el-glow);
+      transition: transform 0.22s var(--ease-out-quint), opacity 0.22s var(--ease-out-quint);
+    }
+
+    .btn-export:active,
+    .el-btn:active,
+    .btn-secondary:active,
+    .file-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Toast feedback (no alert()) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translate3d(-50%, 16px, 0);
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #1a2232;
+      border: 1px solid var(--el-border);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      transition: transform 0.35s var(--ease-out-quint), opacity 0.35s var(--ease-out-quint);
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-export:hover {
+        transform: translateY(-1px);
+        opacity: 0.94;
+      }
+      .el-btn:hover,
+      .btn-secondary:hover,
+      .file-btn:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tcg-card,
+      .holo-foil,
+      .holo-sheen,
+      .stat-fill,
+      .btn-export,
+      .el-btn,
+      .btn-secondary,
+      .file-btn,
+      .toast {
+        transition: none !important;
+      }
+      .tcg-card {
+        transform: none !important;
+      }
+      .holo-sheen {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body data-element="fire">
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="app-title-wrap">
+        <span class="app-eyebrow">Card Forge Studio</span>
+        <h1 class="app-title">Tạo Thẻ Bài Nhân Vật</h1>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <!-- Live 3D Card Preview -->
+      <div class="stage-panel">
+        <div class="card-perspective" id="cardPerspective">
+          <article class="tcg-card" id="tcgCard" aria-label="Xem trước thẻ bài nhân vật">
+            <div class="holo-grid" aria-hidden="true"></div>
+            <div class="holo-foil" id="holoFoil" aria-hidden="true"></div>
+            <div class="holo-sheen" id="holoSheen" aria-hidden="true"></div>
+
+            <div class="tcg-card-inner">
+              <div class="card-top">
+                <h2 class="card-name" id="previewName">Hỏa Long Kỵ Sĩ</h2>
+                <span class="card-element-pill" id="previewElementPill">
+                  <svg id="previewElementIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M13.5 2.2c.4 2.7-.8 4.8-2.3 6.5-1.1 1.2-1.8 2.4-1.6 4 .2 1.2 1 2.1 2.2 2.2 1.7.2 3-1.2 3-3.1 0-1.1-.4-2.2-1-3.1 2.9 1.4 4.7 4.3 4.7 7.6 0 4.2-3.4 7.5-7.6 7.5S3.5 20.5 3.5 16.3c0-3.4 2-6.6 5-8.8 1.9-1.4 3.7-3 5-5.3z"/>
+                  </svg>
+                  <span id="previewElementText">Lửa</span>
+                </span>
+              </div>
+
+              <div class="card-art-frame">
+                <img class="card-art-img" id="previewArt" alt="Ảnh nhân vật" />
+                <span class="card-rank-badge" id="previewTier">SSR</span>
+                <span class="card-power-badge" id="previewPower">PWR 316</span>
+              </div>
+
+              <div class="card-stats">
+                <div class="stat-cell">
+                  <div class="stat-row">
+                    <span class="stat-label">ATK</span>
+                    <span class="stat-val" id="valAtk">88</span>
+                  </div>
+                  <div class="stat-track"><div class="stat-fill" id="barAtk"></div></div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-row">
+                    <span class="stat-label">DEF</span>
+                    <span class="stat-val" id="valDef">74</span>
+                  </div>
+                  <div class="stat-track"><div class="stat-fill" id="barDef"></div></div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-row">
+                    <span class="stat-label">SPD</span>
+                    <span class="stat-val" id="valSpd">82</span>
+                  </div>
+                  <div class="stat-track"><div class="stat-fill" id="barSpd"></div></div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-row">
+                    <span class="stat-label">LUCK</span>
+                    <span class="stat-val" id="valLuck">72</span>
+                  </div>
+                  <div class="stat-track"><div class="stat-fill" id="barLuck"></div></div>
+                </div>
+              </div>
+
+              <div class="card-footer">
+                <span>CHRONICLE EDITION</span>
+                <span id="previewSerial">#CF-088</span>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="stage-hint">Di chuyển chuột hoặc chạm kéo trên thẻ để xem hiệu ứng 3D Holographic</p>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-panel">
+        <div class="control-group">
+          <label class="control-label" for="charNameInput">Tên nhân vật</label>
+          <input
+            class="text-input"
+            id="charNameInput"
+            type="text"
+            maxlength="28"
+            value="Hỏa Long Kỵ Sĩ"
+            placeholder="Nhập tên nhân vật..."
+          />
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Ảnh nhân vật</span>
+          <div class="upload-row">
+            <label class="file-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>Tải ảnh lên</span>
+              <input id="imageUpload" type="file" accept="image/*" />
+            </label>
+            <button class="btn-secondary" id="resetArtBtn" type="button">Ảnh mẫu</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Hệ nguyên tố</span>
+          <div class="element-grid" role="group" aria-label="Chọn hệ nguyên tố">
+            <button class="el-btn" type="button" data-el="fire" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M13.5 2.2c.4 2.7-.8 4.8-2.3 6.5-1.1 1.2-1.8 2.4-1.6 4 .2 1.2 1 2.1 2.2 2.2 1.7.2 3-1.2 3-3.1 0-1.1-.4-2.2-1-3.1 2.9 1.4 4.7 4.3 4.7 7.6 0 4.2-3.4 7.5-7.6 7.5S3.5 20.5 3.5 16.3c0-3.4 2-6.6 5-8.8 1.9-1.4 3.7-3 5-5.3z"/>
+              </svg>
+              <span>Lửa</span>
+            </button>
+            <button class="el-btn" type="button" data-el="water" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5C8.6 7.2 5 11.4 5 15.2A7 7 0 0 0 12 22a7 7 0 0 0 7-6.8c0-3.8-3.6-8-7-12.7zm-2.3 14.3c-.6-.7-.9-1.7-.7-2.8.1-.5.7-.6.9-.1.4 1 .9 1.7 1.7 2.2.5.3.3 1-.3 1-.6 0-1.2-.1-1.6-.3z"/>
+              </svg>
+              <span>Nước</span>
+            </button>
+            <button class="el-btn" type="button" data-el="wind" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+              </svg>
+              <span>Gió</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Chỉ số sức mạnh (0 – 100)</span>
+          <div class="sliders-grid">
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="sliderAtk">ATK</label>
+                <span class="slider-num" id="numAtk">88</span>
+              </div>
+              <input id="sliderAtk" type="range" min="0" max="100" value="88" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="sliderDef">DEF</label>
+                <span class="slider-num" id="numDef">74</span>
+              </div>
+              <input id="sliderDef" type="range" min="0" max="100" value="74" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="sliderSpd">SPD</label>
+                <span class="slider-num" id="numSpd">82</span>
+              </div>
+              <input id="sliderSpd" type="range" min="0" max="100" value="82" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="sliderLuck">LUCK</label>
+                <span class="slider-num" id="numLuck">72</span>
+              </div>
+              <input id="sliderLuck" type="range" min="0" max="100" value="72" />
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-export" id="exportBtn" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Xuất ảnh PNG</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const ELEMENTS = {
+        fire: {
+          label: "Lửa",
+          primary: "#ff5e3a",
+          secondary: "#ffb347",
+          bgTop: "#2b1210",
+          bgBottom: "#0c0d14",
+          badgeBg: "rgba(255, 94, 58, 0.2)",
+          border: "#ff945c",
+          iconPath: "M13.5 2.2c.4 2.7-.8 4.8-2.3 6.5-1.1 1.2-1.8 2.4-1.6 4 .2 1.2 1 2.1 2.2 2.2 1.7.2 3-1.2 3-3.1 0-1.1-.4-2.2-1-3.1 2.9 1.4 4.7 4.3 4.7 7.6 0 4.2-3.4 7.5-7.6 7.5S3.5 20.5 3.5 16.3c0-3.4 2-6.6 5-8.8 1.9-1.4 3.7-3 5-5.3z"
+        },
+        water: {
+          label: "Nước",
+          primary: "#22b8ff",
+          secondary: "#70f5ff",
+          bgTop: "#0e2235",
+          bgBottom: "#0a0e17",
+          badgeBg: "rgba(34, 184, 255, 0.2)",
+          border: "#5ed4ff",
+          iconPath: "M12 2.5C8.6 7.2 5 11.4 5 15.2A7 7 0 0 0 12 22a7 7 0 0 0 7-6.8c0-3.8-3.6-8-7-12.7zm-2.3 14.3c-.6-.7-.9-1.7-.7-2.8.1-.5.7-.6.9-.1.4 1 .9 1.7 1.7 2.2.5.3.3 1-.3 1-.6 0-1.2-.1-1.6-.3z"
+        },
+        wind: {
+          label: "Gió",
+          primary: "#22d68a",
+          secondary: "#a6ffcb",
+          bgTop: "#0e2920",
+          bgBottom: "#0a0f13",
+          badgeBg: "rgba(34, 214, 138, 0.2)",
+          border: "#62f0b2",
+          iconPath: "M19 8H3a1 1 0 1 1 0-2h16a2 2 0 1 0-2-2 1 1 0 1 1 2 0 4 4 0 0 1 0 8H3a1 1 0 1 1 0-2h16zm-4 6H3a1 1 0 1 1 0-2h12a3 3 0 1 1 0 6 1 1 0 1 1 0-2 1 1 0 1 0 0-2z"
+        }
+      };
+
+      const state = {
+        name: "Hỏa Long Kỵ Sĩ",
+        element: "fire",
+        stats: { atk: 88, def: 74, spd: 82, luck: 72 },
+        customArtUrl: null
+      };
+
+      const dom = {
+        body: document.body,
+        cardPerspective: document.getElementById("cardPerspective"),
+        tcgCard: document.getElementById("tcgCard"),
+        holoFoil: document.getElementById("holoFoil"),
+        holoSheen: document.getElementById("holoSheen"),
+        previewName: document.getElementById("previewName"),
+        previewElementIcon: document.getElementById("previewElementIcon"),
+        previewElementText: document.getElementById("previewElementText"),
+        previewArt: document.getElementById("previewArt"),
+        previewTier: document.getElementById("previewTier"),
+        previewPower: document.getElementById("previewPower"),
+        previewSerial: document.getElementById("previewSerial"),
+        charNameInput: document.getElementById("charNameInput"),
+        imageUpload: document.getElementById("imageUpload"),
+        resetArtBtn: document.getElementById("resetArtBtn"),
+        exportBtn: document.getElementById("exportBtn"),
+        toast: document.getElementById("toast"),
+        elButtons: Array.from(document.querySelectorAll(".el-btn")),
+        sliders: {
+          atk: document.getElementById("sliderAtk"),
+          def: document.getElementById("sliderDef"),
+          spd: document.getElementById("sliderSpd"),
+          luck: document.getElementById("sliderLuck")
+        },
+        nums: {
+          atk: document.getElementById("numAtk"),
+          def: document.getElementById("numDef"),
+          spd: document.getElementById("numSpd"),
+          luck: document.getElementById("numLuck")
+        },
+        vals: {
+          atk: document.getElementById("valAtk"),
+          def: document.getElementById("valDef"),
+          spd: document.getElementById("valSpd"),
+          luck: document.getElementById("valLuck")
+        },
+        bars: {
+          atk: document.getElementById("barAtk"),
+          def: document.getElementById("barDef"),
+          spd: document.getElementById("barSpd"),
+          luck: document.getElementById("barLuck")
+        }
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toast.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      // Built-in SVG sample hero generator (clean vector art, zero CORS issues)
+      function buildSampleHeroSvg(elementKey) {
+        const el = ELEMENTS[elementKey];
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 680">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${el.bgTop}"/>
+                <stop offset="100%" stop-color="#090c14"/>
+              </linearGradient>
+              <radialGradient id="aura" cx="50%" cy="42%" r="52%">
+                <stop offset="0%" stop-color="${el.secondary}" stop-opacity="0.65"/>
+                <stop offset="50%" stop-color="${el.primary}" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="${el.primary}" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3a455d"/>
+                <stop offset="50%" stop-color="#1d2433"/>
+                <stop offset="100%" stop-color="#0f131d"/>
+              </linearGradient>
+              <linearGradient id="trim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${el.secondary}"/>
+                <stop offset="100%" stop-color="${el.primary}"/>
+              </linearGradient>
+            </defs>
+            <rect width="600" height="680" fill="url(#bg)"/>
+            <circle cx="300" cy="285" r="240" fill="url(#aura)"/>
+            <circle cx="300" cy="285" r="185" fill="none" stroke="${el.secondary}" stroke-opacity="0.24" stroke-width="2" stroke-dasharray="10 8"/>
+            <circle cx="300" cy="285" r="145" fill="none" stroke="${el.primary}" stroke-opacity="0.35" stroke-width="1.5"/>
+
+            <!-- Floating energy shards -->
+            <polygon points="110,190 132,145 148,198" fill="${el.secondary}" opacity="0.5"/>
+            <polygon points="485,170 508,215 470,220" fill="${el.primary}" opacity="0.55"/>
+            <polygon points="135,440 155,410 165,455" fill="${el.primary}" opacity="0.4"/>
+            <polygon points="465,430 492,395 498,448" fill="${el.secondary}" opacity="0.45"/>
+
+            <!-- Cape -->
+            <path d="M190 320 L115 620 L485 620 L410 320 Z" fill="#131824" stroke="${el.primary}" stroke-opacity="0.4" stroke-width="3"/>
+
+            <!-- Shoulders & Torso Armor -->
+            <path d="M150 375 C165 305, 225 280, 300 280 C375 280, 435 305, 450 375 L420 560 L180 560 Z" fill="url(#armor)" stroke="url(#trim)" stroke-width="4"/>
+            <path d="M135 350 L220 305 L235 365 L155 395 Z" fill="url(#armor)" stroke="url(#trim)" stroke-width="3.5"/>
+            <path d="M465 350 L380 305 L365 365 L445 395 Z" fill="url(#armor)" stroke="url(#trim)" stroke-width="3.5"/>
+
+            <!-- Chest Core -->
+            <polygon points="300,320 335,365 300,415 265,365" fill="url(#trim)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2.5"/>
+            <polygon points="300,336 320,365 300,395 280,365" fill="#ffffff" opacity="0.75"/>
+
+            <!-- Helmet / Head -->
+            <path d="M235 205 C235 145, 365 145, 365 205 L355 280 L300 305 L245 280 Z" fill="url(#armor)" stroke="url(#trim)" stroke-width="4"/>
+            <!-- Helmet Horns / Crest -->
+            <path d="M245 185 L195 105 L268 158 Z" fill="url(#trim)"/>
+            <path d="M355 185 L405 105 L332 158 Z" fill="url(#trim)"/>
+            <path d="M300 120 L318 175 L300 205 L282 175 Z" fill="${el.secondary}"/>
+
+            <!-- Visor & Glowing Eyes -->
+            <path d="M256 218 L344 218 L332 252 L300 264 L268 252 Z" fill="#070a10"/>
+            <polygon points="268,228 292,235 272,240" fill="${el.secondary}"/>
+            <polygon points="332,228 308,235 328,240" fill="${el.secondary}"/>
+
+            <!-- Blade / Weapon -->
+            <rect x="442" y="135" width="14" height="390" rx="5" transform="rotate(14 449 330)" fill="url(#trim)" opacity="0.9"/>
+            <rect x="422" y="425" width="56" height="14" rx="4" transform="rotate(14 449 330)" fill="#e6edf8"/>
+          </svg>
+        `.trim();
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      function computeTier(total) {
+        if (total >= 340) return "UR";
+        if (total >= 280) return "SSR";
+        if (total >= 210) return "SR";
+        return "R";
+      }
+
+      function renderCard() {
+        const el = ELEMENTS[state.element];
+        dom.body.setAttribute("data-element", state.element);
+
+        const displayName = state.name.trim() || "Chiến Binh Vô Danh";
+        dom.previewName.textContent = displayName;
+        dom.previewElementText.textContent = el.label;
+        dom.previewElementIcon.innerHTML = `<path d="${el.iconPath}"/>`;
+
+        let total = 0;
+        for (const key of ["atk", "def", "spd", "luck"]) {
+          const val = state.stats[key];
+          total += val;
+          dom.nums[key].textContent = val;
+          dom.vals[key].textContent = val;
+          dom.bars[key].style.transform = `scaleX(${Math.max(0.03, val / 100)})`;
+        }
+
+        const tier = computeTier(total);
+        dom.previewTier.textContent = tier;
+        dom.previewPower.textContent = `PWR ${total}`;
+        dom.previewSerial.textContent = `#CF-${String(total).padStart(3, "0")}`;
+
+        if (!state.customArtUrl) {
+          dom.previewArt.src = buildSampleHeroSvg(state.element);
+        }
+
+        dom.elButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.el === state.element ? "true" : "false");
+        });
+      }
+
+      // Input handlers
+      dom.charNameInput.addEventListener("input", (e) => {
+        state.name = e.target.value;
+        renderCard();
+      });
+
+      dom.elButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.element = btn.dataset.el;
+          renderCard();
+        });
+      });
+
+      for (const key of ["atk", "def", "spd", "luck"]) {
+        dom.sliders[key].addEventListener("input", (e) => {
+          state.stats[key] = Number(e.target.value);
+          renderCard();
+        });
+      }
+
+      dom.imageUpload.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.customArtUrl = String(reader.result);
+          dom.previewArt.src = state.customArtUrl;
+          showToast("Đã cập nhật ảnh nhân vật");
+        };
+        reader.onerror = () => {
+          showToast("Không thể đọc tệp ảnh");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      dom.resetArtBtn.addEventListener("click", () => {
+        state.customArtUrl = null;
+        dom.imageUpload.value = "";
+        renderCard();
+        showToast("Đã khôi phục ảnh mẫu");
+      });
+
+      // 60fps 3D Holographic Tilt (transform + opacity only, rAF throttled)
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let tiltRaf = null;
+      let latestTilt = null;
+
+      function applyTilt() {
+        tiltRaf = null;
+        if (!latestTilt || reducedMotionQuery.matches) return;
+        const { rx, ry, px, py } = latestTilt;
+        dom.tcgCard.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+        dom.holoFoil.style.transform = `translate3d(${(px * -28).toFixed(1)}px, ${(py * -28).toFixed(1)}px, 0) rotate(${(px * 8).toFixed(1)}deg)`;
+        dom.holoFoil.style.opacity = "0.52";
+        dom.holoSheen.style.transform = `translate3d(${(px * 45).toFixed(1)}%, ${(py * 45).toFixed(1)}%, 0)`;
+        dom.holoSheen.style.opacity = "0.85";
+      }
+
+      function handlePointerMove(e) {
+        if (reducedMotionQuery.matches) return;
+        const rect = dom.cardPerspective.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+
+        dom.tcgCard.classList.add("is-tilting");
+        latestTilt = {
+          rx: -ny * 12,
+          ry: nx * 12,
+          px: nx,
+          py: ny
+        };
+        if (!tiltRaf) {
+          tiltRaf = requestAnimationFrame(applyTilt);
+        }
+      }
+
+      function resetTilt() {
+        latestTilt = null;
+        if (tiltRaf) {
+          cancelAnimationFrame(tiltRaf);
+          tiltRaf = null;
+        }
+        dom.tcgCard.classList.remove("is-tilting");
+        dom.tcgCard.style.transform = "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+        dom.holoFoil.style.transform = "translate3d(0, 0, 0) rotate(0deg)";
+        dom.holoFoil.style.opacity = "0.18";
+        dom.holoSheen.style.transform = "translate3d(0, 0, 0)";
+        dom.holoSheen.style.opacity = "0";
+      }
+
+      dom.cardPerspective.addEventListener("pointermove", handlePointerMove);
+      dom.cardPerspective.addEventListener("pointerleave", resetTilt);
+      dom.cardPerspective.addEventListener("pointercancel", resetTilt);
+
+      // Canvas 2D Export
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      function drawImageCover(ctx, img, x, y, w, h) {
+        const imgRatio = img.naturalWidth / img.naturalHeight || 1;
+        const boxRatio = w / h;
+        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+        if (imgRatio > boxRatio) {
+          sw = img.naturalHeight * boxRatio;
+          sx = (img.naturalWidth - sw) / 2;
+        } else {
+          sh = img.naturalWidth / boxRatio;
+          sy = (img.naturalHeight - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      }
+
+      async function exportCardPng() {
+        const W = 750;
+        const H = 1050;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        const el = ELEMENTS[state.element];
+
+        // 1. Outer Metallic Gradient Frame
+        roundRectPath(ctx, 0, 0, W, H, 42);
+        const frameGrad = ctx.createLinearGradient(0, 0, W, H);
+        frameGrad.addColorStop(0, el.secondary);
+        frameGrad.addColorStop(0.5, el.primary);
+        frameGrad.addColorStop(1, "#22293a");
+        ctx.fillStyle = frameGrad;
+        ctx.fill();
+
+        // 2. Inner Card Body
+        const pad = 22;
+        roundRectPath(ctx, pad, pad, W - pad * 2, H - pad * 2, 28);
+        const bodyGrad = ctx.createLinearGradient(0, pad, 0, H - pad);
+        bodyGrad.addColorStop(0, "#151b28");
+        bodyGrad.addColorStop(1, "#0d111a");
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+
+        // Subtle inner border
+        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Subtle elemental glow
+        ctx.save();
+        roundRectPath(ctx, pad, pad, W - pad * 2, H - pad * 2, 28);
+        ctx.clip();
+        const glow = ctx.createRadialGradient(W / 2, 300, 10, W / 2, 300, 420);
+        glow.addColorStop(0, el.badgeBg);
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        // Subtle holographic diagonal sheen lines
+        ctx.strokeStyle = "rgba(255,255,255,0.035)";
+        ctx.lineWidth = 2;
+        for (let i = -H; i < W + H; i += 22) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i - H, H);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Header: Name & Element Pill
+        const innerX = 50;
+        const innerW = W - 100;
+        const headerY = 62;
+
+        // Element pill (right aligned)
+        const pillW = 132;
+        const pillH = 42;
+        const pillX = innerX + innerW - pillW;
+        roundRectPath(ctx, pillX, headerY - 4, pillW, pillH, 21);
+        ctx.fillStyle = el.badgeBg;
+        ctx.fill();
+        ctx.strokeStyle = el.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = el.secondary;
+        ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(el.label.toUpperCase(), pillX + pillW / 2, headerY + 17);
+
+        // Character Name (left aligned, truncated if needed)
+        const displayName = state.name.trim() || "Chiến Binh Vô Danh";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 34px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        let nameText = displayName;
+        const maxNameW = innerW - pillW - 18;
+        while (ctx.measureText(nameText).width > maxNameW && nameText.length > 1) {
+          nameText = nameText.slice(0, -1);
+        }
+        if (nameText !== displayName) nameText += "…";
+        ctx.fillText(nameText, innerX, headerY + 17);
+
+        // 4. Artwork Frame
+        const artX = innerX;
+        const artY = 122;
+        const artW = innerW;
+        const artH = 595;
+
+        ctx.save();
+        roundRectPath(ctx, artX, artY, artW, artH, 20);
+        ctx.clip();
+        ctx.fillStyle = "#0b0f17";
+        ctx.fillRect(artX, artY, artW, artH);
+
+        try {
+          const artSrc = state.customArtUrl || buildSampleHeroSvg(state.element);
+          const img = await loadImage(artSrc);
+          drawImageCover(ctx, img, artX, artY, artW, artH);
+        } catch (_) {
+          // Fallback gradient if image fails
+        }
+        ctx.restore();
+
+        roundRectPath(ctx, artX, artY, artW, artH, 20);
+        ctx.strokeStyle = el.border;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Rank & Power badges inside art frame
+        const total = state.stats.atk + state.stats.def + state.stats.spd + state.stats.luck;
+        const tier = computeTier(total);
+
+        roundRectPath(ctx, artX + 16, artY + 16, 86, 38, 10);
+        ctx.fillStyle = "rgba(9, 12, 18, 0.82)";
+        ctx.fill();
+        ctx.strokeStyle = el.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = el.secondary;
+        ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tier, artX + 59, artY + 35);
+
+        const pwrText = `PWR ${total}`;
+        const pwrW = 136;
+        roundRectPath(ctx, artX + artW - pwrW - 16, artY + artH - 54, pwrW, 38, 10);
+        ctx.fillStyle = "rgba(9, 12, 18, 0.84)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(pwrText, artX + artW - pwrW / 2 - 16, artY + artH - 35);
+
+        // 5. Stats Box
+        const statsX = innerX;
+        const statsY = 740;
+        const statsW = innerW;
+        const statsH = 216;
+        roundRectPath(ctx, statsX, statsY, statsW, statsH, 20);
+        ctx.fillStyle = "rgba(7, 10, 16, 0.8)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const statDefs = [
+          { key: "atk", label: "ATK", col: 0, row: 0 },
+          { key: "def", label: "DEF", col: 1, row: 0 },
+          { key: "spd", label: "SPD", col: 0, row: 1 },
+          { key: "luck", label: "LUCK", col: 1, row: 1 }
+        ];
+
+        const colGap = 28;
+        const cellW = (statsW - 48 - colGap) / 2;
+        for (const s of statDefs) {
+          const val = state.stats[s.key];
+          const cx = statsX + 24 + s.col * (cellW + colGap);
+          const cy = statsY + 34 + s.row * 86;
+
+          ctx.fillStyle = "#9aa5b8";
+          ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+          ctx.fillText(s.label, cx, cy);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(String(val), cx + cellW, cy);
+
+          const trackY = cy + 16;
+          roundRectPath(ctx, cx, trackY, cellW, 14, 7);
+          ctx.fillStyle = "rgba(255,255,255,0.12)";
+          ctx.fill();
+
+          const fillW = Math.max(10, (cellW * val) / 100);
+          roundRectPath(ctx, cx, trackY, fillW, 14, 7);
+          const barGrad = ctx.createLinearGradient(cx, trackY, cx + cellW, trackY);
+          barGrad.addColorStop(0, el.primary);
+          barGrad.addColorStop(1, el.secondary);
+          ctx.fillStyle = barGrad;
+          ctx.fill();
+        }
+
+        // 6. Footer
+        ctx.fillStyle = "#677389";
+        ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("CHRONICLE EDITION", innerX, 992);
+
+        ctx.textAlign = "right";
+        ctx.fillText(`#CF-${String(total).padStart(3, "0")}`, innerX + innerW, 992);
+
+        // Trigger PNG download
+        const slug = displayName
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || "the-bai";
+
+        const triggerDownload = (url, isObjectUrl) => {
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `${slug}.png`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          if (isObjectUrl) setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast("Đã xuất thẻ bài PNG!");
+        };
+
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              triggerDownload(URL.createObjectURL(blob), true);
+            } else {
+              triggerDownload(canvas.toDataURL("image/png"), false);
+            }
+          }, "image/png");
+        } else {
+          triggerDownload(canvas.toDataURL("image/png"), false);
+        }
+      }
+
+      dom.exportBtn.addEventListener("click", () => {
+        exportCardPng().catch(() => {
+          showToast("Xuất ảnh thất bại, vui lòng thử lại");
+        });
+      });
+
+      // Initial render
+      renderCard();
+    })();
+  </script>
+</body>
+</html>

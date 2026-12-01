@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b0b0f" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0f" />
+  <meta name="color-scheme" content="dark" />
+  <title>Studio Poster Phim Cá Nhân</title>
+  <style>
+    :root {
+      --bg-app: #0b0b0f;
+      --bg-surface: #14141b;
+      --bg-elevated: #1c1c26;
+      --bg-input: #101016;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1b0;
+      --text-muted: #6e6e80;
+      --accent: #e5a93c;
+      --accent-soft: rgba(229, 169, 60, 0.15);
+      --accent-text: #0b0b0f;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(229, 169, 60, 0.08), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.06), transparent 45%),
+        var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+
+    button, [role="button"], .chip, .genre-card, .upload-zone {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text-primary);
+    }
+
+    .app-header {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f3c465, #c97b1e);
+      color: #0b0b0f;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      box-shadow: 0 6px 20px rgba(229, 169, 60, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .ratio-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(229, 169, 60, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .workspace {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 20px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .workspace {
+        grid-template-columns: 420px 1fr;
+        gap: 32px;
+        padding-top: 14px;
+      }
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      order: -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    @media (min-width: 920px) {
+      .preview-stage {
+        order: 1;
+        position: sticky;
+        top: 20px;
+      }
+    }
+
+    .poster-frame-wrap {
+      width: 100%;
+      max-width: 390px;
+      position: relative;
+      border-radius: 16px;
+      padding: 10px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      transition: box-shadow 260ms var(--ease-out);
+    }
+
+    @media (min-width: 920px) {
+      .poster-frame-wrap {
+        max-width: 450px;
+      }
+    }
+
+    .poster-frame-wrap[data-genre="romance"] {
+      box-shadow: 0 28px 80px rgba(190, 55, 95, 0.22), 0 12px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .poster-frame-wrap[data-genre="action"] {
+      box-shadow: 0 28px 80px rgba(14, 165, 233, 0.2), 0 12px 30px rgba(0, 0, 0, 0.75);
+    }
+
+    .poster-frame-wrap[data-genre="comedy"] {
+      box-shadow: 0 28px 80px rgba(245, 158, 11, 0.22), 0 12px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    #posterCanvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 10px;
+      background: #0a0a0e;
+    }
+
+    .preview-meta {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    /* Genre Selector */
+    .genre-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .genre-card {
+      appearance: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      transition: transform 140ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .genre-card:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .genre-card:hover {
+        border-color: var(--border-strong);
+        background: #232330;
+      }
+    }
+
+    .genre-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px rgba(229, 169, 60, 0.35);
+    }
+
+    .genre-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .genre-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Photo Upload */
+    .upload-zone {
+      position: relative;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .upload-zone:active {
+      transform: scale(0.985);
+    }
+
+    .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .upload-zone:hover {
+        border-color: var(--accent);
+      }
+    }
+
+    .upload-thumb {
+      width: 52px;
+      height: 68px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .upload-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .upload-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 2px;
+    }
+
+    .upload-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    #photoInput {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .photo-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), color 150ms, border-color 150ms;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-ghost:hover {
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .framing-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .range-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .range-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Form Fields */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .text-input {
+      width: 100%;
+      font-size: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(229, 169, 60, 0.16);
+    }
+
+    /* Primary Export Button */
+    .btn-export {
+      appearance: none;
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #f5c96b, #d88a22);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(229, 169, 60, 0.25);
+      transition: transform 140ms var(--ease-out), filter 160ms var(--ease-out);
+    }
+
+    .btn-export:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-export:hover {
+        filter: brightness(1.06);
+      }
+    }
+
+    .btn-export:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Toast Notification (replaces alert()) */
+    .toast-region {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 100;
+      pointer-events: none;
+      width: calc(100% - 32px);
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast {
+      pointer-events: auto;
+      width: 100%;
+      background: #1e1e28;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+      transition: opacity 240ms var(--ease-out), transform 280ms var(--ease-out);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .toast[data-type="error"] .toast-dot {
+      background: var(--danger);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .genre-card, .upload-zone, .btn-ghost, .btn-export, .toast, .poster-frame-wrap {
+        transition: opacity 150ms ease;
+      }
+      .genre-card:active, .upload-zone:active, .btn-ghost:active, .btn-export:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">2:3</div>
+      <div>
+        <h1 class="brand-title">Poster Phim Cá Nhân</h1>
+        <p class="brand-sub">Thiết kế &amp; xuất ảnh rạp chuẩn HD</p>
+      </div>
+    </div>
+    <span class="ratio-pill">1200 × 1800 PNG</span>
+  </header>
+
+  <main class="workspace">
+    <!-- Controls -->
+    <section class="controls-panel" aria-label="Tùy chỉnh poster">
+      <div>
+        <div class="section-label">
+          <span>1. Chọn thể loại phim</span>
+        </div>
+        <div class="genre-grid" role="group" aria-label="Thể loại phim">
+          <button type="button" class="genre-card" data-genre="romance" aria-pressed="true">
+            <span class="genre-icon" aria-hidden="true">🌹</span>
+            <span class="genre-name">Ngôn tình</span>
+          </button>
+          <button type="button" class="genre-card" data-genre="action" aria-pressed="false">
+            <span class="genre-icon" aria-hidden="true">🔥</span>
+            <span class="genre-name">Hành động</span>
+          </button>
+          <button type="button" class="genre-card" data-genre="comedy" aria-pressed="false">
+            <span class="genre-icon" aria-hidden="true">🎭</span>
+            <span class="genre-name">Hài</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">
+          <span>2. Ảnh chân dung nhân vật</span>
+        </div>
+        <label class="upload-zone" id="uploadZone" for="photoInput">
+          <img id="thumbPreview" class="upload-thumb" alt="Ảnh chân dung hiện tại" />
+          <div class="upload-copy">
+            <p class="upload-title" id="uploadLabel">Tải ảnh chân dung lên</p>
+            <p class="upload-hint">Chạm để chọn ảnh (JPG, PNG, WebP) hoặc kéo thả</p>
+          </div>
+          <input id="photoInput" type="file" accept="image/*" />
+        </label>
+
+        <div class="photo-actions">
+          <button type="button" class="btn-ghost" id="resetSampleBtn">Dùng ảnh minh họa mẫu</button>
+          <button type="button" class="btn-ghost" id="resetFramingBtn">Đặt lại khung</button>
+        </div>
+
+        <div class="framing-controls">
+          <div class="range-field">
+            <label for="zoomRange">
+              <span>Thu phóng</span>
+              <span id="zoomVal">100%</span>
+            </label>
+            <input id="zoomRange" type="range" min="100" max="180" value="100" />
+          </div>
+          <div class="range-field">
+            <label for="offsetYRange">
+              <span>Vị trí dọc</span>
+              <span id="offsetYVal">0%</span>
+            </label>
+            <input id="offsetYRange" type="range" min="-35" max="35" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="section-label" style="margin-bottom: 0;">
+          <span>3. Thông tin trên poster</span>
+        </div>
+
+        <div class="field">
+          <label for="titleInput">Tên phim</label>
+          <input
+            id="titleInput"
+            class="text-input"
+            type="text"
+            maxlength="42"
+            value="ÁNH ĐÈN ĐÊM MƯA"
+            placeholder="Nhập tên phim của bạn..."
+            enterkeyhint="next"
+          />
+        </div>
+
+        <div class="field">
+          <label for="castInput">Tên diễn viên</label>
+          <input
+            id="castInput"
+            class="text-input"
+            type="text"
+            maxlength="60"
+            value="MINH ANH • HOÀNG NAM"
+            placeholder="VD: LAN NGỌC • TRẤN THÀNH"
+            enterkeyhint="next"
+          />
+        </div>
+
+        <div class="field">
+          <label for="dateInput">Ngày chiếu</label>
+          <input
+            id="dateInput"
+            class="text-input"
+            type="text"
+            maxlength="32"
+            value="14.02.2026"
+            placeholder="VD: 14.02.2026 hoặc TẾT 2026"
+            enterkeyhint="done"
+          />
+        </div>
+      </div>
+
+      <button type="button" class="btn-export" id="exportBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Xuất Poster PNG HD</span>
+      </button>
+    </section>
+
+    <!-- Poster Preview -->
+    <section class="preview-stage" aria-label="Xem trước poster">
+      <div class="poster-frame-wrap" id="posterFrameWrap" data-genre="romance">
+        <canvas id="posterCanvas" width="1200" height="1800"></canvas>
+      </div>
+      <div class="preview-meta">
+        <span>Tỷ lệ rạp chuẩn 2:3</span>
+        <span id="genreBadgeText">Thể loại: Ngôn tình</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      const POSTER_W = 1200;
+      const POSTER_H = 1800;
+
+      const GENRE_META = {
+        romance: {
+          label: 'Ngôn tình',
+          eyebrow: 'MỘT TÁC PHẨM ĐIỆN ẢNH LÃNG MẠN',
+          tagline: 'KHI MỌI KHOẢNH KHẮC ĐỀU TRỞ THÀNH MÃI MÃI',
+          releasePrefix: 'KHỞI CHIẾU TẠI RẠP',
+          defaultTitle: 'ÁNH ĐÈN ĐÊM MƯA',
+          credits: 'ĐẠO DIỄN NGUYỄN MINH  •  KỊCH BẢN HÀ VY  •  ÂM NHẠC PHẠM AN  •  SẢN XUẤT STUDIO 24'
+        },
+        action: {
+          label: 'Hành động',
+          eyebrow: 'BOM TẤN HÀNH ĐỘNG ĐẶC BIỆT',
+          tagline: 'KHÔNG LỐI THOÁT • KHÔNG KHOAN NHƯỢNG',
+          releasePrefix: 'CHÍNH THỨC KHỞI CHIẾU',
+          defaultTitle: 'LẰN RANH BÓNG TỐI',
+          credits: 'IMAX 2D  •  DOLBY ATMOS  •  CHỈ ĐẠO VÕ THUẬT TRẦN VŨ  •  HÌNH ẢNH LÊ KHANG'
+        },
+        comedy: {
+          label: 'Hài',
+          eyebrow: 'SIÊU PHẨM HÀI HƯỚC NHẤT NĂM',
+          tagline: 'CƯỜI SẢNG KHOÁI • VUI TỚI BẾN',
+          releasePrefix: 'CÔNG CHIẾU TOÀN QUỐC',
+          defaultTitle: 'CHUYẾN XE BẤT ỔN',
+          credits: 'MỘT BỘ PHIM VUI NHỘN DÀNH CHO CẢ GIA ĐÌNH  •  NHẠC PHIM SÔI ĐỘNG  •  CƯỜI TỪ PHÚT ĐẦU'
+        }
+      };
+
+      const state = {
+        genre: 'romance',
+        title: 'ÁNH ĐÈN ĐÊM MƯA',
+        cast: 'MINH ANH • HOÀNG NAM',
+        date: '14.02.2026',
+        zoom: 1,
+        offsetY: 0,
+        usingSample: true,
+        portraitImg: null
+      };
+
+      // DOM elements
+      const canvas = document.getElementById('posterCanvas');
+      const ctx = canvas.getContext('2d');
+      const frameWrap = document.getElementById('posterFrameWrap');
+      const genreBadgeText = document.getElementById('genreBadgeText');
+      const genreButtons = document.querySelectorAll('.genre-card');
+      const photoInput = document.getElementById('photoInput');
+      const uploadZone = document.getElementById('uploadZone');
+      const thumbPreview = document.getElementById('thumbPreview');
+      const uploadLabel = document.getElementById('uploadLabel');
+      const resetSampleBtn = document.getElementById('resetSampleBtn');
+      const resetFramingBtn = document.getElementById('resetFramingBtn');
+      const zoomRange = document.getElementById('zoomRange');
+      const zoomVal = document.getElementById('zoomVal');
+      const offsetYRange = document.getElementById('offsetYRange');
+      const offsetYVal = document.getElementById('offsetYVal');
+      const titleInput = document.getElementById('titleInput');
+      const castInput = document.getElementById('castInput');
+      const dateInput = document.getElementById('dateInput');
+      const exportBtn = document.getElementById('exportBtn');
+      const toastRegion = document.getElementById('toastRegion');
+
+      // Pre-generate subtle 35mm film grain tile
+      const grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 128;
+      grainCanvas.height = 128;
+      const gCtx = grainCanvas.getContext('2d');
+      const gData = gCtx.createImageData(128, 128);
+      for (let i = 0; i < gData.data.length; i += 4) {
+        const v = Math.floor(Math.random() * 255);
+        gData.data[i] = v;
+        gData.data[i + 1] = v;
+        gData.data[i + 2] = v;
+        gData.data[i + 3] = 255;
+      }
+      gCtx.putImageData(gData, 0, 0);
+      const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+
+      // Generate an atmospheric default studio portrait on an offscreen canvas (no external URLs, zero CORS taint)
+      function createSamplePortrait() {
+        const c = document.createElement('canvas');
+        c.width = 900;
+        c.height = 1200;
+        const p = c.getContext('2d');
+
+        // Deep studio backdrop
+        const bg = p.createLinearGradient(0, 0, 900, 1200);
+        bg.addColorStop(0, '#171926');
+        bg.addColorStop(0.5, '#241a2b');
+        bg.addColorStop(1, '#0d0d12');
+        p.fillStyle = bg;
+        p.fillRect(0, 0, 900, 1200);
+
+        // Warm key light & cool rim light
+        const keyGlow = p.createRadialGradient(340, 380, 30, 380, 420, 480);
+        keyGlow.addColorStop(0, 'rgba(255, 196, 130, 0.55)');
+        keyGlow.addColorStop(0.45, 'rgba(225, 115, 95, 0.22)');
+        keyGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        p.fillStyle = keyGlow;
+        p.fillRect(0, 0, 900, 1200);
+
+        const rimGlow = p.createRadialGradient(640, 360, 20, 620, 420, 420);
+        rimGlow.addColorStop(0, 'rgba(100, 210, 255, 0.42)');
+        rimGlow.addColorStop(0.5, 'rgba(56, 130, 210, 0.14)');
+        rimGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        p.fillStyle = rimGlow;
+        p.fillRect(0, 0, 900, 1200);
+
+        // Bokeh city lights in background
+        const bokehSpots = [
+          { x: 160, y: 240, r: 44, col: 'rgba(255, 200, 120, 0.18)' },
+          { x: 740, y: 210, r: 62, col: 'rgba(120, 210, 255, 0.15)' },
+          { x: 210, y: 540, r: 28, col: 'rgba(255, 140, 160, 0.2)' },
+          { x: 710, y: 560, r: 36, col: 'rgba(255, 210, 140, 0.16)' },
+          { x: 480, y: 150, r: 22, col: 'rgba(255, 255, 255, 0.12)' }
+        ];
+        bokehSpots.forEach(s => {
+          const rg = p.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+          rg.addColorStop(0, s.col);
+          rg.addColorStop(0.8, s.col);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          p.fillStyle = rg;
+          p.beginPath();
+          p.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          p.fill();
+        });
+
+        // Stylized cinematic silhouette / portrait figure
+        p.save();
+        // Shoulders & coat collar
+        const coatGrad = p.createLinearGradient(250, 640, 650, 1200);
+        coatGrad.addColorStop(0, '#2a2838');
+        coatGrad.addColorStop(0.5, '#191822');
+        coatGrad.addColorStop(1, '#0b0b10');
+        p.fillStyle = coatGrad;
+        p.beginPath();
+        p.moveTo(110, 1200);
+        p.quadraticCurveTo(160, 790, 345, 720);
+        p.lineTo(555, 720);
+        p.quadraticCurveTo(740, 790, 790, 1200);
+        p.closePath();
+        p.fill();
+
+        // Coat lapel highlight
+        p.strokeStyle = 'rgba(255, 200, 145, 0.32)';
+        p.lineWidth = 4;
+        p.beginPath();
+        p.moveTo(355, 725);
+        p.lineTo(445, 960);
+        p.lineTo(545, 725);
+        p.stroke();
+
+        // Neck
+        const neckGrad = p.createLinearGradient(390, 560, 510, 740);
+        neckGrad.addColorStop(0, '#c68d72');
+        neckGrad.addColorStop(1, '#5e3c34');
+        p.fillStyle = neckGrad;
+        p.beginPath();
+        p.roundRect(398, 565, 104, 185, 36);
+        p.fill();
+
+        // Hair back volume
+        p.fillStyle = '#14121b';
+        p.beginPath();
+        p.ellipse(450, 400, 162, 195, 0, 0, Math.PI * 2);
+        p.fill();
+
+        // Face with warm key light on left, cool shadow on right
+        const faceGrad = p.createLinearGradient(315, 340, 585, 520);
+        faceGrad.addColorStop(0, '#e8b498');
+        faceGrad.addColorStop(0.45, '#be8268');
+        faceGrad.addColorStop(0.82, '#5c3c3c');
+        faceGrad.addColorStop(1, '#3b4a62');
+        p.fillStyle = faceGrad;
+        p.beginPath();
+        p.ellipse(450, 445, 128, 166, 0, 0, Math.PI * 2);
+        p.fill();
+
+        // Rim light edge on right cheek & hair
+        p.strokeStyle = 'rgba(130, 220, 255, 0.55)';
+        p.lineWidth = 5;
+        p.beginPath();
+        p.arc(450, 445, 127, -0.45, 0.85);
+        p.stroke();
+
+        // Hair swept silhouette
+        p.fillStyle = '#13111a';
+        p.beginPath();
+        p.moveTo(318, 420);
+        p.quadraticCurveTo(325, 235, 465, 220);
+        p.quadraticCurveTo(595, 230, 582, 410);
+        p.quadraticCurveTo(545, 325, 455, 322);
+        p.quadraticCurveTo(365, 325, 318, 420);
+        p.closePath();
+        p.fill();
+
+        // Subtle glasses / eyes shadow for editorial mystery
+        p.fillStyle = 'rgba(18, 16, 24, 0.55)';
+        p.beginPath();
+        p.roundRect(352, 412, 82, 34, 10);
+        p.roundRect(466, 412, 82, 34, 10);
+        p.fill();
+
+        p.strokeStyle = 'rgba(255, 215, 165, 0.45)';
+        p.lineWidth = 3;
+        p.beginPath();
+        p.roundRect(352, 412, 82, 34, 10);
+        p.roundRect(466, 412, 82, 34, 10);
+        p.moveTo(434, 426);
+        p.lineTo(466, 426);
+        p.stroke();
+
+        p.restore();
+        return c;
+      }
+
+      const samplePortraitCanvas = createSamplePortrait();
+
+      // Toast helper (replaces alert())
+      let activeToastTimer = null;
+      function showToast(message, type = 'success') {
+        toastRegion.innerHTML = '';
+        if (activeToastTimer) clearTimeout(activeToastTimer);
+
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.dataset.type = type;
+        el.innerHTML = `<span class="toast-dot" aria-hidden="true"></span><span></span>`;
+        el.querySelector('span:last-child').textContent = message;
+        toastRegion.appendChild(el);
+
+        requestAnimationFrame(() => {
+          el.classList.add('visible');
+        });
+
+        activeToastTimer = setTimeout(() => {
+          el.classList.remove('visible');
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 280);
+        }, 3000);
+      }
+
+      // Word-wrapping helper for Canvas 2D
+      function wrapText(context, text, maxWidth) {
+        const clean = (text || '').trim();
+        if (!clean) return [''];
+        const words = clean.split(/\s+/);
+        const lines = [];
+        let current = words[0];
+
+        for (let i = 1; i < words.length; i++) {
+          const test = current + ' ' + words[i];
+          if (context.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            lines.push(current);
+            current = words[i];
+          }
+        }
+        lines.push(current);
+        return lines;
+      }
+
+      function drawTrackedText(context, text, x, y, tracking) {
+        const chars = Array.from(text);
+        let totalW = 0;
+        for (let i = 0; i < chars.length; i++) {
+          totalW += context.measureText(chars[i]).width + (i < chars.length - 1 ? tracking : 0);
+        }
+        let cursorX = x - totalW / 2;
+        const prevAlign = context.textAlign;
+        context.textAlign = 'left';
+        for (let i = 0; i < chars.length; i++) {
+          context.fillText(chars[i], cursorX, y);
+          cursorX += context.measureText(chars[i]).width + tracking;
+        }
+        context.textAlign = prevAlign;
+      }
+
+      // Main Poster Render (1200 x 1800)
+      function renderPoster() {
+        const meta = GENRE_META[state.genre];
+        const source = state.portraitImg || samplePortraitCanvas;
+        const imgW = source.width;
+        const imgH = source.height;
+
+        ctx.clearRect(0, 0, POSTER_W, POSTER_H);
+        ctx.fillStyle = '#09090d';
+        ctx.fillRect(0, 0, POSTER_W, POSTER_H);
+
+        // 1. Draw Portrait (cover fit, portrait-biased crop + user zoom/offset)
+        const baseScale = Math.max(POSTER_W / imgW, POSTER_H / imgH);
+        const scale = baseScale * state.zoom;
+        const drawW = imgW * scale;
+        const drawH = imgH * scale;
+        const drawX = (POSTER_W - drawW) / 2;
+        const extraY = drawH - POSTER_H;
+        const drawY = -extraY * 0.25 + (state.offsetY / 100) * POSTER_H;
+
+        ctx.save();
+        ctx.drawImage(source, drawX, drawY, drawW, drawH);
+        ctx.restore();
+
+        // 2. Genre Color Grading & Atmospheric Effects
+        if (state.genre === 'romance') {
+          // Warm rose-amber twilight grade
+          const tint = ctx.createLinearGradient(0, 0, POSTER_W, POSTER_H);
+          tint.addColorStop(0, 'rgba(120, 35, 65, 0.34)');
+          tint.addColorStop(0.5, 'rgba(215, 130, 90, 0.16)');
+          tint.addColorStop(1, 'rgba(38, 12, 24, 0.65)');
+          ctx.fillStyle = tint;
+          ctx.fillRect(0, 0, POSTER_W, POSTER_H);
+
+          // Soft warm bokeh flares
+          const flares = [
+            { x: 180, y: 340, r: 190, c: 'rgba(255, 205, 150, 0.22)' },
+            { x: 1030, y: 420, r: 220, c: 'rgba(244, 114, 142, 0.18)' },
+            { x: 940, y: 980, r: 150, c: 'rgba(255, 220, 170, 0.14)' }
+          ];
+          flares.forEach(f => {
+            const rg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+            rg.addColorStop(0, f.c);
+            rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rg;
+            ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+          });
+        } else if (state.genre === 'action') {
+          // Teal & Orange blockbuster grade
+          const tealOrange = ctx.createLinearGradient(0, 0, POSTER_W, POSTER_H);
+          tealOrange.addColorStop(0, 'rgba(8, 72, 98, 0.48)');
+          tealOrange.addColorStop(0.55, 'rgba(12, 24, 38, 0.22)');
+          tealOrange.addColorStop(1, 'rgba(180, 62, 12, 0.34)');
+          ctx.fillStyle = tealOrange;
+          ctx.fillRect(0, 0, POSTER_W, POSTER_H);
+
+          // Diagonal dramatic light streak
+          ctx.save();
+          ctx.translate(POSTER_W / 2, POSTER_H * 0.62);
+          ctx.rotate(-0.22);
+          const streak = ctx.createLinearGradient(-700, 0, 700, 0);
+          streak.addColorStop(0, 'rgba(255, 120, 30, 0)');
+          streak.addColorStop(0.5, 'rgba(255, 155, 65, 0.26)');
+          streak.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = streak;
+          ctx.fillRect(-800, -45, 1600, 90);
+          ctx.restore();
+
+          // Rising embers
+          const embers = [
+            [140, 1320, 5], [220, 1180, 3], [310, 1410, 4], [980, 1290, 5],
+            [1050, 1140, 3], [880, 1440, 4], [190, 980, 3], [1080, 920, 4]
+          ];
+          embers.forEach(([ex, ey, er]) => {
+            const eg = ctx.createRadialGradient(ex, ey, 0, ex, ey, er * 4);
+            eg.addColorStop(0, 'rgba(255, 220, 130, 0.9)');
+            eg.addColorStop(0.4, 'rgba(255, 115, 25, 0.5)');
+            eg.addColorStop(1, 'rgba(255, 80, 0, 0)');
+            ctx.fillStyle = eg;
+            ctx.beginPath();
+            ctx.arc(ex, ey, er * 4, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else {
+          // Comedy: Vibrant sunlit coral / gold / turquoise pop
+          const popGrad = ctx.createLinearGradient(0, 0, 0, POSTER_H);
+          popGrad.addColorStop(0, 'rgba(250, 204, 21, 0.16)');
+          popGrad.addColorStop(0.55, 'rgba(244, 63, 94, 0.10)');
+          popGrad.addColorStop(1, 'rgba(18, 16, 44, 0.72)');
+          ctx.fillStyle = popGrad;
+          ctx.fillRect(0, 0, POSTER_W, POSTER_H);
+
+          // Playful confetti accents around borders
+          const confetti = [
+            { x: 110, y: 260, w: 28, h: 12, r: 0.4, c: '#fbbf24' },
+            { x: 1080, y: 310, w: 26, h: 12, r: -0.5, c: '#38bdf8' },
+            { x: 145, y: 780, w: 22, h: 10, r: -0.3, c: '#fb7185' },
+            { x: 1060, y: 840, w: 24, h: 11, r: 0.6, c: '#34d399' },
+            { x: 125, y: 1120, w: 20, h: 20, r: 0, c: '#fde047', circle: true },
+            { x: 1075, y: 1080, w: 18, h: 18, r: 0, c: '#f472b6', circle: true }
+          ];
+          confetti.forEach(cf => {
+            ctx.save();
+            ctx.globalAlpha = 0.75;
+            ctx.fillStyle = cf.c;
+            ctx.translate(cf.x, cf.y);
+            ctx.rotate(cf.r);
+            if (cf.circle) {
+              ctx.beginPath();
+              ctx.arc(0, 0, cf.w / 2, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.beginPath();
+              ctx.roundRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h, 6);
+              ctx.fill();
+            }
+            ctx.restore();
+          });
+        }
+
+        // 3. Top & Bottom Cinematic Vignettes for crisp text contrast
+        const topVig = ctx.createLinearGradient(0, 0, 0, 380);
+        topVig.addColorStop(0, 'rgba(5, 5, 10, 0.78)');
+        topVig.addColorStop(1, 'rgba(5, 5, 10, 0)');
+        ctx.fillStyle = topVig;
+        ctx.fillRect(0, 0, POSTER_W, 380);
+
+        const botVig = ctx.createLinearGradient(0, 920, 0, POSTER_H);
+        botVig.addColorStop(0, 'rgba(6, 6, 12, 0)');
+        botVig.addColorStop(0.45, 'rgba(6, 6, 12, 0.76)');
+        botVig.addColorStop(1, 'rgba(4, 4, 8, 0.96)');
+        ctx.fillStyle = botVig;
+        ctx.fillRect(0, 920, POSTER_W, POSTER_H - 920);
+
+        // 4. Subtle 35mm Film Grain
+        ctx.save();
+        ctx.globalAlpha = 0.045;
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, POSTER_W, POSTER_H);
+        ctx.restore();
+
+        // 5. Hairline Theatrical Frame
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(34, 34, POSTER_W - 68, POSTER_H - 68);
+        ctx.restore();
+
+        // 6. Top Eyebrow & Cast Billing
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = state.genre === 'comedy' ? '#fde047' : 'rgba(255, 255, 255, 0.84)';
+        drawTrackedText(ctx, meta.eyebrow, POSTER_W / 2, 92, 5);
+
+        const castDisplay = (state.cast || 'DIỄN VIÊN CHÍNH').toUpperCase();
+        ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+        ctx.shadowBlur = 12;
+        drawTrackedText(ctx, castDisplay, POSTER_W / 2, 150, 6);
+        ctx.restore();
+
+        // 7. Movie Title Typography (Genre-specific)
+        const rawTitle = (state.title || 'TÊN PHIM').trim().toUpperCase();
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        let titleFontFamily = '"Georgia", "Times New Roman", serif';
+        let titleWeight = '700';
+        let baseFontSize = 112;
+
+        if (state.genre === 'action') {
+          titleFontFamily = 'Impact, "Arial Black", "Segoe UI", sans-serif';
+          titleWeight = '900';
+          baseFontSize = 124;
+        } else if (state.genre === 'comedy') {
+          titleFontFamily = '"Trebuchet MS", "Arial Rounded MT Bold", "Segoe UI", sans-serif';
+          titleWeight = '800';
+          baseFontSize = 114;
+        }
+
+        // Fit title within 1000px width across max 2-3 lines
+        let fontSize = baseFontSize;
+        ctx.font = `${titleWeight} ${fontSize}px ${titleFontFamily}`;
+        let lines = wrapText(ctx, rawTitle, 980);
+        while (lines.length > 3 && fontSize > 60) {
+          fontSize -= 8;
+          ctx.font = `${titleWeight} ${fontSize}px ${titleFontFamily}`;
+          lines = wrapText(ctx, rawTitle, 980);
+        }
+
+        const lineHeight = fontSize * 1.12;
+        const blockHeight = lines.length * lineHeight;
+        const titleCenterY = 1365 - (blockHeight - lineHeight) * 0.35;
+
+        lines.forEach((line, idx) => {
+          const ly = titleCenterY + (idx - (lines.length - 1) / 2) * lineHeight;
+
+          if (state.genre === 'romance') {
+            const g = ctx.createLinearGradient(0, ly - fontSize / 2, 0, ly + fontSize / 2);
+            g.addColorStop(0, '#fff7ed');
+            g.addColorStop(0.55, '#fde6c4');
+            g.addColorStop(1, '#e5a97c');
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+            ctx.shadowBlur = 24;
+            ctx.shadowOffsetY = 6;
+            ctx.fillStyle = g;
+            ctx.fillText(line, POSTER_W / 2, ly);
+          } else if (state.genre === 'action') {
+            const g = ctx.createLinearGradient(0, ly - fontSize / 2, 0, ly + fontSize / 2);
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(0.52, '#d8e2ec');
+            g.addColorStop(0.55, '#9fb3c8');
+            g.addColorStop(1, '#f97316');
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+            ctx.shadowBlur = 22;
+            ctx.shadowOffsetY = 8;
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = 'rgba(10, 14, 22, 0.85)';
+            ctx.strokeText(line, POSTER_W / 2, ly);
+            ctx.fillStyle = g;
+            ctx.fillText(line, POSTER_W / 2, ly);
+          } else {
+            ctx.save();
+            ctx.translate(POSTER_W / 2, ly);
+            ctx.rotate(-0.03);
+            // Offset pop shadow
+            ctx.fillStyle = '#e11d48';
+            ctx.fillText(line, 8, 9);
+            ctx.lineWidth = 8;
+            ctx.strokeStyle = '#1e1b4b';
+            ctx.strokeText(line, 0, 0);
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(line, 0, 0);
+            ctx.restore();
+          }
+        });
+        ctx.restore();
+
+        // 8. Tagline & Release Date Badge
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const taglineY = titleCenterY + (lines.length * lineHeight) / 2 + 46;
+        ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        drawTrackedText(ctx, meta.tagline, POSTER_W / 2, taglineY, 3.5);
+
+        // Release date pill
+        const dateStr = (state.date || 'SẮP KHỞI CHIẾU').trim().toUpperCase();
+        const releaseLabel = `${meta.releasePrefix}  •  ${dateStr}`;
+        const pillY = 1628;
+        ctx.font = '700 25px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const pillW = Math.min(920, ctx.measureText(releaseLabel).width + 88);
+        const pillH = 54;
+
+        ctx.beginPath();
+        ctx.roundRect(POSTER_W / 2 - pillW / 2, pillY - pillH / 2, pillW, pillH, 27);
+        if (state.genre === 'romance') {
+          ctx.fillStyle = 'rgba(229, 169, 60, 0.18)';
+          ctx.strokeStyle = 'rgba(245, 200, 120, 0.65)';
+        } else if (state.genre === 'action') {
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.22)';
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
+        } else {
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#1e1b4b';
+        }
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = state.genre === 'comedy' ? '#1e1b4b' : '#ffffff';
+        ctx.fillText(releaseLabel, POSTER_W / 2, pillY + 1);
+
+        // 9. Bottom Cinema Billing Block
+        ctx.font = '500 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+        drawTrackedText(ctx, meta.credits, POSTER_W / 2, 1712, 2);
+        ctx.restore();
+      }
+
+      // Debounced render via rAF
+      let rafId = null;
+      function scheduleRender() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          renderPoster();
+          rafId = null;
+        });
+      }
+
+      // Initialize sample thumbnail
+      thumbPreview.src = samplePortraitCanvas.toDataURL('image/png');
+
+      // Genre switching
+      genreButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextGenre = btn.dataset.genre;
+          if (state.genre === nextGenre) return;
+          const prevDefault = GENRE_META[state.genre].defaultTitle;
+          state.genre = nextGenre;
+
+          genreButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          frameWrap.dataset.genre = nextGenre;
+          genreBadgeText.textContent = `Thể loại: ${GENRE_META[nextGenre].label}`;
+
+          // Update title automatically only if user hasn't customized it away from the previous genre's default
+          if (titleInput.value.trim().toUpperCase() === prevDefault) {
+            state.title = GENRE_META[nextGenre].defaultTitle;
+            titleInput.value = state.title;
+          }
+          scheduleRender();
+        });
+      });
+
+      // Handle image file load
+      function loadPortraitFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP).', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            state.portraitImg = img;
+            state.usingSample = false;
+            thumbPreview.src = e.target.result;
+            uploadLabel.textContent = file.name.length > 26 ? file.name.slice(0, 23) + '...' : file.name;
+            scheduleRender();
+            showToast('Đã cập nhật ảnh chân dung lên poster!');
+          };
+          img.onerror = () => {
+            showToast('Không thể đọc ảnh này. Hãy thử ảnh khác.', 'error');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      photoInput.addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) {
+          loadPortraitFile(e.target.files[0]);
+        }
+      });
+
+      // Drag & drop support
+      ['dragenter', 'dragover'].forEach(evt => {
+        uploadZone.addEventListener(evt, e => {
+          e.preventDefault();
+          uploadZone.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        uploadZone.addEventListener(evt, e => {
+          e.preventDefault();
+          uploadZone.classList.remove('drag-over');
+        });
+      });
+      uploadZone.addEventListener('drop', e => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) loadPortraitFile(file);
+      });
+
+      resetSampleBtn.addEventListener('click', () => {
+        state.portraitImg = null;
+        state.usingSample = true;
+        photoInput.value = '';
+        thumbPreview.src = samplePortraitCanvas.toDataURL('image/png');
+        uploadLabel.textContent = 'Tải ảnh chân dung lên';
+        scheduleRender();
+        showToast('Đã khôi phục ảnh minh họa mẫu.');
+      });
+
+      resetFramingBtn.addEventListener('click', () => {
+        state.zoom = 1;
+        state.offsetY = 0;
+        zoomRange.value = '100';
+        zoomVal.textContent = '100%';
+        offsetYRange.value = '0';
+        offsetYVal.textContent = '0%';
+        scheduleRender();
+      });
+
+      zoomRange.addEventListener('input', e => {
+        const val = Number(e.target.value);
+        state.zoom = val / 100;
+        zoomVal.textContent = `${val}%`;
+        scheduleRender();
+      });
+
+      offsetYRange.addEventListener('input', e => {
+        const val = Number(e.target.value);
+        state.offsetY = val;
+        offsetYVal.textContent = `${val > 0 ? '+' : ''}${val}%`;
+        scheduleRender();
+      });
+
+      titleInput.addEventListener('input', e => {
+        state.title = e.target.value;
+        scheduleRender();
+      });
+
+      castInput.addEventListener('input', e => {
+        state.cast = e.target.value;
+        scheduleRender();
+      });
+
+      dateInput.addEventListener('input', e => {
+        state.date = e.target.value;
+        scheduleRender();
+      });
+
+      // Export PNG HD via Canvas 2D API
+      exportBtn.addEventListener('click', () => {
+        exportBtn.disabled = true;
+        renderPoster();
+
+        const slug = (state.title || 'poster-phim')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'poster-phim';
+
+        const filename = `${slug}-hd.png`;
+
+        const triggerDownload = url => {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          exportBtn.disabled = false;
+          showToast(`Đã xuất ${filename} (1200×1800 PNG)!`);
+        };
+
+        if (canvas.toBlob) {
+          canvas.toBlob(blob => {
+            if (!blob) {
+              exportBtn.disabled = false;
+              showToast('Xuất ảnh thất bại, vui lòng thử lại.', 'error');
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            triggerDownload(url);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+          }, 'image/png', 1.0);
+        } else {
+          triggerDownload(canvas.toDataURL('image/png'));
+        }
+      });
+
+      // Initial render
+      renderPoster();
+    })();
+  </script>
+</body>
+</html>

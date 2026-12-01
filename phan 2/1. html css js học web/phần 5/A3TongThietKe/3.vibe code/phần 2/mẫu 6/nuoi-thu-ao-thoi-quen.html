@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F7F2" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111613" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Mochi — Nuôi Thú Ảo & Thói Quen</title>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --bg: #F4F7F2;
+      --surface: #FFFFFF;
+      --surface-muted: #EAF0E6;
+      --surface-elevated: #FFFFFF;
+      --text: #18221B;
+      --text-muted: #5C6B60;
+      --border: rgba(24, 34, 27, 0.08);
+      --accent: #2E9E5B;
+      --accent-soft: rgba(46, 158, 91, 0.12);
+      --accent-strong: #238048;
+      --warm: #F59E0B;
+      --warm-soft: rgba(245, 158, 11, 0.14);
+      --danger: #DC2626;
+      --shadow-sm: 0 1px 2px rgba(24, 34, 27, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 34, 27, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111613;
+        --surface: #1A221D;
+        --surface-muted: #222C26;
+        --surface-elevated: #232E27;
+        --text: #ECF2ED;
+        --text-muted: #93A398;
+        --border: rgba(236, 242, 237, 0.09);
+        --accent: #3FC273;
+        --accent-soft: rgba(63, 194, 115, 0.15);
+        --accent-strong: #53D184;
+        --warm: #FBBF24;
+        --warm-soft: rgba(251, 191, 36, 0.16);
+        --danger: #F87171;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      height: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a, [role="button"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    .app-shell {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .btn-reset {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 140ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .btn-reset:active {
+      transform: scale(0.96);
+      background: var(--surface-muted);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-reset:hover {
+        background: var(--surface-muted);
+      }
+    }
+
+    /* Pet Stage Card */
+    .pet-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 18px 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pet-stage-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 38%, var(--accent-soft) 0%, transparent 66%);
+      pointer-events: none;
+    }
+
+    .pet-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pet-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--warm-soft);
+      color: var(--warm);
+      letter-spacing: 0.01em;
+    }
+
+    .pet-mood-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .pet-viewport {
+      position: relative;
+      width: 184px;
+      height: 172px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 4px;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    .pet-shadow {
+      position: absolute;
+      bottom: 12px;
+      width: 94px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(24, 34, 27, 0.12);
+      transform: scale(1);
+      transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .pet-shadow {
+        background: rgba(0, 0, 0, 0.42);
+      }
+    }
+
+    .pet-actor {
+      width: 156px;
+      height: 156px;
+      transform-origin: center bottom;
+      will-change: transform, opacity;
+      transition: transform 180ms var(--ease-out);
+    }
+
+    .pet-viewport:active .pet-actor {
+      transform: scale(0.95, 1.03);
+    }
+
+    .pet-actor.is-idle {
+      animation: petBreathe 3.2s ease-in-out infinite;
+    }
+
+    @keyframes petBreathe {
+      0%, 100% {
+        transform: translateY(0) scale(1, 1);
+      }
+      50% {
+        transform: translateY(-4px) scale(1.015, 0.985);
+      }
+    }
+
+    .pet-actor.is-evolving {
+      animation: petEvolve 520ms var(--ease-spring);
+    }
+
+    @keyframes petEvolve {
+      0% {
+        transform: scale(0.92);
+        opacity: 0.6;
+      }
+      50% {
+        transform: translateY(-16px) scale(1.08);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Floating particles */
+    .particles-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .particle {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    /* Level & EXP Bar */
+    .exp-block {
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .exp-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .exp-level {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .exp-numbers {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .exp-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .exp-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, #59D68A 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 280ms var(--ease-out);
+      will-change: transform;
+    }
+
+    /* Habits Section */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 0;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .section-progress {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .habits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 6px 8px 6px 6px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .habit-item.is-entering {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+
+    .habit-item.is-done {
+      background: var(--surface-muted);
+      border-color: rgba(46, 158, 91, 0.22);
+    }
+
+    .habit-toggle {
+      flex: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 8px 6px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      transition: transform 130ms var(--ease-out);
+    }
+
+    .habit-toggle:active {
+      transform: scale(0.98);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .habit-item:hover {
+        border-color: rgba(46, 158, 91, 0.35);
+      }
+    }
+
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-spring);
+    }
+
+    .habit-item.is-done .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.04);
+    }
+
+    .check-icon {
+      width: 15px;
+      height: 15px;
+      color: #FFFFFF;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 160ms var(--ease-out), transform 180ms var(--ease-spring);
+    }
+
+    .habit-item.is-done .check-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .habit-emoji {
+      font-size: 20px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .habit-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .habit-name {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 160ms ease;
+    }
+
+    .habit-item.is-done .habit-name {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .habit-exp {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .habit-item.is-done .habit-exp {
+      color: var(--text-muted);
+    }
+
+    .btn-delete {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.65;
+      transition: transform 130ms var(--ease-out), opacity 130ms ease, color 130ms ease, background-color 130ms ease;
+    }
+
+    .btn-delete:active {
+      transform: scale(0.92);
+      opacity: 1;
+      color: var(--danger);
+      background: rgba(220, 38, 38, 0.1);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-delete:hover {
+        opacity: 1;
+        color: var(--danger);
+        background: rgba(220, 38, 38, 0.1);
+      }
+    }
+
+    /* Add Habit Composer */
+    .add-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-add-trigger {
+      appearance: none;
+      width: 100%;
+      border: 1.5px dashed var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 140ms var(--ease-out), border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+    }
+
+    .btn-add-trigger:active {
+      transform: scale(0.98);
+      background: var(--surface-muted);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-add-trigger:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+    }
+
+    .composer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: scale(0.97) translateY(-4px);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .composer-card.is-open {
+      display: flex;
+    }
+
+    .composer-card.is-visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .emoji-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .emoji-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .emoji-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 17px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 120ms var(--ease-out), border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .emoji-chip:active {
+      transform: scale(0.93);
+    }
+
+    .emoji-chip.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .composer-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .composer-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 150ms ease;
+    }
+
+    .composer-input:focus {
+      border-color: var(--accent);
+    }
+
+    .composer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-ghost, .btn-primary {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 130ms var(--ease-out), background-color 130ms ease;
+    }
+
+    .btn-ghost {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-ghost:active, .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .toast {
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+      max-width: 100%;
+      text-align: center;
+    }
+
+    .toast.is-shown {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .pet-actor.is-idle,
+      .pet-actor.is-evolving {
+        animation: none;
+      }
+      .exp-fill,
+      .habit-item,
+      .check-circle,
+      .check-icon,
+      .composer-card,
+      .toast {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="app-scroll">
+      <header class="top-bar">
+        <div class="brand">
+          <h1 class="brand-title">
+            Mochi Thói Quen
+            <span class="day-pill" id="dayPill">Ngày 1</span>
+          </h1>
+          <p class="brand-sub" id="greetingSub">Hoàn thành mục tiêu để Mochi lớn lên nhé</p>
+        </div>
+        <button type="button" class="btn-reset" id="resetDayBtn" aria-label="Reset ngày mới">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          Ngày mới
+        </button>
+      </header>
+
+      <section class="pet-card" aria-label="Khu vực thú cưng ảo">
+        <div class="pet-stage-bg"></div>
+        <div class="pet-header">
+          <span class="pet-badge" id="stageBadge">Cấp 1 · Mầm Non</span>
+          <span class="pet-mood-text" id="moodText">Đang chờ bạn tick...</span>
+        </div>
+
+        <div class="pet-viewport" id="petViewport" role="button" tabindex="0" aria-label="Chạm vào Mochi để cưng nựng">
+          <div class="pet-shadow" id="petShadow"></div>
+          <div class="pet-actor is-idle" id="petActor">
+            <!-- SVG injected & updated dynamically by JS -->
+          </div>
+          <div class="particles-layer" id="particlesLayer" aria-hidden="true"></div>
+        </div>
+
+        <div class="exp-block">
+          <div class="exp-meta">
+            <span class="exp-level" id="levelText">Level 1</span>
+            <span class="exp-numbers" id="expText">0 / 100 EXP</span>
+          </div>
+          <div class="exp-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="expTrack">
+            <div class="exp-fill" id="expFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Mục tiêu hàng ngày">
+        <div class="section-head">
+          <h2 class="section-title">Mục tiêu hôm nay</h2>
+          <span class="section-progress" id="progressText">0/3 hoàn thành</span>
+        </div>
+      </section>
+
+      <div class="habits-list" id="habitsList"></div>
+
+      <div class="add-area">
+        <button type="button" class="btn-add-trigger" id="openAddBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Thêm mục tiêu mới
+        </button>
+
+        <form class="composer-card" id="addComposer" novalidate>
+          <div class="emoji-row" id="emojiRow" role="radiogroup" aria-label="Chọn biểu tượng"></div>
+          <div class="composer-input-row">
+            <input
+              type="text"
+              class="composer-input"
+              id="habitInput"
+              placeholder="Ví dụ: Chạy bộ 15 phút..."
+              maxlength="42"
+              enterkeyhint="done"
+              autocomplete="off"
+            />
+          </div>
+          <div class="composer-actions">
+            <button type="button" class="btn-ghost" id="cancelAddBtn">Hủy</button>
+            <button type="submit" class="btn-primary">Thêm (+25 EXP)</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <div class="toast-wrap" aria-live="polite" aria-atomic="true">
+      <div class="toast" id="toastEl"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'mochi_habit_pet_v1';
+      const EXP_PER_HABIT = 25;
+      const EMOJI_CHOICES = ['💧', '📖', '🌙', '🏃', '🧘', '🥗', '✍️', '🎧', '☀️', '💪'];
+
+      const DEFAULT_HABITS = [
+        { id: 'h-water', title: 'Uống đủ nước', emoji: '💧', completed: false },
+        { id: 'h-read', title: 'Đọc sách', emoji: '📖', completed: false },
+        { id: 'h-sleep', title: 'Ngủ sớm', emoji: '🌙', completed: false }
+      ];
+
+      function expNeededForLevel(level) {
+        return 75 + (level - 1) * 25;
+      }
+
+      function getStageInfo(level) {
+        if (level === 1) return { stage: 1, name: 'Mầm Non', bodyColor: '#E9F5DF', bellyColor: '#FFFFFF', cheek: '#FF9E9E', aura: false };
+        if (level === 2) return { stage: 2, name: 'Mèo Lá', bodyColor: '#DDF3CE', bellyColor: '#FAFDF7', cheek: '#FF8A9B', aura: false };
+        if (level === 3) return { stage: 3, name: 'Tinh Linh Hoa', bodyColor: '#FFF0F5', bellyColor: '#FFFFFF', cheek: '#FF7B9C', aura: true };
+        return { stage: 4, name: 'Thần Thú Ánh Sáng', bodyColor: '#FFF5CC', bellyColor: '#FFFDF5', cheek: '#FF8C6B', aura: true };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.habits)) return null;
+          return {
+            level: Math.max(1, Number(parsed.level) || 1),
+            exp: Math.max(0, Number(parsed.exp) || 0),
+            dayCount: Math.max(1, Number(parsed.dayCount) || 1),
+            habits: parsed.habits.map(h => ({
+              id: String(h.id || ('h-' + Date.now() + Math.random())),
+              title: String(h.title || 'Mục tiêu'),
+              emoji: String(h.emoji || '✨'),
+              completed: Boolean(h.completed)
+            }))
+          };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      const state = loadState() || {
+        level: 1,
+        exp: 0,
+        dayCount: 1,
+        habits: DEFAULT_HABITS.map(h => ({ ...h }))
+      };
+
+      // DOM refs
+      const dayPill = document.getElementById('dayPill');
+      const greetingSub = document.getElementById('greetingSub');
+      const stageBadge = document.getElementById('stageBadge');
+      const moodText = document.getElementById('moodText');
+      const petViewport = document.getElementById('petViewport');
+      const petActor = document.getElementById('petActor');
+      const petShadow = document.getElementById('petShadow');
+      const particlesLayer = document.getElementById('particlesLayer');
+      const levelText = document.getElementById('levelText');
+      const expText = document.getElementById('expText');
+      const expFill = document.getElementById('expFill');
+      const expTrack = document.getElementById('expTrack');
+      const progressText = document.getElementById('progressText');
+      const habitsList = document.getElementById('habitsList');
+      const resetDayBtn = document.getElementById('resetDayBtn');
+      const openAddBtn = document.getElementById('openAddBtn');
+      const addComposer = document.getElementById('addComposer');
+      const emojiRow = document.getElementById('emojiRow');
+      const habitInput = document.getElementById('habitInput');
+      const cancelAddBtn = document.getElementById('cancelAddBtn');
+      const toastEl = document.getElementById('toastEl');
+
+      let selectedEmoji = EMOJI_CHOICES[0];
+      let currentMood = 'normal'; // 'normal' | 'happy' | 'proud'
+      let moodTimeout = null;
+      let toastTimeout = null;
+      let jumpAnim = null;
+      let shadowAnim = null;
+
+      function showToast(message) {
+        clearTimeout(toastTimeout);
+        toastEl.textContent = message;
+        toastEl.classList.add('is-shown');
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.remove('is-shown');
+        }, 2600);
+      }
+
+      function buildPetSVG(level, mood) {
+        const info = getStageInfo(level);
+        const stage = info.stage;
+
+        // Aura for Stage 3+
+        const auraMarkup = info.aura
+          ? `<circle cx="100" cy="108" r="72" fill="${stage === 4 ? '#FDE68A' : '#FBCFE8'}" opacity="0.24" />
+             <circle cx="100" cy="108" r="58" fill="${stage === 4 ? '#FEF3C7' : '#FCE7F3'}" opacity="0.32" />`
+          : '';
+
+        // Ears / Wings / Crown based on stage
+        let backDecor = '';
+        let topDecor = '';
+
+        if (stage === 1) {
+          // Tiny cute sprout
+          topDecor = `
+            <path d="M100 54 C100 40, 100 34, 100 30" stroke="#4D9E5D" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M100 36 C86 24, 76 32, 84 42 C90 48, 98 42, 100 36 Z" fill="#68C178"/>
+            <path d="M100 34 C112 20, 124 28, 116 39 C110 46, 102 41, 100 34 Z" fill="#4FA861"/>
+          `;
+        } else if (stage === 2) {
+          // Leaf-shaped cat ears + little tail
+          backDecor = `
+            <path d="M144 128 C162 122, 168 106, 156 102 C148 100, 144 114, 142 122 Z" fill="#7BC983"/>
+          `;
+          topDecor = `
+            <path d="M62 70 C50 42, 74 36, 82 56 Z" fill="#7BC983" stroke="#4D9E5D" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M138 70 C150 42, 126 36, 118 56 Z" fill="#7BC983" stroke="#4D9E5D" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M100 54 C100 44, 100 38, 100 34" stroke="#4D9E5D" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M100 36 C110 26, 120 32, 113 40 C108 45, 102 41, 100 36 Z" fill="#5DB86D"/>
+          `;
+        } else if (stage === 3) {
+          // Spirit ears + blooming cherry blossom on head + fluffy tail
+          backDecor = `
+            <path d="M146 130 C168 124, 174 102, 158 96 C148 93, 142 110, 142 122 Z" fill="#F9A8D4"/>
+          `;
+          topDecor = `
+            <path d="M60 72 C44 40, 72 34, 82 58 Z" fill="#FBCFE8" stroke="#EC4899" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M140 72 C156 40, 128 34, 118 58 Z" fill="#FBCFE8" stroke="#EC4899" stroke-width="2.2" stroke-linejoin="round"/>
+            <g transform="translate(100, 42)">
+              <circle cx="0" cy="-10" r="8" fill="#F472B6"/>
+              <circle cx="9.5" cy="-3" r="8" fill="#F472B6"/>
+              <circle cx="6" cy="8" r="8" fill="#F472B6"/>
+              <circle cx="-6" cy="8" r="8" fill="#F472B6"/>
+              <circle cx="-9.5" cy="-3" r="8" fill="#F472B6"/>
+              <circle cx="0" cy="0" r="6" fill="#FDE047"/>
+            </g>
+          `;
+        } else {
+          // Stage 4: Radiant Spirit with mini wings + golden crown
+          backDecor = `
+            <path d="M52 106 C30 92, 26 116, 46 124 Z" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/>
+            <path d="M148 106 C170 92, 174 116, 154 124 Z" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/>
+          `;
+          topDecor = `
+            <path d="M60 70 C44 40, 74 34, 82 56 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M140 70 C156 40, 126 34, 118 56 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M84 50 L88 30 L100 40 L112 30 L116 50 Z" fill="#FBBF24" stroke="#D97706" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="100" cy="24" r="3.5" fill="#F59E0B"/>
+          `;
+        }
+
+        // Eyes & Mouth by mood
+        let faceMarkup = '';
+        if (mood === 'happy') {
+          faceMarkup = `
+            <path d="M72 98 Q78 90 84 98" stroke="#243028" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M116 98 Q122 90 128 98" stroke="#243028" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M92 107 Q100 119 108 107 Z" fill="#E86A7A" stroke="#243028" stroke-width="2.2" stroke-linejoin="round"/>
+          `;
+        } else if (mood === 'proud') {
+          faceMarkup = `
+            <path d="M71 96 Q78 88 85 96" stroke="#243028" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M115 96 Q122 88 129 96" stroke="#243028" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M91 107 Q100 116 109 107" stroke="#243028" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M54 80 L57 74 L60 80 L66 83 L60 86 L57 92 L54 86 L48 83 Z" fill="#FBBF24"/>
+            <path d="M144 76 L146 71 L148 76 L153 78 L148 80 L146 85 L144 80 L139 78 Z" fill="#FBBF24"/>
+          `;
+        } else {
+          faceMarkup = `
+            <circle cx="78" cy="97" r="5.5" fill="#243028"/>
+            <circle cx="76" cy="95" r="2" fill="#FFFFFF"/>
+            <circle cx="122" cy="97" r="5.5" fill="#243028"/>
+            <circle cx="120" cy="95" r="2" fill="#FFFFFF"/>
+            <path d="M93 107 Q100 113 107 107" stroke="#243028" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          `;
+        }
+
+        // Cute accessory on belly for Stage 2+
+        const collarMarkup = stage >= 2
+          ? `<path d="M74 128 Q100 138 126 128" stroke="${stage === 4 ? '#F59E0B' : stage === 3 ? '#EC4899' : '#2E9E5B'}" stroke-width="4" stroke-linecap="round" fill="none"/>
+             <circle cx="100" cy="135" r="4.5" fill="#FBBF24"/>`
+          : '';
+
+        return `
+          <svg viewBox="0 0 200 190" width="156" height="156" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            ${auraMarkup}
+            ${backDecor}
+            <!-- Body -->
+            <path d="M52 114 C52 74, 72 54, 100 54 C128 54, 148 74, 148 114 C148 144, 130 156, 100 156 C70 156, 52 144, 52 114 Z"
+                  fill="${info.bodyColor}" stroke="#243028" stroke-width="3"/>
+            <!-- Belly -->
+            <ellipse cx="100" cy="126" rx="30" ry="22" fill="${info.bellyColor}" opacity="0.88"/>
+            <!-- Cheeks -->
+            <ellipse cx="67" cy="107" rx="8" ry="4.8" fill="${info.cheek}" opacity="0.65"/>
+            <ellipse cx="133" cy="107" rx="8" ry="4.8" fill="${info.cheek}" opacity="0.65"/>
+            ${collarMarkup}
+            ${faceMarkup}
+            <!-- Little paws -->
+            <ellipse cx="78" cy="154" rx="10" ry="6" fill="${info.bodyColor}" stroke="#243028" stroke-width="2.8"/>
+            <ellipse cx="122" cy="154" rx="10" ry="6" fill="${info.bodyColor}" stroke="#243028" stroke-width="2.8"/>
+            ${topDecor}
+          </svg>
+        `;
+      }
+
+      function spawnParticles(textList) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) return;
+
+        textList.forEach((txt, idx) => {
+          const el = document.createElement('span');
+          el.className = 'particle';
+          el.textContent = txt;
+          const xOffset = (idx - (textList.length - 1) / 2) * 34 + (Math.random() * 12 - 6);
+          particlesLayer.appendChild(el);
+
+          const anim = el.animate([
+            { transform: `translate(-50%, 0) scale(0.85)`, opacity: 0 },
+            { transform: `translate(calc(-50% + ${xOffset * 0.4}px), -18px) scale(1.05)`, opacity: 1, offset: 0.25 },
+            { transform: `translate(calc(-50% + ${xOffset}px), -58px) scale(0.95)`, opacity: 0 }
+          ], {
+            duration: 720,
+            delay: idx * 70,
+            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+            fill: 'forwards'
+          });
+
+          anim.onfinish = () => el.remove();
+        });
+      }
+
+      function playPetJump(isLevelUp) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) return;
+
+        if (jumpAnim) jumpAnim.cancel();
+        if (shadowAnim) shadowAnim.cancel();
+
+        const peak = isLevelUp ? -30 : -22;
+        jumpAnim = petActor.animate([
+          { transform: 'translateY(0) scale(1, 1)' },
+          { transform: 'translateY(4px) scale(1.08, 0.92)', offset: 0.14 },
+          { transform: `translateY(${peak}px) scale(0.95, 1.06)`, offset: 0.46 },
+          { transform: 'translateY(3px) scale(1.05, 0.95)', offset: 0.78 },
+          { transform: 'translateY(0) scale(1, 1)' }
+        ], {
+          duration: isLevelUp ? 560 : 440,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)'
+        });
+
+        shadowAnim = petShadow.animate([
+          { transform: 'scale(1)', opacity: 1 },
+          { transform: 'scale(1.1)', opacity: 1, offset: 0.14 },
+          { transform: 'scale(0.68)', opacity: 0.45, offset: 0.46 },
+          { transform: 'scale(1.05)', opacity: 0.95, offset: 0.78 },
+          { transform: 'scale(1)', opacity: 1 }
+        ], {
+          duration: isLevelUp ? 560 : 440,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)'
+        });
+      }
+
+      function triggerHappyMood(durationMs = 1500) {
+        clearTimeout(moodTimeout);
+        currentMood = 'happy';
+        renderPet();
+        moodTimeout = setTimeout(() => {
+          const allDone = state.habits.length > 0 && state.habits.every(h => h.completed);
+          currentMood = allDone ? 'proud' : 'normal';
+          renderPet();
+        }, durationMs);
+      }
+
+      function renderPet() {
+        const info = getStageInfo(state.level);
+        const allDone = state.habits.length > 0 && state.habits.every(h => h.completed);
+        const effectiveMood = currentMood === 'happy' ? 'happy' : (allDone ? 'proud' : 'normal');
+
+        petActor.innerHTML = buildPetSVG(state.level, effectiveMood);
+        stageBadge.textContent = `Cấp ${state.level} · ${info.name}`;
+
+        if (effectiveMood === 'happy') {
+          moodText.textContent = 'Mochi vui quá đi!';
+        } else if (effectiveMood === 'proud') {
+          moodText.textContent = 'Xuất sắc! Đủ mục tiêu rồi!';
+        } else {
+          moodText.textContent = 'Đang chờ bạn tick...';
+        }
+      }
+
+      function renderProgress() {
+        const needed = expNeededForLevel(state.level);
+        const ratio = Math.min(1, Math.max(0, state.exp / needed));
+        levelText.textContent = `Level ${state.level}`;
+        expText.textContent = `${state.exp} / ${needed} EXP`;
+        expFill.style.transform = `scaleX(${ratio})`;
+        expTrack.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+
+        dayPill.textContent = `Ngày ${state.dayCount}`;
+
+        const doneCount = state.habits.filter(h => h.completed).length;
+        const total = state.habits.length;
+        progressText.textContent = `${doneCount}/${total} hoàn thành`;
+
+        if (total > 0 && doneCount === total) {
+          greetingSub.textContent = 'Tuyệt vời! Bạn đã hoàn thành hết hôm nay';
+        } else {
+          greetingSub.textContent = 'Hoàn thành mục tiêu để Mochi lớn lên nhé';
+        }
+      }
+
+      function createHabitElement(habit, animateIn) {
+        const item = document.createElement('div');
+        item.className = 'habit-item' + (habit.completed ? ' is-done' : '') + (animateIn ? ' is-entering' : '');
+        item.dataset.id = habit.id;
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'habit-toggle';
+        toggleBtn.setAttribute('aria-pressed', String(habit.completed));
+
+        toggleBtn.innerHTML = `
+          <span class="check-circle" aria-hidden="true">
+            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span class="habit-emoji" aria-hidden="true">${habit.emoji}</span>
+          <span class="habit-info">
+            <span class="habit-name"></span>
+            <span class="habit-exp">${habit.completed ? 'Đã nhận +' + EXP_PER_HABIT + ' EXP' : '+' + EXP_PER_HABIT + ' EXP'}</span>
+          </span>
+        `;
+        toggleBtn.querySelector('.habit-name').textContent = habit.title;
+
+        toggleBtn.addEventListener('click', () => toggleHabit(habit.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-delete';
+        delBtn.setAttribute('aria-label', `Xóa mục tiêu ${habit.title}`);
+        delBtn.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        `;
+        delBtn.addEventListener('click', () => deleteHabit(habit.id));
+
+        item.appendChild(toggleBtn);
+        item.appendChild(delBtn);
+
+        if (animateIn) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              item.classList.remove('is-entering');
+            });
+          });
+        }
+        return item;
+      }
+
+      function renderHabits() {
+        habitsList.innerHTML = '';
+        state.habits.forEach(habit => {
+          habitsList.appendChild(createHabitElement(habit, false));
+        });
+      }
+
+      function addExp(amount) {
+        const oldStage = getStageInfo(state.level).stage;
+        let leveledUp = false;
+
+        state.exp += amount;
+        while (state.exp >= expNeededForLevel(state.level)) {
+          state.exp -= expNeededForLevel(state.level);
+          state.level += 1;
+          leveledUp = true;
+        }
+
+        const newStage = getStageInfo(state.level).stage;
+        if (leveledUp) {
+          playPetJump(true);
+          if (newStage > oldStage) {
+            petActor.classList.remove('is-evolving');
+            void petActor.offsetWidth;
+            petActor.classList.add('is-evolving');
+            showToast(`Chúc mừng! Mochi lên Level ${state.level} và tiến hóa thành ${getStageInfo(state.level).name}!`);
+          } else {
+            showToast(`Tuyệt vời! Mochi đã đạt Level ${state.level}!`);
+          }
+          spawnParticles(['★', 'LEVEL UP!', '✨']);
+        } else {
+          playPetJump(false);
+          spawnParticles([`+${amount} EXP`, '💚']);
+        }
+      }
+
+      function removeExp(amount) {
+        state.exp -= amount;
+        while (state.exp < 0 && state.level > 1) {
+          state.level -= 1;
+          state.exp += expNeededForLevel(state.level);
+        }
+        if (state.exp < 0) state.exp = 0;
+      }
+
+      function toggleHabit(id) {
+        const habit = state.habits.find(h => h.id === id);
+        if (!habit) return;
+
+        habit.completed = !habit.completed;
+        if (habit.completed) {
+          addExp(EXP_PER_HABIT);
+          triggerHappyMood(1600);
+        } else {
+          removeExp(EXP_PER_HABIT);
+          const allDone = state.habits.length > 0 && state.habits.every(h => h.completed);
+          currentMood = allDone ? 'proud' : 'normal';
+          renderPet();
+        }
+
+        saveState();
+        renderProgress();
+        renderHabits();
+      }
+
+      function deleteHabit(id) {
+        if (state.habits.length <= 1) {
+          showToast('Cần giữ lại ít nhất 1 mục tiêu nhé!');
+          return;
+        }
+        state.habits = state.habits.filter(h => h.id !== id);
+        saveState();
+        renderProgress();
+        renderHabits();
+        renderPet();
+      }
+
+      function openComposer() {
+        openAddBtn.style.display = 'none';
+        addComposer.classList.add('is-open');
+        requestAnimationFrame(() => {
+          addComposer.classList.add('is-visible');
+          habitInput.focus();
+        });
+      }
+
+      function closeComposer() {
+        addComposer.classList.remove('is-visible');
+        setTimeout(() => {
+          addComposer.classList.remove('is-open');
+          openAddBtn.style.display = 'flex';
+          habitInput.value = '';
+        }, 170);
+      }
+
+      function renderEmojiPicker() {
+        emojiRow.innerHTML = '';
+        EMOJI_CHOICES.forEach(emoji => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'emoji-chip' + (emoji === selectedEmoji ? ' is-selected' : '');
+          btn.textContent = emoji;
+          btn.setAttribute('aria-label', `Biểu tượng ${emoji}`);
+          btn.addEventListener('click', () => {
+            selectedEmoji = emoji;
+            renderEmojiPicker();
+          });
+          emojiRow.appendChild(btn);
+        });
+      }
+
+      // Event listeners
+      petViewport.addEventListener('click', () => {
+        playPetJump(false);
+        triggerHappyMood(1200);
+        spawnParticles(['♥', '✨']);
+      });
+
+      petViewport.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          petViewport.click();
+        }
+      });
+
+      resetDayBtn.addEventListener('click', () => {
+        const anyDone = state.habits.some(h => h.completed);
+        state.habits.forEach(h => { h.completed = false; });
+        if (anyDone) {
+          state.dayCount += 1;
+        }
+        currentMood = 'normal';
+        saveState();
+        renderProgress();
+        renderHabits();
+        renderPet();
+        playPetJump(false);
+        showToast(`Chào Ngày ${state.dayCount}! Mochi đã sẵn sàng.`);
+      });
+
+      openAddBtn.addEventListener('click', openComposer);
+      cancelAddBtn.addEventListener('click', closeComposer);
+
+      addComposer.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = habitInput.value.trim();
+        if (!title) {
+          showToast('Hãy nhập tên mục tiêu trước nhé!');
+          habitInput.focus();
+          return;
+        }
+        const newHabit = {
+          id: 'h-' + Date.now(),
+          title,
+          emoji: selectedEmoji,
+          completed: false
+        };
+        state.habits.push(newHabit);
+        saveState();
+        renderProgress();
+        habitsList.appendChild(createHabitElement(newHabit, true));
+        closeComposer();
+        showToast(`Đã thêm "${title}"`);
+      });
+
+      // Init
+      renderEmojiPicker();
+      renderProgress();
+      renderHabits();
+      renderPet();
+    })();
+  </script>
+</body>
+</html>

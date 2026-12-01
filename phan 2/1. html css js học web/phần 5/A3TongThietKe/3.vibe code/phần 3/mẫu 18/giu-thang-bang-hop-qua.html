@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Giữ Thăng Bằng Chồng Hộp Quà</title>
+  <style>
+    :root {
+      --bg-top: #fff5ec;
+      --bg-bottom: #ffe2cc;
+      --primary: #ff5a36;
+      --primary-dark: #e03e1a;
+      --accent: #ffb800;
+      --teal: #14b8a6;
+      --text: #2d1e17;
+      --muted: #7a5c4d;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --shadow: 0 14px 36px rgba(69, 30, 14, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      touch-action: manipulation;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* HUD */
+    .hud {
+      position: relative;
+      z-index: 10;
+      padding: 12px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--text);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 12px rgba(45, 30, 23, 0.2);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff8a00, #ff5a36, #14b8a6);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .balance-meter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .meter-track {
+      position: relative;
+      width: 140px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(45, 30, 23, 0.08);
+    }
+
+    .meter-safe {
+      position: absolute;
+      left: 35%;
+      width: 30%;
+      height: 100%;
+      background: rgba(20, 184, 166, 0.28);
+    }
+
+    .meter-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      transform: translate(-50%, -50%);
+      transition: background-color 0.15s ease;
+    }
+
+    /* Canvas stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Controls */
+    .controls {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 10px 16px 16px;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      outline: none;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 18px;
+      padding: 16px 12px;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 0 #e5cbb8, 0 10px 20px rgba(69, 30, 14, 0.12);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.1s ease;
+    }
+
+    .ctrl-btn:active,
+    .ctrl-btn.active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #e5cbb8, 0 4px 10px rgba(69, 30, 14, 0.12);
+      background: #fff3eb;
+    }
+
+    .ctrl-btn svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    /* Modal Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(45, 30, 23, 0.42);
+      backdrop-filter: blur(5px);
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .card-emoji {
+      font-size: 46px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .card h1, .card h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary) 0%, #ff7a36 100%);
+      box-shadow: 0 6px 16px rgba(255, 90, 54, 0.32);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      filter: brightness(0.95);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      appearance: none;
+      border: 2px solid #ecd9cb;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+      touch-action: manipulation;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:active {
+      background: #fdf6f0;
+    }
+
+    /* Voucher box */
+    .voucher-box {
+      background: #fff6ed;
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 14px 12px;
+      margin-bottom: 16px;
+    }
+
+    .voucher-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .voucher-code {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-bottom: 10px;
+    }
+
+    .copy-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal);
+      min-height: 16px;
+      margin-top: 6px;
+    }
+
+    .hint-keys {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="hud-top">
+        <div class="title-badge">
+          <span>🎁</span>
+          <span>Giữ Thăng Bằng Quà</span>
+        </div>
+        <div class="timer-pill" id="timerText">15.0s</div>
+      </div>
+      <div class="progress-wrap" aria-label="Tiến độ 15 giây">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="balance-meter">
+        <span>Trái</span>
+        <div class="meter-track">
+          <div class="meter-safe"></div>
+          <div class="meter-dot" id="meterDot"></div>
+        </div>
+        <span>Phải</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Start Overlay -->
+      <div class="overlay" id="startOverlay">
+        <div class="card">
+          <div class="card-emoji">🎁✨</div>
+          <h1>Giữ Thăng Bằng Quà!</h1>
+          <p>
+            Giữ chồng hộp quà trên đầu không bị đổ trong <strong>15 giây</strong> để mở khóa mã <strong>Freeship</strong>!
+          </p>
+          <button class="btn-primary" id="startBtn">Bắt đầu ngay</button>
+          <div class="hint-keys">Chạm giữ nút ◀ / ▶ hoặc phím mũi tên ⬅ / ➡</div>
+        </div>
+      </div>
+
+      <!-- Lose Overlay -->
+      <div class="overlay hidden" id="loseOverlay">
+        <div class="card">
+          <div class="card-emoji">😵‍💫📦</div>
+          <h2>Ôi! Quà đổ mất rồi!</h2>
+          <p id="loseDetail">Bạn đã giữ được 0.0 giây. Cố thêm chút nữa nhé!</p>
+          <button class="btn-primary" id="retryLoseBtn">Chơi lại</button>
+        </div>
+      </div>
+
+      <!-- Win Overlay -->
+      <div class="overlay hidden" id="winOverlay">
+        <div class="card">
+          <div class="card-emoji">🎉🏆</div>
+          <h2>Xuất sắc! Đủ 15 giây!</h2>
+          <p>Bạn đã giữ thăng bằng siêu đỉnh và nhận được mã Freeship:</p>
+          <div class="voucher-box">
+            <div class="voucher-label">Mã Freeship của bạn</div>
+            <div class="voucher-code" id="voucherCode">THANGBANG_FREE</div>
+            <button class="btn-primary" id="copyBtn">Sao chép mã</button>
+            <div class="copy-status" id="copyStatus"></div>
+          </div>
+          <button class="btn-secondary" id="retryWinBtn">Chơi lại</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="controls">
+      <button class="ctrl-btn" id="leftBtn" aria-label="Nghiêng trái">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Trái</span>
+      </button>
+      <button class="ctrl-btn" id="rightBtn" aria-label="Nghiêng phải">
+        <span>Phải</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const timerText = document.getElementById('timerText');
+      const progressBar = document.getElementById('progressBar');
+      const meterDot = document.getElementById('meterDot');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const loseOverlay = document.getElementById('loseOverlay');
+      const winOverlay = document.getElementById('winOverlay');
+      const loseDetail = document.getElementById('loseDetail');
+      const copyStatus = document.getElementById('copyStatus');
+
+      const startBtn = document.getElementById('startBtn');
+      const retryLoseBtn = document.getElementById('retryLoseBtn');
+      const retryWinBtn = document.getElementById('retryWinBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const leftBtn = document.getElementById('leftBtn');
+      const rightBtn = document.getElementById('rightBtn');
+
+      const TARGET_TIME = 15.0;
+      const MAX_ANGLE = 0.56; // ~32 degrees before tipping
+      const VOUCHER_CODE = 'THANGBANG_FREE';
+
+      const BOX_STYLES = [
+        { w: 68, h: 36, body: '#ff6b6b', lid: '#ff8787', ribbon: '#ffe066' },
+        { w: 62, h: 34, body: '#4ecdc4', lid: '#72dfd7', ribbon: '#ffffff' },
+        { w: 58, h: 34, body: '#ffd166', lid: '#ffe08a', ribbon: '#ff5a36' },
+        { w: 54, h: 32, body: '#a78bfa', lid: '#c4b5fd', ribbon: '#fde047' },
+        { w: 50, h: 32, body: '#fb7185', lid: '#fda4af', ribbon: '#fef08a' },
+        { w: 46, h: 30, body: '#38bdf8', lid: '#7dd3fc', ribbon: '#ffffff' }
+      ];
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      const input = {
+        left: false,
+        right: false
+      };
+
+      const state = {
+        phase: 'ready', // 'ready' | 'playing' | 'won' | 'lost'
+        elapsed: 0,
+        angle: 0,
+        angularVel: 0,
+        windTarget: 0,
+        windCurrent: 0,
+        windTimer: 0,
+        charOffsetX: 0,
+        lastTime: 0,
+        confetti: [],
+        fallingBoxes: [],
+        bgParticles: []
+      };
+
+      // Subtle Web Audio synth (no external files)
+      let audioCtx = null;
+      function playTone(freq, duration, type = 'sine', vol = 0.08) {
+        try {
+          if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            audioCtx = new AudioContext();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {
+          // Ignore audio errors
+        }
+      }
+
+      function initBgParticles() {
+        state.bgParticles = [];
+        for (let i = 0; i < 14; i++) {
+          state.bgParticles.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: 4 + Math.random() * 8,
+            speed: 0.015 + Math.random() * 0.025,
+            alpha: 0.12 + Math.random() * 0.18
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function resetGame() {
+        state.phase = 'playing';
+        state.elapsed = 0;
+        state.angle = (Math.random() > 0.5 ? 1 : -1) * 0.04;
+        state.angularVel = 0;
+        state.windTarget = (Math.random() > 0.5 ? 1 : -1) * 0.35;
+        state.windCurrent = 0;
+        state.windTimer = 1.6;
+        state.charOffsetX = 0;
+        state.confetti = [];
+        state.fallingBoxes = [];
+
+        startOverlay.classList.add('hidden');
+        loseOverlay.classList.add('hidden');
+        winOverlay.classList.add('hidden');
+        copyStatus.textContent = '';
+
+        updateHUD();
+        playTone(520, 0.12, 'triangle', 0.08);
+      }
+
+      function triggerLose() {
+        state.phase = 'lost';
+        const dir = state.angle >= 0 ? 1 : -1;
+        const baseX = width / 2 + state.charOffsetX;
+        const groundY = height * 0.84;
+        const headTopY = groundY - 102;
+
+        // Spawn falling boxes from their current stacked positions
+        state.fallingBoxes = [];
+        let accY = 0;
+        for (let i = 0; i < BOX_STYLES.length; i++) {
+          const box = BOX_STYLES[i];
+          const localY = -(accY + box.h / 2);
+          const sway = state.angle * (1 + i * 0.06);
+          const worldX = baseX - Math.sin(sway) * localY;
+          const worldY = headTopY + Math.cos(sway) * localY;
+          state.fallingBoxes.push({
+            style: box,
+            x: worldX,
+            y: worldY,
+            vx: dir * (70 + i * 32) + (Math.random() - 0.5) * 40,
+            vy: -40 - i * 18,
+            rot: sway,
+            vRot: dir * (2.2 + Math.random() * 2.5)
+          });
+          accY += box.h;
+        }
+
+        loseDetail.textContent = `Bạn đã giữ được ${state.elapsed.toFixed(1)} giây. Thử lại để đạt 15.0 giây nhé!`;
+        loseOverlay.classList.remove('hidden');
+        playTone(210, 0.25, 'sawtooth', 0.07);
+      }
+
+      function triggerWin() {
+        state.phase = 'won';
+        state.elapsed = TARGET_TIME;
+        state.angle = 0;
+        state.angularVel = 0;
+        updateHUD();
+
+        // Spawn confetti
+        const colors = ['#ff5a36', '#ffb800', '#14b8a6', '#a78bfa', '#38bdf8', '#fb7185'];
+        state.confetti = [];
+        for (let i = 0; i < 65; i++) {
+          state.confetti.push({
+            x: width * 0.5 + (Math.random() - 0.5) * 120,
+            y: height * 0.35,
+            vx: (Math.random() - 0.5) * 320,
+            vy: -140 - Math.random() * 260,
+            size: 6 + Math.random() * 6,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 10
+          });
+        }
+
+        winOverlay.classList.remove('hidden');
+        playTone(587.33, 0.12, 'triangle', 0.09);
+        setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.09), 110);
+      }
+
+      function updateHUD() {
+        const remaining = Math.max(0, TARGET_TIME - state.elapsed);
+        timerText.textContent = `${remaining.toFixed(1)}s`;
+        const pct = Math.min(100, (state.elapsed / TARGET_TIME) * 100);
+        progressBar.style.width = `${pct}%`;
+
+        // Balance meter dot (-1 to +1)
+        const norm = Math.max(-1, Math.min(1, state.angle / MAX_ANGLE));
+        meterDot.style.left = `${50 + norm * 45}%`;
+        if (Math.abs(norm) > 0.68) {
+          meterDot.style.backgroundColor = '#ef4444';
+        } else if (Math.abs(norm) > 0.35) {
+          meterDot.style.backgroundColor = '#f59e0b';
+        } else {
+          meterDot.style.backgroundColor = '#14b8a6';
+        }
+      }
+
+      function update(dt) {
+        // Animate subtle background circles
+        for (const p of state.bgParticles) {
+          p.y -= p.speed * dt;
+          if (p.y < -0.05) p.y = 1.05;
+        }
+
+        if (state.phase === 'playing') {
+          state.elapsed += dt;
+          if (state.elapsed >= TARGET_TIME) {
+            triggerWin();
+            return;
+          }
+
+          // Wind gust logic (gently ramps up over 15s)
+          state.windTimer -= dt;
+          if (state.windTimer <= 0) {
+            const difficulty = 0.42 + (state.elapsed / TARGET_TIME) * 0.48;
+            const dir = Math.random() > 0.5 ? 1 : -1;
+            state.windTarget = dir * difficulty * (0.65 + Math.random() * 0.55);
+            state.windTimer = 1.4 + Math.random() * 1.4;
+          }
+          state.windCurrent += (state.windTarget - state.windCurrent) * Math.min(1, dt * 2.5);
+
+          // Control input
+          let control = 0;
+          if (input.left) control -= 1;
+          if (input.right) control += 1;
+
+          // Smooth character lean/step
+          const targetOffset = control * 18;
+          state.charOffsetX += (targetOffset - state.charOffsetX) * Math.min(1, dt * 12);
+
+          // Inverted pendulum + wind + player counter-torque
+          const gravityTorque = 1.75 * Math.sin(state.angle);
+          const controlTorque = control * 3.05;
+          const damping = -state.angularVel * 2.35;
+          const jitter = Math.sin(state.elapsed * 5.2) * 0.14;
+
+          const angularAcc = gravityTorque + state.windCurrent + jitter + controlTorque + damping;
+          state.angularVel += angularAcc * dt;
+          state.angle += state.angularVel * dt;
+
+          if (Math.abs(state.angle) >= MAX_ANGLE) {
+            state.angle = Math.sign(state.angle) * MAX_ANGLE;
+            triggerLose();
+            return;
+          }
+
+          updateHUD();
+        } else if (state.phase === 'lost') {
+          for (const fb of state.fallingBoxes) {
+            fb.vy += 880 * dt;
+            fb.x += fb.vx * dt;
+            fb.y += fb.vy * dt;
+            fb.rot += fb.vRot * dt;
+          }
+        } else if (state.phase === 'won') {
+          for (const c of state.confetti) {
+            c.vy += 420 * dt;
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            c.rot += c.vRot * dt;
+          }
+        }
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawGiftBox(box, x, y) {
+        const halfW = box.w / 2;
+        // Box body
+        ctx.fillStyle = box.body;
+        drawRoundedRect(x - halfW, y - box.h, box.w, box.h, 5);
+        ctx.fill();
+
+        // Vertical ribbon
+        ctx.fillStyle = box.ribbon;
+        ctx.fillRect(x - 5, y - box.h, 10, box.h);
+
+        // Lid
+        ctx.fillStyle = box.lid;
+        drawRoundedRect(x - halfW - 3, y - box.h - 2, box.w + 6, 9, 3);
+        ctx.fill();
+
+        // Ribbon on lid
+        ctx.fillStyle = box.ribbon;
+        ctx.fillRect(x - 5, y - box.h - 2, 10, 9);
+
+        // Subtle outline
+        ctx.strokeStyle = 'rgba(45, 30, 23, 0.12)';
+        ctx.lineWidth = 1.5;
+        drawRoundedRect(x - halfW, y - box.h, box.w, box.h, 5);
+        ctx.stroke();
+      }
+
+      function drawCharacter(cx, groundY, tiltNorm) {
+        ctx.save();
+        ctx.translate(cx, groundY);
+
+        // Shadow on ground
+        ctx.fillStyle = 'rgba(69, 30, 14, 0.12)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 38, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Shoes
+        ctx.fillStyle = '#3d281f';
+        ctx.beginPath();
+        ctx.ellipse(-14, -4, 11, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(14, -4, 11, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Body (cute hoodie/sweater)
+        ctx.fillStyle = '#ff6b4a';
+        drawRoundedRect(-24, -56, 48, 48, 18);
+        ctx.fill();
+
+        // Arms raised for balance
+        const armWave = tiltNorm * 0.35;
+        ctx.strokeStyle = '#ff6b4a';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(-22, -44);
+        ctx.lineTo(-42, -56 + armWave * 24);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(22, -44);
+        ctx.lineTo(42, -56 - armWave * 24);
+        ctx.stroke();
+
+        // Hands
+        ctx.fillStyle = '#ffd5b8';
+        ctx.beginPath();
+        ctx.arc(-43, -56 + armWave * 24, 6.5, 0, Math.PI * 2);
+        ctx.arc(43, -56 - armWave * 24, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head
+        const headY = -78;
+        ctx.fillStyle = '#ffd5b8';
+        ctx.beginPath();
+        ctx.arc(0, headY, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute hair tuft / beanie brim
+        ctx.fillStyle = '#4a2c20';
+        ctx.beginPath();
+        ctx.arc(0, headY - 6, 26, Math.PI * 1.05, Math.PI * 1.95);
+        ctx.fill();
+
+        // Rosy cheeks
+        ctx.fillStyle = 'rgba(255, 107, 107, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(-14, headY + 5, 5, 3, 0, 0, Math.PI * 2);
+        ctx.ellipse(14, headY + 5, 5, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eyes & Mouth based on state
+        ctx.fillStyle = '#2d1e17';
+        ctx.strokeStyle = '#2d1e17';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+
+        if (state.phase === 'lost') {
+          // Dizzy X eyes
+          ctx.beginPath();
+          ctx.moveTo(-12, headY - 5); ctx.lineTo(-6, headY + 1);
+          ctx.moveTo(-6, headY - 5); ctx.lineTo(-12, headY + 1);
+          ctx.moveTo(6, headY - 5); ctx.lineTo(12, headY + 1);
+          ctx.moveTo(12, headY - 5); ctx.lineTo(6, headY + 1);
+          ctx.stroke();
+
+          // O mouth
+          ctx.beginPath();
+          ctx.arc(0, headY + 10, 4, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (state.phase === 'won') {
+          // Happy ^_^ eyes
+          ctx.beginPath();
+          ctx.arc(-9, headY - 1, 4, Math.PI, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(9, headY - 1, 4, Math.PI, 0);
+          ctx.stroke();
+
+          // Big smile
+          ctx.beginPath();
+          ctx.arc(0, headY + 7, 6, 0, Math.PI);
+          ctx.stroke();
+        } else {
+          // Normal / worried eyes
+          ctx.beginPath();
+          ctx.arc(-9, headY - 2, 3.2, 0, Math.PI * 2);
+          ctx.arc(9, headY - 2, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (Math.abs(tiltNorm) > 0.6) {
+            // Worried wavy mouth
+            ctx.beginPath();
+            ctx.arc(0, headY + 11, 5, Math.PI, 0);
+            ctx.stroke();
+          } else {
+            // Cheerful smile
+            ctx.beginPath();
+            ctx.arc(0, headY + 6, 5, 0.1 * Math.PI, 0.9 * Math.PI);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Soft floating background circles
+        for (const p of state.bgParticles) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const groundY = height * 0.84;
+        const baseX = width / 2 + state.charOffsetX;
+        const headTopY = groundY - 102;
+        const tiltNorm = state.angle / MAX_ANGLE;
+
+        // Ground strip
+        ctx.fillStyle = 'rgba(229, 185, 152, 0.35)';
+        ctx.fillRect(0, groundY, width, height - groundY);
+
+        // Wind indicator when playing
+        if (state.phase === 'playing' && Math.abs(state.windCurrent) > 0.18) {
+          const windDir = state.windCurrent > 0 ? 1 : -1;
+          const windX = width * 0.5 + windDir * 115;
+          const windY = height * 0.25;
+          ctx.save();
+          ctx.globalAlpha = Math.min(0.85, Math.abs(state.windCurrent));
+          ctx.fillStyle = '#7a5c4d';
+          ctx.font = '700 13px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(windDir > 0 ? 'Gió 💨' : '💨 Gió', windX, windY);
+          ctx.restore();
+        }
+
+        // Draw character
+        drawCharacter(baseX, groundY, tiltNorm);
+
+        // Draw stacked boxes (when not lost)
+        if (state.phase !== 'lost') {
+          ctx.save();
+          ctx.translate(baseX, headTopY);
+
+          // Scale stack gently on very short screens
+          const availableHeight = headTopY - 28;
+          const stackHeight = BOX_STYLES.reduce((sum, b) => sum + b.h, 0) + 18;
+          const scale = Math.min(1, availableHeight / stackHeight);
+          ctx.scale(scale, scale);
+
+          let curY = 0;
+          for (let i = 0; i < BOX_STYLES.length; i++) {
+            const box = BOX_STYLES[i];
+            ctx.save();
+            // Slight progressive flex per box
+            const segAngle = state.angle * (0.14 + i * 0.02);
+            ctx.rotate(segAngle);
+            drawGiftBox(box, 0, curY);
+
+            // Top bow on the highest box
+            if (i === BOX_STYLES.length - 1) {
+              ctx.fillStyle = box.ribbon;
+              ctx.beginPath();
+              ctx.ellipse(-7, -box.h - 6, 7, 4, -0.35, 0, Math.PI * 2);
+              ctx.ellipse(7, -box.h - 6, 7, 4, 0.35, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(0, -box.h - 5, 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.translate(0, -box.h);
+            curY = 0;
+          }
+          for (let i = 0; i < BOX_STYLES.length; i++) {
+            ctx.restore();
+          }
+          ctx.restore();
+        } else {
+          // Draw falling boxes
+          for (const fb of state.fallingBoxes) {
+            ctx.save();
+            ctx.translate(fb.x, fb.y);
+            ctx.rotate(fb.rot);
+            drawGiftBox(fb.style, 0, fb.style.h / 2);
+            ctx.restore();
+          }
+        }
+
+        // Draw confetti on win
+        if (state.phase === 'won') {
+          for (const c of state.confetti) {
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.rot);
+            ctx.fillStyle = c.color;
+            ctx.fillRect(-c.size / 2, -c.size / 4, c.size, c.size / 2);
+            ctx.restore();
+          }
+        }
+      }
+
+      function loop(timestamp) {
+        if (!state.lastTime) state.lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+        state.lastTime = timestamp;
+
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // Pointer & keyboard controls
+      function bindHoldButton(btn, key) {
+        const press = (e) => {
+          e.preventDefault();
+          input[key] = true;
+          btn.classList.add('active');
+        };
+        const release = (e) => {
+          e.preventDefault();
+          input[key] = false;
+          btn.classList.remove('active');
+        };
+        btn.addEventListener('pointerdown', press);
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointercancel', release);
+        btn.addEventListener('pointerleave', release);
+      }
+
+      bindHoldButton(leftBtn, 'left');
+      bindHoldButton(rightBtn, 'right');
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          input.left = true;
+          leftBtn.classList.add('active');
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          input.right = true;
+          rightBtn.classList.add('active');
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          input.left = false;
+          leftBtn.classList.remove('active');
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          input.right = false;
+          rightBtn.classList.remove('active');
+        }
+      });
+
+      window.addEventListener('blur', () => {
+        input.left = false;
+        input.right = false;
+        leftBtn.classList.remove('active');
+        rightBtn.classList.remove('active');
+      });
+
+      startBtn.addEventListener('click', resetGame);
+      retryLoseBtn.addEventListener('click', resetGame);
+      retryWinBtn.addEventListener('click', resetGame);
+
+      copyBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(VOUCHER_CODE);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = VOUCHER_CODE;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          copyStatus.textContent = 'Đã sao chép mã THANGBANG_FREE!';
+          playTone(880, 0.1, 'sine', 0.07);
+        } catch (_) {
+          copyStatus.textContent = 'Hãy giữ để sao chép: THANGBANG_FREE';
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      initBgParticles();
+      resizeCanvas();
+      updateHUD();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

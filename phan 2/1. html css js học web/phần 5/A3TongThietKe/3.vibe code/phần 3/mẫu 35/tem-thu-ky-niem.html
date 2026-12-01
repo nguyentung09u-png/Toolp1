@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F3ECE1">
+  <title>Tem Thư Kỷ Niệm — Tạo Tem Bưu Chính Cổ Điển</title>
+  <style>
+    :root {
+      --bg-desk: #F3ECE1;
+      --bg-card: #FBF8F2;
+      --bg-subtle: #EAE0D0;
+      --ink-primary: #241E19;
+      --ink-secondary: #5E5348;
+      --ink-muted: #8A7D70;
+      --accent-postal: #B83B2B;
+      --accent-postal-dark: #962C1E;
+      --accent-brass: #B38332;
+      --border-paper: #DDD1BE;
+      --shadow-card: 0 8px 24px rgba(42, 31, 20, 0.08), 0 1px 3px rgba(42, 31, 20, 0.06);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-serif: "Georgia", "Noto Serif", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: var(--bg-desk);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-desk);
+      background-image:
+        radial-gradient(rgba(110, 88, 64, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(184, 59, 43, 0.03) 1px, transparent 1px);
+      background-size: 22px 22px, 44px 44px;
+      background-position: 0 0, 11px 11px;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      line-height: 1.5;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px dashed var(--border-paper);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent-postal);
+      color: #FFF9F0;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(184, 59, 43, 0.28);
+      transform: rotate(-3deg);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 4vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+
+    .postal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-paper);
+      border-radius: 999px;
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .postal-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-postal);
+    }
+
+    /* Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .workspace {
+        grid-template-columns: minmax(340px, 430px) 1fr;
+        gap: 24px;
+      }
+
+      .preview-panel {
+        position: sticky;
+        top: max(16px, env(safe-area-inset-top));
+      }
+    }
+
+    /* Preview Stage */
+    .preview-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .stage-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .stage-dims {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .stamp-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px;
+      border-radius: var(--radius-md);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.55), rgba(223, 210, 190, 0.45)),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(120, 96, 70, 0.03),
+          rgba(120, 96, 70, 0.03) 10px,
+          transparent 10px,
+          transparent 20px
+        );
+      border: 1px solid rgba(180, 160, 134, 0.35);
+      overflow: hidden;
+    }
+
+    .stamp-canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      transition: transform 280ms var(--ease-out-expo), opacity 220ms ease;
+      will-change: transform, opacity;
+    }
+
+    @media (min-width: 520px) {
+      .stamp-canvas-wrap {
+        max-width: 340px;
+      }
+    }
+
+    .stamp-canvas-wrap.is-updating {
+      transform: scale(0.985);
+      opacity: 0.92;
+    }
+
+    #stampCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 14px 24px rgba(34, 24, 15, 0.22)) drop-shadow(0 3px 6px rgba(34, 24, 15, 0.14));
+      user-select: none;
+    }
+
+    .preview-actions {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button,
+    .file-trigger {
+      font-family: var(--font-sans);
+      touch-action: manipulation;
+      cursor: pointer;
+      border: none;
+      transition: transform 140ms var(--ease-out-expo), opacity 140ms ease, background-color 160ms ease, border-color 160ms ease;
+    }
+
+    button:active,
+    .file-trigger:active {
+      transform: scale(0.975);
+    }
+
+    .btn-download {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--accent-postal);
+      color: #FFFDF9;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(184, 59, 43, 0.28);
+    }
+
+    .btn-download:hover {
+      background: var(--accent-postal-dark);
+    }
+
+    .btn-download:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      border: 1px solid var(--border-paper);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: #E2D5C2;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--accent-postal);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .card-hint {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    /* Upload Dropzone */
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .file-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 62px;
+      padding: 12px 16px;
+      border: 1.5px dashed #C7B69D;
+      border-radius: var(--radius-md);
+      background: #F6F0E6;
+      color: var(--ink-primary);
+      text-align: left;
+    }
+
+    .file-trigger.is-dragover {
+      border-color: var(--accent-postal);
+      background: #F9EAE6;
+      transform: scale(0.99);
+    }
+
+    .file-trigger-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      color: var(--accent-postal);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .file-trigger-text strong {
+      display: block;
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+
+    .file-trigger-text span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .upload-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .photo-status {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    /* Sliders / Toggles */
+    .adjust-grid {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--bg-subtle);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 500px) {
+      .adjust-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .slider-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      accent-color: var(--accent-postal);
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip-toggle {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-toggle[aria-pressed="true"] {
+      background: #F6E4DF;
+      color: var(--accent-postal-dark);
+      border-color: rgba(184, 59, 43, 0.35);
+      font-weight: 600;
+    }
+
+    /* Vintage Border Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 500px) {
+      .swatch-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .swatch-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      background: #F6F0E6;
+      border: 1.5px solid transparent;
+      color: var(--ink-secondary);
+      font-size: 0.76rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .swatch-btn[aria-checked="true"] {
+      border-color: var(--accent-postal);
+      background: #FFFDF9;
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(184, 59, 43, 0.14);
+    }
+
+    .swatch-disc {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(36, 30, 25, 0.15);
+      position: relative;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .swatch-disc::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 2px solid var(--swatch-accent, #8B4513);
+    }
+
+    /* Form Fields */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 480px) {
+      .field-row.two-col {
+        grid-template-columns: 1.5fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-paper);
+      background: #FFFDF9;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent-postal);
+      box-shadow: 0 0 0 3px rgba(184, 59, 43, 0.14);
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-pill {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #F4EDE2;
+      border: 1px solid var(--border-paper);
+      color: var(--ink-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .preset-pill:hover {
+      background: #EADFCF;
+      color: var(--ink-primary);
+    }
+
+    .ink-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--bg-subtle);
+    }
+
+    .ink-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ink-label {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .ink-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 2px;
+      background-clip: content-box;
+    }
+
+    .ink-dot[aria-checked="true"] {
+      border-color: var(--ink-primary);
+      transform: scale(1.08);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translate3d(-50%, 16px, 0);
+      opacity: 0;
+      pointer-events: none;
+      background: #231D18;
+      color: #FFFDF9;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      transition: transform 240ms var(--ease-out-expo), opacity 200ms ease;
+      will-change: transform, opacity;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    .toast.is-error {
+      background: #8F2217;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6.5c.8 0 1.4-.6 1.4-1.4h2.2c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4h2.2c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4h2.2c0 .8.6 1.4 1.4 1.4v2.2c-.8 0-1.4.6-1.4 1.4s.6 1.4 1.4 1.4v2.2c-.8 0-1.4.6-1.4 1.4s.6 1.4 1.4 1.4v2.2c-.8 0-1.4.6-1.4 1.4h-2.2c0-.8-.6-1.4-1.4-1.4s-1.4.6-1.4 1.4h-2.2c0-.8-.6-1.4-1.4-1.4s-1.4.6-1.4 1.4H5.4c0-.8-.6-1.4-1.4-1.4v-2.2c.8 0 1.4-.6 1.4-1.4s-.6-1.4-1.4-1.4v-2.2c.8 0 1.4-.6 1.4-1.4S4.8 8.7 4 8.7V6.5z"/>
+            <rect x="7.5" y="8.5" width="9" height="7" rx="1"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Tem Thư Kỷ Niệm</h1>
+          <p class="brand-sub">Thiết kế tem bưu chính cổ điển &amp; dấu bưu điện</p>
+        </div>
+      </div>
+      <span class="postal-badge">PNG 1200×1460</span>
+    </header>
+
+    <main class="workspace">
+      <!-- Live Preview -->
+      <section class="preview-panel" aria-label="Xem trước tem thư">
+        <div class="stage-header">
+          <span class="stage-label">Xem trước trực tiếp</span>
+          <span class="stage-dims">Răng cưa trong suốt</span>
+        </div>
+
+        <div class="stamp-stage">
+          <div class="stamp-canvas-wrap" id="canvasWrap">
+            <canvas id="stampCanvas" width="1200" height="1460" aria-label="Bản xem trước tem thư kỷ niệm"></canvas>
+          </div>
+        </div>
+
+        <div class="preview-actions">
+          <button type="button" class="btn-download" id="downloadBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Tải ảnh tem PNG</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Controls -->
+      <section class="controls-panel" aria-label="Tùy chỉnh tem thư">
+        <!-- Step 1: Photo -->
+        <div class="control-card">
+          <h2 class="card-title">
+            <span class="card-title-left"><span class="step-num">1</span>Ảnh kỷ niệm</span>
+            <span class="card-hint">Hỗ trợ JPG, PNG, WebP</span>
+          </h2>
+
+          <div class="upload-grid">
+            <label for="photoInput" class="file-trigger" id="dropZone">
+              <span class="file-trigger-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+              </span>
+              <span class="file-trigger-text">
+                <strong>Chọn ảnh từ thiết bị</strong>
+                <span>Hoặc kéo thả ảnh vào đây</span>
+              </span>
+            </label>
+            <input type="file" id="photoInput" accept="image/*" class="sr-only">
+
+            <div class="upload-subrow">
+              <span class="photo-status" id="photoStatus">Đang dùng: Minh họa mẫu (Hoàng hôn cổ kính)</span>
+              <button type="button" class="btn-secondary" id="resetSampleBtn">Dùng ảnh mẫu SVG</button>
+            </div>
+          </div>
+
+          <div class="adjust-grid">
+            <div class="slider-field">
+              <label for="zoomRange">
+                <span>Phóng to ảnh</span>
+                <span id="zoomValue">100%</span>
+              </label>
+              <input type="range" id="zoomRange" min="100" max="200" step="2" value="100">
+            </div>
+            <div class="slider-field">
+              <label for="panXRange">
+                <span>Căn ngang khung</span>
+                <span id="panXValue">Giữa</span>
+              </label>
+              <input type="range" id="panXRange" min="-50" max="50" step="1" value="0">
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <button type="button" class="chip-toggle" id="vintageToneBtn" aria-pressed="true">
+              <span>Màu phim cổ điển</span>
+            </button>
+            <button type="button" class="chip-toggle" id="wavyLinesBtn" aria-pressed="true">
+              <span>Vạch sóng bưu điện</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Border Colors -->
+        <div class="control-card">
+          <h2 class="card-title">
+            <span class="card-title-left"><span class="step-num">2</span>Màu viền tem cổ điển</span>
+            <span class="card-hint" id="selectedBorderName">Kem Giấy Dó</span>
+          </h2>
+          <div class="swatch-grid" role="radiogroup" aria-label="Chọn màu viền tem cổ điển" id="swatchGrid"></div>
+        </div>
+
+        <!-- Step 3: Postmark & Stamp Text -->
+        <div class="control-card">
+          <h2 class="card-title">
+            <span class="card-title-left"><span class="step-num">3</span>Dấu bưu điện &amp; chữ trên tem</span>
+          </h2>
+
+          <div class="field-row two-col">
+            <div class="field">
+              <label for="cityInput">Thành phố / Địa danh</label>
+              <input type="text" id="cityInput" maxlength="22" value="SÀI GÒN" placeholder="Ví dụ: HÀ NỘI">
+            </div>
+            <div class="field">
+              <label for="yearInput">Năm kỷ niệm</label>
+              <input type="text" id="yearInput" maxlength="8" inputmode="numeric" value="1995" placeholder="2026">
+            </div>
+          </div>
+
+          <div class="preset-pills" aria-label="Gợi ý địa danh">
+            <button type="button" class="preset-pill" data-city="SÀI GÒN" data-year="1975">Sài Gòn · 1975</button>
+            <button type="button" class="preset-pill" data-city="HÀ NỘI" data-year="1990">Hà Nội · 1990</button>
+            <button type="button" class="preset-pill" data-city="ĐÀ LẠT" data-year="2005">Đà Lạt · 2005</button>
+            <button type="button" class="preset-pill" data-city="HUẾ" data-year="2026">Huế · 2026</button>
+          </div>
+
+          <div class="field-row two-col" style="margin-top: 12px;">
+            <div class="field">
+              <label for="captionInput">Tiêu đề chân tem</label>
+              <input type="text" id="captionInput" maxlength="26" value="KỶ NIỆM BƯU CHÍNH" placeholder="KỶ NIỆM">
+            </div>
+            <div class="field">
+              <label for="valueInput">Mệnh giá tem</label>
+              <input type="text" id="valueInput" maxlength="8" value="500Đ" placeholder="500Đ">
+            </div>
+          </div>
+
+          <div class="ink-row">
+            <div class="ink-group" role="radiogroup" aria-label="Màu mực dấu bưu điện" id="inkGroup">
+              <span class="ink-label">Mực dấu:</span>
+            </div>
+            <div class="ink-group">
+              <label for="postmarkPosSelect" class="ink-label">Vị trí dấu:</label>
+              <select id="postmarkPosSelect" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid var(--border-paper);background:#FFFDF9;font-size:16px;color:var(--ink-primary);">
+                <option value="br" selected>Góc phải dưới</option>
+                <option value="tr">Góc phải trên</option>
+                <option value="bl">Góc trái dưới</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CANVAS_W = 1200;
+      const CANVAS_H = 1460;
+
+      // Curated vintage paper + ink border themes
+      const BORDER_THEMES = [
+        {
+          id: 'ivory',
+          name: 'Kem Giấy Dó',
+          paper: '#F7EEDB',
+          paperShade: '#EBDCB8',
+          frameOuter: '#8B3A2B',
+          frameInner: '#B48844',
+          textColor: '#5B251B'
+        },
+        {
+          id: 'teal',
+          name: 'Xanh Bưu Cục',
+          paper: '#E6EFEA',
+          paperShade: '#CEDFD6',
+          frameOuter: '#1F5C52',
+          frameInner: '#5F8D82',
+          textColor: '#194941'
+        },
+        {
+          id: 'vermilion',
+          name: 'Đỏ Son Cổ',
+          paper: '#F8ECE7',
+          paperShade: '#ECD5CB',
+          frameOuter: '#A72F24',
+          frameInner: '#C47755',
+          textColor: '#7F2119'
+        },
+        {
+          id: 'ochre',
+          name: 'Vàng Nghệ Thu',
+          paper: '#F7E9C9',
+          paperShade: '#E9D2A0',
+          frameOuter: '#7E541B',
+          frameInner: '#AE7D31',
+          textColor: '#5E3D11'
+        },
+        {
+          id: 'indigo',
+          name: 'Lam Chàm Huế',
+          paper: '#EAEFF5',
+          paperShade: '#D3DDEA',
+          frameOuter: '#274368',
+          frameInner: '#617C9E',
+          textColor: '#1F3654'
+        },
+        {
+          id: 'olive',
+          name: 'Rêu Trầm Cổ',
+          paper: '#ECEFE3',
+          paperShade: '#D7DCC6',
+          frameOuter: '#495832',
+          frameInner: '#7F8B5D',
+          textColor: '#374424'
+        }
+      ];
+
+      const POSTMARK_INKS = [
+        { id: 'charcoal', name: 'Mực đen cổ', color: 'rgba(38, 33, 29, 0.84)' },
+        { id: 'carmine', name: 'Mực đỏ son', color: 'rgba(164, 42, 32, 0.86)' },
+        { id: 'cobalt', name: 'Mực xanh bưu điện', color: 'rgba(31, 68, 114, 0.85)' }
+      ];
+
+      // Built-in nostalgic Vietnamese heritage SVG illustration
+      const SAMPLE_SVG = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" width="800" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D97E4A"/>
+      <stop offset="48%" stop-color="#EBB46B"/>
+      <stop offset="100%" stop-color="#F6DFB0"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7B374"/>
+      <stop offset="55%" stop-color="#768D8A"/>
+      <stop offset="100%" stop-color="#2D4A4E"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF4D2" stop-opacity="1"/>
+      <stop offset="65%" stop-color="#F6C86E" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#E98E4B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="800" height="580" fill="url(#sky)"/>
+  <circle cx="400" cy="340" r="195" fill="url(#sunGlow)"/>
+  <circle cx="400" cy="340" r="96" fill="#FCE5A8"/>
+
+  <!-- Soft clouds -->
+  <path d="M90 190 Q160 165 235 190 Q285 182 325 202 L70 205 Z" fill="#FBE5BA" opacity="0.55"/>
+  <path d="M510 150 Q585 122 660 148 Q715 144 750 164 L490 166 Z" fill="#FBE5BA" opacity="0.48"/>
+
+  <!-- Distant misty mountains -->
+  <path d="M0 440 Q120 355 245 415 Q370 330 510 400 Q650 325 800 410 L800 580 L0 580 Z" fill="#B67E61" opacity="0.55"/>
+  <path d="M0 475 Q175 395 340 460 Q485 385 645 450 Q725 415 800 445 L800 580 L0 580 Z" fill="#7D5C54" opacity="0.72"/>
+
+  <!-- Pagoda silhouette on shore -->
+  <g transform="translate(505, 340)" fill="#3B2B28">
+    <rect x="35" y="92" width="130" height="46"/>
+    <path d="M12 96 Q100 68 188 96 L170 84 Q100 58 30 84 Z"/>
+    <rect x="52" y="54" width="96" height="32"/>
+    <path d="M24 58 Q100 30 176 58 L158 46 Q100 22 42 46 Z"/>
+    <rect x="72" y="24" width="56" height="24"/>
+    <path d="M48 26 Q100 -4 152 26 L136 15 Q100 -8 64 15 Z"/>
+    <rect x="97" y="-12" width="6" height="18"/>
+    <circle cx="100" cy="-14" r="5"/>
+  </g>
+
+  <!-- Foreland shore & trees -->
+  <path d="M0 500 Q150 478 290 508 L290 560 L0 560 Z" fill="#3D312C"/>
+  <path d="M440 482 Q620 455 800 485 L800 560 L440 560 Z" fill="#3B2B28"/>
+
+  <!-- River / Lake -->
+  <rect y="540" width="800" height="360" fill="url(#water)"/>
+
+  <!-- Sun shimmer on water -->
+  <g fill="#FCE6AC" opacity="0.65">
+    <rect x="330" y="562" width="140" height="7" rx="3.5"/>
+    <rect x="350" y="582" width="100" height="6" rx="3"/>
+    <rect x="315" y="604" width="170" height="6" rx="3"/>
+    <rect x="345" y="628" width="110" height="5" rx="2.5"/>
+    <rect x="360" y="652" width="80" height="4" rx="2"/>
+  </g>
+
+  <!-- Wooden sampan boat -->
+  <g transform="translate(150, 625)" fill="#24272B">
+    <path d="M0 24 Q90 54 195 22 L172 38 Q90 62 24 38 Z"/>
+    <path d="M68 27 L80 4 L118 4 L130 27 Z" fill="#343336"/>
+    <circle cx="52" cy="14" r="6"/>
+    <path d="M44 28 L52 18 L60 28 Z"/>
+    <line x1="16" y1="42" x2="62" y2="12" stroke="#24272B" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Foreground lotus leaves & blossoms -->
+  <g fill="#1F3234">
+    <ellipse cx="110" cy="835" rx="95" ry="24"/>
+    <ellipse cx="265" cy="860" rx="75" ry="18"/>
+    <ellipse cx="690" cy="842" rx="105" ry="26"/>
+    <ellipse cx="565" cy="868" rx="68" ry="16"/>
+  </g>
+  <g stroke="#293F41" stroke-width="4" fill="none">
+    <path d="M165 885 Q175 815 190 770"/>
+    <path d="M635 885 Q622 810 610 762"/>
+  </g>
+  <g fill="#E4887A">
+    <path d="M190 742 Q175 765 190 778 Q205 765 190 742 Z"/>
+    <path d="M174 756 Q178 776 190 778 Q186 764 174 756 Z" fill="#D46F61"/>
+    <path d="M206 756 Q202 776 190 778 Q194 764 206 756 Z" fill="#D46F61"/>
+    <path d="M610 736 Q596 758 610 770 Q624 758 610 736 Z"/>
+    <path d="M595 749 Q598 768 610 770 Q606 756 595 749 Z" fill="#D46F61"/>
+    <path d="M625 749 Q622 768 610 770 Q614 756 625 749 Z" fill="#D46F61"/>
+  </g>
+
+  <!-- Swallows -->
+  <g stroke="#4A342E" stroke-width="3.2" fill="none" stroke-linecap="round">
+    <path d="M210 245 Q225 232 236 244 Q247 232 262 245"/>
+    <path d="M268 272 Q279 262 287 271 Q295 262 306 272"/>
+    <path d="M565 220 Q577 210 586 219 Q595 210 607 220"/>
+  </g>
+</svg>`;
+
+      // Application state
+      const state = {
+        themeId: 'ivory',
+        inkId: 'charcoal',
+        city: 'SÀI GÒN',
+        year: '1995',
+        caption: 'KỶ NIỆM BƯU CHÍNH',
+        valueText: '500Đ',
+        zoom: 1,
+        panX: 0,
+        vintageTone: true,
+        wavyLines: true,
+        postmarkPos: 'br',
+        isSample: true,
+        sourceName: 'Minh họa mẫu (Hoàng hôn cổ kính)'
+      };
+
+      // DOM elements
+      const canvas = document.getElementById('stampCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const photoInput = document.getElementById('photoInput');
+      const dropZone = document.getElementById('dropZone');
+      const resetSampleBtn = document.getElementById('resetSampleBtn');
+      const photoStatus = document.getElementById('photoStatus');
+      const zoomRange = document.getElementById('zoomRange');
+      const zoomValue = document.getElementById('zoomValue');
+      const panXRange = document.getElementById('panXRange');
+      const panXValue = document.getElementById('panXValue');
+      const vintageToneBtn = document.getElementById('vintageToneBtn');
+      const wavyLinesBtn = document.getElementById('wavyLinesBtn');
+      const swatchGrid = document.getElementById('swatchGrid');
+      const selectedBorderName = document.getElementById('selectedBorderName');
+      const cityInput = document.getElementById('cityInput');
+      const yearInput = document.getElementById('yearInput');
+      const captionInput = document.getElementById('captionInput');
+      const valueInput = document.getElementById('valueInput');
+      const inkGroup = document.getElementById('inkGroup');
+      const postmarkPosSelect = document.getElementById('postmarkPosSelect');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const toastEl = document.getElementById('toast');
+
+      let activeImage = null;
+      let currentObjectUrl = null;
+      let renderScheduled = false;
+      let toastTimer = null;
+      let pulseTimer = null;
+
+      // Offscreen paper grain pattern
+      const grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 160;
+      grainCanvas.height = 160;
+      const gCtx = grainCanvas.getContext('2d');
+      for (let i = 0; i < 900; i++) {
+        const gx = Math.random() * 160;
+        const gy = Math.random() * 160;
+        const alpha = Math.random() * 0.045;
+        gCtx.fillStyle = i % 2 === 0 ? `rgba(85, 62, 36, ${alpha})` : `rgba(255, 252, 244, ${alpha})`;
+        gCtx.fillRect(gx, gy, 1.5, 1.5);
+      }
+
+      function showToast(message, isError = false) {
+        clearTimeout(toastTimer);
+        toastEl.textContent = message;
+        toastEl.classList.toggle('is-error', isError);
+        toastEl.classList.add('is-visible');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function loadSampleIllustration() {
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = null;
+        }
+        const img = new Image();
+        img.onload = () => {
+          activeImage = img;
+          state.isSample = true;
+          state.sourceName = 'Minh họa mẫu (Hoàng hôn cổ kính)';
+          photoStatus.textContent = 'Đang dùng: ' + state.sourceName;
+          photoInput.value = '';
+          scheduleRender(true);
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SAMPLE_SVG.trim());
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        if (file.type && !file.type.startsWith('image/')) {
+          showToast('Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP).', true);
+          return;
+        }
+
+        const nextUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+          }
+          currentObjectUrl = nextUrl;
+          activeImage = img;
+          state.isSample = false;
+          state.sourceName = file.name || 'Ảnh đã tải lên';
+          photoStatus.textContent = 'Đã chọn: ' + state.sourceName;
+          scheduleRender(true);
+          showToast('Đã tải ảnh kỷ niệm vào tem!');
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(nextUrl);
+          showToast('Không thể đọc tệp ảnh này. Hãy thử ảnh khác.', true);
+        };
+        img.src = nextUrl;
+      }
+
+      function buildSwatches() {
+        swatchGrid.innerHTML = '';
+        BORDER_THEMES.forEach((theme) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', String(theme.id === state.themeId));
+          btn.dataset.themeId = theme.id;
+
+          const disc = document.createElement('span');
+          disc.className = 'swatch-disc';
+          disc.style.backgroundColor = theme.paper;
+          disc.style.setProperty('--swatch-accent', theme.frameOuter);
+
+          const label = document.createElement('span');
+          label.textContent = theme.name;
+
+          btn.appendChild(disc);
+          btn.appendChild(label);
+
+          btn.addEventListener('click', () => {
+            state.themeId = theme.id;
+            selectedBorderName.textContent = theme.name;
+            swatchGrid.querySelectorAll('.swatch-btn').forEach((el) => {
+              el.setAttribute('aria-checked', String(el.dataset.themeId === theme.id));
+            });
+            scheduleRender(true);
+          });
+
+          swatchGrid.appendChild(btn);
+        });
+      }
+
+      function buildInkPickers() {
+        POSTMARK_INKS.forEach((ink) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ink-dot';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-label', ink.name);
+          btn.setAttribute('title', ink.name);
+          btn.setAttribute('aria-checked', String(ink.id === state.inkId));
+          btn.style.backgroundColor = ink.color;
+          btn.dataset.inkId = ink.id;
+
+          btn.addEventListener('click', () => {
+            state.inkId = ink.id;
+            inkGroup.querySelectorAll('.ink-dot').forEach((el) => {
+              el.setAttribute('aria-checked', String(el.dataset.inkId === ink.id));
+            });
+            scheduleRender(true);
+          });
+
+          inkGroup.appendChild(btn);
+        });
+      }
+
+      function getTheme() {
+        return BORDER_THEMES.find((t) => t.id === state.themeId) || BORDER_THEMES[0];
+      }
+
+      function getInkColor() {
+        const ink = POSTMARK_INKS.find((i) => i.id === state.inkId) || POSTMARK_INKS[0];
+        return ink.color;
+      }
+
+      function scheduleRender(pulse = false) {
+        if (pulse) {
+          canvasWrap.classList.add('is-updating');
+          clearTimeout(pulseTimer);
+          pulseTimer = setTimeout(() => {
+            canvasWrap.classList.remove('is-updating');
+          }, 140);
+        }
+        if (renderScheduled) return;
+        renderScheduled = true;
+        requestAnimationFrame(() => {
+          renderScheduled = false;
+          renderStamp(ctx, CANVAS_W, CANVAS_H);
+        });
+      }
+
+      // Draw curved text centered around top or bottom of a circle
+      function drawCurvedText(targetCtx, text, cx, cy, radius, startCenterAngle, isBottom) {
+        const chars = Array.from(text);
+        if (!chars.length) return;
+
+        const widths = chars.map((ch) => targetCtx.measureText(ch).width);
+        const letterSpacing = 8;
+        const totalArcLen = widths.reduce((sum, w) => sum + w, 0) + letterSpacing * Math.max(0, chars.length - 1);
+        const totalAngle = totalArcLen / radius;
+
+        let currentAngle = isBottom
+          ? startCenterAngle + totalAngle / 2
+          : startCenterAngle - totalAngle / 2;
+
+        targetCtx.save();
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+
+        for (let i = 0; i < chars.length; i++) {
+          const charWidth = widths[i];
+          const charAngleSpan = (charWidth + (i < chars.length - 1 ? letterSpacing : 0)) / radius;
+          const halfCharAngle = (charWidth / 2) / radius;
+
+          const angle = isBottom
+            ? currentAngle - halfCharAngle
+            : currentAngle + halfCharAngle;
+
+          targetCtx.save();
+          targetCtx.translate(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+          targetCtx.rotate(isBottom ? angle - Math.PI / 2 : angle + Math.PI / 2);
+          targetCtx.fillText(chars[i], 0, 0);
+          targetCtx.restore();
+
+          currentAngle = isBottom ? currentAngle - charAngleSpan : currentAngle + charAngleSpan;
+        }
+        targetCtx.restore();
+      }
+
+      function drawPostmark(targetCtx, W, H) {
+        const inkColor = getInkColor();
+        const cityText = (state.city.trim() || 'VIỆT NAM').toUpperCase();
+        const yearText = state.year.trim() || '2026';
+
+        // Position presets on the stamp
+        let cx = W - 265;
+        let cy = H - 315;
+        let waveDir = -1;
+        let rotation = -0.14;
+
+        if (state.postmarkPos === 'tr') {
+          cx = W - 265;
+          cy = 285;
+          waveDir = -1;
+          rotation = 0.12;
+        } else if (state.postmarkPos === 'bl') {
+          cx = 265;
+          cy = H - 315;
+          waveDir = 1;
+          rotation = 0.12;
+        }
+
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate(rotation);
+        targetCtx.strokeStyle = inkColor;
+        targetCtx.fillStyle = inkColor;
+
+        // Wavy cancellation lines
+        if (state.wavyLines) {
+          targetCtx.save();
+          targetCtx.lineWidth = 4.2;
+          targetCtx.lineCap = 'round';
+          const lineOffsets = [-56, -28, 0, 28, 56];
+          lineOffsets.forEach((dy) => {
+            targetCtx.beginPath();
+            const startX = waveDir * 165;
+            const length = 260;
+            for (let s = 0; s <= 40; s++) {
+              const t = s / 40;
+              const px = startX + waveDir * t * length;
+              const py = dy + Math.sin(t * Math.PI * 4) * 10;
+              if (s === 0) targetCtx.moveTo(px, py);
+              else targetCtx.lineTo(px, py);
+            }
+            targetCtx.stroke();
+          });
+          targetCtx.restore();
+        }
+
+        // Outer concentric rings
+        targetCtx.lineWidth = 5.5;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, 146, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.lineWidth = 2.4;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, 134, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        // Inner circle
+        targetCtx.lineWidth = 2.6;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, 82, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        // Center date band bars
+        targetCtx.lineWidth = 2.4;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-76, -24);
+        targetCtx.lineTo(76, -24);
+        targetCtx.moveTo(-76, 24);
+        targetCtx.lineTo(76, 24);
+        targetCtx.stroke();
+
+        // Curved City text (top arc)
+        const cityFontSize = cityText.length > 14 ? 22 : cityText.length > 10 ? 25 : 28;
+        targetCtx.font = `700 ${cityFontSize}px Georgia, "Noto Serif", serif`;
+        drawCurvedText(targetCtx, cityText, 0, 0, 108, -Math.PI / 2, false);
+
+        // Curved Postal footer text (bottom arc)
+        targetCtx.font = '700 20px Georgia, "Noto Serif", serif';
+        drawCurvedText(targetCtx, 'BƯU ĐIỆN KỶ NIỆM', 0, 0, 108, Math.PI / 2, true);
+
+        // Side stars at 9 and 3 o'clock
+        targetCtx.font = '700 18px Georgia, serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText('★', -108, 0);
+        targetCtx.fillText('★', 108, 0);
+
+        // Prominent Year inside date band
+        const yearFontSize = yearText.length > 5 ? 30 : 36;
+        targetCtx.font = `700 ${yearFontSize}px ui-monospace, Menlo, Consolas, monospace`;
+        targetCtx.fillText(yearText, 0, 2);
+
+        // Micro upper/lower center accents inside inner circle
+        targetCtx.font = '700 13px ui-monospace, Menlo, Consolas, monospace';
+        targetCtx.fillText('VN • POST', 0, -48);
+        targetCtx.fillText('SPECIAL', 0, 50);
+
+        targetCtx.restore();
+      }
+
+      function punchPerforations(targetCtx, x, y, w, h) {
+        targetCtx.save();
+        targetCtx.globalCompositeOperation = 'destination-out';
+        targetCtx.fillStyle = '#000000';
+
+        // Clear outer margin outside the stamp body first
+        targetCtx.beginPath();
+        targetCtx.rect(0, 0, CANVAS_W, y);
+        targetCtx.rect(0, y + h, CANVAS_W, CANVAS_H - (y + h));
+        targetCtx.rect(0, y, x, h);
+        targetCtx.rect(x + w, y, CANVAS_W - (x + w), h);
+        targetCtx.fill();
+
+        // Symmetrical semicircular teeth along horizontal & vertical edges
+        const holeRadius = 15;
+        const countX = 24;
+        const stepX = w / countX;
+        const countY = 30;
+        const stepY = h / countY;
+
+        targetCtx.beginPath();
+        // Top & Bottom edges
+        for (let i = 0; i <= countX; i++) {
+          const hx = x + i * stepX;
+          targetCtx.moveTo(hx + holeRadius, y);
+          targetCtx.arc(hx, y, holeRadius, 0, Math.PI * 2);
+
+          targetCtx.moveTo(hx + holeRadius, y + h);
+          targetCtx.arc(hx, y + h, holeRadius, 0, Math.PI * 2);
+        }
+        // Left & Right edges
+        for (let j = 1; j < countY; j++) {
+          const hy = y + j * stepY;
+          targetCtx.moveTo(x + holeRadius, hy);
+          targetCtx.arc(x, hy, holeRadius, 0, Math.PI * 2);
+
+          targetCtx.moveTo(x + w + holeRadius, hy);
+          targetCtx.arc(x + w, hy, holeRadius, 0, Math.PI * 2);
+        }
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+
+      function renderStamp(targetCtx, W, H) {
+        const theme = getTheme();
+        targetCtx.clearRect(0, 0, W, H);
+
+        const pad = 44;
+        const stampX = pad;
+        const stampY = pad;
+        const stampW = W - pad * 2;
+        const stampH = H - pad * 2;
+
+        // 1. Vintage Stamp Paper Base
+        const paperGrad = targetCtx.createLinearGradient(stampX, stampY, stampX + stampW, stampY + stampH);
+        paperGrad.addColorStop(0, theme.paper);
+        paperGrad.addColorStop(1, theme.paperShade);
+        targetCtx.fillStyle = paperGrad;
+        targetCtx.fillRect(stampX, stampY, stampW, stampH);
+
+        // Subtle paper grain overlay
+        const grainPattern = targetCtx.createPattern(grainCanvas, 'repeat');
+        if (grainPattern) {
+          targetCtx.fillStyle = grainPattern;
+          targetCtx.fillRect(stampX, stampY, stampW, stampH);
+        }
+
+        // 2. Classic Outer & Inner Decorative Ink Borders
+        const outerInset = 76;
+        targetCtx.strokeStyle = theme.frameOuter;
+        targetCtx.lineWidth = 6;
+        targetCtx.strokeRect(
+          stampX + outerInset,
+          stampY + outerInset,
+          stampW - outerInset * 2,
+          stampH - outerInset * 2
+        );
+
+        const secondInset = 92;
+        targetCtx.strokeStyle = theme.frameInner;
+        targetCtx.lineWidth = 2.5;
+        targetCtx.strokeRect(
+          stampX + secondInset,
+          stampY + secondInset,
+          stampW - secondInset * 2,
+          stampH - secondInset * 2
+        );
+
+        // Corner diamond ornaments
+        const corners = [
+          [stampX + outerInset, stampY + outerInset],
+          [stampX + stampW - outerInset, stampY + outerInset],
+          [stampX + outerInset, stampY + stampH - outerInset],
+          [stampX + stampW - outerInset, stampY + stampH - outerInset]
+        ];
+        targetCtx.fillStyle = theme.frameOuter;
+        corners.forEach(([cx, cy]) => {
+          targetCtx.beginPath();
+          targetCtx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+          targetCtx.fill();
+        });
+
+        // 3. Artwork / Photo Window
+        const artX = stampX + 124;
+        const artY = stampY + 148;
+        const artW = stampW - 248;
+        const artH = stampH - 365;
+
+        // Top micro-header inside frame
+        targetCtx.fillStyle = theme.textColor;
+        targetCtx.font = '700 22px Georgia, "Noto Serif", serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText('✦  BƯU CHÍNH VIỆT NAM  ✦', W / 2, stampY + 120);
+
+        // Photo frame background
+        targetCtx.fillStyle = '#E4D8C5';
+        targetCtx.fillRect(artX, artY, artW, artH);
+
+        // Draw photo clipped cleanly inside art window
+        if (activeImage && activeImage.width && activeImage.height) {
+          targetCtx.save();
+          targetCtx.beginPath();
+          targetCtx.rect(artX, artY, artW, artH);
+          targetCtx.clip();
+
+          if (state.vintageTone) {
+            targetCtx.filter = 'sepia(0.24) contrast(1.06) saturate(0.88)';
+          }
+
+          const imgRatio = activeImage.width / activeImage.height;
+          const boxRatio = artW / artH;
+          let drawW, drawH;
+          if (imgRatio > boxRatio) {
+            drawH = artH * state.zoom;
+            drawW = drawH * imgRatio;
+          } else {
+            drawW = artW * state.zoom;
+            drawH = drawW / imgRatio;
+          }
+
+          const overflowX = Math.max(0, drawW - artW);
+          const panOffset = (state.panX / 50) * (overflowX / 2);
+          const drawX = artX + (artW - drawW) / 2 - panOffset;
+          const drawY = artY + (artH - drawH) / 2;
+
+          targetCtx.drawImage(activeImage, drawX, drawY, drawW, drawH);
+          targetCtx.filter = 'none';
+
+          // Subtle warm vignette inside photo
+          const vig = targetCtx.createRadialGradient(
+            artX + artW / 2,
+            artY + artH / 2,
+            artW * 0.28,
+            artX + artW / 2,
+            artY + artH / 2,
+            artW * 0.78
+          );
+          vig.addColorStop(0, 'rgba(35, 22, 12, 0)');
+          vig.addColorStop(1, 'rgba(35, 22, 12, 0.24)');
+          targetCtx.fillStyle = vig;
+          targetCtx.fillRect(artX, artY, artW, artH);
+          targetCtx.restore();
+        }
+
+        // Crisp inner frame stroke around artwork
+        targetCtx.strokeStyle = theme.frameOuter;
+        targetCtx.lineWidth = 4;
+        targetCtx.strokeRect(artX, artY, artW, artH);
+
+        // 4. Footer Caption & Denomination
+        const footerY = artY + artH + 74;
+        const caption = (state.caption.trim() || 'KỶ NIỆM BƯU CHÍNH').toUpperCase();
+        const denom = (state.valueText.trim() || '500Đ').toUpperCase();
+
+        targetCtx.fillStyle = theme.textColor;
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+        const capSize = caption.length > 20 ? 27 : 31;
+        targetCtx.font = `700 ${capSize}px Georgia, "Noto Serif", serif`;
+        targetCtx.fillText(caption, artX, footerY - 12);
+
+        targetCtx.font = '600 20px ui-monospace, Menlo, Consolas, monospace';
+        targetCtx.globalAlpha = 0.78;
+        targetCtx.fillText(`${(state.city.trim() || 'VIỆT NAM').toUpperCase()} · ${state.year.trim() || '2026'}`, artX, footerY + 28);
+        targetCtx.globalAlpha = 1;
+
+        // Denomination badge on bottom right
+        targetCtx.textAlign = 'right';
+        targetCtx.font = '700 44px Georgia, "Noto Serif", serif';
+        targetCtx.fillStyle = theme.frameOuter;
+        targetCtx.fillText(denom, artX + artW, footerY + 4);
+
+        // 5. Circular Postmark Overlay
+        drawPostmark(targetCtx, W, H);
+
+        // 6. Perforated Scalloped Edges (punched cleanly to transparency)
+        punchPerforations(targetCtx, stampX, stampY, stampW, stampH);
+      }
+
+      function slugify(str) {
+        return (str || 'ky-niem')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/gi, 'd')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'ky-niem';
+      }
+
+      function downloadPng() {
+        downloadBtn.disabled = true;
+        // Ensure a fresh full-resolution render before export
+        renderStamp(ctx, CANVAS_W, CANVAS_H);
+
+        const citySlug = slugify(state.city);
+        const yearSlug = slugify(state.year);
+        const filename = `tem-thu-${citySlug}-${yearSlug}.png`;
+
+        const triggerSave = (href, revokeLater = false) => {
+          const link = document.createElement('a');
+          link.href = href;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          if (revokeLater) {
+            setTimeout(() => URL.revokeObjectURL(href), 1500);
+          }
+          downloadBtn.disabled = false;
+          showToast(`Đã tạo ảnh ${filename}!`);
+        };
+
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              try {
+                triggerSave(canvas.toDataURL('image/png'), false);
+              } catch (err) {
+                downloadBtn.disabled = false;
+                showToast('Không thể xuất PNG trên trình duyệt này.', true);
+              }
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            triggerSave(url, true);
+          }, 'image/png');
+        } else {
+          try {
+            triggerSave(canvas.toDataURL('image/png'), false);
+          } catch (err) {
+            downloadBtn.disabled = false;
+            showToast('Không thể xuất PNG trên trình duyệt này.', true);
+          }
+        }
+      }
+
+      // Wire events
+      photoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleFile(file);
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('is-dragover');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleFile(file);
+      });
+
+      resetSampleBtn.addEventListener('click', () => {
+        loadSampleIllustration();
+        showToast('Đã khôi phục minh họa SVG mẫu.');
+      });
+
+      zoomRange.addEventListener('input', () => {
+        state.zoom = Number(zoomRange.value) / 100;
+        zoomValue.textContent = zoomRange.value + '%';
+        scheduleRender(false);
+      });
+
+      panXRange.addEventListener('input', () => {
+        const v = Number(panXRange.value);
+        state.panX = v;
+        panXValue.textContent = v === 0 ? 'Giữa' : (v > 0 ? `Phải ${v}%` : `Trái ${Math.abs(v)}%`);
+        scheduleRender(false);
+      });
+
+      vintageToneBtn.addEventListener('click', () => {
+        state.vintageTone = !state.vintageTone;
+        vintageToneBtn.setAttribute('aria-pressed', String(state.vintageTone));
+        scheduleRender(true);
+      });
+
+      wavyLinesBtn.addEventListener('click', () => {
+        state.wavyLines = !state.wavyLines;
+        wavyLinesBtn.setAttribute('aria-pressed', String(state.wavyLines));
+        scheduleRender(true);
+      });
+
+      cityInput.addEventListener('input', () => {
+        state.city = cityInput.value;
+        scheduleRender(false);
+      });
+
+      yearInput.addEventListener('input', () => {
+        state.year = yearInput.value;
+        scheduleRender(false);
+      });
+
+      captionInput.addEventListener('input', () => {
+        state.caption = captionInput.value;
+        scheduleRender(false);
+      });
+
+      valueInput.addEventListener('input', () => {
+        state.valueText = valueInput.value;
+        scheduleRender(false);
+      });
+
+      postmarkPosSelect.addEventListener('change', () => {
+        state.postmarkPos = postmarkPosSelect.value;
+        scheduleRender(true);
+      });
+
+      document.querySelectorAll('.preset-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.city = pill.dataset.city;
+          state.year = pill.dataset.year;
+          cityInput.value = state.city;
+          yearInput.value = state.year;
+          scheduleRender(true);
+        });
+      });
+
+      downloadBtn.addEventListener('click', downloadPng);
+
+      // Initialize UI
+      buildSwatches();
+      buildInkPickers();
+      loadSampleIllustration();
+    })();
+  </script>
+</body>
+</html>

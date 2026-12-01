@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f5" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Chữ Ký Nghệ Thuật — Tạo &amp; Luyện Chữ Ký</title>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+      --bg: #faf8f5;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f2efe9;
+      --bg-paper: #fffdf9;
+      --text: #171614;
+      --text-muted: #66625c;
+      --border: rgba(23, 22, 20, 0.1);
+      --border-strong: rgba(23, 22, 20, 0.2);
+      --accent: #1c1917;
+      --accent-fg: #faf8f5;
+      --ring: rgba(28, 25, 23, 0.18);
+      --grid-line: rgba(23, 22, 20, 0.05);
+      --shadow-sm: 0 1px 2px rgba(20, 18, 15, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(20, 18, 15, 0.08), 0 2px 6px -1px rgba(20, 18, 15, 0.04);
+      --toast-bg: #171614;
+      --toast-fg: #faf8f5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121110;
+        --bg-elevated: #1b1917;
+        --bg-subtle: #252220;
+        --bg-paper: #1e1c1a;
+        --text: #f5f2ed;
+        --text-muted: #a39e96;
+        --border: rgba(245, 242, 237, 0.1);
+        --border-strong: rgba(245, 242, 237, 0.22);
+        --accent: #f5f2ed;
+        --accent-fg: #121110;
+        --ring: rgba(245, 242, 237, 0.22);
+        --grid-line: rgba(245, 242, 237, 0.045);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+        --toast-bg: #f5f2ed;
+        --toast-fg: #121110;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    button, a, [role="button"], .chip, .swatch {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-top: env(safe-area-inset-top, 0px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+      display: none;
+    }
+
+    @media (min-width: 600px) {
+      .brand-sub {
+        display: block;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 550;
+      padding: 8px 13px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover {
+        background: var(--bg-subtle);
+        border-color: var(--border-strong);
+      }
+      .btn-primary:hover {
+        background: color-mix(in srgb, var(--accent) 88%, var(--bg));
+        border-color: transparent;
+      }
+    }
+
+    .btn-icon {
+      padding: 8px 10px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .composer-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .input-row {
+        flex-direction: row;
+        align-items: stretch;
+      }
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .name-input {
+      width: 100%;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 12px 42px 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    .name-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .clear-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .clear-btn:active {
+      transform: scale(0.92);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 2px;
+    }
+
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 130ms var(--ease-out), background-color 130ms var(--ease-out);
+    }
+
+    .chip:active {
+      transform: scale(0.95);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .chip:hover {
+        border-color: var(--border-strong);
+        background: var(--bg-elevated);
+      }
+    }
+
+    .ink-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      outline: 1px solid var(--border-strong);
+      outline-offset: 2px;
+      transition: transform 140ms var(--ease-out), outline-color 140ms var(--ease-out);
+    }
+
+    .swatch:active {
+      transform: scale(0.9);
+    }
+
+    .swatch[aria-pressed="true"] {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      transform: scale(1.08);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .seg-btn:active {
+      transform: scale(0.96);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .signatures-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .signatures-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .sig-card:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .sig-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      animation: cardEnter 260ms var(--ease-out) forwards;
+      transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .sig-card:nth-child(1) { animation-delay: 0ms; }
+    .sig-card:nth-child(2) { animation-delay: 35ms; }
+    .sig-card:nth-child(3) { animation-delay: 70ms; }
+    .sig-card:nth-child(4) { animation-delay: 100ms; }
+    .sig-card:nth-child(5) { animation-delay: 130ms; }
+
+    @keyframes cardEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .sig-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--ring), var(--shadow-md);
+    }
+
+    .sig-head {
+      padding: 12px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sig-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sig-index {
+      font-size: 11px;
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .sig-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .sig-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sig-stage {
+      position: relative;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 24px 24px;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .sig-card:first-child .sig-stage {
+      height: 204px;
+    }
+
+    .sig-baseline {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 42px;
+      height: 1px;
+      border-bottom: 1px dashed var(--border-strong);
+      pointer-events: none;
+    }
+
+    .sig-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .sig-stroke {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      will-change: stroke-dashoffset, opacity;
+    }
+
+    .sig-foot {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .sig-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      justify-content: flex-end;
+    }
+
+    .btn-sm {
+      font-size: 12.5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+
+    /* Toast (Sonner-inspired, non-blocking, no alert()) */
+    .toast-region {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 380px);
+    }
+
+    .toast {
+      background: var(--toast-bg);
+      color: var(--toast-fg);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(14px) scale(0.95);
+      transition: transform 320ms var(--ease-out), opacity 240ms var(--ease-out);
+      pointer-events: auto;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast.hide {
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sig-card {
+        animation: fadeOnly 200ms ease forwards;
+        transform: none;
+      }
+      @keyframes fadeOnly {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      .btn, .chip, .swatch, .toast {
+        transition: opacity 150ms ease;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+            <path d="M2 2l7.586 7.586"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Chữ Ký Nghệ Thuật</h1>
+          <p class="brand-sub">5 mẫu chữ ký cách điệu &amp; bảng luyện nét sắc nét</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="replayAllBtn" title="Chạy lại hiệu ứng nét ký cho cả 5 mẫu">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>Ký lại tất cả</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="composer-card" aria-label="Tùy chỉnh chữ ký">
+      <div class="input-row">
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="nameInput"
+            class="name-input"
+            value="Nguyễn Minh Anh"
+            placeholder="Nhập họ tên hoặc nghệ danh của bạn..."
+            maxlength="40"
+            autocomplete="name"
+            enterkeyhint="done"
+            aria-label="Nhập tên để tạo chữ ký"
+          />
+          <button type="button" id="clearInputBtn" class="clear-btn visible" aria-label="Xóa tên">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <button type="button" id="generateBtn" class="btn btn-primary">
+          <span>Tạo 5 chữ ký</span>
+        </button>
+      </div>
+
+      <div class="controls-bar">
+        <div class="sample-chips" aria-label="Tên mẫu gợi ý">
+          <span class="chip-label">Mẫu nhanh:</span>
+          <button type="button" class="chip" data-sample="Nguyễn Minh Anh">Minh Anh</button>
+          <button type="button" class="chip" data-sample="Trần Bảo Ngọc">Bảo Ngọc</button>
+          <button type="button" class="chip" data-sample="Lê Hoàng Nam">Hoàng Nam</button>
+          <button type="button" class="chip" data-sample="Phạm Quang Huy">Quang Huy</button>
+        </div>
+
+        <div class="ink-controls">
+          <div class="swatch-group" role="group" aria-label="Màu mực">
+            <button type="button" class="swatch" data-color="#141413" style="background:#141413" aria-pressed="true" title="Đen tuyền"></button>
+            <button type="button" class="swatch" data-color="#1e3a8a" style="background:#1e3a8a" aria-pressed="false" title="Xanh hoàng gia"></button>
+            <button type="button" class="swatch" data-color="#5c3a21" style="background:#5c3a21" aria-pressed="false" title="Nâu cổ điển"></button>
+            <button type="button" class="swatch" data-color="#991b1b" style="background:#991b1b" aria-pressed="false" title="Đỏ son"></button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Độ dày nét bút">
+            <button type="button" class="seg-btn" data-weight="2.2" aria-pressed="false">Mảnh</button>
+            <button type="button" class="seg-btn" data-weight="3.1" aria-pressed="true">Vừa</button>
+            <button type="button" class="seg-btn" data-weight="4.2" aria-pressed="false">Đậm</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="signatures-grid" id="signaturesGrid" aria-label="5 mẫu chữ ký nghệ thuật"></section>
+  </main>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Vietnamese Diacritic & Character Decomposition ---
+      const VIET_MAP = {
+        'à': ['a', 'grave'], 'á': ['a', 'acute'], 'ả': ['a', 'hook'], 'ã': ['a', 'tilde'], 'ạ': ['a', 'dot'],
+        'ă': ['a', 'breve'], 'ằ': ['a', 'breve', 'grave'], 'ắ': ['a', 'breve', 'acute'], 'ẳ': ['a', 'breve', 'hook'], 'ẵ': ['a', 'breve', 'tilde'], 'ặ': ['a', 'breve', 'dot'],
+        'â': ['a', 'circ'], 'ầ': ['a', 'circ', 'grave'], 'ấ': ['a', 'circ', 'acute'], 'ẩ': ['a', 'circ', 'hook'], 'ẫ': ['a', 'circ', 'tilde'], 'ậ': ['a', 'circ', 'dot'],
+        'è': ['e', 'grave'], 'é': ['e', 'acute'], 'ẻ': ['e', 'hook'], 'ẽ': ['e', 'tilde'], 'ẹ': ['e', 'dot'],
+        'ê': ['e', 'circ'], 'ề': ['e', 'circ', 'grave'], 'ế': ['e', 'circ', 'acute'], 'ể': ['e', 'circ', 'hook'], 'ễ': ['e', 'circ', 'tilde'], 'ệ': ['e', 'circ', 'dot'],
+        'ì': ['i', 'grave'], 'í': ['i', 'acute'], 'ỉ': ['i', 'hook'], 'ĩ': ['i', 'tilde'], 'ị': ['i', 'dot'],
+        'ò': ['o', 'grave'], 'ó': ['o', 'acute'], 'ỏ': ['o', 'hook'], 'õ': ['o', 'tilde'], 'ọ': ['o', 'dot'],
+        'ô': ['o', 'circ'], 'ồ': ['o', 'circ', 'grave'], 'ố': ['o', 'circ', 'acute'], 'ổ': ['o', 'circ', 'hook'], 'ỗ': ['o', 'circ', 'tilde'], 'ộ': ['o', 'circ', 'dot'],
+        'ơ': ['o', 'horn'], 'ờ': ['o', 'horn', 'grave'], 'ớ': ['o', 'horn', 'acute'], 'ở': ['o', 'horn', 'hook'], 'ỡ': ['o', 'horn', 'tilde'], 'ợ': ['o', 'horn', 'dot'],
+        'ù': ['u', 'grave'], 'ú': ['u', 'acute'], 'ủ': ['u', 'hook'], 'ũ': ['u', 'tilde'], 'ụ': ['u', 'dot'],
+        'ư': ['u', 'horn'], 'ừ': ['u', 'horn', 'grave'], 'ứ': ['u', 'horn', 'acute'], 'ử': ['u', 'horn', 'hook'], 'ữ': ['u', 'horn', 'tilde'], 'ự': ['u', 'horn', 'dot'],
+        'ỳ': ['y', 'grave'], 'ý': ['y', 'acute'], 'ỷ': ['y', 'hook'], 'ỹ': ['y', 'tilde'], 'ỵ': ['y', 'dot'],
+        'đ': ['d', 'bar']
+      };
+
+      function decomposeChar(ch) {
+        const lower = ch.toLowerCase();
+        const isUpper = ch !== lower && ch === ch.toUpperCase();
+        if (VIET_MAP[lower]) {
+          const [base, ...marks] = VIET_MAP[lower];
+          return { base: isUpper ? base.toUpperCase() : base, marks, isUpper };
+        }
+        return { base: ch, marks: [], isUpper };
+      }
+
+      // --- Normalized Calligraphic Glyph Strokes (x in [0..1], y in [0..1], baseline ~ 0.72) ---
+      // Each glyph has array of strokes; each stroke is array of [x, y] points.
+      const GLYPHS = {
+        'a': [[[0.72,0.44],[0.45,0.40],[0.20,0.52],[0.18,0.68],[0.42,0.73],[0.68,0.56],[0.76,0.42],[0.70,0.68],[0.88,0.72]]],
+        'b': [[[0.22,0.12],[0.26,0.42],[0.24,0.72],[0.48,0.46],[0.76,0.48],[0.78,0.66],[0.52,0.74],[0.26,0.68]]],
+        'c': [[[0.78,0.46],[0.52,0.39],[0.24,0.50],[0.22,0.68],[0.50,0.74],[0.82,0.66]]],
+        'd': [[[0.70,0.46],[0.42,0.40],[0.20,0.54],[0.22,0.70],[0.48,0.73],[0.74,0.46],[0.84,0.10],[0.72,0.68],[0.88,0.72]]],
+        'e': [[[0.22,0.58],[0.58,0.54],[0.74,0.44],[0.50,0.39],[0.22,0.52],[0.24,0.70],[0.56,0.74],[0.84,0.65]]],
+        'f': [[[0.66,0.18],[0.48,0.10],[0.38,0.44],[0.32,0.88],[0.18,0.94]], [[0.18,0.46],[0.72,0.42]]],
+        'g': [[[0.72,0.44],[0.44,0.40],[0.22,0.54],[0.26,0.70],[0.54,0.70],[0.76,0.44],[0.64,0.92],[0.36,0.98],[0.20,0.86]]],
+        'h': [[[0.22,0.10],[0.24,0.72],[0.46,0.46],[0.70,0.45],[0.72,0.68],[0.88,0.72]]],
+        'i': [[[0.44,0.44],[0.42,0.68],[0.62,0.72]], [[0.46,0.26],[0.50,0.27]]],
+        'j': [[[0.56,0.44],[0.48,0.86],[0.26,0.98],[0.14,0.86]], [[0.58,0.26],[0.62,0.27]]],
+        'k': [[[0.22,0.10],[0.22,0.72]], [[0.68,0.40],[0.26,0.58],[0.76,0.72]]],
+        'l': [[[0.26,0.14],[0.42,0.08],[0.36,0.52],[0.42,0.72],[0.72,0.70]]],
+        'm': [[[0.14,0.46],[0.18,0.72],[0.36,0.45],[0.46,0.71],[0.66,0.45],[0.74,0.71],[0.90,0.68]]],
+        'n': [[[0.18,0.46],[0.22,0.72],[0.48,0.44],[0.68,0.46],[0.70,0.70],[0.88,0.70]]],
+        'o': [[[0.54,0.41],[0.26,0.48],[0.22,0.67],[0.48,0.74],[0.76,0.64],[0.76,0.46],[0.52,0.42],[0.86,0.52]]],
+        'p': [[[0.24,0.42],[0.20,0.96]], [[0.24,0.48],[0.56,0.40],[0.78,0.52],[0.66,0.70],[0.28,0.70]]],
+        'q': [[[0.72,0.44],[0.42,0.40],[0.22,0.56],[0.30,0.72],[0.62,0.68],[0.74,0.44],[0.68,0.96],[0.86,0.88]]],
+        'r': [[[0.22,0.46],[0.24,0.72],[0.44,0.46],[0.72,0.42],[0.84,0.48]]],
+        's': [[[0.72,0.44],[0.46,0.40],[0.28,0.48],[0.64,0.60],[0.70,0.70],[0.42,0.74],[0.20,0.68]]],
+        't': [[[0.44,0.18],[0.40,0.68],[0.68,0.72]], [[0.20,0.38],[0.76,0.34]]],
+        'u': [[[0.20,0.44],[0.24,0.70],[0.48,0.73],[0.72,0.46],[0.74,0.70],[0.88,0.72]]],
+        'v': [[[0.18,0.44],[0.46,0.73],[0.76,0.44],[0.86,0.48]]],
+        'w': [[[0.12,0.44],[0.28,0.72],[0.48,0.48],[0.64,0.72],[0.84,0.44],[0.92,0.48]]],
+        'x': [[[0.20,0.44],[0.76,0.72]], [[0.74,0.44],[0.22,0.72]]],
+        'y': [[[0.20,0.44],[0.44,0.70],[0.74,0.44],[0.60,0.90],[0.32,0.98],[0.18,0.88]]],
+        'z': [[[0.22,0.44],[0.76,0.44],[0.22,0.72],[0.82,0.72]]],
+
+        'A': [[[0.10,0.74],[0.52,0.08],[0.76,0.74]], [[0.22,0.52],[0.82,0.46]]],
+        'B': [[[0.20,0.12],[0.18,0.74]], [[0.14,0.14],[0.66,0.12],[0.74,0.28],[0.28,0.42],[0.76,0.50],[0.72,0.70],[0.16,0.74]]],
+        'C': [[[0.80,0.20],[0.50,0.08],[0.18,0.26],[0.16,0.60],[0.44,0.75],[0.84,0.66]]],
+        'D': [[[0.22,0.12],[0.18,0.74]], [[0.14,0.14],[0.66,0.14],[0.84,0.42],[0.68,0.72],[0.16,0.74]]],
+        'E': [[[0.78,0.14],[0.32,0.12],[0.22,0.42],[0.64,0.40]], [[0.22,0.42],[0.20,0.72],[0.80,0.70]]],
+        'F': [[[0.80,0.12],[0.28,0.12],[0.20,0.74]], [[0.22,0.44],[0.66,0.40]]],
+        'G': [[[0.78,0.18],[0.48,0.08],[0.18,0.28],[0.18,0.64],[0.52,0.74],[0.80,0.56],[0.54,0.48],[0.86,0.48]]],
+        'H': [[[0.22,0.10],[0.16,0.74]], [[0.76,0.10],[0.70,0.74]], [[0.16,0.44],[0.80,0.40]]],
+        'I': [[[0.30,0.14],[0.70,0.10]], [[0.52,0.12],[0.44,0.72]], [[0.24,0.74],[0.74,0.70]]],
+        'J': [[[0.28,0.14],[0.76,0.10]], [[0.60,0.12],[0.50,0.74],[0.24,0.88],[0.12,0.72]]],
+        'K': [[[0.22,0.10],[0.18,0.74]], [[0.78,0.12],[0.22,0.46],[0.82,0.74]]],
+        'L': [[[0.30,0.10],[0.20,0.72],[0.82,0.70]]],
+        'M': [[[0.10,0.74],[0.26,0.10],[0.48,0.58],[0.74,0.10],[0.86,0.74]]],
+        'N': [[[0.14,0.74],[0.24,0.10],[0.72,0.72],[0.84,0.10]]],
+        'O': [[[0.52,0.09],[0.18,0.28],[0.16,0.62],[0.48,0.75],[0.82,0.58],[0.78,0.22],[0.48,0.10]]],
+        'P': [[[0.22,0.10],[0.18,0.74]], [[0.16,0.14],[0.72,0.14],[0.78,0.34],[0.22,0.46]]],
+        'Q': [[[0.52,0.09],[0.18,0.28],[0.16,0.62],[0.48,0.75],[0.82,0.58],[0.78,0.22],[0.48,0.10]], [[0.54,0.58],[0.88,0.84]]],
+        'R': [[[0.22,0.10],[0.18,0.74]], [[0.16,0.14],[0.72,0.14],[0.76,0.34],[0.22,0.44],[0.82,0.74]]],
+        'S': [[[0.76,0.18],[0.46,0.08],[0.22,0.24],[0.68,0.46],[0.76,0.64],[0.44,0.75],[0.16,0.64]]],
+        'T': [[[0.14,0.14],[0.86,0.10]], [[0.52,0.12],[0.44,0.74]]],
+        'U': [[[0.20,0.12],[0.20,0.62],[0.48,0.75],[0.76,0.58],[0.80,0.12]]],
+        'V': [[[0.14,0.12],[0.48,0.74],[0.86,0.12]]],
+        'W': [[[0.08,0.12],[0.28,0.74],[0.50,0.28],[0.70,0.74],[0.92,0.12]]],
+        'X': [[[0.16,0.12],[0.82,0.74]], [[0.82,0.12],[0.16,0.74]]],
+        'Y': [[[0.16,0.12],[0.48,0.46],[0.82,0.12]], [[0.48,0.46],[0.42,0.88],[0.22,0.96]]],
+        'Z': [[[0.16,0.14],[0.82,0.12],[0.16,0.72],[0.86,0.72]]]
+      };
+
+      const MARK_STROKES = {
+        'acute': [[0.44, 0.28], [0.64, 0.16]],
+        'grave': [[0.36, 0.16], [0.56, 0.28]],
+        'hook': [[0.44, 0.22], [0.56, 0.14], [0.60, 0.24], [0.46, 0.30]],
+        'tilde': [[0.32, 0.24], [0.44, 0.17], [0.56, 0.25], [0.68, 0.18]],
+        'dot': [[0.48, 0.84], [0.52, 0.85]],
+        'circ': [[0.34, 0.32], [0.50, 0.21], [0.66, 0.32]],
+        'breve': [[0.34, 0.24], [0.50, 0.33], [0.66, 0.24]],
+        'horn': [[0.72, 0.42], [0.88, 0.34], [0.84, 0.46]],
+        'bar': [[0.52, 0.26], [0.88, 0.22]]
+      };
+
+      // --- 5 Distinct Signature Styles ---
+      const STYLES = [
+        {
+          id: 'executive',
+          name: 'Doanh Nhân Tối Giản',
+          desc: 'Dứt khoát, nghiêng nhẹ, gạch chân thuôn sắc nét',
+          slant: -0.18,
+          capitalScale: 1.38,
+          bodyCompress: 0.78,
+          waveAmp: 0.015,
+          flourish: 'underline-taper',
+          strokeMul: 1.0
+        },
+        {
+          id: 'calligraphic',
+          name: 'Thư Pháp Phóng Khoáng',
+          desc: 'Mềm mại, nét lượn bay bổng với đuôi xoắn nghệ thuật',
+          slant: -0.26,
+          capitalScale: 1.52,
+          bodyCompress: 0.92,
+          waveAmp: 0.032,
+          flourish: 'spiral-tail',
+          strokeMul: 0.95
+        },
+        {
+          id: 'architect',
+          name: 'Kiến Trúc Hình Học',
+          desc: 'Cân đối, góc cạnh tinh gọn, gạch kép hiện đại',
+          slant: -0.07,
+          capitalScale: 1.30,
+          bodyCompress: 0.85,
+          waveAmp: 0.0,
+          flourish: 'double-bar',
+          strokeMul: 1.08
+        },
+        {
+          id: 'royal',
+          name: 'Hoàng Gia Cổ Điển',
+          desc: 'Độ nghiêng Spencerian sâu, vòng hoa văn dưới chân',
+          slant: -0.34,
+          capitalScale: 1.62,
+          bodyCompress: 0.86,
+          waveAmp: 0.024,
+          flourish: 'royal-loop',
+          strokeMul: 0.92
+        },
+        {
+          id: 'avantgarde',
+          name: 'Nghệ Sĩ Hiện Đại',
+          desc: 'Chữ đầu phóng đại, nhịp ký nhanh, nét hất táo bạo',
+          slant: -0.22,
+          capitalScale: 1.72,
+          bodyCompress: 0.64,
+          waveAmp: 0.04,
+          flourish: 'slash-spark',
+          strokeMul: 1.12
+        }
+      ];
+
+      // --- Smooth Catmull-Rom to Cubic Bezier Converter ---
+      function pointsToSmoothSvgPath(pts) {
+        if (!pts || pts.length === 0) return '';
+        if (pts.length === 1) {
+          const [x, y] = pts[0];
+          return `M ${x.toFixed(2)} ${y.toFixed(2)} l 0.5 0.5`;
+        }
+        if (pts.length === 2) {
+          return `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)} L ${pts[1][0].toFixed(2)} ${pts[1][1].toFixed(2)}`;
+        }
+        let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i === 0 ? 0 : i - 1];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[i + 2 < pts.length ? i + 2 : pts.length - 1];
+
+          const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
+          const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+          const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
+          const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+
+          d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+        }
+        return d;
+      }
+
+      // --- Build Signature Geometry (returns array of point-arrays in 0..600 x 0..200 box) ---
+      function buildSignatureStrokes(rawName, style) {
+        const clean = (rawName || 'Minh Anh').trim().replace(/\s+/g, ' ');
+        const words = clean.split(' ').filter(Boolean);
+        const strokes = [];
+
+        const baseH = 92;
+        const baseY = 128;
+        let cursorX = 56;
+
+        // Deterministic micro-seed from name
+        let seed = 0;
+        for (let i = 0; i < clean.length; i++) seed = (seed * 31 + clean.charCodeAt(i)) % 997;
+
+        words.forEach((word, wIdx) => {
+          const chars = Array.from(word);
+          chars.forEach((ch, cIdx) => {
+            const { base, marks, isUpper } = decomposeChar(ch);
+            const isFirstOfWord = cIdx === 0;
+            const isHero = wIdx === 0 && cIdx === 0;
+
+            // For Avant-Garde style, compress middle letters of later words into expressive wave
+            if (style.id === 'avantgarde' && wIdx > 0 && cIdx > 1 && cIdx < chars.length - 1) {
+              if (cIdx === 2) {
+                const wavePts = [];
+                const wLen = Math.max(26, (chars.length - 2) * 14);
+                for (let s = 0; s <= 4; s++) {
+                  const t = s / 4;
+                  const wx = cursorX + t * wLen;
+                  const wy = baseY - 10 + Math.sin(t * Math.PI * 3) * 9;
+                  wavePts.push([wx, wy]);
+                }
+                strokes.push(wavePts);
+                cursorX += wLen + 4;
+              }
+              return;
+            }
+
+            const glyphKey = GLYPHS[base] ? base : (GLYPHS[base.toLowerCase()] ? base.toLowerCase() : null);
+            if (!glyphKey) {
+              cursorX += 16;
+              return;
+            }
+
+            const scale = isHero
+              ? baseH * style.capitalScale
+              : isFirstOfWord || isUpper
+                ? baseH * 1.18
+                : baseH * (0.94 + ((seed + cIdx) % 5) * 0.015);
+
+            const charW = scale * (isFirstOfWord ? 0.62 : 0.48 * style.bodyCompress);
+            const yOffset = baseY - scale * 0.72;
+            const waveY = Math.sin((cursorX * 0.04) + wIdx) * (style.waveAmp * baseH);
+
+            const glyphStrokes = GLYPHS[glyphKey];
+            glyphStrokes.forEach((gStroke) => {
+              const mapped = gStroke.map(([gx, gy]) => {
+                const localY = gy * scale;
+                const slantShift = (0.72 * scale - localY) * style.slant;
+                const px = cursorX + gx * charW + slantShift;
+                const py = yOffset + localY + waveY;
+                return [px, py];
+              });
+              strokes.push(mapped);
+            });
+
+            // Add Vietnamese diacritics & tone marks
+            marks.forEach((markName) => {
+              const mPts = MARK_STROKES[markName];
+              if (!mPts) return;
+              const mappedMark = mPts.map(([mx, my]) => {
+                const localY = my * scale;
+                const slantShift = (0.72 * scale - localY) * style.slant;
+                return [cursorX + mx * charW + slantShift, yOffset + localY + waveY];
+              });
+              strokes.push(mappedMark);
+            });
+
+            cursorX += charW * (isFirstOfWord ? 0.88 : 0.84);
+          });
+
+          if (wIdx < words.length - 1) {
+            cursorX += 18 * style.bodyCompress;
+          }
+        });
+
+        const startX = 48;
+        const endX = cursorX + 18;
+        const midX = (startX + endX) / 2;
+
+        // Add signature-specific flourish
+        if (style.flourish === 'underline-taper') {
+          strokes.push([
+            [endX - 6, baseY - 12],
+            [endX + 26, baseY - 22],
+            [midX + 30, baseY + 18],
+            [startX + 12, baseY + 26]
+          ]);
+        } else if (style.flourish === 'spiral-tail') {
+          strokes.push([
+            [endX - 10, baseY - 8],
+            [endX + 34, baseY - 26],
+            [endX + 42, baseY + 6],
+            [endX + 10, baseY + 22],
+            [midX - 20, baseY + 24]
+          ]);
+        } else if (style.flourish === 'double-bar') {
+          strokes.push([[startX + 6, baseY + 18], [endX + 18, baseY + 14]]);
+          strokes.push([[startX + 24, baseY + 28], [endX + 4, baseY + 24]]);
+        } else if (style.flourish === 'royal-loop') {
+          strokes.push([
+            [endX - 10, baseY - 10],
+            [endX + 32, baseY - 18],
+            [midX + 40, baseY + 22],
+            [startX + 18, baseY + 34],
+            [startX - 4, baseY + 18],
+            [midX, baseY + 14],
+            [endX + 12, baseY + 28]
+          ]);
+        } else if (style.flourish === 'slash-spark') {
+          strokes.push([
+            [endX - 12, baseY - 4],
+            [endX + 38, baseY - 44]
+          ]);
+          strokes.push([
+            [endX + 42, baseY - 14],
+            [endX + 46, baseY - 12]
+          ]);
+        }
+
+        // Normalize & center into 600 x 200 viewBox
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        strokes.forEach((s) => s.forEach(([x, y]) => {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }));
+
+        const boxW = 600;
+        const boxH = 200;
+        const padX = 44;
+        const padY = 26;
+        const rawW = Math.max(1, maxX - minX);
+        const rawH = Math.max(1, maxY - minY);
+        const fitScale = Math.min((boxW - padX * 2) / rawW, (boxH - padY * 2) / rawH, 1.35);
+
+        const offsetX = (boxW - rawW * fitScale) / 2 - minX * fitScale;
+        const offsetY = (boxH - rawH * fitScale) / 2 - minY * fitScale;
+
+        return strokes.map((s) =>
+          s.map(([x, y]) => [x * fitScale + offsetX, y * fitScale + offsetY])
+        );
+      }
+
+      // --- State ---
+      const state = {
+        name: 'Nguyễn Minh Anh',
+        inkColor: '#141413',
+        strokeWeight: 3.1,
+        selectedId: 'executive',
+        generated: []
+      };
+
+      const nameInput = document.getElementById('nameInput');
+      const clearInputBtn = document.getElementById('clearInputBtn');
+      const generateBtn = document.getElementById('generateBtn');
+      const replayAllBtn = document.getElementById('replayAllBtn');
+      const signaturesGrid = document.getElementById('signaturesGrid');
+      const toastRegion = document.getElementById('toastRegion');
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      // --- Sonner-style Non-blocking Toast (No alert()) ---
+      function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span></span>
+        `;
+        toast.querySelector('span').textContent = message;
+        toastRegion.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.add('show');
+        });
+
+        setTimeout(() => {
+          toast.classList.remove('show');
+          toast.classList.add('hide');
+          setTimeout(() => toast.remove(), 260);
+        }, 2800);
+      }
+
+      // --- Animate SVG Strokes at 60fps via stroke-dashoffset ---
+      function animateSvgCard(svgEl, baseDelayMs) {
+        const paths = Array.from(svgEl.querySelectorAll('.sig-stroke'));
+        if (!paths.length) return;
+
+        if (prefersReducedMotion.matches) {
+          paths.forEach((p) => {
+            p.style.transition = 'opacity 200ms ease';
+            p.style.strokeDasharray = 'none';
+            p.style.strokeDashoffset = '0';
+            p.style.opacity = '1';
+          });
+          return;
+        }
+
+        let accumDelay = baseDelayMs || 0;
+        paths.forEach((p) => {
+          const len = Math.max(12, p.getTotalLength());
+          p.style.transition = 'none';
+          p.style.strokeDasharray = `${len} ${len}`;
+          p.style.strokeDashoffset = `${len}`;
+          p.style.opacity = '1';
+          // Force style flush once before starting compositor-friendly transition
+          p.getBoundingClientRect();
+
+          const dur = Math.min(720, Math.max(140, len * 1.45));
+          p.style.transition = `stroke-dashoffset ${dur.toFixed(0)}ms cubic-bezier(0.23, 1, 0.32, 1) ${accumDelay.toFixed(0)}ms`;
+          p.style.strokeDashoffset = '0';
+          accumDelay += dur * 0.62;
+        });
+      }
+
+      // --- Render All 5 Signatures ---
+      function renderSignatures() {
+        const displayName = state.name.trim() || 'Minh Anh';
+        signaturesGrid.innerHTML = '';
+        state.generated = [];
+
+        STYLES.forEach((style, idx) => {
+          const strokes = buildSignatureStrokes(displayName, style);
+          const strokeWidth = state.strokeWeight * style.strokeMul;
+          state.generated.push({ style, strokes, strokeWidth });
+
+          const card = document.createElement('article');
+          card.className = `sig-card${state.selectedId === style.id ? ' selected' : ''}`;
+          card.dataset.styleId = style.id;
+
+          const pathsHtml = strokes.map((pts) => {
+            const d = pointsToSmoothSvgPath(pts);
+            return `<path class="sig-stroke" d="${d}" stroke="${state.inkColor}" stroke-width="${strokeWidth.toFixed(2)}" />`;
+          }).join('');
+
+          card.innerHTML = `
+            <div class="sig-head">
+              <div class="sig-meta">
+                <span class="sig-index">0${idx + 1}</span>
+                <div>
+                  <h2 class="sig-name">${style.name}</h2>
+                  <p class="sig-desc">${style.desc}</p>
+                </div>
+              </div>
+            </div>
+            <div class="sig-stage" role="button" tabindex="0" aria-label="Chọn và xem lại hiệu ứng ${style.name}">
+              <div class="sig-baseline" aria-hidden="true"></div>
+              <svg class="sig-svg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid meet">
+                ${pathsHtml}
+              </svg>
+            </div>
+            <div class="sig-foot">
+              <div class="sig-actions">
+                <button type="button" class="btn btn-sm replay-btn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <span>Ký lại</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-primary download-btn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>Tải PNG luyện ký</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          const stage = card.querySelector('.sig-stage');
+          const svgEl = card.querySelector('.sig-svg');
+          const replayBtn = card.querySelector('.replay-btn');
+          const downloadBtn = card.querySelector('.download-btn');
+
+          const selectCard = () => {
+            state.selectedId = style.id;
+            document.querySelectorAll('.sig-card').forEach((c) => {
+              c.classList.toggle('selected', c.dataset.styleId === style.id);
+            });
+          };
+
+          stage.addEventListener('click', () => {
+            selectCard();
+            animateSvgCard(svgEl, 0);
+          });
+
+          stage.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectCard();
+              animateSvgCard(svgEl, 0);
+            }
+          });
+
+          replayBtn.addEventListener('click', () => {
+            selectCard();
+            animateSvgCard(svgEl, 0);
+          });
+
+          downloadBtn.addEventListener('click', () => {
+            selectCard();
+            exportPracticeSheetPng(displayName, style, strokes, strokeWidth);
+          });
+
+          signaturesGrid.appendChild(card);
+          requestAnimationFrame(() => animateSvgCard(svgEl, idx * 90));
+        });
+      }
+
+      // --- Canvas 2D High-DPI Practice Sheet PNG Generator ---
+      function drawSmoothStrokeOnCanvas(ctx, pts) {
+        if (!pts || pts.length === 0) return;
+        ctx.beginPath();
+        if (pts.length === 1) {
+          ctx.arc(pts[0][0], pts[0][1], ctx.lineWidth * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        if (pts.length === 2) {
+          ctx.lineTo(pts[1][0], pts[1][1]);
+          ctx.stroke();
+          return;
+        }
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i === 0 ? 0 : i - 1];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[i + 2 < pts.length ? i + 2 : pts.length - 1];
+
+          const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
+          const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+          const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
+          const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2[0], p2[1]);
+        }
+        ctx.stroke();
+      }
+
+      function renderSignatureInBox(ctx, strokes, boxX, boxY, boxW, boxH, color, lineWidth, alpha, showStartDot) {
+        const scale = Math.min(boxW / 600, boxH / 200);
+        const ox = boxX + (boxW - 600 * scale) / 2;
+        const oy = boxY + (boxH - 200 * scale) / 2;
+
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        strokes.forEach((pts) => drawSmoothStrokeOnCanvas(ctx, pts));
+
+        if (showStartDot && strokes.length && strokes[0].length) {
+          const [sx, sy] = strokes[0][0];
+          ctx.globalAlpha = 0.9;
+          ctx.fillStyle = '#059669';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawRulingLines(ctx, x, y, w, h) {
+        ctx.save();
+        // Top & bottom subtle guide
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(x, y + h * 0.24);
+        ctx.lineTo(x + w, y + h * 0.24);
+        ctx.stroke();
+
+        // Main baseline
+        ctx.strokeStyle = 'rgba(71, 85, 105, 0.36)';
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(x, y + h * 0.72);
+        ctx.lineTo(x + w, y + h * 0.72);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function exportPracticeSheetPng(displayName, style, strokes, strokeWidth) {
+        const W = 1800;
+        const H = 2545;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Crisp paper background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer editorial frame
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(56, 56, W - 112, H - 112);
+
+        // Header
+        ctx.fillStyle = '#111827';
+        ctx.font = '700 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('BỘ MẪU LUYỆN CHỮ KÝ NGHỆ THUẬT', 108, 138);
+
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '500 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(`Họ tên: ${displayName}   •   Phong cách: ${style.name}`, 108, 186);
+
+        ctx.strokeStyle = '#d1d5db';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(108, 214);
+        ctx.lineTo(W - 108, 214);
+        ctx.stroke();
+
+        // Section 1: Master Signature
+        ctx.fillStyle = '#374151';
+        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('1. MẪU CHUẨN (Chấm xanh là điểm đặt bút đầu tiên)', 108, 266);
+
+        ctx.fillStyle = '#fafaf9';
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 2;
+        ctx.fillRect(108, 288, W - 216, 360);
+        ctx.strokeRect(108, 288, W - 216, 360);
+        drawRulingLines(ctx, 138, 298, W - 276, 340);
+        renderSignatureInBox(ctx, strokes, 148, 298, W - 296, 340, state.inkColor, strokeWidth, 1.0, true);
+
+        // Section 2: Guided Tracing Rows (4 rows x 2 columns)
+        ctx.fillStyle = '#374151';
+        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('2. LUYỆN TÔ NÉT THEO MẪU (Độ mờ giảm dần)', 108, 706);
+
+        const gridTop = 732;
+        const colW = (W - 216 - 36) / 2;
+        const rowH = 264;
+        const rowGap = 24;
+        const alphas = [0.22, 0.16, 0.10, 0.0];
+
+        for (let r = 0; r < 4; r++) {
+          const ry = gridTop + r * (rowH + rowGap);
+          for (let c = 0; c < 2; c++) {
+            const rx = 108 + c * (colW + 36);
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 2;
+            ctx.fillRect(rx, ry, colW, rowH);
+            ctx.strokeRect(rx, ry, colW, rowH);
+            drawRulingLines(ctx, rx + 20, ry + 12, colW - 40, rowH - 24);
+            if (alphas[r] > 0) {
+              renderSignatureInBox(ctx, strokes, rx + 24, ry + 12, colW - 48, rowH - 24, '#1e293b', strokeWidth, alphas[r], false);
+            }
+          }
+        }
+
+        // Section 3: Freehand Practice
+        const freeTop = gridTop + 4 * (rowH + rowGap) + 34;
+        ctx.fillStyle = '#374151';
+        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('3. Ô LUYỆN KÝ TỰ DO', 108, freeTop);
+
+        const freeBoxY = freeTop + 26;
+        const freeBoxH = H - freeBoxY - 120;
+        for (let c = 0; c < 2; c++) {
+          const rx = 108 + c * (colW + 36);
+          ctx.strokeStyle = '#d1d5db';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(rx, freeBoxY, colW, freeBoxH);
+          drawRulingLines(ctx, rx + 20, freeBoxY + 12, colW - 40, freeBoxH - 24);
+        }
+
+        // Footer
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '400 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('Chữ Ký Nghệ Thuật — Bộ mẫu luyện nét độ phân giải cao (1800×2545 px)', 108, H - 76);
+
+        const slug = displayName
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'chu-ky';
+
+        const filename = `mau-luyen-ky-${slug}-${style.id}.png`;
+
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast(`Đã tải PNG luyện ký: ${style.name}`);
+          }, 'image/png');
+        } else {
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`Đã tải PNG luyện ký: ${style.name}`);
+        }
+      }
+
+      // --- Event Wiring ---
+      let debounceTimer = null;
+      function syncClearButton() {
+        clearInputBtn.classList.toggle('visible', nameInput.value.length > 0);
+      }
+
+      nameInput.addEventListener('input', () => {
+        syncClearButton();
+        state.name = nameInput.value;
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          renderSignatures();
+        }, 220);
+      });
+
+      nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          clearTimeout(debounceTimer);
+          state.name = nameInput.value;
+          nameInput.blur();
+          renderSignatures();
+        }
+      });
+
+      clearInputBtn.addEventListener('click', () => {
+        nameInput.value = '';
+        state.name = '';
+        syncClearButton();
+        nameInput.focus();
+      });
+
+      generateBtn.addEventListener('click', () => {
+        clearTimeout(debounceTimer);
+        state.name = nameInput.value;
+        renderSignatures();
+      });
+
+      replayAllBtn.addEventListener('click', () => {
+        document.querySelectorAll('.sig-svg').forEach((svgEl, idx) => {
+          animateSvgCard(svgEl, idx * 90);
+        });
+      });
+
+      document.querySelectorAll('.chip[data-sample]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const sample = chip.dataset.sample;
+          nameInput.value = sample;
+          state.name = sample;
+          syncClearButton();
+          renderSignatures();
+        });
+      });
+
+      document.querySelectorAll('.swatch[data-color]').forEach((sw) => {
+        sw.addEventListener('click', () => {
+          state.inkColor = sw.dataset.color;
+          document.querySelectorAll('.swatch[data-color]').forEach((el) => {
+            el.setAttribute('aria-pressed', el === sw ? 'true' : 'false');
+          });
+          document.querySelectorAll('.sig-stroke').forEach((p) => {
+            p.setAttribute('stroke', state.inkColor);
+          });
+        });
+      });
+
+      document.querySelectorAll('.seg-btn[data-weight]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.strokeWeight = parseFloat(btn.dataset.weight);
+          document.querySelectorAll('.seg-btn[data-weight]').forEach((el) => {
+            el.setAttribute('aria-pressed', el === btn ? 'true' : 'false');
+          });
+          renderSignatures();
+        });
+      });
+
+      // Initial render
+      renderSignatures();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>Bảng Đặt Hàng Sỉ — Xưởng May Gia Công</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --brand-soft: #ccfbf1;
+      --brand-tint: #f0fdfa;
+      --tier-retail: #64748b;
+      --tier-s10: #0284c7;
+      --tier-s10-bg: #e0f2fe;
+      --tier-s50: #0f766e;
+      --tier-s50-bg: #ccfbf1;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --danger: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.22);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    button, input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* Header */
+    .topbar {
+      background: #111827;
+      color: #f8fafc;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+      border: 1px solid rgba(94, 234, 212, 0.3);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn-reset:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    /* Tier Status Banner */
+    .tier-panel {
+      max-width: 960px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+
+    .tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tier-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tier-active-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+      transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
+    }
+
+    .tier-active-pill[data-tier="retail"] {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .tier-active-pill[data-tier="s10"] {
+      background: var(--tier-s10-bg);
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+
+    .tier-active-pill[data-tier="s50"] {
+      background: var(--tier-s50-bg);
+      color: #0f766e;
+      border-color: #99f6e4;
+    }
+
+    .tier-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .tier-hint {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .tier-hint strong {
+      color: var(--ink);
+    }
+
+    .tier-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tier-step {
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      opacity: 0.72;
+      transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
+    }
+
+    .tier-step.is-active {
+      opacity: 1;
+      border-color: var(--brand);
+      background: var(--brand-tint);
+      transform: translateY(-1px);
+    }
+
+    .tier-step.is-active[data-step="retail"] {
+      border-color: #64748b;
+      background: #f1f5f9;
+    }
+
+    .tier-step.is-active[data-step="s10"] {
+      border-color: var(--tier-s10);
+      background: var(--tier-s10-bg);
+    }
+
+    .tier-step.is-active[data-step="s50"] {
+      border-color: var(--tier-s50);
+      background: var(--tier-s50-bg);
+    }
+
+    .tier-step-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .tier-step-range {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+
+    .section-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .quick-fill-wrap {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s var(--ease-out);
+    }
+
+    .chip-btn:active {
+      transform: scale(0.95);
+      opacity: 0.85;
+    }
+
+    /* Product Grid / List */
+    .product-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .product-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
+    }
+
+    .product-card.has-qty {
+      border-color: #99f6e4;
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.08);
+    }
+
+    .product-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .product-meta {
+      min-width: 0;
+    }
+
+    .product-sku {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .product-name {
+      margin: 2px 0 3px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .product-spec {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .active-unit-price {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .active-price-label {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .active-price-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--brand);
+    }
+
+    /* 3 Price Tiers Grid */
+    .tiers-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tier-box {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+      text-align: center;
+      transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
+      opacity: 0.78;
+    }
+
+    .tier-box.is-current {
+      opacity: 1;
+      border-width: 1.5px;
+      transform: translateY(-1px);
+    }
+
+    .tier-box[data-tier="retail"].is-current {
+      border-color: #475569;
+      background: #f1f5f9;
+    }
+
+    .tier-box[data-tier="s10"].is-current {
+      border-color: var(--tier-s10);
+      background: var(--tier-s10-bg);
+    }
+
+    .tier-box[data-tier="s50"].is-current {
+      border-color: var(--tier-s50);
+      background: var(--tier-s50-bg);
+    }
+
+    .tier-box-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    .tier-box-price {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .tier-box.is-current .tier-box-label {
+      color: var(--ink);
+    }
+
+    /* Stepper & Line Total */
+    .product-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .step-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.12s var(--ease-out), opacity 0.12s var(--ease-out);
+    }
+
+    .step-btn:active {
+      transform: scale(0.92);
+      opacity: 0.75;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .qty-input {
+      width: 62px;
+      height: 40px;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .qty-input:focus {
+      background: #f0fdfa;
+    }
+
+    .quick-adds {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-add {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s var(--ease-out), opacity 0.12s var(--ease-out);
+    }
+
+    .mini-add:active {
+      transform: scale(0.94);
+      opacity: 0.8;
+    }
+
+    .line-subtotal {
+      text-align: right;
+      margin-left: auto;
+    }
+
+    .line-subtotal-label {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .line-subtotal-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Customer Note Card */
+    .note-card {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .note-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .note-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 42px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--brand);
+    }
+
+    /* Sticky Bottom Summary Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+      padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    }
+
+    .bottom-bar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-stats {
+      min-width: 0;
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .summary-tier-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .summary-tier-tag[data-tier="s10"] {
+      background: var(--tier-s10-bg);
+      color: #0369a1;
+    }
+
+    .summary-tier-tag[data-tier="s50"] {
+      background: var(--tier-s50-bg);
+      color: #0f766e;
+    }
+
+    .summary-total {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .summary-savings {
+      font-size: 11.5px;
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .btn-invoice {
+      flex-shrink: 0;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+      transition: transform 0.15s var(--ease-out), opacity 0.15s var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn-invoice:active {
+      transform: scale(0.96);
+      opacity: 0.9;
+    }
+
+    .btn-invoice:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* Toast Notification (no alert()) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s var(--ease-out), opacity 0.22s var(--ease-out);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: env(safe-area-inset-top) 0 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s var(--ease-out);
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92dvh;
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(24px);
+      opacity: 0;
+      transition: transform 0.25s var(--ease-out), opacity 0.22s var(--ease-out);
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: var(--radius-lg);
+        transform: translateY(14px) scale(0.98);
+      }
+    }
+
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s var(--ease-out);
+    }
+
+    .modal-close:active {
+      transform: scale(0.92);
+      opacity: 0.75;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Invoice Document */
+    .invoice-doc {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    .inv-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #0f172a;
+    }
+
+    .inv-factory {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 2px;
+    }
+
+    .inv-factory-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .inv-meta {
+      text-align: left;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    @media (min-width: 480px) {
+      .inv-meta {
+        text-align: right;
+      }
+    }
+
+    .inv-customer {
+      margin: 12px 0;
+      padding: 10px 12px;
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .inv-table-wrap {
+      overflow-x: auto;
+    }
+
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .inv-table th {
+      text-align: left;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .inv-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .inv-table th.num,
+    .inv-table td.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .inv-table th.qty-col,
+    .inv-table td.qty-col {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .inv-totals {
+      margin-top: 12px;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+
+    .inv-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink-secondary);
+    }
+
+    .inv-total-row.grand {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1.5px dashed var(--border-strong);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .inv-total-row.savings {
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .inv-note {
+      margin: 12px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .modal-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+
+    .btn-action {
+      height: 44px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s var(--ease-out);
+    }
+
+    .btn-action:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .btn-copy {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-print {
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid #111827;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .topbar,
+      .tier-panel,
+      .container,
+      .bottom-bar,
+      .toast,
+      .modal-header,
+      .modal-footer {
+        display: none !important;
+      }
+
+      .modal-backdrop {
+        position: static;
+        background: none;
+        opacity: 1 !important;
+        pointer-events: auto;
+        padding: 0;
+      }
+
+      .modal-sheet {
+        box-shadow: none;
+        max-width: 100%;
+        max-height: none;
+        transform: none !important;
+        opacity: 1 !important;
+        border-radius: 0;
+      }
+
+      .modal-body {
+        padding: 0;
+        overflow: visible;
+      }
+
+      .invoice-doc {
+        border: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div>
+          <h1 class="brand-title">
+            Xưởng May Gia Công Sỉ
+            <span class="brand-badge">Giá Gốc Xưởng</span>
+          </h1>
+          <p class="brand-sub">Bảng đặt hàng cộng dồn số lượng — Tự động nhảy mức giá sỉ</p>
+        </div>
+        <button type="button" id="resetBtn" class="btn-reset" aria-label="Đặt lại số lượng về 0">Làm mới</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="tier-panel" aria-label="Trạng thái mức giá sỉ">
+    <div class="tier-card">
+      <div class="tier-header">
+        <span id="activeTierPill" class="tier-active-pill" data-tier="retail">
+          <span class="tier-dot"></span>
+          <span id="activeTierLabel">Đang áp dụng: Giá Lẻ (1–9 sp)</span>
+        </span>
+        <span id="tierProgressHint" class="tier-hint">Thêm <strong>10</strong> sản phẩm để mở khóa Sỉ 10+</span>
+      </div>
+      <div class="tier-steps">
+        <div class="tier-step is-active" data-step="retail">
+          <span class="tier-step-name">Giá Lẻ</span>
+          <span class="tier-step-range tabular">1 – 9 sản phẩm</span>
+        </div>
+        <div class="tier-step" data-step="s10">
+          <span class="tier-step-name">Sỉ 10+</span>
+          <span class="tier-step-range tabular">10 – 49 sản phẩm</span>
+        </div>
+        <div class="tier-step" data-step="s50">
+          <span class="tier-step-name">Sỉ 50+</span>
+          <span class="tier-step-range tabular">Từ 50 sản phẩm</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="section-toolbar">
+      <h2 class="section-title">Danh mục 6 mã chủ lực</h2>
+      <div class="quick-fill-wrap">
+        <button type="button" class="chip-btn" data-preset="s10">Thử đơn 10 sp</button>
+        <button type="button" class="chip-btn" data-preset="s50">Thử đơn 50 sp</button>
+      </div>
+    </div>
+
+    <div id="productList" class="product-list"></div>
+
+    <section class="note-card" aria-label="Thông tin khách hàng">
+      <div class="note-grid">
+        <div>
+          <label class="field-label" for="customerName">Tên shop / Khách lấy sỉ (tuỳ chọn)</label>
+          <input id="customerName" class="text-input" type="text" placeholder="VD: Shop Minh Anh - Q.10" autocomplete="name" />
+        </div>
+        <div>
+          <label class="field-label" for="customerPhone">Số điện thoại / Ghi chú size-màu</label>
+          <input id="customerPhone" class="text-input" type="text" placeholder="VD: 0909 xxx xxx · Đủ size M-XL" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <div class="summary-stats">
+        <div class="summary-top">
+          <span>Tổng: <strong id="totalQtyText" class="tabular">0</strong> sp</span>
+          <span id="bottomTierTag" class="summary-tier-tag" data-tier="retail">Lẻ</span>
+        </div>
+        <div id="grandTotalText" class="summary-total tabular">0 đ</div>
+        <div id="savingsText" class="summary-savings tabular" hidden>Tiết kiệm 0 đ so với giá lẻ</div>
+      </div>
+      <button type="button" id="openInvoiceBtn" class="btn-invoice" disabled>Xuất hóa đơn tạm tính</button>
+    </div>
+  </footer>
+
+  <!-- Invoice Modal -->
+  <div id="invoiceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="invoiceModalTitle" class="modal-title">Hóa đơn tạm tính</h2>
+        <button type="button" id="closeModalBtn" class="modal-close" aria-label="Đóng hóa đơn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="invoiceDoc" class="invoice-doc"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="copyInvoiceBtn" class="btn-action btn-copy">Sao chép đơn</button>
+        <button type="button" id="printInvoiceBtn" class="btn-action btn-print">In hóa đơn</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var PRODUCTS = [
+        {
+          id: 'ao-thun-cotton',
+          sku: 'XM-01',
+          name: 'Áo thun Cotton',
+          spec: 'Cotton 2 chiều 250gsm, co giãn thoáng mát',
+          prices: { retail: 115000, s10: 85000, s50: 68000 }
+        },
+        {
+          id: 'polo-ca-sau',
+          sku: 'XM-02',
+          name: 'Polo Cá sấu',
+          spec: 'Cá sấu CVC 4 chiều, bo cổ dệt dày dặn',
+          prices: { retail: 155000, s10: 118000, s50: 95000 }
+        },
+        {
+          id: 'hoodie-ni',
+          sku: 'XM-03',
+          name: 'Hoodie Nỉ',
+          spec: 'Nỉ bông ngoại 380gsm, form boxy chuẩn',
+          prices: { retail: 265000, s10: 205000, s50: 175000 }
+        },
+        {
+          id: 'quan-short-kaki',
+          sku: 'XM-04',
+          name: 'Quần Short Kaki',
+          spec: 'Kaki cotton wash mềm, lưng thun phối dây rút',
+          prices: { retail: 145000, s10: 108000, s50: 88000 }
+        },
+        {
+          id: 'so-mi-linen',
+          sku: 'XM-05',
+          name: 'Sơ mi Linen',
+          spec: 'Linen tưng tự nhiên, ít nhăn, đường may 2 kim',
+          prices: { retail: 210000, s10: 162000, s50: 135000 }
+        },
+        {
+          id: 'ao-khoac-du',
+          sku: 'XM-06',
+          name: 'Áo Khoác Dù',
+          spec: 'Dù 2 lớp trượt nước, lót lưới thoáng khí',
+          prices: { retail: 245000, s10: 190000, s50: 160000 }
+        }
+      ];
+
+      var TIER_INFO = {
+        retail: { key: 'retail', shortLabel: 'Lẻ', fullLabel: 'Giá Lẻ (1–9 sp)' },
+        s10: { key: 's10', shortLabel: 'Sỉ 10+', fullLabel: 'Sỉ 10+ (10–49 sp)' },
+        s50: { key: 's50', shortLabel: 'Sỉ 50+', fullLabel: 'Sỉ 50+ (≥ 50 sp)' }
+      };
+
+      var quantities = {};
+      PRODUCTS.forEach(function (p) { quantities[p.id] = 0; });
+
+      var els = {
+        productList: document.getElementById('productList'),
+        activeTierPill: document.getElementById('activeTierPill'),
+        activeTierLabel: document.getElementById('activeTierLabel'),
+        tierProgressHint: document.getElementById('tierProgressHint'),
+        tierSteps: document.querySelectorAll('.tier-step'),
+        totalQtyText: document.getElementById('totalQtyText'),
+        bottomTierTag: document.getElementById('bottomTierTag'),
+        grandTotalText: document.getElementById('grandTotalText'),
+        savingsText: document.getElementById('savingsText'),
+        openInvoiceBtn: document.getElementById('openInvoiceBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        customerName: document.getElementById('customerName'),
+        customerPhone: document.getElementById('customerPhone'),
+        invoiceModal: document.getElementById('invoiceModal'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        invoiceDoc: document.getElementById('invoiceDoc'),
+        copyInvoiceBtn: document.getElementById('copyInvoiceBtn'),
+        printInvoiceBtn: document.getElementById('printInvoiceBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      var toastTimer = null;
+      var lastInvoiceCode = '';
+
+      function formatVND(amount) {
+        return amount.toLocaleString('vi-VN') + ' đ';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getActiveTier(totalQty) {
+        if (totalQty >= 50) return 's50';
+        if (totalQty >= 10) return 's10';
+        return 'retail';
+      }
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('is-visible');
+        }, 2200);
+      }
+
+      function buildProductCards() {
+        var html = PRODUCTS.map(function (p) {
+          return (
+            '<article class="product-card" data-product-id="' + p.id + '">' +
+              '<div class="product-top">' +
+                '<div class="product-meta">' +
+                  '<div class="product-sku">' + p.sku + '</div>' +
+                  '<h3 class="product-name">' + p.name + '</h3>' +
+                  '<div class="product-spec">' + p.spec + '</div>' +
+                '</div>' +
+                '<div class="active-unit-price">' +
+                  '<span class="active-price-label">Đơn giá áp dụng</span>' +
+                  '<span class="active-price-val tabular" data-role="unit-price">' + formatVND(p.prices.retail) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tiers-row">' +
+                '<div class="tier-box is-current" data-tier="retail">' +
+                  '<span class="tier-box-label">Lẻ (1–9)</span>' +
+                  '<span class="tier-box-price tabular">' + formatVND(p.prices.retail) + '</span>' +
+                '</div>' +
+                '<div class="tier-box" data-tier="s10">' +
+                  '<span class="tier-box-label">Sỉ 10+</span>' +
+                  '<span class="tier-box-price tabular">' + formatVND(p.prices.s10) + '</span>' +
+                '</div>' +
+                '<div class="tier-box" data-tier="s50">' +
+                  '<span class="tier-box-label">Sỉ 50+</span>' +
+                  '<span class="tier-box-price tabular">' + formatVND(p.prices.s50) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="product-bottom">' +
+                '<div class="stepper">' +
+                  '<button type="button" class="step-btn" data-action="dec" data-id="' + p.id + '" aria-label="Giảm số lượng ' + p.name + '" disabled>−</button>' +
+                  '<input type="number" inputmode="numeric" min="0" max="9999" class="qty-input tabular" data-id="' + p.id + '" value="0" aria-label="Số lượng ' + p.name + '" />' +
+                  '<button type="button" class="step-btn" data-action="inc" data-id="' + p.id + '" aria-label="Tăng số lượng ' + p.name + '">+</button>' +
+                '</div>' +
+                '<div class="quick-adds">' +
+                  '<button type="button" class="mini-add tabular" data-action="add5" data-id="' + p.id + '">+5</button>' +
+                  '<button type="button" class="mini-add tabular" data-action="add10" data-id="' + p.id + '">+10</button>' +
+                '</div>' +
+                '<div class="line-subtotal">' +
+                  '<span class="line-subtotal-label">Thành tiền</span>' +
+                  '<span class="line-subtotal-val tabular" data-role="line-total">0 đ</span>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        els.productList.innerHTML = html;
+      }
+
+      function computeTotals() {
+        var totalQty = 0;
+        PRODUCTS.forEach(function (p) {
+          totalQty += quantities[p.id] || 0;
+        });
+
+        var tier = getActiveTier(totalQty);
+        var grandTotal = 0;
+        var retailTotal = 0;
+
+        PRODUCTS.forEach(function (p) {
+          var q = quantities[p.id] || 0;
+          grandTotal += q * p.prices[tier];
+          retailTotal += q * p.prices.retail;
+        });
+
+        return {
+          totalQty: totalQty,
+          tier: tier,
+          grandTotal: grandTotal,
+          retailTotal: retailTotal,
+          savings: Math.max(0, retailTotal - grandTotal)
+        };
+      }
+
+      function updateUI() {
+        var state = computeTotals();
+        var tierMeta = TIER_INFO[state.tier];
+
+        // Update tier banner
+        els.activeTierPill.setAttribute('data-tier', state.tier);
+        els.activeTierLabel.textContent = 'Đang áp dụng: ' + tierMeta.fullLabel;
+
+        if (state.totalQty === 0) {
+          els.tierProgressHint.innerHTML = 'Thêm <strong>10</strong> sản phẩm để mở khóa Sỉ 10+';
+        } else if (state.totalQty < 10) {
+          els.tierProgressHint.innerHTML = 'Còn thiếu <strong>' + (10 - state.totalQty) + '</strong> sp để đạt giá <strong>Sỉ 10+</strong>';
+        } else if (state.totalQty < 50) {
+          els.tierProgressHint.innerHTML = 'Còn thiếu <strong>' + (50 - state.totalQty) + '</strong> sp để đạt giá tốt nhất <strong>Sỉ 50+</strong>';
+        } else {
+          els.tierProgressHint.innerHTML = 'Đã đạt <strong>mức giá sỉ cao nhất (Sỉ 50+)</strong>';
+        }
+
+        els.tierSteps.forEach(function (stepEl) {
+          var isMatch = stepEl.getAttribute('data-step') === state.tier;
+          stepEl.classList.toggle('is-active', isMatch);
+        });
+
+        // Update each product card
+        PRODUCTS.forEach(function (p) {
+          var card = els.productList.querySelector('[data-product-id="' + p.id + '"]');
+          if (!card) return;
+
+          var q = quantities[p.id] || 0;
+          var unitPrice = p.prices[state.tier];
+          var lineTotal = q * unitPrice;
+
+          card.classList.toggle('has-qty', q > 0);
+          card.querySelector('[data-role="unit-price"]').textContent = formatVND(unitPrice);
+          card.querySelector('[data-role="line-total"]').textContent = formatVND(lineTotal);
+
+          var input = card.querySelector('.qty-input');
+          if (document.activeElement !== input) {
+            input.value = String(q);
+          }
+
+          var decBtn = card.querySelector('[data-action="dec"]');
+          decBtn.disabled = q <= 0;
+
+          var tierBoxes = card.querySelectorAll('.tier-box');
+          tierBoxes.forEach(function (box) {
+            box.classList.toggle('is-current', box.getAttribute('data-tier') === state.tier);
+          });
+        });
+
+        // Update sticky bottom bar
+        els.totalQtyText.textContent = String(state.totalQty);
+        els.bottomTierTag.setAttribute('data-tier', state.tier);
+        els.bottomTierTag.textContent = tierMeta.shortLabel;
+        els.grandTotalText.textContent = formatVND(state.grandTotal);
+
+        if (state.savings > 0) {
+          els.savingsText.hidden = false;
+          els.savingsText.textContent = 'Tiết kiệm ' + formatVND(state.savings) + ' so với giá lẻ';
+        } else {
+          els.savingsText.hidden = true;
+        }
+
+        els.openInvoiceBtn.disabled = state.totalQty === 0;
+      }
+
+      function setQuantity(id, value) {
+        var parsed = parseInt(value, 10);
+        if (isNaN(parsed) || parsed < 0) parsed = 0;
+        if (parsed > 9999) parsed = 9999;
+        quantities[id] = parsed;
+        updateUI();
+      }
+
+      function adjustQuantity(id, delta) {
+        var next = (quantities[id] || 0) + delta;
+        setQuantity(id, next);
+      }
+
+      function generateInvoiceCode() {
+        var now = new Date();
+        var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+        return 'XM' + String(now.getFullYear()).slice(-2) + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
+      }
+
+      function getOrderSnapshot() {
+        var state = computeTotals();
+        var tierMeta = TIER_INFO[state.tier];
+        var items = PRODUCTS.filter(function (p) {
+          return (quantities[p.id] || 0) > 0;
+        }).map(function (p) {
+          var qty = quantities[p.id];
+          var unit = p.prices[state.tier];
+          return {
+            sku: p.sku,
+            name: p.name,
+            qty: qty,
+            unit: unit,
+            subtotal: qty * unit
+          };
+        });
+
+        return {
+          code: lastInvoiceCode,
+          dateStr: new Date().toLocaleString('vi-VN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          }),
+          customerName: els.customerName.value.trim(),
+          customerPhone: els.customerPhone.value.trim(),
+          tierMeta: tierMeta,
+          state: state,
+          items: items
+        };
+      }
+
+      function renderInvoiceModal() {
+        lastInvoiceCode = generateInvoiceCode();
+        var snap = getOrderSnapshot();
+
+        var customerBlock = '';
+        if (snap.customerName || snap.customerPhone) {
+          customerBlock =
+            '<div class="inv-customer">' +
+              (snap.customerName ? '<div><strong>Khách hàng:</strong> ' + escapeHtml(snap.customerName) + '</div>' : '') +
+              (snap.customerPhone ? '<div><strong>Liên hệ / Ghi chú:</strong> ' + escapeHtml(snap.customerPhone) + '</div>' : '') +
+            '</div>';
+        }
+
+        var rowsHtml = snap.items.map(function (item) {
+          return (
+            '<tr>' +
+              '<td><strong>' + escapeHtml(item.name) + '</strong><br><span style="font-size:11.5px;color:#64748b">' + item.sku + '</span></td>' +
+              '<td class="qty-col tabular">' + item.qty + '</td>' +
+              '<td class="num tabular">' + formatVND(item.unit) + '</td>' +
+              '<td class="num tabular"><strong>' + formatVND(item.subtotal) + '</strong></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        els.invoiceDoc.innerHTML =
+          '<div class="inv-head">' +
+            '<div>' +
+              '<p class="inv-factory">XƯỞNG MAY GIA CÔNG SỈ</p>' +
+              '<p class="inv-factory-sub">Đơn hàng sỉ cộng dồn · Giá gốc trực tiếp tại xưởng</p>' +
+            '</div>' +
+            '<div class="inv-meta tabular">' +
+              '<div><strong>Mã đơn:</strong> ' + snap.code + '</div>' +
+              '<div><strong>Ngày lập:</strong> ' + snap.dateStr + '</div>' +
+              '<div><strong>Mức giá:</strong> ' + snap.tierMeta.fullLabel + '</div>' +
+            '</div>' +
+          '</div>' +
+          customerBlock +
+          '<div class="inv-table-wrap">' +
+            '<table class="inv-table">' +
+              '<thead>' +
+                '<tr>' +
+                  '<th>Sản phẩm</th>' +
+                  '<th class="qty-col">SL</th>' +
+                  '<th class="num">Đơn giá</th>' +
+                  '<th class="num">Thành tiền</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody>' + rowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<div class="inv-totals">' +
+            '<div class="inv-total-row">' +
+              '<span>Tổng số lượng</span>' +
+              '<strong class="tabular">' + snap.state.totalQty + ' sản phẩm</strong>' +
+            '</div>' +
+            (snap.state.savings > 0
+              ? '<div class="inv-total-row savings">' +
+                  '<span>Tiết kiệm theo mức ' + snap.tierMeta.shortLabel + '</span>' +
+                  '<span class="tabular">−' + formatVND(snap.state.savings) + '</span>' +
+                '</div>'
+              : '') +
+            '<div class="inv-total-row grand">' +
+              '<span>TỔNG TẠM TÍNH</span>' +
+              '<span class="tabular">' + formatVND(snap.state.grandTotal) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<p class="inv-note">Ghi chú: Đây là bảng tạm tính chưa bao gồm phí vận chuyển. Vui lòng gửi bảng kê này qua Zalo/tin nhắn cho xưởng để chốt màu, phân bổ size và giữ hàng.</p>';
+      }
+
+      function buildPlainTextInvoice() {
+        var snap = getOrderSnapshot();
+        var lines = [
+          '=== HÓA ĐƠN TẠM TÍNH - XƯỞNG MAY SỈ ===',
+          'Mã đơn: ' + snap.code + ' | ' + snap.dateStr,
+          'Mức giá áp dụng: ' + snap.tierMeta.fullLabel
+        ];
+        if (snap.customerName) lines.push('Khách hàng: ' + snap.customerName);
+        if (snap.customerPhone) lines.push('Liên hệ/Ghi chú: ' + snap.customerPhone);
+        lines.push('----------------------------------------');
+        snap.items.forEach(function (item, idx) {
+          lines.push((idx + 1) + '. ' + item.name + ' (' + item.sku + ')');
+          lines.push('   ' + item.qty + ' sp x ' + formatVND(item.unit) + ' = ' + formatVND(item.subtotal));
+        });
+        lines.push('----------------------------------------');
+        lines.push('Tổng số lượng: ' + snap.state.totalQty + ' sản phẩm');
+        if (snap.state.savings > 0) {
+          lines.push('Tiết kiệm so với giá lẻ: ' + formatVND(snap.state.savings));
+        }
+        lines.push('TỔNG TẠM TÍNH: ' + formatVND(snap.state.grandTotal));
+        return lines.join('\n');
+      }
+
+      function openModal() {
+        renderInvoiceModal();
+        els.invoiceModal.classList.add('is-open');
+        els.invoiceModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        els.invoiceModal.classList.remove('is-open');
+        els.invoiceModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      function copyInvoiceText() {
+        var text = buildPlainTextInvoice();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Đã sao chép hóa đơn tạm tính');
+          }, function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Đã sao chép hóa đơn tạm tính');
+        } catch (err) {
+          showToast('Không thể tự động sao chép, vui lòng thử lại');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Event Delegation for Product List
+      els.productList.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        var id = btn.getAttribute('data-id');
+        var action = btn.getAttribute('data-action');
+        if (action === 'inc') adjustQuantity(id, 1);
+        else if (action === 'dec') adjustQuantity(id, -1);
+        else if (action === 'add5') adjustQuantity(id, 5);
+        else if (action === 'add10') adjustQuantity(id, 10);
+      });
+
+      els.productList.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('qty-input')) return;
+        var id = e.target.getAttribute('data-id');
+        if (e.target.value === '') {
+          quantities[id] = 0;
+          updateUI();
+          return;
+        }
+        setQuantity(id, e.target.value);
+      });
+
+      els.productList.addEventListener('blur', function (e) {
+        if (!e.target.classList.contains('qty-input')) return;
+        var id = e.target.getAttribute('data-id');
+        e.target.value = String(quantities[id] || 0);
+      }, true);
+
+      // Quick sample presets
+      document.querySelector('.quick-fill-wrap').addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-preset]');
+        if (!chip) return;
+        var preset = chip.getAttribute('data-preset');
+        if (preset === 's10') {
+          quantities['ao-thun-cotton'] = 4;
+          quantities['polo-ca-sau'] = 3;
+          quantities['hoodie-ni'] = 1;
+          quantities['quan-short-kaki'] = 2;
+          quantities['so-mi-linen'] = 0;
+          quantities['ao-khoac-du'] = 0;
+          showToast('Đã điền mẫu đơn 10 sản phẩm (Sỉ 10+)');
+        } else if (preset === 's50') {
+          quantities['ao-thun-cotton'] = 15;
+          quantities['polo-ca-sau'] = 10;
+          quantities['hoodie-ni'] = 8;
+          quantities['quan-short-kaki'] = 8;
+          quantities['so-mi-linen'] = 5;
+          quantities['ao-khoac-du'] = 4;
+          showToast('Đã điền mẫu đơn 50 sản phẩm (Sỉ 50+)');
+        }
+        updateUI();
+      });
+
+      els.resetBtn.addEventListener('click', function () {
+        PRODUCTS.forEach(function (p) { quantities[p.id] = 0; });
+        updateUI();
+        showToast('Đã đặt lại số lượng về 0');
+      });
+
+      els.openInvoiceBtn.addEventListener('click', openModal);
+      els.closeModalBtn.addEventListener('click', closeModal);
+
+      els.invoiceModal.addEventListener('click', function (e) {
+        if (e.target === els.invoiceModal) closeModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && els.invoiceModal.classList.contains('is-open')) {
+          closeModal();
+        }
+      });
+
+      els.copyInvoiceBtn.addEventListener('click', copyInvoiceText);
+      els.printInvoiceBtn.addEventListener('click', function () {
+        window.print();
+      });
+
+      buildProductCards();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

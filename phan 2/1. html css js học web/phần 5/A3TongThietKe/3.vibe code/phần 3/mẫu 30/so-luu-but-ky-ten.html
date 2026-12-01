@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f0e6" />
+  <title>Sổ Lưu Bút Ký Tên Online</title>
+  <style>
+    :root {
+      --bg-desk: #f5f0e6;
+      --bg-card: #fffdf9;
+      --bg-paper: #ffffff;
+      --ink-primary: #1f242d;
+      --ink-secondary: #5c6470;
+      --ink-muted: #8b93a0;
+      --accent: #b84a27;
+      --accent-hover: #9c3b1c;
+      --accent-soft: rgba(184, 74, 39, 0.1);
+      --border-soft: #e5ddd0;
+      --border-strong: #d4c8b6;
+      --shadow-paper: 0 8px 28px -6px rgba(45, 34, 20, 0.1), 0 2px 6px -1px rgba(45, 34, 20, 0.05);
+      --shadow-card: 0 4px 14px -3px rgba(45, 34, 20, 0.08), 0 1px 3px rgba(45, 34, 20, 0.04);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink-primary);
+      background-color: var(--bg-desk);
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-desk);
+      background-image:
+        radial-gradient(rgba(160, 140, 110, 0.12) 1px, transparent 1px);
+      background-size: 22px 22px;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      line-height: 1.5;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 8px 4px 0;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 5vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .header p {
+      margin: 6px auto 0;
+      max-width: 520px;
+      font-size: 15px;
+      color: var(--ink-secondary);
+    }
+
+    /* Signing Studio Card */
+    .studio-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-paper);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .studio-card {
+        padding: 22px;
+        gap: 16px;
+      }
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 2px;
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px var(--border-strong);
+      cursor: pointer;
+      padding: 0;
+      position: relative;
+      transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.9);
+    }
+
+    .swatch-btn.active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--ink-primary);
+    }
+
+    .stroke-sizes {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3ede2;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .size-btn {
+      width: 34px;
+      height: 30px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.18s ease, transform 0.15s var(--ease-out);
+    }
+
+    .size-btn:active {
+      transform: scale(0.92);
+    }
+
+    .size-btn.active {
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .size-dot {
+      border-radius: 50%;
+      background: var(--ink-primary);
+      display: block;
+    }
+
+    .canvas-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #f9f6f0;
+    }
+
+    .btn-ghost:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost.danger:hover:not(:disabled) {
+      color: #b91c1c;
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    /* White Paper Canvas */
+    .paper-frame {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    @media (min-width: 640px) {
+      .paper-frame {
+        height: 270px;
+      }
+    }
+
+    /* Subtle signature baseline */
+    .paper-baseline {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 42px;
+      height: 1px;
+      border-bottom: 1.5px dashed #e5e7eb;
+      pointer-events: none;
+    }
+
+    .paper-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .paper-placeholder.hidden {
+      opacity: 0;
+    }
+
+    .paper-placeholder span {
+      font-size: 14px;
+    }
+
+    #signatureCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Signer Form */
+    .signer-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .signer-form {
+        grid-template-columns: 1fr 1.5fr auto;
+        align-items: end;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-primary);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field input::placeholder {
+      color: #a3abb6;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-primary {
+      height: 46px;
+      padding: 0 22px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(184, 74, 39, 0.25);
+      transition: transform 0.16s var(--ease-out), background-color 0.16s ease, opacity 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Guestbook Wall Section */
+    .wall-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .wall-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .wall-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wall-title-wrap h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      color: var(--ink-primary);
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .wall-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Wall Grid */
+    .wall-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 560px) {
+      .wall-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 860px) {
+      .wall-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Signature Card */
+    .sig-card {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 16px 14px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.24s var(--ease-out), opacity 0.24s var(--ease-out);
+      animation: pinDrop 0.36s var(--ease-out) both;
+    }
+
+    @keyframes pinDrop {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .sig-card.removing {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+
+    .sig-pin {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f87171, #b91c1c);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      border: 1.5px solid #ffffff;
+    }
+
+    .sig-img-box {
+      background: #fcfbfa;
+      border: 1px solid #f0ebe1;
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sig-img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .sig-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .sig-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .sig-wish {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .sig-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px dashed #ece5d8;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .card-del-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s var(--ease-out);
+    }
+
+    .card-del-btn:hover {
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    .card-del-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Empty State */
+    .empty-wall {
+      background: rgba(255, 253, 249, 0.7);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .empty-wall p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Custom Confirm Modal (no alert/confirm) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 15, 0.42);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+      transform: translateY(10px) scale(0.97);
+      transition: transform 0.22s var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-box h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--ink-primary);
+    }
+
+    .modal-box p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-danger-solid {
+      height: 38px;
+      padding: 0 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-out), background-color 0.15s ease;
+    }
+
+    .btn-danger-solid:active {
+      transform: scale(0.96);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: max-content;
+      max-width: calc(100vw - 28px);
+    }
+
+    .toast {
+      background: #1f242d;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(12px) scale(0.95);
+      transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast.error {
+      background: #b91c1c;
+    }
+
+    .toast.success {
+      background: #15803d;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="header-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+          <path d="M2 2l7.586 7.586"></path>
+        </svg>
+        Lưu giữ khoảnh khắc
+      </div>
+      <h1>Sổ Lưu Bút Ký Tên</h1>
+      <p>Ký tặng nét chữ của bạn lên trang giấy trắng và ghim lời chúc lên bảng lưu bút.</p>
+    </header>
+
+    <section class="studio-card" aria-label="Bảng ký tên">
+      <div class="toolbar">
+        <div class="tool-group">
+          <span class="tool-label">Màu mực</span>
+          <div class="swatches" id="colorSwatches" role="radiogroup" aria-label="Chọn màu mực">
+            <button type="button" class="swatch-btn active" data-color="#1a1a2e" style="background:#1a1a2e" aria-label="Mực đen than" aria-checked="true" role="radio"></button>
+            <button type="button" class="swatch-btn" data-color="#1d4ed8" style="background:#1d4ed8" aria-label="Mực xanh dương" aria-checked="false" role="radio"></button>
+            <button type="button" class="swatch-btn" data-color="#be123c" style="background:#be123c" aria-label="Mực đỏ thắm" aria-checked="false" role="radio"></button>
+            <button type="button" class="swatch-btn" data-color="#15803d" style="background:#15803d" aria-label="Mực xanh lá" aria-checked="false" role="radio"></button>
+            <button type="button" class="swatch-btn" data-color="#b45309" style="background:#b45309" aria-label="Mực nâu vàng" aria-checked="false" role="radio"></button>
+            <button type="button" class="swatch-btn" data-color="#7e22ce" style="background:#7e22ce" aria-label="Mực tím" aria-checked="false" role="radio"></button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <span class="tool-label">Nét bút</span>
+          <div class="stroke-sizes" id="strokeSizes" role="radiogroup" aria-label="Chọn độ dày nét bút">
+            <button type="button" class="size-btn" data-width="2" aria-label="Nét mảnh" aria-checked="false" role="radio">
+              <span class="size-dot" style="width:4px;height:4px;"></span>
+            </button>
+            <button type="button" class="size-btn active" data-width="4" aria-label="Nét vừa" aria-checked="true" role="radio">
+              <span class="size-dot" style="width:7px;height:7px;"></span>
+            </button>
+            <button type="button" class="size-btn" data-width="7" aria-label="Nét đậm" aria-checked="false" role="radio">
+              <span class="size-dot" style="width:11px;height:11px;"></span>
+            </button>
+            <button type="button" class="size-btn" data-width="11" aria-label="Nét bút lông" aria-checked="false" role="radio">
+              <span class="size-dot" style="width:15px;height:15px;"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-actions">
+          <button type="button" class="btn-ghost" id="undoBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7v6h6"></path>
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+            </svg>
+            Hoàn tác
+          </button>
+          <button type="button" class="btn-ghost danger" id="clearCanvasBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            Xóa giấy
+          </button>
+        </div>
+      </div>
+
+      <div class="paper-frame" id="paperFrame">
+        <div class="paper-baseline"></div>
+        <div class="paper-placeholder" id="paperPlaceholder">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+          </svg>
+          <span>Chạm hoặc kéo chuột để ký tên tại đây</span>
+        </div>
+        <canvas id="signatureCanvas"></canvas>
+      </div>
+
+      <form class="signer-form" id="signerForm" novalidate>
+        <div class="field">
+          <label for="signerName">Tên người ký *</label>
+          <input type="text" id="signerName" maxlength="40" placeholder="Ví dụ: Minh Anh" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="signerWish">Lời chúc ngắn</label>
+          <input type="text" id="signerWish" maxlength="120" placeholder="Chúc mọi điều tốt đẹp nhất!" />
+        </div>
+        <button type="submit" class="btn-primary" id="saveBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 17v5"></path>
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+          </svg>
+          Lưu nét ký
+        </button>
+      </form>
+    </section>
+
+    <section class="wall-section" aria-label="Bảng lưu bút">
+      <div class="wall-header">
+        <div class="wall-title-wrap">
+          <h2>Bảng Lưu Bút</h2>
+          <span class="count-pill" id="wallCount">0</span>
+        </div>
+        <div class="wall-actions">
+          <button type="button" class="btn-ghost" id="exportPngBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Xuất ảnh
+          </button>
+          <button type="button" class="btn-ghost" id="exportJsonBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            Xuất JSON
+          </button>
+          <button type="button" class="btn-ghost danger" id="clearWallBtn" disabled>
+            Xóa tất cả
+          </button>
+        </div>
+      </div>
+
+      <div id="wallContainer"></div>
+    </section>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <h3 id="confirmTitle">Xóa toàn bộ sổ lưu bút?</h3>
+      <p>Tất cả chữ ký đã ghim sẽ bị xóa vĩnh viễn khỏi trình duyệt này và không thể khôi phục.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="cancelClearBtn">Hủy</button>
+        <button type="button" class="btn-danger-solid" id="confirmClearBtn">Xóa tất cả</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'so_luu_but_ky_ten_v1';
+
+      // DOM Elements
+      const paperFrame = document.getElementById('paperFrame');
+      const paperPlaceholder = document.getElementById('paperPlaceholder');
+      const canvas = document.getElementById('signatureCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const colorSwatches = document.getElementById('colorSwatches');
+      const strokeSizes = document.getElementById('strokeSizes');
+      const undoBtn = document.getElementById('undoBtn');
+      const clearCanvasBtn = document.getElementById('clearCanvasBtn');
+
+      const signerForm = document.getElementById('signerForm');
+      const signerNameInput = document.getElementById('signerName');
+      const signerWishInput = document.getElementById('signerWish');
+
+      const wallContainer = document.getElementById('wallContainer');
+      const wallCount = document.getElementById('wallCount');
+      const exportPngBtn = document.getElementById('exportPngBtn');
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const clearWallBtn = document.getElementById('clearWallBtn');
+
+      const confirmModal = document.getElementById('confirmModal');
+      const cancelClearBtn = document.getElementById('cancelClearBtn');
+      const confirmClearBtn = document.getElementById('confirmClearBtn');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // State
+      let currentColor = '#1a1a2e';
+      let currentWidth = 4;
+      let strokes = [];
+      let currentStroke = null;
+      let activePointerId = null;
+      let entries = loadEntries();
+
+      // Toast helper (replaces alert)
+      function showToast(message, type = 'default') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type !== 'default' ? type : ''}`;
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.add('show');
+        });
+
+        setTimeout(() => {
+          toast.classList.remove('show');
+          toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+        }, 2600);
+      }
+
+      // HiDPI Canvas Sizing
+      function resizeCanvas() {
+        const rect = paperFrame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        redrawStrokes();
+      }
+
+      // Draw a single smooth stroke using quadratic curves
+      function drawStroke(targetCtx, stroke) {
+        const pts = stroke.points;
+        if (!pts || pts.length === 0) return;
+
+        targetCtx.save();
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        targetCtx.strokeStyle = stroke.color;
+        targetCtx.fillStyle = stroke.color;
+        targetCtx.lineWidth = stroke.width;
+
+        if (pts.length === 1) {
+          targetCtx.beginPath();
+          targetCtx.arc(pts[0].x, pts[0].y, stroke.width / 2, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+          return;
+        }
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(pts[0].x, pts[0].y);
+
+        for (let i = 1; i < pts.length - 1; i++) {
+          const midX = (pts[i].x + pts[i + 1].x) / 2;
+          const midY = (pts[i].y + pts[i + 1].y) / 2;
+          targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        }
+
+        const last = pts[pts.length - 1];
+        targetCtx.lineTo(last.x, last.y);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      function redrawStrokes() {
+        const rect = paperFrame.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        for (const stroke of strokes) {
+          drawStroke(ctx, stroke);
+        }
+        if (currentStroke) {
+          drawStroke(ctx, currentStroke);
+        }
+        updateCanvasUI();
+      }
+
+      function updateCanvasUI() {
+        const hasInk = strokes.length > 0 || currentStroke !== null;
+        undoBtn.disabled = strokes.length === 0;
+        clearCanvasBtn.disabled = strokes.length === 0;
+        paperPlaceholder.classList.toggle('hidden', hasInk);
+      }
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      // Pointer Events for Mouse + Touch + Stylus
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+
+        const pt = getCanvasPoint(e);
+        currentStroke = {
+          color: currentColor,
+          width: currentWidth,
+          points: [pt]
+        };
+        redrawStrokes();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (activePointerId !== e.pointerId || !currentStroke) return;
+        e.preventDefault();
+
+        const pt = getCanvasPoint(e);
+        const pts = currentStroke.points;
+        const prev = pts[pts.length - 1];
+        const dx = pt.x - prev.x;
+        const dy = pt.y - prev.y;
+        if (dx * dx + dy * dy < 1.5) return;
+
+        pts.push(pt);
+        redrawStrokes();
+      });
+
+      function finishStroke(e) {
+        if (activePointerId !== e.pointerId || !currentStroke) return;
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+        strokes.push(currentStroke);
+        currentStroke = null;
+        activePointerId = null;
+        redrawStrokes();
+      }
+
+      canvas.addEventListener('pointerup', finishStroke);
+      canvas.addEventListener('pointercancel', finishStroke);
+
+      // Color Swatches
+      colorSwatches.addEventListener('click', (e) => {
+        const btn = e.target.closest('.swatch-btn');
+        if (!btn) return;
+        colorSwatches.querySelectorAll('.swatch-btn').forEach((el) => {
+          el.classList.remove('active');
+          el.setAttribute('aria-checked', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-checked', 'true');
+        currentColor = btn.dataset.color;
+      });
+
+      // Stroke Widths
+      strokeSizes.addEventListener('click', (e) => {
+        const btn = e.target.closest('.size-btn');
+        if (!btn) return;
+        strokeSizes.querySelectorAll('.size-btn').forEach((el) => {
+          el.classList.remove('active');
+          el.setAttribute('aria-checked', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-checked', 'true');
+        currentWidth = Number(btn.dataset.width);
+      });
+
+      // Undo & Clear Canvas
+      undoBtn.addEventListener('click', () => {
+        if (strokes.length === 0) return;
+        strokes.pop();
+        redrawStrokes();
+      });
+
+      clearCanvasBtn.addEventListener('click', () => {
+        if (strokes.length === 0) return;
+        strokes = [];
+        currentStroke = null;
+        redrawStrokes();
+      });
+
+      // Export cropped signature image on white background
+      function exportSignatureDataUrl() {
+        const rect = paperFrame.getBoundingClientRect();
+        const exportDpr = 2;
+        const off = document.createElement('canvas');
+        off.width = Math.max(1, Math.floor(rect.width * exportDpr));
+        off.height = Math.max(1, Math.floor(rect.height * exportDpr));
+        const offCtx = off.getContext('2d');
+        offCtx.scale(exportDpr, exportDpr);
+        offCtx.fillStyle = '#ffffff';
+        offCtx.fillRect(0, 0, rect.width, rect.height);
+        for (const stroke of strokes) {
+          drawStroke(offCtx, stroke);
+        }
+        return off.toDataURL('image/png');
+      }
+
+      // LocalStorage Persistence
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+          return true;
+        } catch {
+          showToast('Bộ nhớ trình duyệt đã đầy, hãy xuất hoặc xóa bớt thẻ cũ.', 'error');
+          return false;
+        }
+      }
+
+      function formatTime(iso) {
+        try {
+          const d = new Date(iso);
+          return d.toLocaleString('vi-VN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          });
+        } catch {
+          return '';
+        }
+      }
+
+      // Render Guestbook Wall
+      function renderWall() {
+        wallCount.textContent = String(entries.length);
+        const hasEntries = entries.length > 0;
+        exportPngBtn.disabled = !hasEntries;
+        exportJsonBtn.disabled = !hasEntries;
+        clearWallBtn.disabled = !hasEntries;
+
+        wallContainer.innerHTML = '';
+
+        if (!hasEntries) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-wall';
+          empty.innerHTML = `
+            <strong>Chưa có chữ ký nào được ghim</strong>
+            <p>Hãy là người đầu tiên ký tên và để lại lời chúc ở bảng phía trên!</p>
+          `;
+          wallContainer.appendChild(empty);
+          return;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'wall-grid';
+
+        entries.forEach((entry) => {
+          const card = document.createElement('article');
+          card.className = 'sig-card';
+          card.dataset.id = entry.id;
+
+          const pin = document.createElement('div');
+          pin.className = 'sig-pin';
+
+          const imgBox = document.createElement('div');
+          imgBox.className = 'sig-img-box';
+          const img = document.createElement('img');
+          img.src = entry.image;
+          img.alt = `Chữ ký của ${entry.name}`;
+          img.loading = 'lazy';
+          imgBox.appendChild(img);
+
+          const meta = document.createElement('div');
+          meta.className = 'sig-meta';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'sig-name';
+          nameEl.textContent = entry.name;
+          meta.appendChild(nameEl);
+
+          if (entry.wish) {
+            const wishEl = document.createElement('div');
+            wishEl.className = 'sig-wish';
+            wishEl.textContent = `"${entry.wish}"`;
+            meta.appendChild(wishEl);
+          }
+
+          const footer = document.createElement('div');
+          footer.className = 'sig-footer';
+          const timeEl = document.createElement('span');
+          timeEl.textContent = formatTime(entry.createdAt);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'card-del-btn';
+          delBtn.textContent = 'Gỡ thẻ';
+          delBtn.setAttribute('aria-label', `Gỡ chữ ký của ${entry.name}`);
+          delBtn.addEventListener('click', () => removeEntry(entry.id, card));
+
+          footer.appendChild(timeEl);
+          footer.appendChild(delBtn);
+
+          card.appendChild(pin);
+          card.appendChild(imgBox);
+          card.appendChild(meta);
+          card.appendChild(footer);
+
+          grid.appendChild(card);
+        });
+
+        wallContainer.appendChild(grid);
+      }
+
+      function removeEntry(id, cardEl) {
+        cardEl.classList.add('removing');
+        setTimeout(() => {
+          entries = entries.filter((item) => item.id !== id);
+          saveEntries();
+          renderWall();
+          showToast('Đã gỡ thẻ chữ ký.');
+        }, 220);
+      }
+
+      // Submit signature
+      signerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (strokes.length === 0) {
+          showToast('Vui lòng ký tên lên trang giấy trắng trước khi lưu.', 'error');
+          return;
+        }
+
+        const name = signerNameInput.value.trim();
+        if (!name) {
+          showToast('Vui lòng nhập tên người ký.', 'error');
+          signerNameInput.focus();
+          return;
+        }
+
+        const wish = signerWishInput.value.trim();
+        const newEntry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name,
+          wish,
+          image: exportSignatureDataUrl(),
+          createdAt: new Date().toISOString()
+        };
+
+        entries.unshift(newEntry);
+        if (!saveEntries()) {
+          entries.shift();
+          return;
+        }
+
+        // Reset draft
+        strokes = [];
+        currentStroke = null;
+        redrawStrokes();
+        signerNameInput.value = '';
+        signerWishInput.value = '';
+
+        renderWall();
+        showToast('Đã ghim nét ký lên bảng lưu bút!', 'success');
+      });
+
+      // Export JSON
+      exportJsonBtn.addEventListener('click', () => {
+        if (entries.length === 0) return;
+        const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `so-luu-but-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã tải xuống tệp JSON lưu bút.', 'success');
+      });
+
+      // Export Collage PNG
+      exportPngBtn.addEventListener('click', async () => {
+        if (entries.length === 0) return;
+        showToast('Đang tạo ảnh tổng hợp...');
+
+        const cols = Math.min(3, entries.length);
+        const cardW = 360;
+        const cardH = 260;
+        const gap = 24;
+        const pad = 36;
+        const headerH = 72;
+        const rows = Math.ceil(entries.length / cols);
+
+        const totalW = pad * 2 + cols * cardW + (cols - 1) * gap;
+        const totalH = pad * 2 + headerH + rows * cardH + (rows - 1) * gap;
+
+        const out = document.createElement('canvas');
+        out.width = totalW;
+        out.height = totalH;
+        const octx = out.getContext('2d');
+
+        // Background
+        octx.fillStyle = '#f5f0e6';
+        octx.fillRect(0, 0, totalW, totalH);
+
+        // Title
+        octx.fillStyle = '#1f242d';
+        octx.font = 'bold 28px Georgia, serif';
+        octx.fillText('Sổ Lưu Bút Ký Tên', pad, pad + 30);
+        octx.fillStyle = '#5c6470';
+        octx.font = '15px sans-serif';
+        octx.fillText(`Tổng cộng ${entries.length} chữ ký kỷ niệm`, pad, pad + 54);
+
+        const loadImg = (src) => new Promise((resolve) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = src;
+        });
+
+        for (let i = 0; i < entries.length; i++) {
+          const item = entries[i];
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const x = pad + col * (cardW + gap);
+          const y = pad + headerH + row * (cardH + gap);
+
+          // Card background
+          octx.fillStyle = '#ffffff';
+          octx.strokeStyle = '#e5ddd0';
+          octx.lineWidth = 2;
+          octx.beginPath();
+          octx.roundRect(x, y, cardW, cardH, 14);
+          octx.fill();
+          octx.stroke();
+
+          // Signature image
+          const im = await loadImg(item.image);
+          if (im) {
+            const boxW = cardW - 28;
+            const boxH = 135;
+            const ratio = Math.min(boxW / im.width, boxH / im.height);
+            const drawW = im.width * ratio;
+            const drawH = im.height * ratio;
+            octx.drawImage(im, x + 14 + (boxW - drawW) / 2, y + 14 + (boxH - drawH) / 2, drawW, drawH);
+          }
+
+          // Name & wish
+          octx.fillStyle = '#1f242d';
+          octx.font = 'bold 16px sans-serif';
+          octx.fillText(item.name.slice(0, 32), x + 16, y + 178);
+
+          if (item.wish) {
+            octx.fillStyle = '#5c6470';
+            octx.font = '14px sans-serif';
+            const wishText = `"${item.wish}"`;
+            octx.fillText(wishText.slice(0, 42), x + 16, y + 202);
+          }
+
+          octx.fillStyle = '#8b93a0';
+          octx.font = '12px sans-serif';
+          octx.fillText(formatTime(item.createdAt), x + 16, y + 236);
+        }
+
+        const link = document.createElement('a');
+        link.href = out.toDataURL('image/png');
+        link.download = `so-luu-but-${new Date().toISOString().slice(0, 10)}.png`;
+        link.click();
+        showToast('Đã xuất ảnh sổ lưu bút!', 'success');
+      });
+
+      // Clear Wall Modal
+      clearWallBtn.addEventListener('click', () => {
+        if (entries.length === 0) return;
+        confirmModal.classList.add('open');
+      });
+
+      cancelClearBtn.addEventListener('click', () => {
+        confirmModal.classList.remove('open');
+      });
+
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) {
+          confirmModal.classList.remove('open');
+        }
+      });
+
+      confirmClearBtn.addEventListener('click', () => {
+        entries = [];
+        saveEntries();
+        renderWall();
+        confirmModal.classList.remove('open');
+        showToast('Đã xóa toàn bộ bảng lưu bút.');
+      });
+
+      // Init
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      renderWall();
+    })();
+  </script>
+</body>
+</html>

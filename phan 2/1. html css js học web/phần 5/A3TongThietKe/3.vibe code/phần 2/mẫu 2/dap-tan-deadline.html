@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#FBF8F3" />
+  <meta name="color-scheme" content="light" />
+  <title>Đập tan Deadline — 20s</title>
+  <style>
+    :root {
+      --bg: #FBF8F3;
+      --surface: #FFFFFF;
+      --surface-muted: #F3ECE2;
+      --slot-bg: #E7DDD0;
+      --slot-rim: #D5C7B6;
+      --ink: #231815;
+      --ink-muted: #6E5D55;
+      --accent: #D96B27;
+      --accent-dark: #B85214;
+      --danger: #D9383A;
+      --kpi: #2563EB;
+      --overtime: #7C3AED;
+      --success: #16804B;
+      --success-bg: #E8F7EE;
+      --border: rgba(35, 24, 21, 0.1);
+      --shadow-sm: 0 2px 8px rgba(35, 24, 21, 0.06);
+      --shadow-md: 0 12px 32px rgba(35, 24, 21, 0.12);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding:
+        calc(12px + env(safe-area-inset-top, 0px))
+        calc(16px + env(safe-area-inset-right, 0px))
+        calc(16px + env(safe-area-inset-bottom, 0px))
+        calc(16px + env(safe-area-inset-left, 0px));
+      overflow: hidden;
+    }
+
+    button, [role="button"] {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+      flex-shrink: 0;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    .sound-btn[aria-pressed="false"] {
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .sound-btn:hover {
+        background: var(--surface-muted);
+      }
+      .btn-primary:hover {
+        background: var(--accent-dark);
+      }
+      .btn-secondary:hover {
+        background: #E8DFD3;
+      }
+    }
+
+    /* HUD */
+    .hud-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .hud-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-right {
+      text-align: right;
+      align-items: flex-end;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      transition: transform 140ms var(--ease-spring);
+    }
+
+    .stat-value.bump {
+      transform: scale(1.12);
+    }
+
+    .stat-value.urgent {
+      color: var(--danger);
+    }
+
+    .goal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .goal-pill.reached {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transform-origin: left center;
+      transform: scaleX(1);
+      transition: background-color 200ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .timer-fill.urgent {
+      background: var(--danger);
+    }
+
+    /* Game Board */
+    .board-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .board {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hole {
+      position: relative;
+      border-radius: 20px;
+      background: var(--slot-bg);
+      box-shadow: inset 0 5px 0 var(--slot-rim);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .hole-lip {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: 8px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(35, 24, 21, 0.12);
+      pointer-events: none;
+    }
+
+    .mole-btn {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px;
+      transform: translateY(108%) scale(0.95);
+      opacity: 0;
+      transition:
+        transform 190ms var(--ease-spring),
+        opacity 130ms var(--ease-out);
+      will-change: transform, opacity;
+      z-index: 2;
+    }
+
+    .mole-btn.is-up {
+      transform: translateY(0%) scale(1);
+      opacity: 1;
+    }
+
+    .mole-btn.is-whacked {
+      transform: translateY(22%) scale(1.08, 0.72);
+      opacity: 0;
+      transition:
+        transform 150ms var(--ease-out),
+        opacity 140ms var(--ease-out);
+    }
+
+    .mole-btn:active .mole-card {
+      transform: scale(0.94);
+    }
+
+    .mole-card {
+      width: 84%;
+      height: 82%;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 2px solid transparent;
+      box-shadow: 0 6px 14px rgba(35, 24, 21, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px;
+      transition: transform 100ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .mole-btn[data-type="deadline"] .mole-card {
+      border-color: rgba(217, 56, 58, 0.35);
+      background: #FFF6F6;
+    }
+
+    .mole-btn[data-type="kpi"] .mole-card {
+      border-color: rgba(37, 99, 235, 0.32);
+      background: #F4F8FF;
+    }
+
+    .mole-btn[data-type="overtime"] .mole-card {
+      border-color: rgba(124, 58, 237, 0.32);
+      background: #F8F5FF;
+    }
+
+    .mole-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .mole-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .mole-pts {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.1;
+    }
+
+    .mole-btn[data-type="deadline"] .mole-pts {
+      background: rgba(217, 56, 58, 0.12);
+      color: var(--danger);
+    }
+
+    .mole-btn[data-type="kpi"] .mole-pts {
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--kpi);
+    }
+
+    .mole-btn[data-type="overtime"] .mole-pts {
+      background: rgba(124, 58, 237, 0.12);
+      color: var(--overtime);
+    }
+
+    /* Whack Burst & Floating Score (transform + opacity only) */
+    .hit-ring {
+      position: absolute;
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .hit-ring.active {
+      opacity: 0;
+      transform: scale(1.28);
+      transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+    }
+
+    .float-score {
+      position: absolute;
+      top: 14%;
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--accent-dark);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px) scale(0.92);
+      z-index: 4;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .float-score.active {
+      opacity: 0;
+      transform: translateY(-22px) scale(1.06);
+      transition: transform 340ms var(--ease-out), opacity 340ms var(--ease-out);
+    }
+
+    /* Footer hint */
+    .footer-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+      min-height: 20px;
+    }
+
+    /* Overlays / Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 24, 21, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        calc(16px + env(safe-area-inset-top, 0px))
+        calc(16px + env(safe-area-inset-right, 0px))
+        calc(16px + env(safe-area-inset-bottom, 0px))
+        calc(16px + env(safe-area-inset-left, 0px));
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 24px 20px 20px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      transform-origin: center;
+      transform: scale(0.94);
+      opacity: 0;
+      transition: transform 220ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .overlay.is-open .modal {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .modal-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFF3EB;
+      color: var(--accent);
+    }
+
+    .modal-badge.win {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .score-summary {
+      width: 100%;
+      background: var(--surface-muted);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .score-summary-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .score-summary-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .voucher-box {
+      width: 100%;
+      background: var(--success-bg);
+      border: 1.5px dashed rgba(22, 128, 75, 0.45);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .voucher-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--success);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .voucher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      padding: 8px 8px 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(22, 128, 75, 0.2);
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      background: var(--success);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: transform 120ms var(--ease-out), background-color 140ms var(--ease-out);
+      flex-shrink: 0;
+    }
+
+    .btn-copy:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(217, 107, 39, 0.28);
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mole-btn,
+      .mole-btn.is-whacked,
+      .modal,
+      .overlay,
+      .hit-ring,
+      .float-score {
+        transition-duration: 80ms;
+      }
+      .mole-btn {
+        transform: translateY(0) scale(0.98);
+      }
+      .mole-btn.is-up {
+        transform: translateY(0) scale(1);
+      }
+      .mole-btn.is-whacked {
+        transform: translateY(0) scale(0.96);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <h1 class="brand-title">Đập tan Deadline</h1>
+        <p class="brand-sub">Đạt 200+ điểm trong 20s để nhận mã giảm 25%</p>
+      </div>
+      <button
+        id="soundToggle"
+        class="sound-btn"
+        type="button"
+        aria-pressed="true"
+        aria-label="Bật hoặc tắt âm thanh"
+      >
+        <svg id="soundIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="soundIconOff" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="soundLabel">Âm thanh</span>
+      </button>
+    </header>
+
+    <section class="hud-card" aria-label="Bảng điểm và thời gian">
+      <div class="hud-row">
+        <div class="stat">
+          <span class="stat-label">Điểm số</span>
+          <span id="scoreVal" class="stat-value">0</span>
+        </div>
+        <div id="goalPill" class="goal-pill">Mục tiêu: 200</div>
+        <div class="stat stat-right">
+          <span class="stat-label">Thời gian</span>
+          <span id="timeVal" class="stat-value">20.0s</span>
+        </div>
+      </div>
+      <div class="timer-track" aria-hidden="true">
+        <div id="timerFill" class="timer-fill"></div>
+      </div>
+    </section>
+
+    <section class="board-wrap" aria-label="Bảng trò chơi 3x3">
+      <div id="board" class="board"></div>
+    </section>
+
+    <footer id="footerHint" class="footer-hint">
+      Chạm nhanh vào Deadline (+20), KPI (+25), Tăng ca (+30)!
+    </footer>
+  </main>
+
+  <!-- Start / Result Modal -->
+  <div id="modalOverlay" class="overlay is-open" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div id="modalBadge" class="modal-badge">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+          <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+          <line x1="6" y1="1" x2="6" y2="4"></line>
+          <line x1="10" y1="1" x2="10" y2="4"></line>
+          <line x1="14" y1="1" x2="14" y2="4"></line>
+        </svg>
+      </div>
+
+      <h2 id="modalTitle" class="modal-title">Sẵn sàng đập tan Deadline?</h2>
+      <p id="modalDesc" class="modal-desc">
+        Bấm nhanh các ô trồi lên trong 20 giây. Đạt từ <strong>200 điểm</strong> trở lên để nhận mã giảm giá <strong>25%</strong> đơn Cà phê / Trà sữa!
+      </p>
+
+      <div id="scoreSummary" class="score-summary hidden">
+        <span class="score-summary-label">Tổng điểm của bạn</span>
+        <span id="finalScoreVal" class="score-summary-val">0</span>
+      </div>
+
+      <div id="voucherBox" class="voucher-box hidden">
+        <span class="voucher-tag">Quà tặng: Giảm 25% Cà phê / Trà sữa</span>
+        <div class="voucher-row">
+          <span id="voucherCode" class="voucher-code">DEADLINE25</span>
+          <button id="copyBtn" class="btn-copy" type="button">
+            <span id="copyBtnText">Copy mã</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="playBtn" class="btn-primary" type="button">Bắt đầu chơi (20s)</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const GAME_DURATION_MS = 20000;
+      const TARGET_SCORE = 200;
+      const VOUCHER_CODE = 'DEADLINE25';
+
+      const TARGET_TYPES = [
+        {
+          id: 'deadline',
+          label: 'Deadline',
+          points: 20,
+          svg: `<svg class="mole-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <circle cx="18" cy="19" r="11" fill="#FEE2E2" stroke="#D9383A" stroke-width="2.4"/>
+            <path d="M18 13v6l4 2.5" stroke="#D9383A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.5 7.5L6.5 10.5M26.5 7.5l3 3" stroke="#D9383A" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'kpi',
+          label: 'KPI',
+          points: 25,
+          svg: `<svg class="mole-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <circle cx="18" cy="18" r="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.4"/>
+            <circle cx="18" cy="18" r="6.5" stroke="#2563EB" stroke-width="2.2"/>
+            <circle cx="18" cy="18" r="2.2" fill="#2563EB"/>
+          </svg>`
+        },
+        {
+          id: 'overtime',
+          label: 'Tăng ca',
+          points: 30,
+          svg: `<svg class="mole-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M25.5 22.8A10.5 10.5 0 0 1 13.2 10.5a10.5 10.5 0 1 0 12.3 12.3z" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M24 9v4M22 11h4" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`
+        }
+      ];
+
+      // DOM elements
+      const boardEl = document.getElementById('board');
+      const scoreValEl = document.getElementById('scoreVal');
+      const timeValEl = document.getElementById('timeVal');
+      const timerFillEl = document.getElementById('timerFill');
+      const goalPillEl = document.getElementById('goalPill');
+      const soundToggleEl = document.getElementById('soundToggle');
+      const soundIconOnEl = document.getElementById('soundIconOn');
+      const soundIconOffEl = document.getElementById('soundIconOff');
+      const soundLabelEl = document.getElementById('soundLabel');
+
+      const modalOverlayEl = document.getElementById('modalOverlay');
+      const modalBadgeEl = document.getElementById('modalBadge');
+      const modalTitleEl = document.getElementById('modalTitle');
+      const modalDescEl = document.getElementById('modalDesc');
+      const scoreSummaryEl = document.getElementById('scoreSummary');
+      const finalScoreValEl = document.getElementById('finalScoreVal');
+      const voucherBoxEl = document.getElementById('voucherBox');
+      const copyBtnEl = document.getElementById('copyBtn');
+      const copyBtnTextEl = document.getElementById('copyBtnText');
+      const playBtnEl = document.getElementById('playBtn');
+
+      // Game State
+      let soundEnabled = true;
+      let audioCtx = null;
+      let isPlaying = false;
+      let score = 0;
+      let startTime = 0;
+      let rafId = 0;
+      let spawnTimerId = 0;
+      let lastSecondTick = 20;
+
+      // 9 holes state
+      const holes = [];
+
+      // --- Web Audio API Synthesizer (Offline, Zero External Assets) ---
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playPopSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.065);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+
+      function playWhackSound(points) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // Punchy thud
+        const thud = ctx.createOscillator();
+        const thudGain = ctx.createGain();
+        thud.type = 'triangle';
+        thud.frequency.setValueAtTime(190, now);
+        thud.frequency.exponentialRampToValueAtTime(65, now + 0.08);
+        thudGain.gain.setValueAtTime(0.24, now);
+        thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        thud.connect(thudGain);
+        thudGain.connect(ctx.destination);
+        thud.start(now);
+        thud.stop(now + 0.095);
+
+        // Crisp reward chime
+        const chime = ctx.createOscillator();
+        const chimeGain = ctx.createGain();
+        const baseFreq = points >= 30 ? 880 : points >= 25 ? 740 : 620;
+        chime.type = 'sine';
+        chime.frequency.setValueAtTime(baseFreq, now + 0.015);
+        chime.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.12);
+        chimeGain.gain.setValueAtTime(0.14, now + 0.015);
+        chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        chime.connect(chimeGain);
+        chimeGain.connect(ctx.destination);
+        chime.start(now + 0.015);
+        chime.stop(now + 0.16);
+      }
+
+      function playTickSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(920, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+
+      function playEndSound(isWin) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = isWin ? [523.25, 659.25, 783.99, 1046.5] : [392, 329.63];
+        notes.forEach((freq, idx) => {
+          const t = now + idx * 0.085;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isWin ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.15, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.25);
+        });
+      }
+
+      // --- Build 3x3 Board ---
+      function buildBoard() {
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < 9; i++) {
+          const holeEl = document.createElement('div');
+          holeEl.className = 'hole';
+
+          const lipEl = document.createElement('div');
+          lipEl.className = 'hole-lip';
+
+          const ringEl = document.createElement('div');
+          ringEl.className = 'hit-ring';
+
+          const floatEl = document.createElement('div');
+          floatEl.className = 'float-score';
+
+          const moleBtn = document.createElement('button');
+          moleBtn.type = 'button';
+          moleBtn.className = 'mole-btn';
+          moleBtn.setAttribute('aria-label', 'Mục tiêu');
+          moleBtn.innerHTML = `<div class="mole-card"></div>`;
+
+          holeEl.appendChild(lipEl);
+          holeEl.appendChild(ringEl);
+          holeEl.appendChild(floatEl);
+          holeEl.appendChild(moleBtn);
+
+          const holeObj = {
+            index: i,
+            holeEl,
+            moleBtn,
+            cardEl: moleBtn.querySelector('.mole-card'),
+            ringEl,
+            floatEl,
+            active: false,
+            whacked: false,
+            target: null,
+            hideTimeoutId: 0
+          };
+
+          // Instant response on pointerdown (no 300ms click delay)
+          moleBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleWhack(holeObj);
+          });
+
+          holes.push(holeObj);
+          fragment.appendChild(holeEl);
+        }
+        boardEl.appendChild(fragment);
+      }
+
+      function showMole(holeObj) {
+        if (!isPlaying || holeObj.active) return;
+
+        const target = TARGET_TYPES[Math.floor(Math.random() * TARGET_TYPES.length)];
+        holeObj.active = true;
+        holeObj.whacked = false;
+        holeObj.target = target;
+
+        holeObj.moleBtn.dataset.type = target.id;
+        holeObj.moleBtn.setAttribute('aria-label', `${target.label} +${target.points} điểm`);
+        holeObj.cardEl.innerHTML = `
+          ${target.svg}
+          <span class="mole-label">${target.label}</span>
+          <span class="mole-pts">+${target.points}</span>
+        `;
+
+        holeObj.moleBtn.classList.remove('is-whacked');
+        // Force style flush only when needed? No, toggling class cleanly:
+        requestAnimationFrame(() => {
+          if (holeObj.active && !holeObj.whacked) {
+            holeObj.moleBtn.classList.add('is-up');
+          }
+        });
+
+        playPopSound();
+
+        const elapsed = performance.now() - startTime;
+        const progress = Math.min(1, elapsed / GAME_DURATION_MS);
+        const stayMs = Math.round(1080 - progress * 360 + (Math.random() * 160 - 80));
+
+        clearTimeout(holeObj.hideTimeoutId);
+        holeObj.hideTimeoutId = setTimeout(() => {
+          hideMole(holeObj, false);
+        }, Math.max(520, stayMs));
+      }
+
+      function hideMole(holeObj, wasWhacked) {
+        if (!holeObj.active) return;
+        clearTimeout(holeObj.hideTimeoutId);
+        holeObj.active = false;
+        holeObj.moleBtn.classList.remove('is-up');
+        if (wasWhacked) {
+          holeObj.moleBtn.classList.add('is-whacked');
+        }
+      }
+
+      function triggerHitEffects(holeObj, points) {
+        // Ring pulse
+        holeObj.ringEl.classList.remove('active');
+        void holeObj.ringEl.offsetWidth;
+        holeObj.ringEl.classList.add('active');
+
+        // Floating score
+        holeObj.floatEl.textContent = `+${points}`;
+        holeObj.floatEl.classList.remove('active');
+        void holeObj.floatEl.offsetWidth;
+        holeObj.floatEl.classList.add('active');
+      }
+
+      function handleWhack(holeObj) {
+        if (!isPlaying || !holeObj.active || holeObj.whacked) return;
+
+        holeObj.whacked = true;
+        const pts = holeObj.target.points;
+        score += pts;
+
+        updateScoreUI();
+        playWhackSound(pts);
+        triggerHitEffects(holeObj, pts);
+        hideMole(holeObj, true);
+
+        if (navigator.vibrate) {
+          try { navigator.vibrate(10); } catch (_) {}
+        }
+      }
+
+      function updateScoreUI() {
+        scoreValEl.textContent = String(score);
+        scoreValEl.classList.add('bump');
+        setTimeout(() => scoreValEl.classList.remove('bump'), 120);
+
+        if (score >= TARGET_SCORE) {
+          goalPillEl.textContent = 'Đủ 200 điểm!';
+          goalPillEl.classList.add('reached');
+        } else {
+          goalPillEl.textContent = `Mục tiêu: ${TARGET_SCORE}`;
+          goalPillEl.classList.remove('reached');
+        }
+      }
+
+      function scheduleNextSpawn() {
+        if (!isPlaying) return;
+
+        const freeHoles = holes.filter((h) => !h.active);
+        if (freeHoles.length > 0) {
+          const picked = freeHoles[Math.floor(Math.random() * freeHoles.length)];
+          showMole(picked);
+        }
+
+        const elapsed = performance.now() - startTime;
+        const progress = Math.min(1, elapsed / GAME_DURATION_MS);
+        // Spawn faster as time progresses so 200+ is very achievable
+        const delay = Math.round(520 - progress * 190 + Math.random() * 140);
+
+        clearTimeout(spawnTimerId);
+        spawnTimerId = setTimeout(scheduleNextSpawn, Math.max(240, delay));
+      }
+
+      function tickTimer(now) {
+        if (!isPlaying) return;
+
+        const elapsed = now - startTime;
+        const remainingMs = Math.max(0, GAME_DURATION_MS - elapsed);
+        const remainingSec = remainingMs / 1000;
+        const ratio = remainingMs / GAME_DURATION_MS;
+
+        timeValEl.textContent = `${remainingSec.toFixed(1)}s`;
+        timerFillEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+        const wholeSec = Math.ceil(remainingSec);
+        if (wholeSec <= 5 && wholeSec > 0 && wholeSec !== lastSecondTick) {
+          lastSecondTick = wholeSec;
+          playTickSound();
+        }
+
+        if (remainingSec <= 5) {
+          timeValEl.classList.add('urgent');
+          timerFillEl.classList.add('urgent');
+        }
+
+        if (remainingMs <= 0) {
+          endGame();
+          return;
+        }
+
+        rafId = requestAnimationFrame(tickTimer);
+      }
+
+      function startGame() {
+        ensureAudio();
+        clearTimeout(spawnTimerId);
+        cancelAnimationFrame(rafId);
+
+        holes.forEach((h) => {
+          clearTimeout(h.hideTimeoutId);
+          h.active = false;
+          h.whacked = false;
+          h.moleBtn.classList.remove('is-up', 'is-whacked');
+        });
+
+        score = 0;
+        lastSecondTick = 20;
+        isPlaying = true;
+
+        updateScoreUI();
+        timeValEl.textContent = '20.0s';
+        timeValEl.classList.remove('urgent');
+        timerFillEl.classList.remove('urgent');
+        timerFillEl.style.transform = 'scaleX(1)';
+
+        modalOverlayEl.classList.remove('is-open');
+
+        startTime = performance.now();
+        rafId = requestAnimationFrame(tickTimer);
+        scheduleNextSpawn();
+      }
+
+      function endGame() {
+        isPlaying = false;
+        clearTimeout(spawnTimerId);
+        cancelAnimationFrame(rafId);
+
+        holes.forEach((h) => hideMole(h, false));
+
+        const isWin = score >= TARGET_SCORE;
+        playEndSound(isWin);
+
+        scoreSummaryEl.classList.remove('hidden');
+        finalScoreValEl.textContent = `${score} điểm`;
+
+        if (isWin) {
+          modalBadgeEl.classList.add('win');
+          modalBadgeEl.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>`;
+          modalTitleEl.textContent = 'Đập tan Deadline thành công!';
+          modalDescEl.textContent = 'Tuyệt vời! Bạn đã vượt mốc 200 điểm và nhận ngay mã giảm 25% cho đơn Cà phê / Trà sữa.';
+          voucherBoxEl.classList.remove('hidden');
+          copyBtnTextEl.textContent = 'Copy mã';
+        } else {
+          modalBadgeEl.classList.remove('win');
+          modalBadgeEl.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+          modalTitleEl.textContent = 'Hết giờ mất rồi!';
+          modalDescEl.textContent = `Bạn cần đạt từ ${TARGET_SCORE} điểm trở lên để mở khóa mã giảm giá 25%. Thử lại nhé!`;
+          voucherBoxEl.classList.add('hidden');
+        }
+
+        playBtnEl.textContent = 'Chơi lại';
+        modalOverlayEl.classList.add('is-open');
+      }
+
+      // --- Sound Toggle ---
+      soundToggleEl.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggleEl.setAttribute('aria-pressed', String(soundEnabled));
+        soundIconOnEl.classList.toggle('hidden', !soundEnabled);
+        soundIconOffEl.classList.toggle('hidden', soundEnabled);
+        soundLabelEl.textContent = soundEnabled ? 'Âm thanh' : 'Đã tắt';
+        if (soundEnabled) {
+          playPopSound();
+        }
+      });
+
+      // --- Copy Voucher Code (No alert()) ---
+      copyBtnEl.addEventListener('click', async () => {
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(VOUCHER_CODE);
+            copied = true;
+          } catch (_) {}
+        }
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = VOUCHER_CODE;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch (_) {}
+          document.body.removeChild(ta);
+        }
+
+        copyBtnTextEl.textContent = copied ? 'Đã copy!' : 'Đã chọn mã';
+        setTimeout(() => {
+          copyBtnTextEl.textContent = 'Copy mã';
+        }, 2000);
+      });
+
+      // --- Start / Replay Button ---
+      playBtnEl.addEventListener('click', startGame);
+
+      // Initialize
+      buildBoard();
+    })();
+  </script>
+</body>
+</html>

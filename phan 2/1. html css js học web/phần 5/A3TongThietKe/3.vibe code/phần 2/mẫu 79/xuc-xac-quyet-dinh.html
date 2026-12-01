@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F4EE" />
+  <title>Xúc xắc quyết định</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg: #F7F4EE;
+      --surface: #FFFFFF;
+      --surface-muted: #EFEAE0;
+      --ink: #171717;
+      --ink-muted: #666158;
+      --accent: #E04F33;
+      --accent-dark: #C23C22;
+      --accent-soft: #FDECE8;
+      --border: #E2DACB;
+      --success: #1F7A4C;
+      --die-size: 112px;
+      --die-half: 56px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+      touch-action: manipulation;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .count-pill {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Stage / 3D Die */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 4px 20px rgba(23, 23, 23, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .die-scene {
+      width: var(--die-size);
+      height: var(--die-size);
+      perspective: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+      position: relative;
+    }
+
+    .die-shadow {
+      position: absolute;
+      bottom: -14px;
+      width: 84px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(23, 23, 23, 0.18) 0%, rgba(23, 23, 23, 0) 72%);
+      transform-origin: center;
+      pointer-events: none;
+    }
+
+    .die-cube {
+      width: var(--die-size);
+      height: var(--die-size);
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+      cursor: pointer;
+    }
+
+    .die-face {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #FFFFFF 0%, #F4EFE6 100%);
+      border: 1.5px solid #D9D0C0;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.9), inset 0 -3px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .die-face svg {
+      width: 72%;
+      height: 72%;
+      display: block;
+    }
+
+    .face-1 { transform: rotateY(0deg) translateZ(var(--die-half)); }
+    .face-2 { transform: rotateY(90deg) translateZ(var(--die-half)); }
+    .face-3 { transform: rotateX(90deg) translateZ(var(--die-half)); }
+    .face-4 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
+    .face-5 { transform: rotateY(-90deg) translateZ(var(--die-half)); }
+    .face-6 { transform: rotateY(180deg) translateZ(var(--die-half)); }
+
+    /* Result Banner */
+    .result-box {
+      width: 100%;
+      background: var(--accent-soft);
+      border: 1px solid #F6C5BB;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      will-change: transform, opacity;
+    }
+
+    .result-box.is-visible {
+      display: flex;
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .result-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .result-text-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-dark);
+    }
+
+    .result-value {
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(224, 79, 51, 0.28);
+      will-change: transform;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Presets */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .preset-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .preset-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-chip {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .preset-chip.is-active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-color: #F6C5BB;
+    }
+
+    /* Choices List */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 6px 6px 8px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      will-change: transform, opacity;
+    }
+
+    .choice-row.is-winner {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .choice-index {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 0.875rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-row.is-winner .choice-index {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .choice-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 16px; /* Prevents iOS auto-zoom */
+      font-weight: 500;
+      padding: 6px 4px;
+      outline: none;
+    }
+
+    .choice-input::placeholder {
+      color: #9C9588;
+    }
+
+    .btn-remove {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 1.25rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-remove:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .btn-add {
+      width: 100%;
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      border: 1px dashed #CFC6B4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-add:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Inline Toast */
+    .toast-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 50;
+      pointer-events: none;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .toast {
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(23, 23, 23, 0.22);
+      opacity: 0;
+      transform: translateY(14px);
+      will-change: transform, opacity;
+      text-align: center;
+    }
+
+    .toast.is-error {
+      background: var(--accent-dark);
+    }
+
+    .toast.is-success {
+      background: var(--success);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1>Xúc xắc quyết định</h1>
+        <p>Nhập 2–6 lựa chọn, tung để chốt kèo</p>
+      </div>
+      <span class="count-pill" id="countPill">4 / 6</span>
+    </header>
+
+    <section class="stage-card" aria-label="Khu vực tung xúc xắc">
+      <div class="die-scene">
+        <div class="die-shadow" id="dieShadow"></div>
+        <div class="die-cube" id="dieCube" role="button" tabindex="0" aria-label="Tung xúc xắc">
+          <!-- Face 1 -->
+          <div class="die-face face-1">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="11" fill="#E04F33" />
+            </svg>
+          </div>
+          <!-- Face 2 -->
+          <div class="die-face face-2">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="28" cy="28" r="9.5" fill="#171717" />
+              <circle cx="72" cy="72" r="9.5" fill="#171717" />
+            </svg>
+          </div>
+          <!-- Face 3 -->
+          <div class="die-face face-3">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="26" cy="26" r="9.5" fill="#171717" />
+              <circle cx="50" cy="50" r="9.5" fill="#171717" />
+              <circle cx="74" cy="74" r="9.5" fill="#171717" />
+            </svg>
+          </div>
+          <!-- Face 4 -->
+          <div class="die-face face-4">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="28" cy="28" r="9.5" fill="#E04F33" />
+              <circle cx="72" cy="28" r="9.5" fill="#E04F33" />
+              <circle cx="28" cy="72" r="9.5" fill="#E04F33" />
+              <circle cx="72" cy="72" r="9.5" fill="#E04F33" />
+            </svg>
+          </div>
+          <!-- Face 5 -->
+          <div class="die-face face-5">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="26" cy="26" r="9" fill="#171717" />
+              <circle cx="74" cy="26" r="9" fill="#171717" />
+              <circle cx="50" cy="50" r="9" fill="#171717" />
+              <circle cx="26" cy="74" r="9" fill="#171717" />
+              <circle cx="74" cy="74" r="9" fill="#171717" />
+            </svg>
+          </div>
+          <!-- Face 6 -->
+          <div class="die-face face-6">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="28" cy="24" r="9" fill="#171717" />
+              <circle cx="72" cy="24" r="9" fill="#171717" />
+              <circle cx="28" cy="50" r="9" fill="#171717" />
+              <circle cx="72" cy="50" r="9" fill="#171717" />
+              <circle cx="28" cy="76" r="9" fill="#171717" />
+              <circle cx="72" cy="76" r="9" fill="#171717" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="rollBtn">
+        <span>🎲</span>
+        <span>Tung xúc xắc</span>
+      </button>
+
+      <div class="result-box" id="resultBox" aria-live="polite">
+        <div class="result-top">
+          <div class="result-badge" id="resultBadge">1</div>
+          <div class="result-text-wrap">
+            <div class="result-label">Kết quả lựa chọn</div>
+            <div class="result-value" id="resultValue"></div>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="btn-secondary" id="copyBtn">Sao chép kết quả</button>
+          <button type="button" class="btn-secondary" id="shareBtn">Chia sẻ</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" aria-label="Gợi ý nhanh">
+      <div class="section-header">
+        <h2 class="section-title">Gợi ý nhanh</h2>
+      </div>
+      <div class="preset-scroll" id="presetList"></div>
+    </section>
+
+    <section class="section-card" aria-label="Danh sách lựa chọn">
+      <div class="section-header">
+        <h2 class="section-title">Các lựa chọn (2–6)</h2>
+      </div>
+      <div class="choices-list" id="choicesList"></div>
+      <button type="button" class="btn-add" id="addChoiceBtn">+ Thêm lựa chọn</button>
+    </section>
+  </main>
+
+  <div class="toast-wrap" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    (() => {
+      const MIN_CHOICES = 2;
+      const MAX_CHOICES = 6;
+
+      const PRESETS = [
+        {
+          id: "eat",
+          label: "Ăn gì tối nay?",
+          items: ["Phở bò", "Bún chả", "Cơm tấm", "Lẩu Thái", "Bánh mì"]
+        },
+        {
+          id: "go",
+          label: "Đi chơi đâu?",
+          items: ["Cà phê", "Xem phim", "Đi dạo hồ", "Karaoke", "Ở nhà nghỉ"]
+        },
+        {
+          id: "pay",
+          label: "Ai trả tiền?",
+          items: ["Mình trả", "Bạn trả", "Chia đôi", "Quay lại lần nữa"]
+        },
+        {
+          id: "do",
+          label: "Làm gì tiếp?",
+          items: ["Học bài", "Tập thể dục", "Đọc sách", "Nghe nhạc"]
+        }
+      ];
+
+      // Exact Euler rotations (deg) to bring each face (1..6) to the front
+      const FACE_ROTATIONS = {
+        1: { x: 0, y: 0 },
+        2: { x: 0, y: -90 },
+        3: { x: -90, y: 0 },
+        4: { x: 90, y: 0 },
+        5: { x: 0, y: 90 },
+        6: { x: 0, y: 180 }
+      };
+
+      const state = {
+        choices: [...PRESETS[0].items],
+        activePreset: PRESETS[0].id,
+        winnerIndex: null,
+        isRolling: false,
+        rotX: 0,
+        rotY: 0,
+        reduceMotion: false
+      };
+
+      // DOM refs
+      const countPill = document.getElementById("countPill");
+      const dieCube = document.getElementById("dieCube");
+      const dieShadow = document.getElementById("dieShadow");
+      const rollBtn = document.getElementById("rollBtn");
+      const resultBox = document.getElementById("resultBox");
+      const resultBadge = document.getElementById("resultBadge");
+      const resultValue = document.getElementById("resultValue");
+      const copyBtn = document.getElementById("copyBtn");
+      const shareBtn = document.getElementById("shareBtn");
+      const presetList = document.getElementById("presetList");
+      const choicesList = document.getElementById("choicesList");
+      const addChoiceBtn = document.getElementById("addChoiceBtn");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      // GSAP matchMedia for prefers-reduced-motion
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        state.reduceMotion = true;
+      });
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        state.reduceMotion = false;
+      });
+
+      function showToast(message, type = "") {
+        clearTimeout(toastTimer);
+        gsap.killTweensOf(toastEl);
+        toastEl.textContent = message;
+        toastEl.className = "toast" + (type ? ` is-${type}` : "");
+
+        if (state.reduceMotion) {
+          gsap.set(toastEl, { opacity: 1, y: 0 });
+        } else {
+          gsap.fromTo(
+            toastEl,
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }
+          );
+        }
+
+        toastTimer = setTimeout(() => {
+          if (state.reduceMotion) {
+            gsap.set(toastEl, { opacity: 0, y: 0 });
+          } else {
+            gsap.to(toastEl, { opacity: 0, y: 10, duration: 0.22, ease: "power2.in" });
+          }
+        }, 2200);
+      }
+
+      function renderPresets() {
+        presetList.innerHTML = "";
+        PRESETS.forEach((preset) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "preset-chip" + (state.activePreset === preset.id ? " is-active" : "");
+          btn.textContent = preset.label;
+          btn.addEventListener("click", () => {
+            if (state.isRolling) return;
+            state.choices = [...preset.items];
+            state.activePreset = preset.id;
+            clearWinner();
+            renderPresets();
+            renderChoices();
+          });
+          presetList.appendChild(btn);
+        });
+      }
+
+      function renderChoices() {
+        choicesList.innerHTML = "";
+        const canRemove = state.choices.length > MIN_CHOICES;
+
+        state.choices.forEach((value, idx) => {
+          const row = document.createElement("div");
+          row.className = "choice-row" + (state.winnerIndex === idx ? " is-winner" : "");
+
+          const badge = document.createElement("span");
+          badge.className = "choice-index";
+          badge.textContent = String(idx + 1);
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "choice-input";
+          input.value = value;
+          input.maxLength = 60;
+          input.placeholder = `Lựa chọn ${idx + 1}...`;
+          input.setAttribute("aria-label", `Lựa chọn ${idx + 1}`);
+
+          input.addEventListener("input", (e) => {
+            state.choices[idx] = e.target.value;
+            state.activePreset = null;
+            renderPresets();
+            if (state.winnerIndex === idx) {
+              resultValue.textContent = e.target.value.trim() || `Lựa chọn ${idx + 1}`;
+            }
+          });
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "btn-remove";
+          removeBtn.textContent = "×";
+          removeBtn.disabled = !canRemove;
+          removeBtn.setAttribute("aria-label", `Xóa lựa chọn ${idx + 1}`);
+          removeBtn.addEventListener("click", () => {
+            if (state.isRolling || state.choices.length <= MIN_CHOICES) return;
+            state.choices.splice(idx, 1);
+            state.activePreset = null;
+            clearWinner();
+            renderPresets();
+            renderChoices();
+          });
+
+          row.append(badge, input, removeBtn);
+          choicesList.appendChild(row);
+        });
+
+        countPill.textContent = `${state.choices.length} / ${MAX_CHOICES}`;
+        addChoiceBtn.disabled = state.choices.length >= MAX_CHOICES;
+      }
+
+      function clearWinner() {
+        state.winnerIndex = null;
+        resultBox.classList.remove("is-visible");
+      }
+
+      function addChoice() {
+        if (state.isRolling || state.choices.length >= MAX_CHOICES) return;
+        state.choices.push("");
+        state.activePreset = null;
+        clearWinner();
+        renderPresets();
+        renderChoices();
+
+        const inputs = choicesList.querySelectorAll(".choice-input");
+        const lastInput = inputs[inputs.length - 1];
+        if (lastInput) {
+          lastInput.focus();
+          if (!state.reduceMotion) {
+            gsap.fromTo(
+              lastInput.parentElement,
+              { opacity: 0, y: -6 },
+              { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }
+            );
+          }
+        }
+      }
+
+      function rollDie() {
+        if (state.isRolling) return;
+
+        // Collect valid non-empty choices
+        const validEntries = state.choices
+          .map((text, idx) => ({ text: text.trim(), idx }))
+          .filter((item) => item.text.length > 0);
+
+        if (validEntries.length < MIN_CHOICES) {
+          showToast("Vui lòng nhập ít nhất 2 lựa chọn hợp lệ", "error");
+          return;
+        }
+
+        state.isRolling = true;
+        rollBtn.disabled = true;
+        clearWinner();
+        renderChoices();
+
+        const picked = validEntries[Math.floor(Math.random() * validEntries.length)];
+        const faceNumber = picked.idx + 1; // 1..6
+        const target = FACE_ROTATIONS[faceNumber];
+
+        const finishRoll = () => {
+          state.isRolling = false;
+          rollBtn.disabled = false;
+          state.winnerIndex = picked.idx;
+
+          resultBadge.textContent = String(faceNumber);
+          resultValue.textContent = picked.text;
+          resultBox.classList.add("is-visible");
+          renderChoices();
+
+          if (!state.reduceMotion) {
+            gsap.fromTo(
+              resultBox,
+              { opacity: 0, y: 10, scale: 0.97 },
+              { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.6)" }
+            );
+          } else {
+            gsap.set(resultBox, { opacity: 1, y: 0, scale: 1 });
+          }
+        };
+
+        if (state.reduceMotion) {
+          state.rotX = target.x;
+          state.rotY = target.y;
+          gsap.set(dieCube, { rotationX: state.rotX, rotationY: state.rotY, y: 0, scale: 1 });
+          finishRoll();
+          return;
+        }
+
+        // Compute multi-turn target rotation aligned cleanly to target face
+        const spinsX = 2 + Math.floor(Math.random() * 2);
+        const spinsY = 2 + Math.floor(Math.random() * 2);
+        const currentModX = ((state.rotX % 360) + 360) % 360;
+        const currentModY = ((state.rotY % 360) + 360) % 360;
+        const targetModX = ((target.x % 360) + 360) % 360;
+        const targetModY = ((target.y % 360) + 360) % 360;
+
+        state.rotX += spinsX * 360 + (targetModX - currentModX);
+        state.rotY += spinsY * 360 + (targetModY - currentModY);
+
+        const tl = gsap.timeline({ onComplete: finishRoll });
+
+        // Lift + tumble + land using transform-only properties (60fps)
+        tl.to(dieCube, {
+          y: -26,
+          scale: 1.08,
+          duration: 0.28,
+          ease: "power2.out"
+        }, 0)
+        .to(dieShadow, {
+          scale: 0.72,
+          opacity: 0.45,
+          duration: 0.28,
+          ease: "power2.out"
+        }, 0)
+        .to(dieCube, {
+          rotationX: state.rotX,
+          rotationY: state.rotY,
+          duration: 1.05,
+          ease: "power3.out"
+        }, 0)
+        .to(dieCube, {
+          y: 0,
+          scale: 1,
+          duration: 0.42,
+          ease: "bounce.out"
+        }, 0.65)
+        .to(dieShadow, {
+          scale: 1,
+          opacity: 1,
+          duration: 0.42,
+          ease: "bounce.out"
+        }, 0.65);
+      }
+
+      function getResultShareText() {
+        if (state.winnerIndex === null) return "";
+        const num = state.winnerIndex + 1;
+        const text = state.choices[state.winnerIndex].trim();
+        return `🎲 Xúc xắc quyết định: Mặt ${num} — ${text}`;
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      copyBtn.addEventListener("click", async () => {
+        const text = getResultShareText();
+        if (!text) return;
+        try {
+          await copyText(text);
+          showToast("Đã sao chép kết quả!", "success");
+        } catch {
+          showToast("Không thể sao chép tự động", "error");
+        }
+      });
+
+      shareBtn.addEventListener("click", async () => {
+        const text = getResultShareText();
+        if (!text) return;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "Xúc xắc quyết định", text });
+            showToast("Đã chia sẻ kết quả!", "success");
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        try {
+          await copyText(text);
+          showToast("Đã sao chép kết quả để chia sẻ!", "success");
+        } catch {
+          showToast("Không thể chia sẻ kết quả", "error");
+        }
+      });
+
+      rollBtn.addEventListener("click", rollDie);
+      dieCube.addEventListener("click", rollDie);
+      dieCube.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          rollDie();
+        }
+      });
+      addChoiceBtn.addEventListener("click", addChoice);
+
+      // Initial render
+      gsap.set(dieCube, { rotationX: -14, rotationY: 18 });
+      state.rotX = -14;
+      state.rotY = 18;
+      renderPresets();
+      renderChoices();
+    })();
+  </script>
+</body>
+</html>

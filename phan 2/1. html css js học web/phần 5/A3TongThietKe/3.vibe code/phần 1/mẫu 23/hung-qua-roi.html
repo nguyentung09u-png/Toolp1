@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#fff7ed" />
+  <meta name="color-scheme" content="light" />
+  <title>Hứng Quà Rơi — Săn Voucher 30%</title>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --bg-top: #fff7ed;
+      --bg-bottom: #ffedd5;
+      --surface: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --danger: #ef4444;
+      --success: #10b981;
+      --border: rgba(249, 115, 22, 0.16);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      overflow: hidden;
+    }
+
+    button, [role="button"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 520px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    /* Header / HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px 8px;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-sm);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hud-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-value {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .hud-value.target-met {
+      color: var(--success);
+    }
+
+    .hud-value.urgent {
+      color: var(--danger);
+    }
+
+    .hud-target {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .sound-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Progress bar toward 100 pts */
+    .progress-wrap {
+      padding: 0 16px 8px;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(249, 115, 22, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fb923c 0%, #f97316 60%, #10b981 100%);
+      border-radius: 999px;
+      transition: width 180ms var(--ease-out);
+    }
+
+    /* Canvas stage */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      margin: 0 12px 12px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 25%, #ffffff 0%, #fffbf5 65%, #fff3e3 100%);
+      border: 1px solid rgba(249, 115, 22, 0.18);
+      box-shadow: inset 0 2px 12px rgba(249, 115, 22, 0.06), 0 10px 30px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Hint footer inside stage */
+    .controls-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(100, 116, 139, 0.78);
+      pointer-events: none;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Overlays (Start & Result Modals) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 24px 20px 20px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      transform: scale(0.95) translateY(8px);
+      opacity: 0;
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .overlay.is-open .modal {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: #fff7ed;
+      font-size: 30px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.16);
+    }
+
+    .modal-badge.win {
+      background: #ecfdf5;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.22);
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    /* Rules list on start screen */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .rule-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .rule-item strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    /* Score summary box */
+    .score-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .score-box-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .score-box-value {
+      font-size: 34px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .score-box-value.win {
+      color: var(--success);
+    }
+
+    /* Coupon ticket */
+    .coupon-card {
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      border: 2px dashed #fb923c;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .coupon-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .coupon-code {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .coupon-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(249, 115, 22, 0.28);
+    }
+
+    .btn-primary.copied {
+      background: var(--success);
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-primary);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        background: var(--accent-dark);
+      }
+      .btn-primary.copied:hover {
+        background: #059669;
+      }
+      .btn-secondary:hover {
+        background: #e2e8f0;
+      }
+      .sound-btn:hover {
+        background: #ffffff;
+        transform: scale(1.04);
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal,
+      .overlay,
+      .toast,
+      .btn,
+      .progress-fill {
+        transition-duration: 120ms;
+      }
+      .modal {
+        transform: none;
+      }
+      .overlay.is-open .modal {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hud">
+      <div class="hud-pill" aria-live="polite">
+        <span class="hud-label">Điểm</span>
+        <span id="scoreValue" class="hud-value">0</span>
+        <span class="hud-target">/ 100</span>
+      </div>
+
+      <div class="hud-pill" aria-live="polite">
+        <span class="hud-label">Thời gian</span>
+        <span id="timerValue" class="hud-value">15.0s</span>
+      </div>
+
+      <button id="soundToggle" class="sound-btn" type="button" aria-label="Bật hoặc tắt âm thanh" title="Âm thanh">
+        🔊
+      </button>
+    </header>
+
+    <div class="progress-wrap" aria-hidden="true">
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <section class="stage-wrap">
+      <canvas id="gameCanvas" aria-label="Khu vực chơi game hứng quà rơi"></canvas>
+      <div id="controlsHint" class="controls-hint">Vuốt / kéo giỏ hàng hoặc dùng phím ← →</div>
+
+      <!-- Start Overlay -->
+      <div id="startOverlay" class="overlay is-open" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+        <div class="modal">
+          <div class="modal-badge">🛍️</div>
+          <h1 id="startTitle" class="modal-title">Hứng Quà Rơi</h1>
+          <p class="modal-desc">
+            Di chuyển giỏ hàng hứng thật nhiều quà trong <strong>15 giây</strong>. Đạt từ <strong>100 điểm</strong> để mở khóa voucher <strong>30%</strong>!
+          </p>
+
+          <div class="rules-grid">
+            <div class="rule-item">
+              <strong>🎁 Hứng quà</strong>
+              +10 đến +30 điểm mỗi món
+            </div>
+            <div class="rule-item">
+              <strong>💣 Né bom</strong>
+              Trừ 25 điểm &amp; mất combo
+            </div>
+          </div>
+
+          <div class="btn-stack">
+            <button id="startBtn" class="btn btn-primary" type="button">Bắt đầu chơi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Overlay -->
+      <div id="resultOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+        <div class="modal">
+          <div id="resultBadge" class="modal-badge">🎉</div>
+          <h2 id="resultTitle" class="modal-title">Chúc mừng!</h2>
+          <p id="resultDesc" class="modal-desc"></p>
+
+          <div class="score-box">
+            <div class="score-box-label">Điểm của bạn</div>
+            <div id="finalScoreValue" class="score-box-value">0</div>
+          </div>
+
+          <div id="couponCard" class="coupon-card hidden">
+            <div class="coupon-tag">Mã giảm giá 30% đã mở khóa</div>
+            <div id="couponCodeText" class="coupon-code">HUNGQUA30</div>
+            <div class="coupon-sub">Áp dụng cho toàn bộ đơn hàng hôm nay</div>
+          </div>
+
+          <div class="btn-stack">
+            <button id="copyBuyBtn" class="btn btn-primary hidden" type="button">
+              Copy mã &amp; Mua ngay
+            </button>
+            <button id="replayBtn" class="btn btn-secondary" type="button">
+              Chơi lại
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const GAME_DURATION = 15; // seconds
+      const TARGET_SCORE = 100;
+      const COUPON_CODE = 'HUNGQUA30';
+      const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const PRODUCT_TYPES = [
+        { icon: '🛍️', points: 10, radius: 22, weight: 32, glow: 'rgba(249, 115, 22, 0.22)' },
+        { icon: '👟', points: 15, radius: 22, weight: 26, glow: 'rgba(59, 130, 246, 0.22)' },
+        { icon: '🎧', points: 20, radius: 23, weight: 20, glow: 'rgba(139, 92, 246, 0.22)' },
+        { icon: '🎁', points: 25, radius: 24, weight: 14, glow: 'rgba(236, 72, 153, 0.22)' },
+        { icon: '💎', points: 30, radius: 22, weight: 8,  glow: 'rgba(16, 185, 129, 0.26)' }
+      ];
+
+      // DOM elements
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const scoreValueEl = document.getElementById('scoreValue');
+      const timerValueEl = document.getElementById('timerValue');
+      const progressFillEl = document.getElementById('progressFill');
+      const soundToggleBtn = document.getElementById('soundToggle');
+      const controlsHintEl = document.getElementById('controlsHint');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const startBtn = document.getElementById('startBtn');
+
+      const resultOverlay = document.getElementById('resultOverlay');
+      const resultBadge = document.getElementById('resultBadge');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultDesc = document.getElementById('resultDesc');
+      const finalScoreValue = document.getElementById('finalScoreValue');
+      const couponCard = document.getElementById('couponCard');
+      const copyBuyBtn = document.getElementById('copyBuyBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const toastEl = document.getElementById('toast');
+
+      // Audio synthesizer (Web Audio API, no external files)
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.08, slideTo = null) {
+        if (!soundEnabled || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          }
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (_) {}
+      }
+
+      function playCatchSound(combo) {
+        const base = 520 + Math.min(combo, 8) * 45;
+        playTone(base, 0.11, 'triangle', 0.09, base * 1.35);
+      }
+
+      function playBombSound() {
+        playTone(150, 0.24, 'sawtooth', 0.11, 55);
+      }
+
+      function playWinSound() {
+        playTone(523.25, 0.12, 'triangle', 0.08);
+        setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.08), 90);
+        setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.09), 180);
+      }
+
+      // Toast helper (replaces alert)
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      // Clipboard helper without alert()
+      async function copyCouponCode() {
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(COUPON_CODE);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = COUPON_CODE;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch (_) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (copied) {
+          copyBuyBtn.classList.add('copied');
+          copyBuyBtn.textContent = `✓ Đã copy mã ${COUPON_CODE}!`;
+          showToast(`Đã copy mã ${COUPON_CODE} — Áp dụng ngay khi thanh toán!`);
+        } else {
+          showToast(`Mã của bạn: ${COUPON_CODE} (nhấn giữ vào mã để copy)`);
+        }
+      }
+
+      // Canvas sizing (HiDPI)
+      let width = 360;
+      let height = 560;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Keep basket within bounds on resize
+        basket.y = height - 54;
+        basket.x = clamp(basket.x, basket.width / 2 + 10, width - basket.width / 2 - 10);
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      // Game state
+      const basket = {
+        x: 180,
+        targetX: 180,
+        y: 500,
+        width: 92,
+        height: 44,
+        vx: 0,
+        tilt: 0,
+        squash: 0
+      };
+
+      const keys = { left: false, right: false };
+      let activePointerId = null;
+      let pointerOffsetX = 0;
+
+      let state = 'idle'; // 'idle' | 'playing' | 'ended'
+      let score = 0;
+      let combo = 0;
+      let timeLeft = GAME_DURATION;
+      let spawnTimer = 0;
+      let items = [];
+      let particles = [];
+      let floatingTexts = [];
+      let shakeTime = 0;
+      let flashAlpha = 0;
+      let lastFrameTime = 0;
+      let rafId = null;
+
+      function pickProductType() {
+        const totalWeight = PRODUCT_TYPES.reduce((sum, p) => sum + p.weight, 0);
+        let r = Math.random() * totalWeight;
+        for (const p of PRODUCT_TYPES) {
+          r -= p.weight;
+          if (r <= 0) return p;
+        }
+        return PRODUCT_TYPES[0];
+      }
+
+      function spawnItem() {
+        const elapsed = GAME_DURATION - timeLeft;
+        const progress = elapsed / GAME_DURATION;
+        // Bomb probability ramps gently from 18% to 26%
+        const isBomb = Math.random() < (0.18 + progress * 0.08);
+        const margin = 28;
+        const x = margin + Math.random() * Math.max(40, width - margin * 2);
+
+        if (isBomb) {
+          items.push({
+            kind: 'bomb',
+            icon: '💣',
+            points: -25,
+            x,
+            y: -28,
+            radius: 21,
+            vy: 230 + progress * 110 + Math.random() * 70,
+            rot: (Math.random() - 0.5) * 0.3,
+            vRot: (Math.random() - 0.5) * 1.8,
+            glow: 'rgba(239, 68, 68, 0.28)'
+          });
+        } else {
+          const prod = pickProductType();
+          items.push({
+            kind: 'gift',
+            icon: prod.icon,
+            points: prod.points,
+            x,
+            y: -28,
+            radius: prod.radius,
+            vy: 210 + progress * 100 + Math.random() * 80,
+            rot: (Math.random() - 0.5) * 0.25,
+            vRot: (Math.random() - 0.5) * 1.4,
+            glow: prod.glow
+          });
+        }
+      }
+
+      function addParticles(x, y, color, count) {
+        if (REDUCED_MOTION) return;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 70 + Math.random() * 170;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 60,
+            radius: 2.5 + Math.random() * 3.5,
+            color,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color) {
+        floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          life: 0.75,
+          maxLife: 0.75
+        });
+      }
+
+      function updateHUD() {
+        scoreValueEl.textContent = score;
+        scoreValueEl.classList.toggle('target-met', score >= TARGET_SCORE);
+
+        const displayTime = Math.max(0, timeLeft).toFixed(1) + 's';
+        timerValueEl.textContent = displayTime;
+        timerValueEl.classList.toggle('urgent', timeLeft <= 5 && state === 'playing');
+
+        const pct = clamp((score / TARGET_SCORE) * 100, 0, 100);
+        progressFillEl.style.width = `${pct}%`;
+      }
+
+      function startGame() {
+        ensureAudio();
+        resizeCanvas();
+        state = 'playing';
+        score = 0;
+        combo = 0;
+        timeLeft = GAME_DURATION;
+        spawnTimer = 0.08;
+        items = [];
+        particles = [];
+        floatingTexts = [];
+        shakeTime = 0;
+        flashAlpha = 0;
+
+        basket.x = width / 2;
+        basket.targetX = width / 2;
+        basket.y = height - 54;
+        basket.vx = 0;
+        basket.tilt = 0;
+        basket.squash = 0;
+
+        startOverlay.classList.remove('is-open');
+        resultOverlay.classList.remove('is-open');
+        copyBuyBtn.classList.remove('copied');
+        copyBuyBtn.textContent = 'Copy mã & Mua ngay';
+        controlsHintEl.style.opacity = '1';
+
+        updateHUD();
+        lastFrameTime = performance.now();
+        if (!rafId) {
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      function endGame() {
+        state = 'ended';
+        timeLeft = 0;
+        updateHUD();
+
+        const won = score >= TARGET_SCORE;
+        finalScoreValue.textContent = score;
+        finalScoreValue.classList.toggle('win', won);
+
+        if (won) {
+          playWinSound();
+          resultBadge.textContent = '🎉';
+          resultBadge.classList.add('win');
+          resultTitle.textContent = 'Chúc mừng bạn!';
+          resultDesc.textContent = `Bạn đã xuất sắc đạt ${score} điểm và mở khóa ưu đãi 30%.`;
+          couponCard.classList.remove('hidden');
+          copyBuyBtn.classList.remove('hidden');
+          replayBtn.className = 'btn btn-secondary';
+        } else {
+          resultBadge.textContent = '⏰';
+          resultBadge.classList.remove('win');
+          resultTitle.textContent = 'Chưa đủ 100 điểm rồi!';
+          const needed = TARGET_SCORE - score;
+          resultDesc.textContent = `Bạn còn thiếu ${needed} điểm nữa để mở khóa mã giảm giá 30%. Thử lại nhé!`;
+          couponCard.classList.add('hidden');
+          copyBuyBtn.classList.add('hidden');
+          replayBtn.className = 'btn btn-primary';
+        }
+
+        resultOverlay.classList.add('is-open');
+      }
+
+      function update(dt) {
+        if (state !== 'playing') return;
+
+        timeLeft -= dt;
+        if (timeLeft <= 0) {
+          endGame();
+          return;
+        }
+
+        // Keyboard movement
+        const keySpeed = 540;
+        if (keys.left && !keys.right) {
+          basket.targetX -= keySpeed * dt;
+        } else if (keys.right && !keys.left) {
+          basket.targetX += keySpeed * dt;
+        }
+
+        const minX = basket.width / 2 + 10;
+        const maxX = width - basket.width / 2 - 10;
+        basket.targetX = clamp(basket.targetX, minX, maxX);
+
+        // Smooth responsive follow
+        const prevX = basket.x;
+        const followRate = 1 - Math.exp(-24 * dt);
+        basket.x += (basket.targetX - basket.x) * followRate;
+        basket.vx = (basket.x - prevX) / Math.max(dt, 0.001);
+
+        // Subtle physical tilt based on horizontal velocity
+        const targetTilt = REDUCED_MOTION ? 0 : clamp(basket.vx * 0.00028, -0.16, 0.16);
+        basket.tilt += (targetTilt - basket.tilt) * (1 - Math.exp(-16 * dt));
+        basket.squash = Math.max(0, basket.squash - dt * 4.5);
+
+        // Spawn pacing (fast enough to easily reach 100+ in 15s)
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnItem();
+          const progress = (GAME_DURATION - timeLeft) / GAME_DURATION;
+          spawnTimer = 0.42 - progress * 0.14 + Math.random() * 0.12;
+        }
+
+        // Update falling items & collisions
+        const catchTop = basket.y - basket.height / 2 - 6;
+        const catchBottom = basket.y + basket.height / 2 - 4;
+        const catchHalfW = basket.width / 2 + 10;
+
+        for (let i = items.length - 1; i >= 0; i--) {
+          const item = items[i];
+          item.y += item.vy * dt;
+          item.rot += item.vRot * dt;
+
+          // Check basket collision
+          const hitY = item.y + item.radius * 0.6 >= catchTop && item.y - item.radius * 0.4 <= catchBottom;
+          const hitX = Math.abs(item.x - basket.x) <= catchHalfW + item.radius * 0.35;
+
+          if (hitY && hitX) {
+            items.splice(i, 1);
+            if (item.kind === 'bomb') {
+              score = Math.max(0, score + item.points);
+              combo = 0;
+              shakeTime = REDUCED_MOTION ? 0 : 0.24;
+              flashAlpha = 0.28;
+              basket.squash = 0.9;
+              playBombSound();
+              addParticles(item.x, catchTop, '#ef4444', 14);
+              addFloatingText(item.x, catchTop - 10, `${item.points} 💣`, '#ef4444');
+            } else {
+              combo += 1;
+              const bonus = combo >= 4 ? 5 : 0;
+              const gained = item.points + bonus;
+              score += gained;
+              basket.squash = 0.7;
+              playCatchSound(combo);
+              addParticles(item.x, catchTop, '#f97316', 10);
+              const label = bonus > 0 ? `+${gained} 🔥` : `+${gained}`;
+              addFloatingText(item.x, catchTop - 10, label, '#10b981');
+            }
+            updateHUD();
+            continue;
+          }
+
+          if (item.y - item.radius > height + 20) {
+            items.splice(i, 1);
+          }
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 420 * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Floating score texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const f = floatingTexts[i];
+          f.y -= 52 * dt;
+          f.life -= dt;
+          if (f.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.4);
+
+        // Fade out controls hint after 3 seconds of play
+        if (GAME_DURATION - timeLeft > 3) {
+          controlsHintEl.style.opacity = '0';
+        }
+
+        updateHUD();
+      }
+
+      function drawBasket() {
+        ctx.save();
+        ctx.translate(basket.x, basket.y);
+        ctx.rotate(basket.tilt);
+
+        const scaleX = 1 + basket.squash * 0.14;
+        const scaleY = 1 - basket.squash * 0.14;
+        ctx.scale(scaleX, scaleY);
+
+        const w = basket.width;
+        const h = basket.height;
+
+        // Soft ground shadow
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+        ctx.beginPath();
+        ctx.ellipse(0, h / 2 + 8, w * 0.44, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Basket body (trapezoid with rounded look)
+        const topW = w;
+        const botW = w * 0.74;
+        const grad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+        grad.addColorStop(0, '#fb923c');
+        grad.addColorStop(1, '#ea580c');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-topW / 2, -h / 2 + 6);
+        ctx.lineTo(topW / 2, -h / 2 + 6);
+        ctx.lineTo(botW / 2, h / 2);
+        ctx.quadraticCurveTo(0, h / 2 + 5, -botW / 2, h / 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rim
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-topW / 2 - 4, -h / 2, topW + 8, 12, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle basket weave lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 2;
+        for (let offset of [-18, 0, 18]) {
+          ctx.beginPath();
+          ctx.moveTo(offset, -h / 2 + 15);
+          ctx.lineTo(offset * 0.78, h / 2 - 4);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.save();
+        if (shakeTime > 0) {
+          const mag = 7 * (shakeTime / 0.24);
+          ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+        }
+
+        // Subtle decorative background dots
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.05)';
+        for (let gx = 36; gx < width; gx += 72) {
+          for (let gy = 40; gy < height - 80; gy += 84) {
+            ctx.beginPath();
+            ctx.arc(gx, gy, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Falling items
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const item of items) {
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          ctx.rotate(item.rot);
+
+          // Aura circle
+          ctx.fillStyle = item.glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (item.kind === 'bomb') {
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          ctx.font = '28px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+          ctx.fillText(item.icon, 0, 2);
+          ctx.restore();
+        }
+
+        // Basket
+        drawBasket();
+
+        // Particles
+        for (const p of particles) {
+          ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating texts
+        ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        for (const f of floatingTexts) {
+          ctx.globalAlpha = clamp(f.life / f.maxLife, 0, 1);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+
+        // Red flash overlay on bomb hit
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(239, 68, 68, ${flashAlpha})`;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      function loop(now) {
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = now;
+        update(dt);
+        draw();
+        if (state === 'playing') {
+          rafId = requestAnimationFrame(loop);
+        } else {
+          rafId = null;
+        }
+      }
+
+      // Pointer / Touch / Mouse controls on canvas
+      function getCanvasX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        return clientX - rect.left;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state !== 'playing') return;
+        if (activePointerId !== null) return; // multi-touch protection
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        const cx = getCanvasX(e.clientX);
+        // If user taps near basket, keep relative offset; if they tap elsewhere, glide toward finger
+        if (Math.abs(cx - basket.x) <= basket.width * 0.7) {
+          pointerOffsetX = basket.x - cx;
+        } else {
+          pointerOffsetX = 0;
+          basket.targetX = cx;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state !== 'playing') return;
+        const cx = getCanvasX(e.clientX);
+        if (activePointerId === e.pointerId) {
+          basket.targetX = cx + pointerOffsetX;
+        } else if (e.pointerType === 'mouse' && activePointerId === null) {
+          // Smooth desktop mouse hover tracking
+          basket.targetX = cx;
+        }
+      });
+
+      function releasePointer(e) {
+        if (activePointerId === e.pointerId) {
+          activePointerId = null;
+          pointerOffsetX = 0;
+        }
+      }
+
+      canvas.addEventListener('pointerup', releasePointer);
+      canvas.addEventListener('pointercancel', releasePointer);
+
+      // Keyboard controls
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          keys.left = true;
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          keys.right = true;
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          keys.left = false;
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          keys.right = false;
+        }
+      });
+
+      // UI Button events
+      startBtn.addEventListener('click', startGame);
+      replayBtn.addEventListener('click', startGame);
+      copyBuyBtn.addEventListener('click', copyCouponCode);
+
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) ensureAudio();
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        if (state !== 'playing') draw();
+      });
+
+      // Initial render
+      resizeCanvas();
+      basket.x = width / 2;
+      basket.targetX = width / 2;
+      basket.y = height - 54;
+      draw();
+    })();
+  </script>
+</body>
+</html>

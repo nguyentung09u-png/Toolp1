@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e1b2e" id="meta-theme-color" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Trạm Sạc Cảm Xúc — Mood Music Card</title>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+      /* Default mood tokens (overridden by [data-mood]) */
+      --bg-top: #2b1f1a;
+      --bg-bottom: #14100e;
+      --surface: rgba(255, 248, 240, 0.08);
+      --surface-strong: rgba(255, 248, 240, 0.14);
+      --border: rgba(255, 240, 220, 0.14);
+      --text-primary: #fff8f0;
+      --text-secondary: rgba(255, 244, 232, 0.72);
+      --text-muted: rgba(255, 244, 232, 0.48);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.22);
+      --accent-text: #1c1208;
+      --orb-1: rgba(251, 191, 36, 0.28);
+      --orb-2: rgba(249, 115, 22, 0.20);
+      --card-bg: linear-gradient(155deg, rgba(255, 248, 238, 0.12) 0%, rgba(255, 240, 220, 0.04) 100%);
+    }
+
+    [data-mood="vui"] {
+      --bg-top: #3b2314;
+      --bg-bottom: #17100c;
+      --surface: rgba(255, 248, 235, 0.09);
+      --surface-strong: rgba(255, 248, 235, 0.16);
+      --border: rgba(255, 224, 178, 0.18);
+      --text-primary: #fffaf0;
+      --text-secondary: rgba(255, 245, 228, 0.78);
+      --text-muted: rgba(255, 245, 228, 0.5);
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.22);
+      --accent-text: #221406;
+      --orb-1: rgba(251, 191, 36, 0.34);
+      --orb-2: rgba(244, 114, 182, 0.2);
+      --card-bg: linear-gradient(155deg, rgba(255, 236, 195, 0.14) 0%, rgba(255, 210, 160, 0.04) 100%);
+    }
+
+    [data-mood="met-moi"] {
+      --bg-top: #18232c;
+      --bg-bottom: #0d1318;
+      --surface: rgba(226, 238, 248, 0.07);
+      --surface-strong: rgba(226, 238, 248, 0.13);
+      --border: rgba(186, 214, 236, 0.15);
+      --text-primary: #eef6fc;
+      --text-secondary: rgba(220, 236, 248, 0.74);
+      --text-muted: rgba(220, 236, 248, 0.48);
+      --accent: #7dd3fc;
+      --accent-soft: rgba(125, 211, 252, 0.18);
+      --accent-text: #081c28;
+      --orb-1: rgba(103, 178, 216, 0.25);
+      --orb-2: rgba(129, 140, 248, 0.16);
+      --card-bg: linear-gradient(155deg, rgba(200, 228, 248, 0.11) 0%, rgba(160, 200, 230, 0.03) 100%);
+    }
+
+    [data-mood="co-don"] {
+      --bg-top: #161426;
+      --bg-bottom: #090812;
+      --surface: rgba(232, 228, 255, 0.07);
+      --surface-strong: rgba(232, 228, 255, 0.13);
+      --border: rgba(196, 186, 245, 0.16);
+      --text-primary: #f4f2ff;
+      --text-secondary: rgba(226, 222, 250, 0.72);
+      --text-muted: rgba(226, 222, 250, 0.46);
+      --accent: #c4b5fd;
+      --accent-soft: rgba(196, 181, 253, 0.2);
+      --accent-text: #151029;
+      --orb-1: rgba(139, 92, 246, 0.26);
+      --orb-2: rgba(56, 189, 248, 0.14);
+      --card-bg: linear-gradient(155deg, rgba(210, 200, 255, 0.11) 0%, rgba(150, 140, 220, 0.03) 100%);
+    }
+
+    [data-mood="hao-hung"] {
+      --bg-top: #2c1328;
+      --bg-bottom: #120814;
+      --surface: rgba(255, 230, 245, 0.08);
+      --surface-strong: rgba(255, 230, 245, 0.15);
+      --border: rgba(251, 168, 216, 0.2);
+      --text-primary: #fff5fb;
+      --text-secondary: rgba(255, 228, 244, 0.76);
+      --text-muted: rgba(255, 228, 244, 0.5);
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.24);
+      --accent-text: #280611;
+      --orb-1: rgba(244, 63, 94, 0.30);
+      --orb-2: rgba(245, 158, 11, 0.22);
+      --card-bg: linear-gradient(155deg, rgba(255, 195, 225, 0.14) 0%, rgba(255, 140, 185, 0.04) 100%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg-bottom);
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      transition: background 450ms var(--ease-out), color 300ms var(--ease-out);
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ambient background orbs */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.9;
+      transition: background 600ms var(--ease-out), transform 600ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -90px;
+      right: -80px;
+      background: var(--orb-1);
+      animation: floatOrb1 14s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      bottom: -80px;
+      left: -90px;
+      background: var(--orb-2);
+      animation: floatOrb2 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb1 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-24px, 28px, 0) scale(1.08); }
+    }
+
+    @keyframes floatOrb2 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(28px, -22px, 0) scale(1.1); }
+    }
+
+    /* Native-feeling controls */
+    button, [role="button"] {
+      font: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding-top: calc(16px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(18px + env(safe-area-inset-left, 0px));
+      padding-right: calc(18px + env(safe-area-inset-right, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      transition: background 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Audio Toggle Pill */
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 13px;
+      font-weight: 500;
+      transition: transform 140ms var(--ease-out), background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    .audio-btn:active {
+      transform: scale(0.96);
+    }
+
+    .audio-btn.is-playing {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+      width: 14px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      border-radius: 2px;
+      background: currentColor;
+      height: 4px;
+      transition: height 150ms var(--ease-out), opacity 150ms var(--ease-out);
+      opacity: 0.55;
+    }
+
+    .audio-btn.is-playing .eq-bar {
+      opacity: 1;
+      background: var(--accent);
+      animation: eqPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    .audio-btn.is-playing .eq-bar:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .audio-btn.is-playing .eq-bar:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes eqPulse {
+      0% { height: 3px; }
+      100% { height: 13px; }
+    }
+
+    /* Mood Selector Grid */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .mood-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 6px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: transform 140ms var(--ease-out), background-color 220ms var(--ease-out), border-color 220ms var(--ease-out);
+    }
+
+    .mood-chip:active {
+      transform: scale(0.96);
+    }
+
+    .mood-chip.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .mood-emoji {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .mood-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 200ms var(--ease-out);
+    }
+
+    .mood-chip.is-active .mood-label {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Quote Art Card */
+    .card-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .quote-card {
+      position: relative;
+      border-radius: 26px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 24px 22px 22px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 360px;
+      transition: border-color 350ms var(--ease-out), background 350ms var(--ease-out);
+    }
+
+    /* Subtle decorative SVG artwork inside card */
+    .card-art {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 170px;
+      height: 170px;
+      opacity: 0.22;
+      pointer-events: none;
+      color: var(--accent);
+      transition: color 400ms var(--ease-out), opacity 300ms var(--ease-out);
+    }
+
+    .card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mood-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .quote-index {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
+      margin: 26px 0;
+      transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out), filter 200ms var(--ease-out);
+    }
+
+    .card-body.is-transitioning {
+      opacity: 0;
+      transform: translateY(6px);
+      filter: blur(2px);
+    }
+
+    .quote-mark {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 44px;
+      line-height: 0.7;
+      color: var(--accent);
+      opacity: 0.75;
+      margin-bottom: 10px;
+      display: block;
+      user-select: none;
+    }
+
+    .quote-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(20px, 5vw, 24px);
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    .quote-note {
+      margin-top: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .card-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .track-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .shuffle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: transform 140ms var(--ease-out), background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .shuffle-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Primary Action Bar */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .download-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 20px;
+      border-radius: 18px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+      transition: transform 140ms var(--ease-out), background-color 240ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .download-btn:active {
+      transform: scale(0.97);
+    }
+
+    .download-btn[disabled] {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .hint-text {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Toast (non-blocking, replaces alert()) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: rgba(20, 20, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      transition: transform 280ms var(--ease-out), opacity 240ms var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Hover rules strictly gated for fine pointers */
+    @media (hover: hover) and (pointer: fine) {
+      .audio-btn:hover,
+      .mood-chip:hover,
+      .shuffle-btn:hover {
+        background: var(--surface-strong);
+      }
+      .download-btn:hover {
+        filter: brightness(1.06);
+      }
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .orb-1, .orb-2, .audio-btn.is-playing .eq-bar {
+        animation: none;
+      }
+      .card-body.is-transitioning {
+        transform: none;
+        filter: none;
+      }
+      * {
+        transition-duration: 120ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-mood="vui">
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">Trạm Sạc Cảm Xúc</div>
+          <div class="brand-sub">Offline Audio &amp; Story</div>
+        </div>
+      </div>
+
+      <button type="button" class="audio-btn" id="audio-toggle" aria-pressed="false">
+        <span class="eq-bars" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </span>
+        <span id="audio-label">Bật nhạc</span>
+      </button>
+    </header>
+
+    <section class="mood-grid" role="tablist" aria-label="Chọn tâm trạng">
+      <button type="button" class="mood-chip is-active" role="tab" aria-selected="true" data-mood-btn="vui">
+        <span class="mood-emoji" aria-hidden="true">☀️</span>
+        <span class="mood-label">Vui</span>
+      </button>
+      <button type="button" class="mood-chip" role="tab" aria-selected="false" data-mood-btn="met-moi">
+        <span class="mood-emoji" aria-hidden="true">🌧️</span>
+        <span class="mood-label">Mệt mỏi</span>
+      </button>
+      <button type="button" class="mood-chip" role="tab" aria-selected="false" data-mood-btn="co-don">
+        <span class="mood-emoji" aria-hidden="true">🌙</span>
+        <span class="mood-label">Cô đơn</span>
+      </button>
+      <button type="button" class="mood-chip" role="tab" aria-selected="false" data-mood-btn="hao-hung">
+        <span class="mood-emoji" aria-hidden="true">⚡</span>
+        <span class="mood-label">Hào hứng</span>
+      </button>
+    </section>
+
+    <section class="card-stage">
+      <article class="quote-card" aria-live="polite">
+        <svg class="card-art" id="card-art" viewBox="0 0 200 200" fill="none" aria-hidden="true"></svg>
+
+        <div class="card-top">
+          <span class="mood-badge" id="mood-badge">☀️ Trạm Nắng Ấm</span>
+          <span class="quote-index" id="quote-index">01 / 04</span>
+        </div>
+
+        <div class="card-body" id="card-body">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <p class="quote-text" id="quote-text"></p>
+          <p class="quote-note" id="quote-note"></p>
+        </div>
+
+        <div class="card-footer">
+          <div class="track-info">
+            <span class="track-title" id="track-title">Nắng Mai Kalimba</span>
+            <span class="track-desc" id="track-desc">Web Audio Synth • 104 BPM</span>
+          </div>
+          <button type="button" class="shuffle-btn" id="shuffle-btn" aria-label="Đổi câu quote khác">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+            <span>Đổi câu</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <section class="actions">
+      <button type="button" class="download-btn" id="download-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Tải ảnh Story 9:16 (PNG)</span>
+      </button>
+      <p class="hint-text">Xuất ảnh 1080×1920px sắc nét • Nhạc tổng hợp 100% offline</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================
+      // 1. Mood Data & Curated Quotes
+      // =========================================================
+      const MOODS = {
+        vui: {
+          id: 'vui',
+          label: 'Vui',
+          emoji: '☀️',
+          badge: '☀️ Trạm Nắng Ấm',
+          stationTag: 'TRẠM NẮNG ẤM',
+          themeColor: '#3b2314',
+          trackTitle: 'Nắng Mai Kalimba',
+          trackDesc: 'Web Audio Synth • 104 BPM',
+          canvasPalette: {
+            bgTop: '#4a2a14',
+            bgMid: '#261710',
+            bgBottom: '#140c08',
+            orb1: 'rgba(251, 191, 36, 0.38)',
+            orb2: 'rgba(244, 114, 182, 0.24)',
+            accent: '#fbbf24',
+            textPrimary: '#fffaf0',
+            textSecondary: 'rgba(255, 245, 228, 0.78)',
+            textMuted: 'rgba(255, 245, 228, 0.52)',
+            cardFill: 'rgba(255, 242, 214, 0.08)',
+            cardStroke: 'rgba(255, 224, 178, 0.24)'
+          },
+          svgArt: `
+            <circle cx="130" cy="70" r="36" stroke="currentColor" stroke-width="2" />
+            <circle cx="130" cy="70" r="58" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 6" />
+            <path d="M130 2V18M130 122V138M62 70H78M182 70H198M82 22L93 33M167 107L178 118M82 118L93 107M167 33L178 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          `,
+          quotes: [
+            {
+              text: 'Hạnh phúc không phải là đích đến xa xôi, mà là khoảnh khắc bạn nhận ra hôm nay lòng mình thật nhẹ.',
+              note: 'Giữ lại một chút nắng trong tim cho những ngày sau.'
+            },
+            {
+              text: 'Khi bạn mỉm cười với thế giới, ngay cả những điều nhỏ bé nhất cũng biết cách tỏa sáng.',
+              note: 'Một tách trà ấm, một bản nhạc êm và một ngày bình yên.'
+            },
+            {
+              text: 'Đừng chờ đợi một dịp đặc biệt để thấy vui. Chính sự có mặt của bạn hôm nay đã là món quà rồi.',
+              note: 'Sạc đầy năng lượng tích cực trước khi bước tiếp.'
+            },
+            {
+              text: 'Có những ngày mọi thứ bỗng dưng vừa vặn đến lạ, như thể vũ trụ đang khẽ gật đầu ủng hộ bạn.',
+              note: 'Tận hưởng trọn vẹn nhịp điệu rạng rỡ này nhé.'
+            }
+          ]
+        },
+        'met-moi': {
+          id: 'met-moi',
+          label: 'Mệt mỏi',
+          emoji: '🌧️',
+          badge: '🌧️ Trạm Trú Mưa',
+          stationTag: 'TRẠM TRÚ MƯA',
+          themeColor: '#18232c',
+          trackTitle: 'Mưa Khuya Lo-Fi',
+          trackDesc: 'Web Audio Synth • 62 BPM',
+          canvasPalette: {
+            bgTop: '#1c2b36',
+            bgMid: '#121b22',
+            bgBottom: '#0a0f14',
+            orb1: 'rgba(125, 211, 252, 0.28)',
+            orb2: 'rgba(129, 140, 248, 0.20)',
+            accent: '#7dd3fc',
+            textPrimary: '#eef6fc',
+            textSecondary: 'rgba(220, 236, 248, 0.76)',
+            textMuted: 'rgba(220, 236, 248, 0.5)',
+            cardFill: 'rgba(210, 234, 250, 0.07)',
+            cardStroke: 'rgba(186, 214, 236, 0.22)'
+          },
+          svgArt: `
+            <path d="M40 120 Q85 95 130 120 T200 120" stroke="currentColor" stroke-width="1.8" fill="none"/>
+            <path d="M25 145 Q80 120 135 145 T205 145" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <line x1="90" y1="30" x2="78" y2="62" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="125" y1="22" x2="113" y2="54" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="158" y1="38" x2="146" y2="70" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          `,
+          quotes: [
+            {
+              text: 'Bạn đã cố gắng rất nhiều rồi. Nếu hôm nay quá nặng nề, hãy cho phép mình đặt mọi thứ xuống một lát.',
+              note: 'Nghỉ ngơi không phải là bỏ cuộc, mà là cách bạn thương lấy chính mình.'
+            },
+            {
+              text: 'Cơn mưa nào rồi cũng tạnh, và bạn không cần phải mạnh mẽ suốt cả 24 giờ trong ngày.',
+              note: 'Hít một hơi thật sâu, thở ra thật chậm.'
+            },
+            {
+              text: 'Thế giới ngoài kia có thể ồn ào và vội vã, nhưng ở trạm này bạn được quyền chậm lại.',
+              note: 'Đừng tự trách bản thân vì những lúc pin yếu.'
+            },
+            {
+              text: 'Ngày mai sẽ tự lo cho phần của ngày mai. Đêm nay, việc duy nhất của bạn là ngủ một giấc thật êm.',
+              note: 'Mọi nút thắt rồi sẽ có cách tháo gỡ.'
+            }
+          ]
+        },
+        'co-don': {
+          id: 'co-don',
+          label: 'Cô đơn',
+          emoji: '🌙',
+          badge: '🌙 Trạm Đêm Khuya',
+          stationTag: 'TRẠM ĐÊM KHUYA',
+          themeColor: '#161426',
+          trackTitle: 'Ánh Trăng Ambient',
+          trackDesc: 'Web Audio Synth • 54 BPM',
+          canvasPalette: {
+            bgTop: '#1d1a33',
+            bgMid: '#100e1f',
+            bgBottom: '#07060f',
+            orb1: 'rgba(167, 139, 250, 0.30)',
+            orb2: 'rgba(56, 189, 248, 0.16)',
+            accent: '#c4b5fd',
+            textPrimary: '#f4f2ff',
+            textSecondary: 'rgba(226, 222, 250, 0.74)',
+            textMuted: 'rgba(226, 222, 250, 0.48)',
+            cardFill: 'rgba(220, 212, 255, 0.07)',
+            cardStroke: 'rgba(196, 186, 245, 0.22)'
+          },
+          svgArt: `
+            <path d="M138 34 A46 46 0 1 0 176 98 A36 36 0 1 1 138 34 Z" stroke="currentColor" stroke-width="2" fill="none"/>
+            <circle cx="72" cy="48" r="2.5" fill="currentColor"/>
+            <circle cx="96" cy="96" r="1.8" fill="currentColor"/>
+            <circle cx="164" cy="136" r="2.2" fill="currentColor"/>
+          `,
+          quotes: [
+            {
+              text: 'Có những khoảng lặng không phải để buồn, mà để bạn nghe rõ hơn tiếng nói thật sự bên trong mình.',
+              note: 'Một mình không đồng nghĩa với cô độc.'
+            },
+            {
+              text: 'Bầu trời đêm rộng lớn đến thế, nhưng mỗi ngôi sao vẫn âm thầm giữ một ánh sáng riêng cho mình.',
+              note: 'Ở một nơi nào đó, vẫn có người đang hiểu cảm giác của bạn.'
+            },
+            {
+              text: 'Khi không có ai bên cạnh, hãy trở thành người bạn dịu dàng nhất với chính bản thân.',
+              note: 'Vỗ về trái tim mình một chút nhé.'
+            },
+            {
+              text: 'Sự cô đơn giống như một căn phòng yên tĩnh — ban đầu hơi trống trải, nhưng ở lâu lại thấy bình an.',
+              note: 'Bạn vẫn đang làm rất tốt, từng bước một.'
+            }
+          ]
+        },
+        'hao-hung': {
+          id: 'hao-hung',
+          label: 'Hào hứng',
+          emoji: '⚡',
+          badge: '⚡ Trạm Tia Chớp',
+          stationTag: 'TRẠM TIA CHỚP',
+          themeColor: '#2c1328',
+          trackTitle: 'Nhịp Đập Tia Chớp',
+          trackDesc: 'Web Audio Synth • 122 BPM',
+          canvasPalette: {
+            bgTop: '#3b1533',
+            bgMid: '#1f0c1e',
+            bgBottom: '#0f0610',
+            orb1: 'rgba(251, 113, 133, 0.36)',
+            orb2: 'rgba(245, 158, 11, 0.24)',
+            accent: '#fb7185',
+            textPrimary: '#fff5fb',
+            textSecondary: 'rgba(255, 228, 244, 0.78)',
+            textMuted: 'rgba(255, 228, 244, 0.52)',
+            cardFill: 'rgba(255, 210, 232, 0.08)',
+            cardStroke: 'rgba(251, 168, 216, 0.24)'
+          },
+          svgArt: `
+            <polygon points="132,20 96,84 126,84 114,138 164,68 132,68" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>
+            <circle cx="130" cy="80" r="66" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" opacity="0.6"/>
+          `,
+          quotes: [
+            {
+              text: 'Khi trái tim bạn bắt đầu đập nhanh vì một ý tưởng mới, đừng chần chừ — hãy bắt tay làm ngay hôm nay.',
+              note: 'Nguồn năng lượng này là tín hiệu đẹp nhất của tuổi trẻ.'
+            },
+            {
+              text: 'Mọi hành trình vĩ đại đều bắt đầu từ một tia lửa nhỏ mang tên "mình thử xem sao".',
+              note: 'Tin vào trực giác và bước đi thật dứt khoát.'
+            },
+            {
+              text: 'Đừng giảm bớt ánh sáng của bản thân chỉ để vừa vặn với khung hình của người khác.',
+              note: 'Hôm nay là sân khấu của riêng bạn.'
+            },
+            {
+              text: 'Cảm giác háo hức này chính là nhiên liệu quý giá nhất. Hãy biến nó thành điều khiến bạn tự hào.',
+              note: 'Tiến lên nào, phiên bản rực rỡ nhất đang chờ phía trước.'
+            }
+          ]
+        }
+      };
+
+      // =========================================================
+      // 2. 100% Offline Web Audio API Synthesizer Engine
+      // =========================================================
+      class MoodAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.filter = null;
+          this.isPlaying = false;
+          this.currentMood = 'vui';
+          this.schedulerId = null;
+          this.step = 0;
+          this.noiseBuffer = null;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+
+            this.filter = this.ctx.createBiquadFilter();
+            this.filter.type = 'lowpass';
+            this.filter.frequency.setValueAtTime(4200, this.ctx.currentTime);
+
+            this.filter.connect(this.masterGain);
+            this.masterGain.connect(this.ctx.destination);
+
+            this.noiseBuffer = this.createNoiseBuffer();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        }
+
+        createNoiseBuffer() {
+          const sampleRate = this.ctx.sampleRate;
+          const length = sampleRate * 2;
+          const buffer = this.ctx.createBuffer(1, length, sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + 0.03 * white) / 1.03;
+            lastOut = data[i];
+            data[i] *= 2.5;
+          }
+          return buffer;
+        }
+
+        playTone(freq, duration, type = 'sine', volume = 0.16, delay = 0, cutoff = 3600) {
+          if (!this.ctx || !this.isPlaying) return;
+          const now = this.ctx.currentTime + delay;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const noteFilter = this.ctx.createBiquadFilter();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          noteFilter.type = 'lowpass';
+          noteFilter.frequency.setValueAtTime(cutoff, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(noteFilter);
+          noteFilter.connect(gain);
+          gain.connect(this.filter);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.05);
+        }
+
+        playPadChord(freqs, duration, volume = 0.05) {
+          freqs.forEach((f) => {
+            this.playTone(f, duration, 'triangle', volume, 0, 1400);
+          });
+        }
+
+        playSoftNoise(duration, volume = 0.025, bandpassFreq = 1200) {
+          if (!this.ctx || !this.isPlaying || !this.noiseBuffer) return;
+          const now = this.ctx.currentTime;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(bandpassFreq, now);
+          bp.Q.setValueAtTime(0.8, now);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(this.filter);
+
+          src.start(now);
+          src.stop(now + duration + 0.05);
+        }
+
+        tick() {
+          if (!this.isPlaying) return;
+          const s = this.step;
+
+          if (this.currentMood === 'vui') {
+            // Bright C Major / Fmaj7 kalimba arpeggio (104 BPM -> ~288ms eighth notes)
+            const melody = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 659.25];
+            const chords = [
+              [261.63, 329.63, 392.00],
+              [220.00, 261.63, 329.63],
+              [174.61, 220.00, 261.63],
+              [196.00, 246.94, 293.66]
+            ];
+            this.playTone(melody[s % melody.length], 0.48, 'sine', 0.14, 0, 4200);
+            if (s % 8 === 0) {
+              this.playPadChord(chords[Math.floor(s / 8) % chords.length], 2.2, 0.045);
+            }
+          } else if (this.currentMood === 'met-moi') {
+            // Warm Rainy Lo-fi chords + gentle rain texture (62 BPM -> ~480ms)
+            const chords = [
+              [220.00, 261.63, 329.63, 392.00], // Am7
+              [174.61, 220.00, 261.63, 329.63], // Fmaj7
+              [196.00, 246.94, 293.66, 349.23], // G7sus
+              [164.81, 196.00, 246.94, 293.66]  // Em7
+            ];
+            if (s % 4 === 0) {
+              this.playPadChord(chords[Math.floor(s / 4) % chords.length], 2.1, 0.06);
+              this.playSoftNoise(1.9, 0.022, 950);
+            }
+            if (s % 2 === 1) {
+              const bell = [440, 523.25, 392, 329.63];
+              this.playTone(bell[s % bell.length], 0.9, 'sine', 0.055, 0, 1600);
+            }
+          } else if (this.currentMood === 'co-don') {
+            // Spacious Midnight Ambient (54 BPM -> ~555ms)
+            const notes = [293.66, 0, 440.00, 523.25, 0, 392.00, 329.63, 0];
+            const note = notes[s % notes.length];
+            if (note > 0) {
+              this.playTone(note, 1.8, 'sine', 0.10, 0, 1800);
+              this.playTone(note * 0.5, 2.0, 'triangle', 0.035, 0.06, 900);
+            }
+            if (s % 8 === 0) {
+              this.playPadChord([146.83, 220.00, 261.63], 4.2, 0.04);
+            }
+          } else if (this.currentMood === 'hao-hung') {
+            // Energetic Synth Pulse (122 BPM -> ~245ms)
+            const bass = [130.81, 130.81, 164.81, 164.81, 196.00, 196.00, 174.61, 196.00];
+            const lead = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 783.99];
+            this.playTone(bass[s % bass.length], 0.24, 'sawtooth', 0.07, 0, 950);
+            this.playTone(lead[s % lead.length], 0.28, 'triangle', 0.11, 0, 3800);
+            if (s % 2 === 1) {
+              this.playSoftNoise(0.06, 0.025, 5500);
+            }
+          }
+
+          this.step += 1;
+        }
+
+        getStepIntervalMs() {
+          switch (this.currentMood) {
+            case 'vui': return 288;
+            case 'met-moi': return 480;
+            case 'co-don': return 555;
+            case 'hao-hung': return 245;
+            default: return 320;
+          }
+        }
+
+        start() {
+          this.ensureContext();
+          if (this.isPlaying) return;
+          this.isPlaying = true;
+          this.step = 0;
+
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+          this.masterGain.gain.linearRampToValueAtTime(0.85, now + 0.35);
+
+          this.tick();
+          this.schedulerId = setInterval(() => this.tick(), this.getStepIntervalMs());
+        }
+
+        stop() {
+          if (!this.isPlaying) return;
+          this.isPlaying = false;
+          if (this.schedulerId) {
+            clearInterval(this.schedulerId);
+            this.schedulerId = null;
+          }
+          if (this.ctx && this.masterGain) {
+            const now = this.ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+            this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
+          }
+        }
+
+        setMood(moodId) {
+          this.currentMood = moodId;
+          if (this.isPlaying) {
+            if (this.schedulerId) clearInterval(this.schedulerId);
+            this.step = 0;
+            this.tick();
+            this.schedulerId = setInterval(() => this.tick(), this.getStepIntervalMs());
+          }
+        }
+
+        toggle() {
+          if (this.isPlaying) {
+            this.stop();
+          } else {
+            this.start();
+          }
+          return this.isPlaying;
+        }
+      }
+
+      // =========================================================
+      // 3. Canvas 2D Story 9:16 (1080x1920) Generator
+      // =========================================================
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let currentLine = '';
+
+        for (let i = 0; i < words.length; i++) {
+          const testLine = currentLine ? `${currentLine} ${words[i]}` : words[i];
+          if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+            lines.push(currentLine);
+            currentLine = words[i];
+          } else {
+            currentLine = testLine;
+          }
+        }
+        if (currentLine) lines.push(currentLine);
+        return lines;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawMoodMotifOnCanvas(ctx, moodId, accent) {
+        ctx.save();
+        ctx.strokeStyle = accent;
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.24;
+
+        if (moodId === 'vui') {
+          const cx = 820, cy = 470;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 88, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([12, 14]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, 134, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          for (let a = 0; a < 8; a++) {
+            const ang = (a * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * 155, cy + Math.sin(ang) * 155);
+            ctx.lineTo(cx + Math.cos(ang) * 190, cy + Math.sin(ang) * 190);
+            ctx.stroke();
+          }
+        } else if (moodId === 'met-moi') {
+          ctx.lineWidth = 3.5;
+          for (let i = 0; i < 6; i++) {
+            const rx = 680 + i * 48;
+            const ry = 350 + (i % 2) * 35;
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 28, ry + 78);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.moveTo(150, 1380);
+          ctx.bezierCurveTo(380, 1310, 700, 1450, 930, 1370);
+          ctx.stroke();
+        } else if (moodId === 'co-don') {
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(810, 470, 92, 0.35 * Math.PI, 1.85 * Math.PI);
+          ctx.stroke();
+          const stars = [[260, 420, 5], [340, 510, 3.5], [710, 360, 4], [870, 620, 4.5], [220, 1350, 3.5]];
+          stars.forEach(([sx, sy, sr]) => {
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (moodId === 'hao-hung') {
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(830, 340);
+          ctx.lineTo(750, 480);
+          ctx.lineTo(820, 480);
+          ctx.lineTo(780, 610);
+          ctx.lineTo(890, 445);
+          ctx.lineTo(815, 445);
+          ctx.closePath();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function renderStoryCanvas(mood, quote) {
+        const W = 1080;
+        const H = 1920;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        const p = mood.canvasPalette;
+
+        // 1. Background linear gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, p.bgTop);
+        bgGrad.addColorStop(0.55, p.bgMid);
+        bgGrad.addColorStop(1, p.bgBottom);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Ambient radial glow orbs
+        const g1 = ctx.createRadialGradient(W * 0.82, H * 0.18, 20, W * 0.82, H * 0.18, 560);
+        g1.addColorStop(0, p.orb1);
+        g1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(W * 0.18, H * 0.82, 20, W * 0.18, H * 0.82, 540);
+        g2.addColorStop(0, p.orb2);
+        g2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // 3. Mood motif illustration
+        drawMoodMotifOnCanvas(ctx, mood.id, p.accent);
+
+        // 4. Glass editorial card frame
+        const cardX = 88;
+        const cardY = 250;
+        const cardW = W - 176;
+        const cardH = H - 500;
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 52);
+        ctx.fillStyle = p.cardFill;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = p.cardStroke;
+        ctx.stroke();
+
+        // 5. Top mood pill inside card
+        const pillX = cardX + 64;
+        const pillY = cardY + 68;
+        ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const pillLabel = `${mood.emoji}  ${mood.stationTag}`;
+        const pillW = ctx.measureText(pillLabel).width + 64;
+        drawRoundedRect(ctx, pillX, pillY, pillW, 64, 32);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = p.cardStroke;
+        ctx.stroke();
+
+        ctx.fillStyle = p.textSecondary;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pillLabel, pillX + 32, pillY + 33);
+
+        // 6. Decorative quote mark
+        ctx.font = '400 150px Georgia, "Times New Roman", serif';
+        ctx.fillStyle = p.accent;
+        ctx.globalAlpha = 0.85;
+        ctx.fillText('“', cardX + 60, cardY + 340);
+        ctx.globalAlpha = 1;
+
+        // 7. Main Quote Text (auto-wrapped, centered vertically in card)
+        const textMaxW = cardW - 128;
+        ctx.font = '400 58px Georgia, "Times New Roman", serif';
+        const quoteLines = wrapCanvasText(ctx, quote.text, textMaxW);
+        const lineHeight = 88;
+        const totalTextH = quoteLines.length * lineHeight;
+        let textY = cardY + (cardH * 0.48) - (totalTextH / 2);
+
+        ctx.fillStyle = p.textPrimary;
+        ctx.textBaseline = 'top';
+        quoteLines.forEach((line, idx) => {
+          ctx.fillText(line, cardX + 64, textY + idx * lineHeight);
+        });
+
+        // 8. Quote note
+        ctx.font = '400 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const noteLines = wrapCanvasText(ctx, quote.note, textMaxW);
+        let noteY = textY + totalTextH + 46;
+        ctx.fillStyle = p.textSecondary;
+        noteLines.forEach((line, idx) => {
+          ctx.fillText(line, cardX + 64, noteY + idx * 50);
+        });
+
+        // 9. Card footer divider & metadata
+        const footerY = cardY + cardH - 126;
+        ctx.beginPath();
+        ctx.moveTo(cardX + 64, footerY);
+        ctx.lineTo(cardX + cardW - 64, footerY);
+        ctx.strokeStyle = p.cardStroke;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.font = '600 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = p.textPrimary;
+        ctx.fillText(mood.trackTitle, cardX + 64, footerY + 36);
+
+        ctx.font = '400 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = p.textMuted;
+        const dateStr = new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const rightText = `TRẠM SẠC CẢM XÚC • ${dateStr}`;
+        const rightW = ctx.measureText(rightText).width;
+        ctx.fillText(rightText, cardX + cardW - 64 - rightW, footerY + 38);
+
+        // 10. Bottom watermark
+        ctx.font = '500 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = p.textMuted;
+        const footerTag = '9:16 STORY • OFFLINE MOOD CARD';
+        const tagW = ctx.measureText(footerTag).width;
+        ctx.fillText(footerTag, (W - tagW) / 2, H - 120);
+
+        return canvas;
+      }
+
+      // =========================================================
+      // 4. UI State & Event Wiring
+      // =========================================================
+      const state = {
+        moodId: 'vui',
+        quoteIdx: 0
+      };
+
+      const audioEngine = new MoodAudioEngine();
+
+      const els = {
+        body: document.body,
+        metaTheme: document.getElementById('meta-theme-color'),
+        audioToggle: document.getElementById('audio-toggle'),
+        audioLabel: document.getElementById('audio-label'),
+        moodButtons: document.querySelectorAll('[data-mood-btn]'),
+        cardArt: document.getElementById('card-art'),
+        moodBadge: document.getElementById('mood-badge'),
+        quoteIndex: document.getElementById('quote-index'),
+        cardBody: document.getElementById('card-body'),
+        quoteText: document.getElementById('quote-text'),
+        quoteNote: document.getElementById('quote-note'),
+        trackTitle: document.getElementById('track-title'),
+        trackDesc: document.getElementById('track-desc'),
+        shuffleBtn: document.getElementById('shuffle-btn'),
+        downloadBtn: document.getElementById('download-btn'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function renderQuote(animate = true) {
+        const mood = MOODS[state.moodId];
+        const quote = mood.quotes[state.quoteIdx];
+        const total = String(mood.quotes.length).padStart(2, '0');
+        const current = String(state.quoteIdx + 1).padStart(2, '0');
+
+        const updateContent = () => {
+          els.quoteText.textContent = quote.text;
+          els.quoteNote.textContent = quote.note;
+          els.quoteIndex.textContent = `${current} / ${total}`;
+        };
+
+        if (!animate) {
+          updateContent();
+          return;
+        }
+
+        els.cardBody.classList.add('is-transitioning');
+        setTimeout(() => {
+          updateContent();
+          els.cardBody.classList.remove('is-transitioning');
+        }, 150);
+      }
+
+      function selectMood(moodId) {
+        if (!MOODS[moodId] || state.moodId === moodId) return;
+        state.moodId = moodId;
+        state.quoteIdx = 0;
+
+        const mood = MOODS[moodId];
+        els.body.setAttribute('data-mood', moodId);
+        els.metaTheme.setAttribute('content', mood.themeColor);
+
+        els.moodButtons.forEach((btn) => {
+          const active = btn.getAttribute('data-mood-btn') === moodId;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        els.moodBadge.textContent = mood.badge;
+        els.cardArt.innerHTML = mood.svgArt;
+        els.trackTitle.textContent = mood.trackTitle;
+        els.trackDesc.textContent = mood.trackDesc;
+
+        renderQuote(true);
+        audioEngine.setMood(moodId);
+      }
+
+      // Initial render
+      const initialMood = MOODS[state.moodId];
+      els.cardArt.innerHTML = initialMood.svgArt;
+      renderQuote(false);
+
+      // Mood tab clicks
+      els.moodButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectMood(btn.getAttribute('data-mood-btn'));
+        });
+      });
+
+      // Audio toggle
+      els.audioToggle.addEventListener('click', () => {
+        const playing = audioEngine.toggle();
+        els.audioToggle.classList.toggle('is-playing', playing);
+        els.audioToggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        els.audioLabel.textContent = playing ? 'Đang phát' : 'Bật nhạc';
+        showToast(playing ? `Đang phát: ${MOODS[state.moodId].trackTitle}` : 'Đã tắt nhạc nền');
+      });
+
+      // Shuffle quote
+      els.shuffleBtn.addEventListener('click', () => {
+        const quotes = MOODS[state.moodId].quotes;
+        state.quoteIdx = (state.quoteIdx + 1) % quotes.length;
+        renderQuote(true);
+      });
+
+      // Export 9:16 PNG (1080x1920)
+      els.downloadBtn.addEventListener('click', () => {
+        const mood = MOODS[state.moodId];
+        const quote = mood.quotes[state.quoteIdx];
+        els.downloadBtn.disabled = true;
+
+        try {
+          const canvas = renderStoryCanvas(mood, quote);
+          canvas.toBlob((blob) => {
+            els.downloadBtn.disabled = false;
+            if (!blob) {
+              showToast('Không thể tạo ảnh PNG, vui lòng thử lại.');
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tram-sac-${mood.id}-9x16.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Đã tải ảnh Story 9:16 (1080×1920)');
+          }, 'image/png');
+        } catch (err) {
+          els.downloadBtn.disabled = false;
+          showToast('Lỗi khi xuất ảnh PNG.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

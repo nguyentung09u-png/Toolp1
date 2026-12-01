@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#F5F2EB" />
+  <title>Căn Cước Thú Cưng — Pet ID Card</title>
+  <style>
+    :root {
+      --bg: #F5F2EB;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE4;
+      --text: #18181B;
+      --text-muted: #52525B;
+      --border: #E2DDD2;
+      --accent: #B91C1C;
+      --accent-dark: #991B1B;
+      --accent-soft: #FEF2F2;
+      --gold: #C28E28;
+      --card-bg: #F8F4E6;
+      --card-mint: #E4EFE7;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05);
+      --shadow-card: 0 14px 34px -10px rgba(24, 24, 27, 0.18), 0 4px 12px -4px rgba(24, 24, 27, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      line-height: 1.5;
+    }
+
+    button, a, [role="button"], .chip, .avatar-preset-btn, .file-trigger {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #FFFDF7;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(185, 28, 28, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .app-shell {
+        padding: 28px 24px 48px;
+      }
+      .layout-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 28px;
+      }
+      .preview-column {
+        position: sticky;
+        top: 24px;
+      }
+    }
+
+    /* Preview Card Column */
+    .preview-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-stage {
+      background: linear-gradient(145deg, #EAE5D8, #DFD9C9);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    @media (min-width: 520px) {
+      .card-stage {
+        padding: 20px;
+      }
+    }
+
+    /* Realistic Humorous Pet ID Card (CR80 Ratio ~ 1.586:1) */
+    .pet-id-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1000 / 630;
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 18%, rgba(212, 168, 83, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.10) 0%, transparent 42%),
+        linear-gradient(135deg, #FAF6E9 0%, #EEF4EE 55%, #F8F1DE 100%);
+      border: 1.5px solid rgba(194, 142, 40, 0.45);
+      box-shadow: var(--shadow-card);
+      color: #1A1D20;
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3.6cqw 4cqw;
+    }
+
+    /* Subtle Guilloche Security Lines */
+    .pet-id-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          -25deg,
+          rgba(194, 142, 40, 0.045) 0px,
+          rgba(194, 142, 40, 0.045) 1px,
+          transparent 1px,
+          transparent 9px
+        ),
+        repeating-linear-gradient(
+          25deg,
+          rgba(22, 101, 52, 0.035) 0px,
+          rgba(22, 101, 52, 0.035) 1px,
+          transparent 1px,
+          transparent 11px
+        );
+      pointer-events: none;
+    }
+
+    .card-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 2.6cqw;
+      border-bottom: 1.5px solid rgba(185, 28, 28, 0.25);
+      padding-bottom: 1.8cqw;
+    }
+
+    .card-emblem {
+      width: 9.2cqw;
+      height: 9.2cqw;
+      border-radius: 50%;
+      background: #B91C1C;
+      border: 2px solid #F59E0B;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.25);
+    }
+
+    .card-emblem svg {
+      width: 58%;
+      height: 58%;
+      fill: #FDE047;
+    }
+
+    .card-titles {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-country {
+      font-size: 2.15cqw;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #991B1B;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+
+    .card-motto {
+      font-size: 1.75cqw;
+      font-weight: 600;
+      color: #4B5563;
+      line-height: 1.2;
+    }
+
+    .card-doc-name {
+      font-size: 3.1cqw;
+      font-weight: 900;
+      color: #B91C1C;
+      letter-spacing: 0.03em;
+      margin-top: 0.4cqw;
+      line-height: 1.1;
+    }
+
+    .card-chip {
+      width: 8.6cqw;
+      height: 6.2cqw;
+      border-radius: 1.1cqw;
+      background: linear-gradient(135deg, #F6D365 0%, #D4A024 55%, #B78414 100%);
+      border: 1px solid rgba(120, 80, 10, 0.45);
+      position: relative;
+      flex-shrink: 0;
+      opacity: 0.92;
+    }
+
+    .card-chip::after {
+      content: "";
+      position: absolute;
+      inset: 22%;
+      border: 1px solid rgba(120, 80, 10, 0.45);
+      border-radius: 0.4cqw;
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 27cqw 1fr;
+      gap: 3.6cqw;
+      align-items: stretch;
+      flex: 1;
+      padding: 2.2cqw 0 1.4cqw;
+    }
+
+    .photo-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4cqw;
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 1.8cqw;
+      background: #E0F2FE;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-id-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 2.05cqw;
+      font-weight: 700;
+      color: #991B1B;
+      background: rgba(185, 28, 28, 0.08);
+      padding: 0.5cqw 1.4cqw;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .info-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .info-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35cqw;
+    }
+
+    .info-field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .info-label {
+      font-size: 1.75cqw;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6B7280;
+      line-height: 1.15;
+    }
+
+    .info-value {
+      font-size: 2.75cqw;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .info-value.name-value {
+      font-size: 3.8cqw;
+      font-weight: 900;
+      color: #0F172A;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+
+    .info-value.role-value {
+      color: #B91C1C;
+      font-weight: 800;
+    }
+
+    .info-value.trait-value {
+      font-size: 2.35cqw;
+      font-weight: 600;
+      color: #1F2937;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .info-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2cqw;
+    }
+
+    .card-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-top: 1px dashed rgba(107, 114, 128, 0.35);
+      padding-top: 1.2cqw;
+      font-size: 1.75cqw;
+      color: #4B5563;
+    }
+
+    .card-signature {
+      text-align: right;
+    }
+
+    .card-signature-title {
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .card-signature-mark {
+      font-style: italic;
+      font-weight: 700;
+      color: #1D4ED8;
+      font-size: 2.1cqw;
+    }
+
+    /* Official Red Stamp */
+    .red-stamp {
+      position: absolute;
+      right: 4cqw;
+      bottom: 8.5cqw;
+      z-index: 3;
+      width: 17.5cqw;
+      height: 17.5cqw;
+      border-radius: 50%;
+      border: 0.45cqw solid rgba(185, 28, 28, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: rgba(185, 28, 28, 0.78);
+      transform: rotate(-16deg);
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(254, 226, 226, 0.18), transparent 70%);
+      padding: 1cqw;
+    }
+
+    .red-stamp::before {
+      content: "";
+      position: absolute;
+      inset: 0.8cqw;
+      border-radius: 50%;
+      border: 0.2cqw dashed rgba(185, 28, 28, 0.6);
+    }
+
+    .red-stamp-top {
+      font-size: 1.55cqw;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .red-stamp-mid {
+      font-size: 2.3cqw;
+      font-weight: 900;
+      margin: 0.3cqw 0;
+    }
+
+    .red-stamp-bot {
+      font-size: 1.45cqw;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    /* Primary Download Action */
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 20px;
+      box-shadow: 0 6px 16px rgba(185, 28, 28, 0.24);
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      background: var(--accent-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-dark);
+        transform: translateY(-1px);
+      }
+    }
+
+    /* Form Panel */
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 520px) {
+      .form-panel {
+        padding: 22px;
+      }
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-hint {
+      font-weight: 500;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      font-size: 16px;
+      transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+      outline: none;
+    }
+
+    .input-control:focus {
+      border-color: var(--accent);
+      background: #FFFFFF;
+    }
+
+    textarea.input-control {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    /* Avatar & Upload Controls */
+    .photo-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .avatar-preset-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .avatar-preset-btn:active {
+      transform: scale(0.97);
+    }
+
+    .avatar-preset-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .file-trigger {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px dashed #C7BFB0;
+      background: #FAF8F3;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .file-trigger:active {
+      transform: scale(0.97);
+      background: var(--surface-muted);
+    }
+
+    .file-trigger input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .avatar-preset-btn:hover {
+        border-color: #B8B0A0;
+      }
+      .avatar-preset-btn.is-active:hover {
+        border-color: var(--accent);
+      }
+      .file-trigger:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+    }
+
+    /* Quick Role Chips */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+    }
+
+    .chip:active {
+      transform: scale(0.95);
+    }
+
+    .chip.is-selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .chip:hover:not(.is-selected) {
+        background: #E5E0D4;
+      }
+    }
+
+    /* Toast Notification (Sonner-inspired, no alert()) */
+    .toast-viewport {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 50;
+      width: min(92vw, 380px);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #18181B;
+      color: #FAFAFA;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast.is-error {
+      background: #991B1B;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="7" cy="8.5" r="2.1"/>
+            <circle cx="12" cy="6.2" r="2.1"/>
+            <circle cx="17" cy="8.5" r="2.1"/>
+            <circle cx="4.5" cy="13" r="1.8"/>
+            <path d="M12 11.2c-3.1 0-5.8 2.4-5.8 5.2 0 1.9 1.4 3.1 3.2 3.1 1 0 1.8-.4 2.6-.4s1.6.4 2.6.4c1.8 0 3.2-1.2 3.2-3.1 0-2.8-2.7-5.2-5.8-5.2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Căn Cước Thú Cưng</h1>
+          <p class="brand-sub">Cấp thẻ quyền lực chính chủ cho Boss nhà bạn</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout-grid">
+      <!-- Live Preview Column -->
+      <section class="preview-column" aria-label="Xem trước thẻ căn cước">
+        <div class="card-stage">
+          <div class="pet-id-card" id="previewCard">
+            <div class="card-header">
+              <div class="card-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="7" cy="8.5" r="2.1"/>
+                  <circle cx="12" cy="6.2" r="2.1"/>
+                  <circle cx="17" cy="8.5" r="2.1"/>
+                  <circle cx="4.5" cy="13" r="1.8"/>
+                  <path d="M12 11.2c-3.1 0-5.8 2.4-5.8 5.2 0 1.9 1.4 3.1 3.2 3.1 1 0 1.8-.4 2.6-.4s1.6.4 2.6.4c1.8 0 3.2-1.2 3.2-3.1 0-2.8-2.7-5.2-5.8-5.2z"/>
+                </svg>
+              </div>
+              <div class="card-titles">
+                <div class="card-country">CỘNG HÒA SEN CHỦ NGHĨA</div>
+                <div class="card-motto">Ăn ngon • Ngủ kỹ • Quậy hết mình</div>
+                <div class="card-doc-name">CĂN CƯỚC THÚ CƯNG</div>
+              </div>
+              <div class="card-chip" aria-hidden="true"></div>
+            </div>
+
+            <div class="card-body">
+              <div class="photo-col">
+                <div class="photo-frame" id="previewPhotoFrame"></div>
+                <div class="card-id-code" id="previewIdCode">BOSS-009-VIP</div>
+              </div>
+
+              <div class="info-col">
+                <div class="info-grid">
+                  <div class="info-field">
+                    <span class="info-label">Họ và tên Boss</span>
+                    <span class="info-value name-value" id="previewName">MÈO BÉO MỠ</span>
+                  </div>
+
+                  <div class="info-row-2col">
+                    <div class="info-field">
+                      <span class="info-label">Ngày sinh</span>
+                      <span class="info-value" id="previewDob">14/02/2023</span>
+                    </div>
+                    <div class="info-field">
+                      <span class="info-label">Chức vụ trong nhà</span>
+                      <span class="info-value role-value" id="previewRole">Hoàng thượng</span>
+                    </div>
+                  </div>
+
+                  <div class="info-field">
+                    <span class="info-label">Tính cách đặc trưng</span>
+                    <span class="info-value trait-value" id="previewTrait">Ngủ 20 tiếng/ngày, chỉ thức dậy khi nghe tiếng khui pate</span>
+                  </div>
+                </div>
+
+                <div class="card-footer">
+                  <div>
+                    <div>Nơi thường trú: <strong>Giường của Sen</strong></div>
+                    <div>Hiệu lực: <strong>Vô thời hạn</strong></div>
+                  </div>
+                  <div class="card-signature">
+                    <div class="card-signature-title">Chứng nhận của Sen</div>
+                    <div class="card-signature-mark">Đã ký &amp; dâng pate</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="red-stamp" aria-hidden="true">
+              <span class="red-stamp-top">CỤC QUẢN LÝ BOSS</span>
+              <span class="red-stamp-mid">★ VIP ★</span>
+              <span class="red-stamp-bot">QUYỀN LỰC TỐI CAO</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="downloadBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Tải ảnh thẻ PNG</span>
+        </button>
+      </section>
+
+      <!-- Form Controls Column -->
+      <section class="form-panel" aria-label="Thông tin thú cưng">
+        <h2 class="section-title">Khai báo nhân khẩu thú cưng</h2>
+
+        <div class="field-group">
+          <span class="field-label">
+            <span>Ảnh chân dung Boss</span>
+            <span class="field-hint">Chọn mẫu SVG hoặc tải ảnh thật</span>
+          </span>
+          <div class="photo-controls">
+            <div class="preset-row">
+              <button type="button" class="avatar-preset-btn is-active" data-preset="cat">
+                <span>🐱</span> Mèo mẫu
+              </button>
+              <button type="button" class="avatar-preset-btn" data-preset="dog">
+                <span>🐶</span> Cún mẫu
+              </button>
+            </div>
+
+            <label class="file-trigger">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span id="uploadLabel">Tải ảnh chó/mèo từ máy lên</span>
+              <input type="file" id="petPhotoInput" accept="image/*" />
+            </label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="petName">
+            <span>Tên thú cưng</span>
+            <span class="field-hint">Tối đa 24 ký tự</span>
+          </label>
+          <input
+            type="text"
+            id="petName"
+            class="input-control"
+            maxlength="24"
+            value="Mèo Béo Mỡ"
+            placeholder="Ví dụ: Mochi, Cậu Vàng, Bông..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="petDob">
+            <span>Ngày sinh (hoặc ngày về nhà)</span>
+          </label>
+          <input
+            type="date"
+            id="petDob"
+            class="input-control"
+            value="2023-02-14"
+          />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="petRole">
+            <span>Chức vụ trong nhà</span>
+          </label>
+          <input
+            type="text"
+            id="petRole"
+            class="input-control"
+            maxlength="26"
+            value="Hoàng thượng"
+            placeholder="Ví dụ: Hoàng thượng, Bảo vệ, Giám đốc..."
+            autocomplete="off"
+          />
+          <div class="chip-list" id="roleChips">
+            <button type="button" class="chip is-selected" data-role="Hoàng thượng">Hoàng thượng</button>
+            <button type="button" class="chip" data-role="Bảo vệ cổng">Bảo vệ cổng</button>
+            <button type="button" class="chip" data-role="Chuyên gia phá đồ">Chuyên gia phá đồ</button>
+            <button type="button" class="chip" data-role="Báo thủ cấp 1">Báo thủ cấp 1</button>
+            <button type="button" class="chip" data-role="Giám đốc ngủ">Giám đốc ngủ</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="petTrait">
+            <span>Tính cách đặc trưng</span>
+            <span class="field-hint">Tối đa 90 ký tự</span>
+          </label>
+          <textarea
+            id="petTrait"
+            class="input-control"
+            maxlength="90"
+            placeholder="Ví dụ: Sợ tiếng máy sấy, mê gặm dép tổ ong, thấy pate là mắt sáng như đèn pha"
+          >Ngủ 20 tiếng/ngày, chỉ thức dậy khi nghe tiếng khui pate</textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-viewport" id="toastViewport" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // Built-in SVG presets (used for both live preview and Canvas 2D export)
+      const SVG_PRESETS = {
+        cat: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+          <defs>
+            <linearGradient id="catBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D8EEFE"/>
+              <stop offset="100%" stop-color="#B9DDFB"/>
+            </linearGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#catBg)"/>
+          <ellipse cx="150" cy="368" rx="108" ry="68" fill="#F4A261"/>
+          <path d="M98 318 Q150 342 202 318 L215 400 L85 400 Z" fill="#B91C1C"/>
+          <rect x="134" y="318" width="32" height="14" rx="6" fill="#FDE047"/>
+          <circle cx="150" cy="336" r="10" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
+          <polygon points="72,175 62,74 132,126" fill="#F4A261" stroke="#3B2516" stroke-width="5" stroke-linejoin="round"/>
+          <polygon points="228,175 238,74 168,126" fill="#F4A261" stroke="#3B2516" stroke-width="5" stroke-linejoin="round"/>
+          <polygon points="82,158 76,96 120,130" fill="#FBCFE8"/>
+          <polygon points="218,158 224,96 180,130" fill="#FBCFE8"/>
+          <ellipse cx="150" cy="212" rx="92" ry="82" fill="#F7B277" stroke="#3B2516" stroke-width="5"/>
+          <ellipse cx="150" cy="236" rx="54" ry="42" fill="#FFF3E0"/>
+          <path d="M138 134 L138 158 M150 131 L150 162 M162 134 L162 158" stroke="#C26A27" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="114" cy="198" r="13" fill="#1F2937"/>
+          <circle cx="186" cy="198" r="13" fill="#1F2937"/>
+          <circle cx="118" cy="193" r="4.5" fill="#FFFFFF"/>
+          <circle cx="190" cy="193" r="4.5" fill="#FFFFFF"/>
+          <ellipse cx="92" cy="222" rx="12" ry="7" fill="#FCA5A5" opacity="0.7"/>
+          <ellipse cx="208" cy="222" rx="12" ry="7" fill="#FCA5A5" opacity="0.7"/>
+          <polygon points="142,218 158,218 150,228" fill="#FB7185"/>
+          <path d="M150 228 Q140 242 130 234 M150 228 Q160 242 170 234" fill="none" stroke="#3B2516" stroke-width="4" stroke-linecap="round"/>
+          <path d="M46 212 L94 218 M44 230 L94 230 M254 212 L206 218 M256 230 L206 230" stroke="#3B2516" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`,
+
+        dog: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+          <defs>
+            <linearGradient id="dogBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DCFCE7"/>
+              <stop offset="100%" stop-color="#BBF7D0"/>
+            </linearGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#dogBg)"/>
+          <ellipse cx="150" cy="368" rx="110" ry="68" fill="#D99B52"/>
+          <path d="M95 316 Q150 342 205 316 L218 400 L82 400 Z" fill="#1D4ED8"/>
+          <circle cx="150" cy="336" r="11" fill="#FDE047" stroke="#92400E" stroke-width="2.5"/>
+          <ellipse cx="64" cy="192" rx="30" ry="62" transform="rotate(14 64 192)" fill="#9A5B25" stroke="#3B2516" stroke-width="5"/>
+          <ellipse cx="236" cy="192" rx="30" ry="62" transform="rotate(-14 236 192)" fill="#9A5B25" stroke="#3B2516" stroke-width="5"/>
+          <ellipse cx="150" cy="206" rx="88" ry="86" fill="#E8AC65" stroke="#3B2516" stroke-width="5"/>
+          <ellipse cx="150" cy="236" rx="52" ry="44" fill="#FFF7ED"/>
+          <circle cx="114" cy="190" r="12.5" fill="#1F2937"/>
+          <circle cx="186" cy="190" r="12.5" fill="#1F2937"/>
+          <circle cx="118" cy="185" r="4.2" fill="#FFFFFF"/>
+          <circle cx="190" cy="185" r="4.2" fill="#FFFFFF"/>
+          <ellipse cx="150" cy="218" rx="17" ry="12" fill="#27272A"/>
+          <ellipse cx="145" cy="214" rx="5" ry="3" fill="#71717A"/>
+          <path d="M150 230 L150 240 M133 240 Q150 256 167 240" fill="none" stroke="#3B2516" stroke-width="4" stroke-linecap="round"/>
+          <path d="M140 245 Q150 274 160 245 Z" fill="#FB7185" stroke="#3B2516" stroke-width="3"/>
+          <ellipse cx="90" cy="216" rx="11" ry="6" fill="#FCA5A5" opacity="0.65"/>
+          <ellipse cx="210" cy="216" rx="11" ry="6" fill="#FCA5A5" opacity="0.65"/>
+        </svg>`
+      };
+
+      const state = {
+        preset: "cat",
+        uploadedDataUrl: null,
+        name: "Mèo Béo Mỡ",
+        dob: "2023-02-14",
+        role: "Hoàng thượng",
+        trait: "Ngủ 20 tiếng/ngày, chỉ thức dậy khi nghe tiếng khui pate"
+      };
+
+      const els = {
+        previewPhotoFrame: document.getElementById("previewPhotoFrame"),
+        previewIdCode: document.getElementById("previewIdCode"),
+        previewName: document.getElementById("previewName"),
+        previewDob: document.getElementById("previewDob"),
+        previewRole: document.getElementById("previewRole"),
+        previewTrait: document.getElementById("previewTrait"),
+        petPhotoInput: document.getElementById("petPhotoInput"),
+        uploadLabel: document.getElementById("uploadLabel"),
+        petName: document.getElementById("petName"),
+        petDob: document.getElementById("petDob"),
+        petRole: document.getElementById("petRole"),
+        petTrait: document.getElementById("petTrait"),
+        roleChips: document.getElementById("roleChips"),
+        presetBtns: document.querySelectorAll(".avatar-preset-btn"),
+        downloadBtn: document.getElementById("downloadBtn"),
+        toastViewport: document.getElementById("toastViewport")
+      };
+
+      function showToast(message, isError = false) {
+        const toast = document.createElement("div");
+        toast.className = `toast${isError ? " is-error" : ""}`;
+        toast.textContent = message;
+        els.toastViewport.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.add("is-visible");
+        });
+
+        setTimeout(() => {
+          toast.classList.remove("is-visible");
+          setTimeout(() => toast.remove(), 240);
+        }, 2800);
+      }
+
+      function formatDob(isoDate) {
+        if (!isoDate || !isoDate.includes("-")) return "Chưa rõ ngày";
+        const [y, m, d] = isoDate.split("-");
+        if (!y || !m || !d) return isoDate;
+        return `${d}/${m}/${y}`;
+      }
+
+      function generateIdCode(name, preset) {
+        const clean = (name || "BOSS")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9]/g, "")
+          .toUpperCase();
+        let hash = 0;
+        for (let i = 0; i < clean.length; i++) {
+          hash = (hash * 31 + clean.charCodeAt(i)) % 900 + 100;
+        }
+        const tag = preset === "dog" ? "CUN" : "MEO";
+        return `${tag}-${String(hash).padStart(3, "0")}-VIP`;
+      }
+
+      function renderPreview() {
+        const displayName = state.name.trim() || "CHƯA ĐẶT TÊN";
+        const displayRole = state.role.trim() || "Thành viên cấp cao";
+        const displayTrait = state.trait.trim() || "Đáng yêu vô điều kiện";
+
+        els.previewName.textContent = displayName.toUpperCase();
+        els.previewDob.textContent = formatDob(state.dob);
+        els.previewRole.textContent = displayRole;
+        els.previewTrait.textContent = displayTrait;
+        els.previewIdCode.textContent = generateIdCode(displayName, state.preset);
+
+        if (state.uploadedDataUrl) {
+          els.previewPhotoFrame.innerHTML = `<img src="${state.uploadedDataUrl}" alt="Ảnh thú cưng" />`;
+        } else {
+          els.previewPhotoFrame.innerHTML = SVG_PRESETS[state.preset];
+        }
+
+        els.presetBtns.forEach((btn) => {
+          const active = !state.uploadedDataUrl && btn.dataset.preset === state.preset;
+          btn.classList.toggle("is-active", active);
+        });
+
+        els.roleChips.querySelectorAll(".chip").forEach((chip) => {
+          chip.classList.toggle("is-selected", chip.dataset.role === state.role.trim());
+        });
+      }
+
+      // Input Listeners
+      els.petName.addEventListener("input", (e) => {
+        state.name = e.target.value;
+        renderPreview();
+      });
+
+      els.petDob.addEventListener("input", (e) => {
+        state.dob = e.target.value;
+        renderPreview();
+      });
+
+      els.petRole.addEventListener("input", (e) => {
+        state.role = e.target.value;
+        renderPreview();
+      });
+
+      els.petTrait.addEventListener("input", (e) => {
+        state.trait = e.target.value;
+        renderPreview();
+      });
+
+      els.roleChips.addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        state.role = chip.dataset.role;
+        els.petRole.value = state.role;
+        renderPreview();
+      });
+
+      els.presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.preset = btn.dataset.preset;
+          state.uploadedDataUrl = null;
+          els.petPhotoInput.value = "";
+          els.uploadLabel.textContent = "Tải ảnh chó/mèo từ máy lên";
+          renderPreview();
+        });
+      });
+
+      els.petPhotoInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          showToast("Vui lòng chọn tệp hình ảnh hợp lệ.", true);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.uploadedDataUrl = reader.result;
+          els.uploadLabel.textContent = `Đã chọn: ${file.name.slice(0, 22)}${file.name.length > 22 ? "…" : ""}`;
+          renderPreview();
+          showToast("Đã cập nhật ảnh chân dung Boss!");
+        };
+        reader.onerror = () => {
+          showToast("Không thể đọc ảnh, vui lòng thử ảnh khác.", true);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Canvas 2D Helpers
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+        const words = text.split(/\s+/);
+        let line = "";
+        let currentY = y;
+        let lineCount = 0;
+
+        for (let i = 0; i < words.length; i++) {
+          const testLine = line ? `${line} ${words[i]}` : words[i];
+          if (ctx.measureText(testLine).width > maxWidth && line) {
+            lineCount++;
+            if (lineCount >= maxLines) {
+              let truncated = line;
+              while (ctx.measureText(truncated + "…").width > maxWidth && truncated.length > 0) {
+                truncated = truncated.slice(0, -1);
+              }
+              ctx.fillText(truncated + "…", x, currentY);
+              return;
+            }
+            ctx.fillText(line, x, currentY);
+            line = words[i];
+            currentY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) {
+          ctx.fillText(line, x, currentY);
+        }
+      }
+
+      function drawPaw(ctx, cx, cy, scale, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = color;
+
+        const toes = [
+          [-10, -8, 4.2],
+          [0, -12.5, 4.2],
+          [10, -8, 4.2],
+          [-14, 1, 3.6]
+        ];
+        toes.forEach(([tx, ty, tr]) => {
+          ctx.beginPath();
+          ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.bezierCurveTo(-9, -3, -12, 6, -9, 10);
+        ctx.bezierCurveTo(-6, 13, -2, 11, 0, 11);
+        ctx.bezierCurveTo(2, 11, 6, 13, 9, 10);
+        ctx.bezierCurveTo(12, 6, 9, -3, 0, -3);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      async function exportCardToPng() {
+        els.downloadBtn.disabled = true;
+        try {
+          const W = 1200;
+          const H = 756;
+          const canvas = document.createElement("canvas");
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext("2d");
+
+          // Card background with rounded clip
+          ctx.save();
+          drawRoundedRect(ctx, 0, 0, W, H, 34);
+          ctx.clip();
+
+          const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+          bgGrad.addColorStop(0, "#FAF6E9");
+          bgGrad.addColorStop(0.55, "#EEF4EE");
+          bgGrad.addColorStop(1, "#F8F1DE");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Decorative glows
+          const glow1 = ctx.createRadialGradient(W * 0.85, H * 0.18, 10, W * 0.85, H * 0.18, 340);
+          glow1.addColorStop(0, "rgba(212, 168, 83, 0.18)");
+          glow1.addColorStop(1, "transparent");
+          ctx.fillStyle = glow1;
+          ctx.fillRect(0, 0, W, H);
+
+          // Subtle security hatch lines
+          ctx.strokeStyle = "rgba(194, 142, 40, 0.06)";
+          ctx.lineWidth = 1.5;
+          for (let x = -H; x < W + H; x += 22) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x + H * 0.5, H);
+            ctx.stroke();
+          }
+
+          // Outer gold border
+          ctx.strokeStyle = "rgba(194, 142, 40, 0.65)";
+          ctx.lineWidth = 4;
+          drawRoundedRect(ctx, 2, 2, W - 4, H - 4, 32);
+          ctx.stroke();
+
+          // Header area
+          const padX = 48;
+          const padY = 42;
+
+          // Emblem
+          ctx.fillStyle = "#B91C1C";
+          ctx.beginPath();
+          ctx.arc(padX + 54, padY + 54, 54, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#F59E0B";
+          ctx.stroke();
+          drawPaw(ctx, padX + 54, padY + 55, 2.3, "#FDE047");
+
+          // Titles
+          const titleX = padX + 134;
+          ctx.fillStyle = "#991B1B";
+          ctx.font = "800 25px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("CỘNG HÒA SEN CHỦ NGHĨA", titleX, padY + 26);
+
+          ctx.fillStyle = "#4B5563";
+          ctx.font = "600 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("Ăn ngon • Ngủ kỹ • Quậy hết mình", titleX, padY + 56);
+
+          ctx.fillStyle = "#B91C1C";
+          ctx.font = "900 37px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("CĂN CƯỚC THÚ CƯNG", titleX, padY + 100);
+
+          // EMV Chip
+          const chipX = W - padX - 104;
+          const chipY = padY + 14;
+          const chipGrad = ctx.createLinearGradient(chipX, chipY, chipX + 104, chipY + 74);
+          chipGrad.addColorStop(0, "#F6D365");
+          chipGrad.addColorStop(0.55, "#D4A024");
+          chipGrad.addColorStop(1, "#B78414");
+          ctx.fillStyle = chipGrad;
+          drawRoundedRect(ctx, chipX, chipY, 104, 74, 12);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(120, 80, 10, 0.5)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          drawRoundedRect(ctx, chipX + 22, chipY + 16, 60, 42, 6);
+          ctx.stroke();
+
+          // Header divider
+          ctx.strokeStyle = "rgba(185, 28, 28, 0.25)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(padX, padY + 128);
+          ctx.lineTo(W - padX, padY + 128);
+          ctx.stroke();
+
+          // Photo Frame
+          const photoX = padX;
+          const photoY = padY + 158;
+          const photoW = 316;
+          const photoH = 420;
+
+          let portraitImg;
+          if (state.uploadedDataUrl) {
+            portraitImg = await loadImage(state.uploadedDataUrl);
+          } else {
+            const svgBlob = new Blob([SVG_PRESETS[state.preset]], { type: "image/svg+xml;charset=utf-8" });
+            const svgUrl = URL.createObjectURL(svgBlob);
+            try {
+              portraitImg = await loadImage(svgUrl);
+            } finally {
+              URL.revokeObjectURL(svgUrl);
+            }
+          }
+
+          ctx.save();
+          drawRoundedRect(ctx, photoX, photoY, photoW, photoH, 20);
+          ctx.clip();
+
+          // Object-fit cover math
+          const imgRatio = portraitImg.width / portraitImg.height;
+          const frameRatio = photoW / photoH;
+          let drawW, drawH, drawX, drawY;
+          if (imgRatio > frameRatio) {
+            drawH = photoH;
+            drawW = photoH * imgRatio;
+            drawX = photoX - (drawW - photoW) / 2;
+            drawY = photoY;
+          } else {
+            drawW = photoW;
+            drawH = photoW / imgRatio;
+            drawX = photoX;
+            drawY = photoY - (drawH - photoH) / 2;
+          }
+          ctx.drawImage(portraitImg, drawX, drawY, drawW, drawH);
+          ctx.restore();
+
+          // Photo Frame Border
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 6;
+          drawRoundedRect(ctx, photoX, photoY, photoW, photoH, 20);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.1)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // ID Pill below photo
+          const displayName = (state.name.trim() || "CHƯA ĐẶT TÊN").toUpperCase();
+          const idCode = generateIdCode(displayName, state.preset);
+          const pillY = photoY + photoH + 22;
+          ctx.fillStyle = "rgba(185, 28, 28, 0.1)";
+          drawRoundedRect(ctx, photoX + 28, pillY, photoW - 56, 42, 21);
+          ctx.fill();
+          ctx.fillStyle = "#991B1B";
+          ctx.font = "700 23px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(idCode, photoX + photoW / 2, pillY + 29);
+          ctx.textAlign = "left";
+
+          // Info Column
+          const infoX = photoX + photoW + 46;
+          const infoW = W - padX - infoX;
+
+          // Name
+          ctx.fillStyle = "#6B7280";
+          ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("HỌ VÀ TÊN BOSS", infoX, photoY + 22);
+
+          ctx.fillStyle = "#0F172A";
+          ctx.font = "900 44px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          wrapText(ctx, displayName, infoX, photoY + 72, infoW, 48, 1);
+
+          // DOB & Role
+          const row2Y = photoY + 136;
+          ctx.fillStyle = "#6B7280";
+          ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("NGÀY SINH", infoX, row2Y);
+          ctx.fillText("CHỨC VỤ TRONG NHÀ", infoX + infoW * 0.46, row2Y);
+
+          ctx.fillStyle = "#111827";
+          ctx.font = "700 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText(formatDob(state.dob), infoX, row2Y + 42);
+
+          ctx.fillStyle = "#B91C1C";
+          ctx.font = "800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          wrapText(ctx, state.role.trim() || "Thành viên cấp cao", infoX + infoW * 0.46, row2Y + 42, infoW * 0.54, 36, 1);
+
+          // Trait
+          const row3Y = row2Y + 106;
+          ctx.fillStyle = "#6B7280";
+          ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("TÍNH CÁCH ĐẶC TRƯNG", infoX, row3Y);
+
+          ctx.fillStyle = "#1F2937";
+          ctx.font = "600 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          wrapText(
+            ctx,
+            state.trait.trim() || "Đáng yêu vô điều kiện",
+            infoX,
+            row3Y + 40,
+            infoW,
+            38,
+            3
+          );
+
+          // Footer inside info col
+          const footerY = H - padY - 56;
+          ctx.setLineDash([7, 6]);
+          ctx.strokeStyle = "rgba(107, 114, 128, 0.4)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(infoX, footerY - 26);
+          ctx.lineTo(W - padX, footerY - 26);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#4B5563";
+          ctx.font = "600 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("Nơi thường trú: Giường của Sen", infoX, footerY + 6);
+          ctx.fillText("Hiệu lực: Vô thời hạn", infoX, footerY + 36);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#374151";
+          ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("Chứng nhận của Sen", W - padX, footerY + 6);
+          ctx.fillStyle = "#1D4ED8";
+          ctx.font = "italic 700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("Đã ký & dâng pate", W - padX, footerY + 36);
+          ctx.textAlign = "left";
+
+          // Red Official Stamp
+          ctx.save();
+          ctx.translate(W - 156, H - 190);
+          ctx.rotate((-16 * Math.PI) / 180);
+
+          ctx.strokeStyle = "rgba(185, 28, 28, 0.72)";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 96, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.setLineDash([6, 5]);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 84, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "rgba(185, 28, 28, 0.8)";
+          ctx.textAlign = "center";
+          ctx.font = "900 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("CỤC QUẢN LÝ BOSS", 0, -28);
+          ctx.font = "900 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("★ VIP ★", 0, 8);
+          ctx.font = "800 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText("QUYỀN LỰC TỐI CAO", 0, 38);
+          ctx.restore();
+
+          ctx.restore();
+
+          // Export PNG
+          const slug = (state.name.trim() || "thu-cung")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "") || "thu-cung";
+          const filename = `can-cuoc-${slug}.png`;
+
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              const dataUrl = canvas.toDataURL("image/png");
+              triggerDownload(dataUrl, filename);
+              showToast("Đã tải thẻ căn cước PNG!");
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            triggerDownload(url, filename);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast("Đã tải thẻ căn cước PNG!");
+          }, "image/png");
+        } catch (err) {
+          showToast("Có lỗi khi xuất ảnh PNG. Vui lòng thử lại.", true);
+        } finally {
+          els.downloadBtn.disabled = false;
+        }
+      }
+
+      function triggerDownload(href, filename) {
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      els.downloadBtn.addEventListener("click", exportCardToPng);
+
+      // Initial render
+      renderPreview();
+    })();
+  </script>
+</body>
+</html>

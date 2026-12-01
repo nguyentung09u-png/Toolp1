@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0f12" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Tạo Ảnh Meme Bắt Trend</title>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #eef0f4;
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #111827;
+      --text-muted: #6b7280;
+      --accent: #ff4d2d;
+      --accent-press: #e03e20;
+      --accent-fg: #ffffff;
+      --ring: rgba(255, 77, 45, 0.32);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e0f12;
+        --surface: #17191f;
+        --surface-2: #22252e;
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f3f4f6;
+        --text-muted: #9ca3af;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 12px 32px -10px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overscroll-behavior: none;
+      line-height: 1.45;
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    button, a, [role="button"], .tpl-btn, .swatch, .toggle-pill {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff4d2d, #ff8a00);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(255, 77, 45, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 140ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-ghost:hover {
+        background: var(--surface-2);
+      }
+    }
+
+    /* Main layout */
+    .workspace {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 860px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        align-items: start;
+        gap: 24px;
+        padding-top: 22px;
+      }
+
+      .preview-pane {
+        position: sticky;
+        top: 76px;
+      }
+    }
+
+    /* Preview Card */
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+    }
+
+    #memeCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 62dvh;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding: 0 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Controls */
+    .controls-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Template Strip */
+    .template-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .template-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tpl-btn {
+      flex: 0 0 84px;
+      scroll-snap-align: start;
+      border: 2px solid transparent;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+      transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .tpl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tpl-btn.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tpl-btn:hover:not(.active) {
+        border-color: var(--border);
+      }
+    }
+
+    .tpl-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .tpl-thumb svg, .tpl-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tpl-label {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .tpl-upload-icon {
+      color: var(--accent);
+    }
+
+    /* Text Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .toggle-pill:active {
+      transform: scale(0.96);
+    }
+
+    .toggle-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Style Controls */
+    .style-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-row-label {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 72px;
+    }
+
+    .swatch-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+      transition: transform 140ms var(--ease-out), box-shadow 140ms ease;
+    }
+
+    .swatch:active {
+      transform: scale(0.92);
+    }
+
+    .swatch.active {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+    }
+
+    .swatch-none {
+      background: linear-gradient(135deg, transparent 44%, #ef4444 45%, #ef4444 55%, transparent 56%), var(--surface-2);
+    }
+
+    .color-picker-wrap {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: conic-gradient(from 0deg, #ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30);
+      cursor: pointer;
+    }
+
+    .color-picker-wrap input[type="color"] {
+      position: absolute;
+      inset: -6px;
+      width: 44px;
+      height: 44px;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Slider */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .size-badge {
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 3px solid var(--surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+    }
+
+    /* Primary Action */
+    .btn-download {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px 20px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px -6px rgba(255, 77, 45, 0.5);
+      transition: transform 140ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .btn-download:active {
+      transform: scale(0.97);
+      background: var(--accent-press);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-download:hover {
+        background: var(--accent-press);
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 120%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: #111827;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      transition: transform 360ms var(--ease-out), opacity 300ms ease;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .toast {
+        background: #f3f4f6;
+        color: #111827;
+      }
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">M</div>
+        <div>
+          <h1 class="brand-title">Tạo Ảnh Meme Bắt Trend</h1>
+          <p class="brand-sub">Chọn khung hài hước, gõ chữ &amp; xuất PNG nét căng</p>
+        </div>
+      </div>
+      <button type="button" id="randomIdeaBtn" class="btn-ghost" title="Gợi ý chữ hài hước">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+        Gợi ý trend
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Live Preview -->
+    <section class="preview-pane" aria-label="Xem trước Meme">
+      <div class="preview-card">
+        <div class="canvas-wrap">
+          <canvas id="memeCanvas" width="1080" height="1080"></canvas>
+        </div>
+        <div class="preview-meta">
+          <span id="templateNameLabel">Khung: Mèo Ngơ Ngác</span>
+          <span id="resolutionLabel">1080 × 1080 px</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls-pane" aria-label="Tùy chỉnh Meme">
+      <!-- 1. Templates -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">1. Chọn khung ảnh chế</h2>
+        </div>
+        <div class="template-strip" id="templateStrip" role="listbox" aria-label="Danh sách khung meme">
+          <!-- Populated by JS -->
+          <button type="button" class="tpl-btn" id="uploadTriggerBtn" aria-label="Tải ảnh từ máy">
+            <div class="tpl-thumb tpl-upload-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <span class="tpl-label">Tải ảnh lên</span>
+          </button>
+        </div>
+        <input type="file" id="imageUploadInput" accept="image/*" hidden />
+      </div>
+
+      <!-- 2. Text -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">2. Nội dung chữ</h2>
+          <button type="button" id="uppercaseToggle" class="toggle-pill active" aria-pressed="true">IN HOA</button>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="topTextInput">Chữ trên</label>
+            </div>
+            <input
+              id="topTextInput"
+              class="text-input"
+              type="text"
+              placeholder="Nhập chữ phía trên..."
+              value="KHI SẾP HỎI"
+              enterkeyhint="next"
+              autocomplete="off"
+            />
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="bottomTextInput">Chữ dưới</label>
+            </div>
+            <input
+              id="bottomTextInput"
+              class="text-input"
+              type="text"
+              placeholder="Nhập chữ phía dưới..."
+              value="XONG FILE CHƯA EM?"
+              enterkeyhint="done"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Styling -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">3. Màu sắc &amp; Cỡ chữ</h2>
+        </div>
+        <div class="style-grid">
+          <div class="color-row">
+            <span class="color-row-label">Màu chữ</span>
+            <div class="swatch-list" id="fillSwatches">
+              <button type="button" class="swatch active" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Trắng"></button>
+              <button type="button" class="swatch" data-color="#FFE600" style="background:#FFE600" aria-label="Vàng"></button>
+              <button type="button" class="swatch" data-color="#FF3B30" style="background:#FF3B30" aria-label="Đỏ"></button>
+              <button type="button" class="swatch" data-color="#00E5FF" style="background:#00E5FF" aria-label="Xanh neon"></button>
+              <button type="button" class="swatch" data-color="#111111" style="background:#111111" aria-label="Đen"></button>
+              <label class="color-picker-wrap" title="Chọn màu chữ tùy ý">
+                <input type="color" id="fillColorPicker" value="#FFFFFF" aria-label="Chọn màu chữ tùy ý" />
+              </label>
+            </div>
+          </div>
+
+          <div class="color-row">
+            <span class="color-row-label">Viền chữ</span>
+            <div class="swatch-list" id="strokeSwatches">
+              <button type="button" class="swatch active" data-color="#000000" style="background:#000000" aria-label="Viền đen"></button>
+              <button type="button" class="swatch" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Viền trắng"></button>
+              <button type="button" class="swatch" data-color="#D90429" style="background:#D90429" aria-label="Viền đỏ"></button>
+              <button type="button" class="swatch" data-color="#1D4ED8" style="background:#1D4ED8" aria-label="Viền xanh"></button>
+              <button type="button" class="swatch swatch-none" data-color="none" aria-label="Không viền" title="Không viền"></button>
+              <label class="color-picker-wrap" title="Chọn màu viền tùy ý">
+                <input type="color" id="strokeColorPicker" value="#000000" aria-label="Chọn màu viền tùy ý" />
+              </label>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="fontSizeSlider">Cỡ chữ</label>
+              <span class="size-badge" id="fontSizeValue">64 px</span>
+            </div>
+            <input type="range" id="fontSizeSlider" min="32" max="110" step="2" value="64" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Export -->
+      <button type="button" id="downloadBtn" class="btn-download">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Tải ảnh Meme
+      </button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toastMessage">Đã tải ảnh Meme PNG!</span>
+  </div>
+
+  <script>
+    (() => {
+      // 5 Funny SVG Meme Templates (800x800 viewBox, self-contained vector art)
+      const TEMPLATES = [
+        {
+          id: 'confused-cat',
+          name: 'Mèo Ngơ Ngác',
+          topDefault: 'KHI SẾP HỎI',
+          bottomDefault: 'XONG FILE CHƯA EM?',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+            <defs>
+              <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde68a"/>
+                <stop offset="100%" stop-color="#fca5a5"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="800" fill="url(#bg1)"/>
+            <g opacity="0.18" fill="#ffffff">
+              <circle cx="130" cy="140" r="46"/><circle cx="680" cy="180" r="64"/><circle cx="110" cy="640" r="55"/>
+            </g>
+            <!-- Question marks -->
+            <text x="120" y="270" font-family="Arial Black, sans-serif" font-size="95" font-weight="900" fill="#ef4444" transform="rotate(-14 120 270)">?</text>
+            <text x="620" y="250" font-family="Arial Black, sans-serif" font-size="110" font-weight="900" fill="#ef4444" transform="rotate(15 620 250)">?</text>
+            <!-- Cat body -->
+            <ellipse cx="400" cy="690" rx="220" ry="170" fill="#ffffff" stroke="#1f2937" stroke-width="10"/>
+            <!-- Cat ears -->
+            <polygon points="215,310 245,165 345,255" fill="#ffffff" stroke="#1f2937" stroke-width="10" stroke-linejoin="round"/>
+            <polygon points="240,290 258,195 322,255" fill="#fda4af"/>
+            <polygon points="585,310 555,165 455,255" fill="#ffffff" stroke="#1f2937" stroke-width="10" stroke-linejoin="round"/>
+            <polygon points="560,290 542,195 478,255" fill="#fda4af"/>
+            <!-- Cat head -->
+            <ellipse cx="400" cy="400" rx="205" ry="175" fill="#ffffff" stroke="#1f2937" stroke-width="10"/>
+            <!-- Forehead stripes -->
+            <path d="M365 232 Q400 265 435 232" fill="none" stroke="#9ca3af" stroke-width="12" stroke-linecap="round"/>
+            <path d="M385 258 Q400 278 415 258" fill="none" stroke="#9ca3af" stroke-width="10" stroke-linecap="round"/>
+            <!-- Wide shocked eyes -->
+            <circle cx="315" cy="390" r="52" fill="#fef08a" stroke="#1f2937" stroke-width="9"/>
+            <circle cx="318" cy="390" r="24" fill="#111827"/>
+            <circle cx="306" cy="376" r="9" fill="#ffffff"/>
+            <circle cx="485" cy="390" r="52" fill="#fef08a" stroke="#1f2937" stroke-width="9"/>
+            <circle cx="482" cy="390" r="24" fill="#111827"/>
+            <circle cx="470" cy="376" r="9" fill="#ffffff"/>
+            <!-- Sweat drop -->
+            <path d="M565 315 C585 350 595 375 565 390 C535 375 545 350 565 315 Z" fill="#38bdf8" stroke="#1f2937" stroke-width="6"/>
+            <!-- Nose & tiny bewildered mouth -->
+            <polygon points="386,445 414,445 400,464" fill="#fb7185" stroke="#1f2937" stroke-width="5" stroke-linejoin="round"/>
+            <ellipse cx="400" cy="492" rx="18" ry="13" fill="#fda4af" stroke="#1f2937" stroke-width="7"/>
+            <!-- Whiskers -->
+            <g stroke="#1f2937" stroke-width="7" stroke-linecap="round">
+              <line x1="230" y1="435" x2="145" y2="420"/><line x1="225" y1="465" x2="135" y2="475"/>
+              <line x1="570" y1="435" x2="655" y2="420"/><line x1="575" y1="465" x2="665" y2="475"/>
+            </g>
+            <!-- Paws on table -->
+            <rect x="0" y="695" width="800" height="105" fill="#92400e" stroke="#1f2937" stroke-width="8"/>
+            <ellipse cx="300" cy="695" rx="48" ry="28" fill="#ffffff" stroke="#1f2937" stroke-width="8"/>
+            <ellipse cx="500" cy="695" rx="48" ry="28" fill="#ffffff" stroke="#1f2937" stroke-width="8"/>
+          </svg>`
+        },
+        {
+          id: 'this-is-fine',
+          name: 'Ổn Áp Hết',
+          topDefault: 'CÒN 5 PHÚT NỮA DEADLINE',
+          bottomDefault: 'MỌI THỨ VẪN ỔN',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+            <rect width="800" height="800" fill="#fef3c7"/>
+            <!-- Wall & window -->
+            <rect x="0" y="0" width="800" height="560" fill="#fde68a"/>
+            <rect x="520" y="120" width="210" height="240" rx="12" fill="#fb923c" stroke="#78350f" stroke-width="10"/>
+            <line x1="625" y1="120" x2="625" y2="360" stroke="#78350f" stroke-width="8"/>
+            <line x1="520" y1="240" x2="730" y2="240" stroke="#78350f" stroke-width="8"/>
+            <!-- Back flames -->
+            <path d="M0 560 Q60 360 130 480 Q210 280 290 470 Q370 290 450 480 Q530 300 620 470 Q710 320 800 490 L800 560 Z" fill="#f97316"/>
+            <path d="M40 560 Q110 400 180 500 Q260 350 340 500 Q430 370 510 500 Q600 360 690 500 Q750 410 800 520 L800 560 Z" fill="#ef4444"/>
+            <!-- Table -->
+            <rect x="0" y="555" width="800" height="245" fill="#92400e" stroke="#451a03" stroke-width="8"/>
+            <!-- Character (cool doggo) -->
+            <rect x="305" y="420" width="150" height="170" rx="45" fill="#d97706" stroke="#1f2937" stroke-width="9"/>
+            <circle cx="380" cy="340" r="105" fill="#f59e0b" stroke="#1f2937" stroke-width="9"/>
+            <!-- Bowler hat -->
+            <ellipse cx="380" cy="248" rx="110" ry="20" fill="#1f2937"/>
+            <path d="M315 248 C315 170 445 170 445 248 Z" fill="#374151" stroke="#1f2937" stroke-width="8"/>
+            <!-- Floppy ear -->
+            <ellipse cx="285" cy="365" rx="34" ry="70" fill="#b45309" stroke="#1f2937" stroke-width="8" transform="rotate(14 285 365)"/>
+            <!-- Calm blank eyes -->
+            <circle cx="360" cy="325" r="24" fill="#ffffff" stroke="#1f2937" stroke-width="7"/>
+            <circle cx="364" cy="325" r="9" fill="#111827"/>
+            <circle cx="425" cy="325" r="24" fill="#ffffff" stroke="#1f2937" stroke-width="7"/>
+            <circle cx="429" cy="325" r="9" fill="#111827"/>
+            <!-- Snout & smile -->
+            <ellipse cx="415" cy="378" rx="52" ry="34" fill="#fbbf24" stroke="#1f2937" stroke-width="8"/>
+            <ellipse cx="448" cy="364" rx="16" ry="11" fill="#111827"/>
+            <path d="M385 390 Q412 406 438 388" fill="none" stroke="#1f2937" stroke-width="7" stroke-linecap="round"/>
+            <!-- Coffee Mug -->
+            <rect x="470" y="468" width="76" height="86" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="8"/>
+            <path d="M546 488 C578 488 578 534 546 534" fill="none" stroke="#1f2937" stroke-width="8"/>
+            <text x="508" y="520" font-family="Arial Black, sans-serif" font-size="22" text-anchor="middle" fill="#ef4444">OK</text>
+            <!-- Foreground flames -->
+            <path d="M0 800 Q70 650 150 740 Q230 620 310 760 L310 800 Z" fill="#facc15" opacity="0.9"/>
+            <path d="M560 800 Q650 610 730 720 Q770 660 800 710 L800 800 Z" fill="#facc15" opacity="0.9"/>
+          </svg>`
+        },
+        {
+          id: 'galaxy-brain',
+          name: 'Não Phát Sáng',
+          topDefault: 'NGỦ SỚM ĐỂ KHỎE',
+          bottomDefault: 'THỨC TỚI 3H SÁNG XEM MEME',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+            <defs>
+              <radialGradient id="cosmos" cx="50%" cy="46%" r="55%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="40%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#090d16"/>
+              </radialGradient>
+              <radialGradient id="brainGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="55%" stop-color="#67e8f9"/>
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="800" fill="url(#cosmos)"/>
+            <!-- Rays -->
+            <g stroke="#ffffff" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round">
+              <line x1="400" y1="360" x2="80" y2="90"/><line x1="400" y1="360" x2="720" y2="90"/>
+              <line x1="400" y1="360" x2="40" y2="360"/><line x1="400" y1="360" x2="760" y2="360"/>
+              <line x1="400" y1="360" x2="120" y2="620"/><line x1="400" y1="360" x2="680" y2="620"/>
+              <line x1="400" y1="360" x2="400" y2="40"/>
+            </g>
+            <!-- Head silhouette -->
+            <path d="M260 680 L280 560 C215 510 190 425 205 340 C225 210 315 150 420 150 C540 150 615 235 615 350 C615 415 585 450 565 480 L595 535 L555 555 L545 615 L470 620 L465 680 Z" fill="#1e1b4b" stroke="#67e8f9" stroke-width="8" stroke-linejoin="round"/>
+            <!-- Glowing Brain -->
+            <circle cx="405" cy="340" r="185" fill="url(#brainGlow)"/>
+            <g fill="#e0f2fe" stroke="#0284c7" stroke-width="7">
+              <path d="M310 340 C285 280 335 235 390 250 C410 215 480 220 500 265 C550 275 560 350 515 385 C530 430 475 460 430 435 C390 465 320 445 315 395 C275 385 280 345 310 340 Z"/>
+            </g>
+            <!-- Lightning bolts -->
+            <polygon points="150,240 195,240 170,295 215,295 145,380 165,320 125,320" fill="#fde047"/>
+            <polygon points="650,230 695,230 670,285 715,285 645,370 665,310 625,310" fill="#fde047"/>
+          </svg>`
+        },
+        {
+          id: 'two-buttons',
+          name: 'Hai Nút Bấm',
+          topDefault: 'LÀM VIỆC CHĂM CHỈ',
+          bottomDefault: 'LƯỚT MẠNG CẢ NGÀY',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+            <rect width="800" height="800" fill="#dbeafe"/>
+            <!-- Control Console -->
+            <polygon points="80,450 720,450 770,760 30,760" fill="#94a3b8" stroke="#1e293b" stroke-width="10" stroke-linejoin="round"/>
+            <polygon points="110,475 690,475 730,730 70,730" fill="#cbd5e1" stroke="#334155" stroke-width="6"/>
+            <!-- Left Red Button -->
+            <ellipse cx="260" cy="595" rx="95" ry="52" fill="#475569" stroke="#1e293b" stroke-width="7"/>
+            <ellipse cx="260" cy="568" rx="80" ry="42" fill="#ef4444" stroke="#7f1d1d" stroke-width="7"/>
+            <ellipse cx="242" cy="554" rx="28" ry="10" fill="#fca5a5" opacity="0.7"/>
+            <!-- Right Red Button -->
+            <ellipse cx="540" cy="595" rx="95" ry="52" fill="#475569" stroke="#1e293b" stroke-width="7"/>
+            <ellipse cx="540" cy="568" rx="80" ry="42" fill="#ef4444" stroke="#7f1d1d" stroke-width="7"/>
+            <ellipse cx="522" cy="554" rx="28" ry="10" fill="#fca5a5" opacity="0.7"/>
+            <!-- Sweating Guy -->
+            <path d="M250 450 C260 365 325 335 400 335 C475 335 540 365 550 450 Z" fill="#3b82f6" stroke="#1e293b" stroke-width="9"/>
+            <circle cx="400" cy="245" r="95" fill="#fed7aa" stroke="#1e293b" stroke-width="9"/>
+            <!-- Hair -->
+            <path d="M308 225 C315 145 485 145 492 225 C460 190 340 190 308 225 Z" fill="#1e293b"/>
+            <!-- Stressed eyes & brows -->
+            <line x1="340" y1="218" x2="380" y2="232" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+            <line x1="460" y1="218" x2="420" y2="232" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="362" cy="245" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="5"/>
+            <circle cx="362" cy="245" r="6" fill="#1e293b"/>
+            <circle cx="438" cy="245" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="5"/>
+            <circle cx="438" cy="245" r="6" fill="#1e293b"/>
+            <!-- Gritted mouth -->
+            <rect x="366" y="285" width="68" height="22" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+            <!-- Big sweat drops -->
+            <path d="M322 260 C334 285 338 302 322 312 C306 302 310 285 322 260 Z" fill="#38bdf8" stroke="#1e293b" stroke-width="5"/>
+            <path d="M485 200 C498 228 504 246 485 258 C466 246 472 228 485 200 Z" fill="#38bdf8" stroke="#1e293b" stroke-width="5"/>
+            <!-- Hand wiping forehead -->
+            <path d="M295 360 L255 245 L290 225 L340 330" fill="#fed7aa" stroke="#1e293b" stroke-width="8" stroke-linejoin="round"/>
+          </svg>`
+        },
+        {
+          id: 'stonks-up',
+          name: 'Stonks Lên Đỉnh',
+          topDefault: 'MUA MÌ TÔM CUỐI THÁNG',
+          bottomDefault: 'TIẾT KIỆM: STONKS',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+            <defs>
+              <linearGradient id="stonksBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="100%" stop-color="#1e3a8a"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="800" fill="url(#stonksBg)"/>
+            <!-- Grid lines -->
+            <g stroke="#38bdf8" stroke-opacity="0.18" stroke-width="3">
+              <line x1="0" y1="160" x2="800" y2="160"/><line x1="0" y1="320" x2="800" y2="320"/>
+              <line x1="0" y1="480" x2="800" y2="480"/><line x1="0" y1="640" x2="800" y2="640"/>
+              <line x1="160" y1="0" x2="160" y2="800"/><line x1="320" y1="0" x2="320" y2="800"/>
+              <line x1="480" y1="0" x2="480" y2="800"/><line x1="640" y1="0" x2="640" y2="800"/>
+            </g>
+            <!-- Chart Arrow Shooting Up -->
+            <polyline points="60,640 240,560 360,600 540,340 690,170" fill="none" stroke="#22c55e" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="725,130 620,155 695,235" fill="#22c55e"/>
+            <!-- Suit Character -->
+            <path d="M120 800 L165 510 L260 475 L355 510 L400 800 Z" fill="#1e293b" stroke="#020617" stroke-width="8"/>
+            <polygon points="225,490 260,585 295,490" fill="#ffffff"/>
+            <polygon points="250,515 270,515 266,640 254,640" fill="#ef4444"/>
+            <!-- Smooth Mannequin Head -->
+            <ellipse cx="260" cy="370" rx="82" ry="102" fill="#e2e8f0" stroke="#0f172a" stroke-width="8"/>
+            <ellipse cx="235" cy="350" rx="14" ry="8" fill="#0f172a"/>
+            <ellipse cx="295" cy="350" rx="14" ry="8" fill="#0f172a"/>
+            <path d="M240 412 Q268 426 294 410" fill="none" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+            <!-- Sparkles -->
+            <path d="M620 420 L635 455 L670 470 L635 485 L620 520 L605 485 L570 470 L605 455 Z" fill="#fde047"/>
+            <path d="M470 210 L480 232 L502 242 L480 252 L470 274 L460 252 L438 242 L460 232 Z" fill="#fde047"/>
+          </svg>`
+        }
+      ];
+
+      const TREND_IDEAS = [
+        { top: 'KHI SẾP HỎI', bottom: 'XONG FILE CHƯA EM?' },
+        { top: 'LƯƠNG VỀ TÀI KHOẢN', bottom: 'CHƯA KỊP ẤM ĐÃ BAY' },
+        { top: 'HỨA VỚI LÒNG ĐI NGỦ SỚM', bottom: 'NHƯNG TIKTOK KHÔNG CHO PHÉP' },
+        { top: 'BẠN THÂN: TAO ĐANG TỚI', bottom: 'THỰC TẾ: MỚI BƯỚC RA KHỎI GIƯỜNG' },
+        { top: 'MỞ CODE LÊN FIX 1 BUG', bottom: 'XUẤT HIỆN THÊM 99 WARNING' }
+      ];
+
+      // DOM refs
+      const canvas = document.getElementById('memeCanvas');
+      const ctx = canvas.getContext('2d');
+      const templateStrip = document.getElementById('templateStrip');
+      const uploadTriggerBtn = document.getElementById('uploadTriggerBtn');
+      const imageUploadInput = document.getElementById('imageUploadInput');
+      const topTextInput = document.getElementById('topTextInput');
+      const bottomTextInput = document.getElementById('bottomTextInput');
+      const uppercaseToggle = document.getElementById('uppercaseToggle');
+      const fillSwatches = document.getElementById('fillSwatches');
+      const strokeSwatches = document.getElementById('strokeSwatches');
+      const fillColorPicker = document.getElementById('fillColorPicker');
+      const strokeColorPicker = document.getElementById('strokeColorPicker');
+      const fontSizeSlider = document.getElementById('fontSizeSlider');
+      const fontSizeValue = document.getElementById('fontSizeValue');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const randomIdeaBtn = document.getElementById('randomIdeaBtn');
+      const templateNameLabel = document.getElementById('templateNameLabel');
+      const resolutionLabel = document.getElementById('resolutionLabel');
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+
+      // State
+      const imageCache = new Map();
+      const state = {
+        mode: 'template', // 'template' | 'upload'
+        templateId: TEMPLATES[0].id,
+        customImage: null,
+        customImageName: 'Ảnh tải lên',
+        topText: topTextInput.value,
+        bottomText: bottomTextInput.value,
+        uppercase: true,
+        fillColor: '#FFFFFF',
+        strokeColor: '#000000',
+        fontSize: 64
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2600);
+      }
+
+      // Load SVG template as an Image (cached)
+      function loadTemplateImage(tpl) {
+        if (imageCache.has(tpl.id)) {
+          return Promise.resolve(imageCache.get(tpl.id));
+        }
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            imageCache.set(tpl.id, img);
+            resolve(img);
+          };
+          img.onerror = reject;
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tpl.svg);
+        });
+      }
+
+      // Build template buttons before the upload button
+      function initTemplates() {
+        TEMPLATES.forEach((tpl, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tpl-btn' + (idx === 0 ? ' active' : '');
+          btn.dataset.id = tpl.id;
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+          btn.innerHTML = `
+            <div class="tpl-thumb">${tpl.svg}</div>
+            <span class="tpl-label">${tpl.name}</span>
+          `;
+          btn.addEventListener('click', () => selectTemplate(tpl.id));
+          templateStrip.insertBefore(btn, uploadTriggerBtn);
+        });
+      }
+
+      function updateActiveTemplateUI() {
+        const buttons = templateStrip.querySelectorAll('.tpl-btn[data-id]');
+        buttons.forEach((b) => {
+          const isActive = state.mode === 'template' && b.dataset.id === state.templateId;
+          b.classList.toggle('active', isActive);
+          b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        uploadTriggerBtn.classList.toggle('active', state.mode === 'upload');
+      }
+
+      function selectTemplate(id) {
+        const tpl = TEMPLATES.find((t) => t.id === id);
+        if (!tpl) return;
+        state.mode = 'template';
+        state.templateId = id;
+        templateNameLabel.textContent = `Khung: ${tpl.name}`;
+        updateActiveTemplateUI();
+        renderMeme();
+      }
+
+      // Word-wrap helper for Canvas 2D
+      function wrapLines(text, maxWidth) {
+        if (!text || !text.trim()) return [];
+        const rawParagraphs = text.split('\n');
+        const lines = [];
+
+        for (const para of rawParagraphs) {
+          const words = para.trim().split(/\s+/);
+          let current = '';
+          for (const word of words) {
+            const test = current ? `${current} ${word}` : word;
+            if (ctx.measureText(test).width <= maxWidth) {
+              current = test;
+            } else {
+              if (current) lines.push(current);
+              // Break overly long single word if needed
+              if (ctx.measureText(word).width > maxWidth) {
+                let chunk = '';
+                for (const ch of word) {
+                  if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+                    lines.push(chunk);
+                    chunk = ch;
+                  } else {
+                    chunk += ch;
+                  }
+                }
+                current = chunk;
+              } else {
+                current = word;
+              }
+            }
+          }
+          if (current) lines.push(current);
+        }
+        return lines;
+      }
+
+      function drawMemeText(text, position, canvasW, canvasH) {
+        const formatted = state.uppercase ? text.toUpperCase() : text;
+        if (!formatted.trim()) return;
+
+        // Scale font size proportionally to canvas width (baseline 1080px)
+        const scale = canvasW / 1080;
+        const fontSize = Math.round(state.fontSize * scale);
+        const lineHeight = fontSize * 1.18;
+        const padding = Math.round(canvasH * 0.045);
+        const maxWidth = canvasW * 0.9;
+
+        ctx.font = `900 ${fontSize}px Impact, "Arial Black", "Helvetica Neue", system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+
+        const lines = wrapLines(formatted, maxWidth);
+        if (!lines.length) return;
+
+        const centerX = canvasW / 2;
+        const strokeWidth = Math.max(4, Math.round(fontSize * 0.16));
+
+        lines.forEach((line, i) => {
+          let y;
+          if (position === 'top') {
+            ctx.textBaseline = 'top';
+            y = padding + i * lineHeight;
+          } else {
+            ctx.textBaseline = 'bottom';
+            const offsetFromBottom = (lines.length - 1 - i) * lineHeight;
+            y = canvasH - padding - offsetFromBottom;
+          }
+
+          ctx.save();
+          if (state.strokeColor !== 'none') {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
+            ctx.shadowBlur = Math.round(fontSize * 0.14);
+            ctx.shadowOffsetY = Math.round(fontSize * 0.05);
+            ctx.lineWidth = strokeWidth;
+            ctx.strokeStyle = state.strokeColor;
+            ctx.strokeText(line, centerX, y);
+          } else {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = Math.round(fontSize * 0.18);
+            ctx.shadowOffsetY = Math.round(fontSize * 0.06);
+          }
+          ctx.fillStyle = state.fillColor;
+          ctx.fillText(line, centerX, y);
+          ctx.restore();
+        });
+      }
+
+      async function renderMeme() {
+        let img;
+        let targetW = 1080;
+        let targetH = 1080;
+
+        if (state.mode === 'upload' && state.customImage) {
+          img = state.customImage;
+          const nw = img.naturalWidth || 1080;
+          const nh = img.naturalHeight || 1080;
+          const maxSide = 1200;
+          if (nw >= nh) {
+            targetW = maxSide;
+            targetH = Math.max(400, Math.round((nh / nw) * maxSide));
+          } else {
+            targetH = maxSide;
+            targetW = Math.max(400, Math.round((nw / nh) * maxSide));
+          }
+        } else {
+          const tpl = TEMPLATES.find((t) => t.id === state.templateId) || TEMPLATES[0];
+          img = await loadTemplateImage(tpl);
+        }
+
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        resolutionLabel.textContent = `${targetW} × ${targetH} px`;
+
+        ctx.clearRect(0, 0, targetW, targetH);
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+
+        drawMemeText(state.topText, 'top', targetW, targetH);
+        drawMemeText(state.bottomText, 'bottom', targetW, targetH);
+      }
+
+      // Event Listeners
+      topTextInput.addEventListener('input', (e) => {
+        state.topText = e.target.value;
+        renderMeme();
+      });
+
+      bottomTextInput.addEventListener('input', (e) => {
+        state.bottomText = e.target.value;
+        renderMeme();
+      });
+
+      uppercaseToggle.addEventListener('click', () => {
+        state.uppercase = !state.uppercase;
+        uppercaseToggle.classList.toggle('active', state.uppercase);
+        uppercaseToggle.setAttribute('aria-pressed', String(state.uppercase));
+        renderMeme();
+      });
+
+      function bindSwatchGroup(container, picker, stateKey) {
+        container.addEventListener('click', (e) => {
+          const btn = e.target.closest('.swatch');
+          if (!btn) return;
+          const color = btn.dataset.color;
+          state[stateKey] = color;
+          container.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+          btn.classList.add('active');
+          if (color !== 'none') picker.value = color;
+          renderMeme();
+        });
+
+        picker.addEventListener('input', (e) => {
+          state[stateKey] = e.target.value;
+          container.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+          renderMeme();
+        });
+      }
+
+      bindSwatchGroup(fillSwatches, fillColorPicker, 'fillColor');
+      bindSwatchGroup(strokeSwatches, strokeColorPicker, 'strokeColor');
+
+      fontSizeSlider.addEventListener('input', (e) => {
+        state.fontSize = Number(e.target.value);
+        fontSizeValue.textContent = `${state.fontSize} px`;
+        renderMeme();
+      });
+
+      uploadTriggerBtn.addEventListener('click', () => {
+        imageUploadInput.click();
+      });
+
+      imageUploadInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.mode = 'upload';
+            state.customImage = img;
+            state.customImageName = file.name.replace(/\.[^.]+$/, '') || 'Ảnh tải lên';
+            templateNameLabel.textContent = `Ảnh: ${state.customImageName}`;
+            updateActiveTemplateUI();
+            renderMeme();
+            showToast('Đã tải ảnh từ máy!');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      let ideaIndex = 0;
+      randomIdeaBtn.addEventListener('click', () => {
+        ideaIndex = (ideaIndex + 1) % TREND_IDEAS.length;
+        const idea = TREND_IDEAS[ideaIndex];
+        state.topText = idea.top;
+        state.bottomText = idea.bottom;
+        topTextInput.value = idea.top;
+        bottomTextInput.value = idea.bottom;
+        renderMeme();
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const stamp = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `meme-bat-trend-${stamp}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('Đã tải ảnh Meme PNG!');
+        }, 'image/png');
+      });
+
+      // Init
+      initTemplates();
+      renderMeme();
+    })();
+  </script>
+</body>
+</html>

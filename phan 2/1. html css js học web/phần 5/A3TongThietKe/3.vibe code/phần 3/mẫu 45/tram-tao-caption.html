@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <title>Trạm tạo Caption sống ảo</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --bg-elevated: #FFFFFF;
+      --bg-muted: #F1ECE3;
+      --text: #1E1B18;
+      --text-muted: #6E665E;
+      --border: rgba(30, 27, 24, 0.09);
+      --shadow-sm: 0 2px 8px rgba(30, 27, 24, 0.04);
+      --shadow-md: 0 10px 28px rgba(30, 27, 24, 0.08);
+
+      --accent: #8B5A2B;
+      --accent-soft: rgba(139, 90, 43, 0.11);
+      --accent-ink: #FFFFFF;
+
+      --success: #16794F;
+      --success-soft: rgba(22, 121, 79, 0.12);
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    [data-theme="coffee"] {
+      --accent: #7C4D2B;
+      --accent-soft: rgba(124, 77, 43, 0.12);
+    }
+    [data-theme="beach"] {
+      --accent: #0B7285;
+      --accent-soft: rgba(11, 114, 133, 0.12);
+    }
+    [data-theme="flirt"] {
+      --accent: #C23B5A;
+      --accent-soft: rgba(194, 59, 90, 0.12);
+    }
+    [data-theme="mood"] {
+      --accent: #4C4B7A;
+      --accent-soft: rgba(76, 75, 122, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+    }
+
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      padding-top: calc(18px + var(--safe-top));
+      padding-right: calc(16px + var(--safe-right));
+      padding-bottom: calc(96px + var(--safe-bottom));
+      padding-left: calc(16px + var(--safe-left));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .station-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
+    }
+
+    .station-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .count-chip {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .title {
+      margin: 2px 0 0;
+      font-size: clamp(24px, 6vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    /* Search / Filter bar */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 10px 40px 10px 42px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .search-input::placeholder {
+      color: #9A9188;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%) scale(0.9);
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .clear-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .clear-btn:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    /* Category Pills */
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 520px) {
+      .categories {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .cat-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition:
+        transform 140ms var(--ease-out),
+        background-color 200ms var(--ease-out),
+        color 200ms var(--ease-out),
+        border-color 200ms var(--ease-out),
+        opacity 160ms var(--ease-out);
+    }
+
+    .cat-btn:active {
+      transform: scale(0.97);
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 8px 18px var(--accent-soft);
+    }
+
+    .cat-emoji {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shuffle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 150ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .shuffle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .shuffle-btn svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
+      transition: transform 360ms var(--ease-out);
+    }
+
+    .shuffle-btn.spinning svg {
+      transform: rotate(360deg);
+    }
+
+    /* Caption Cards */
+    .caption-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .caption-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 16px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: cardIn 280ms var(--ease-out) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .caption-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .caption-index {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+
+    .caption-text {
+      flex: 1;
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.52;
+      font-weight: 500;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .caption-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(30, 27, 24, 0.08);
+    }
+
+    .caption-vibe {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      min-width: 112px;
+      padding: 7px 14px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        transform 130ms var(--ease-out),
+        background-color 180ms var(--ease-out),
+        color 180ms var(--ease-out);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .copy-btn.copied {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .copy-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      z-index: 100;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+      width: max-content;
+      max-width: calc(100vw - 32px - var(--safe-left) - var(--safe-right));
+    }
+
+    .toast-container.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      background: #1E1B18;
+      color: #FAF7F2;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #25A56A;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .caption-card {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+      .shuffle-btn svg,
+      .cat-btn,
+      .copy-btn,
+      .toast-container {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body data-theme="coffee">
+  <main class="app">
+    <header class="header">
+      <div class="badge-row">
+        <span class="station-badge">
+          <span class="station-dot" aria-hidden="true"></span>
+          <span>TRẠM CAPTION SỐNG ẢO</span>
+        </span>
+        <span class="count-chip" id="poolCount">5 / 15 câu</span>
+      </div>
+      <h1 class="title">Chọn vibe, có ngay caption xịn</h1>
+      <p class="subtitle">Chạm để copy nhanh — ngắn gọn, đúng mood, không sến.</p>
+    </header>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Lọc nhanh theo từ khóa (vd: nắng, biển, chill...)"
+        aria-label="Lọc caption theo từ khóa"
+        autocomplete="off"
+      />
+      <button id="clearSearch" class="clear-btn" type="button" aria-label="Xóa từ khóa">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="categories" id="categoryNav" aria-label="Chủ đề caption"></nav>
+
+    <div class="toolbar">
+      <h2 class="section-heading" id="sectionHeading">Đi cà phê</h2>
+      <button id="shuffleBtn" class="shuffle-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+          <path d="M16 16h5v5"></path>
+        </svg>
+        <span>Đổi bộ mới</span>
+      </button>
+    </div>
+
+    <section id="captionList" class="caption-list" aria-live="polite"></section>
+  </main>
+
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite">
+    <div class="toast">
+      <span class="toast-icon" aria-hidden="true">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </span>
+      <span id="toastText">Đã copy caption vào khay nhớ tạm!</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CATEGORIES = [
+        {
+          id: "coffee",
+          name: "Đi cà phê",
+          emoji: "☕",
+          theme: "coffee",
+          captions: [
+            { text: "Cà phê không đường, nhưng gặp đúng người thì tự ngọt.", vibe: "Nhẹ nhàng" },
+            { text: "Hôm nay không cần deadline, chỉ cần một ly nâu đá và góc nắng.", vibe: "Chill cuối tuần" },
+            { text: "Lịch trình hôm nay: ghé quán quen, nghe một bản nhạc cũ, tắt thông báo.", vibe: "Slow living" },
+            { text: "Một ly bạc xỉu cho buổi chiều đỡ nhạt, một tấm ảnh xinh cho feed đỡ trống.", vibe: "Check-in" },
+            { text: "Có những ngày chẳng cần đi đâu xa, chỉ cần ngồi đúng góc quán có nắng xiên.", vibe: "Nắng chiều" },
+            { text: "Caffeine vào người rồi, giờ chỉ thiếu mỗi người ngồi đối diện.", vibe: "Hơi thính" },
+            { text: "Quán mới, góc quen, vẫn là ly cold brew ít đá như mọi khi.", vibe: "Gu riêng" },
+            { text: "Mùi cà phê rang sáng nay thơm hơn cả lời hứa của người cũ.", vibe: "Mặn mà" },
+            { text: "Nạp chút caffeine để tỉnh táo, còn chuyện thích cậu thì lỡ say rồi.", vibe: "Ngọt nhẹ" },
+            { text: "Không phải đi trốn, chỉ là tạm nghỉ một nhịp bên ly matcha nóng.", vibe: "Chữa lành" },
+            { text: "Ngoài kia ồn ào quá, xin phép trốn vào góc quán nhỏ này đến chiều.", vibe: "Trú ẩn" },
+            { text: "Độ đắng của espresso vừa đủ nhắc mình sống chậm lại một chút.", vibe: "Suy nhẹ" },
+            { text: "Áo sơ mi trắng, ly cà phê đen, vibe hôm nay hơi bị trưởng thành.", vibe: "OOTD" },
+            { text: "Chụp vội một tấm trước khi đá tan hết, giống như giữ lại chút bình yên.", vibe: "Aesthetic" },
+            { text: "Cuối tuần không kẹt xe, chỉ kẹt trong quán cà phê thơm mùi bánh nướng.", vibe: "Weekend" }
+          ]
+        },
+        {
+          id: "beach",
+          name: "Du lịch biển",
+          emoji: "🌊",
+          theme: "beach",
+          captions: [
+            { text: "Vitamin Sea đã nạp đầy, mọi muộn phiền xin gửi lại cho sóng.", vibe: "Vitamin Sea" },
+            { text: "Nắng vàng, biển xanh và một phiên bản vô lo nhất của chính mình.", vibe: "Tự do" },
+            { text: "Nghe tiếng sóng vỗ thấy lòng nhẹ hẳn, hóa ra bình yên chỉ đơn giản vậy.", vibe: "Chữa lành" },
+            { text: "Da có thể đen đi một tông, nhưng kỷ niệm chuyến này chắc chắn sáng rực.", vibe: "Mùa hè" },
+            { text: "Gió biển thổi bay mọi suy nghĩ rối bời, chỉ giữ lại nụ cười thôi.", vibe: "Chill" },
+            { text: "Đứng trước biển lớn mới thấy những chuyện từng buồn thật ra nhỏ xíu.", vibe: "Chiêm nghiệm" },
+            { text: "Hoàng hôn trên biển chưa bao giờ làm mình thất vọng, kể cả khi đi một mình.", vibe: "Sunset" },
+            { text: "Check-in nơi có mây trắng, nước trong và không có tiếng chuông báo thức.", vibe: "Nghỉ dưỡng" },
+            { text: "Biển xanh vẫy gọi, còn ví tiền thì bảo: cứ đi đi rồi tính sau!", vibe: "Hài hước" },
+            { text: "Tóc rối vì gió biển, nhưng tâm trạng thì gọn gàng hơn bao giờ hết.", vibe: "Tự nhiên" },
+            { text: "Mùa hè hoàn hảo là khi chân trần trên cát và mắt ngắm đường chân trời.", vibe: "Summer vibe" },
+            { text: "Đem hết mệt mỏi ra biển phơi nắng, lúc về chỉ mang theo ảnh đẹp.", vibe: "Sống ảo" },
+            { text: "Sóng ngoài khơi xô bờ, còn mình thì chỉ muốn xô ngã mọi deadline.", vibe: "Bắt trend" },
+            { text: "Biển hôm nay xanh đến mức chẳng cần thêm filter nào nữa.", vibe: "No filter" },
+            { text: "Ước gì có thể đóng gói chút gió biển mang về phòng làm việc thứ Hai.", vibe: "Hoài niệm" }
+          ]
+        },
+        {
+          id: "flirt",
+          name: "Thả thính",
+          emoji: "💘",
+          theme: "flirt",
+          captions: [
+            { text: "Trời hôm nay nhiều mây, nhưng gặp ánh mắt cậu tự dưng lại nắng.", vibe: "Ngọt lịm" },
+            { text: "Mình không giỏi đường lối, nhưng đường vào tim cậu thì đang tìm.", vibe: "Tinh nghịch" },
+            { text: "Bức ảnh này thiếu một điểm nhấn, hay là để cậu đứng cạnh mình nhé?", vibe: "Mời gọi" },
+            { text: "Nắng kia là của mặt trời, còn nụ cười này là dành riêng cho ai kia.", vibe: "Nhẹ nhàng" },
+            { text: "Cậu có bản đồ không? Vì mình lỡ lạc trong ánh nhìn của cậu rồi.", vibe: "Cổ điển mà dính" },
+            { text: "Tớ không thích uống trà sữa nhiều đường, vì nhìn cậu đã đủ ngọt rồi.", vibe: "Đốn tim" },
+            { text: "Thông báo: Trạm phát tín hiệu yêu thương đang bật, ai nhận được nhớ hồi âm.", vibe: "Bật đèn xanh" },
+            { text: "Nếu thích mình là một bài kiểm tra, hy vọng cậu sẽ không bỏ giấy trắng.", vibe: "Học đường" },
+            { text: "Người ta thích đi du lịch khắp nơi, còn mình chỉ muốn đi cạnh một người.", vibe: "Chân thành" },
+            { text: "Hôm nay mình ăn mặc hơi xinh, tiếc là thiếu mỗi một cái hẹn.", vibe: "Gợi ý nhẹ" },
+            { text: "Gu mình không cố định, nhưng cứ giống cậu là tự nhiên ưng.", vibe: "Dễ thương" },
+            { text: "Đừng thả tim ảnh nữa, thả luôn cái hẹn cuối tuần đi cho đỡ tốn công.", vibe: "Thẳng thắn" },
+            { text: "Trăng lên đỉnh núi trăng tà, còn mình thì cứ nghĩ hoài về người ta.", vibe: "Thơ nhẹ" },
+            { text: "Mọi thứ đều ổn, chỉ thiếu một người hỏi hôm nay mình có mệt không.", vibe: "Ấm áp" },
+            { text: "Pin điện thoại còn 10%, nhưng nghĩ đến cậu thì năng lượng vẫn 100%.", vibe: "Lãng mạn" }
+          ]
+        },
+        {
+          id: "mood",
+          name: "Tâm trạng",
+          emoji: "🌙",
+          theme: "mood",
+          captions: [
+            { text: "Lớn rồi mới hiểu, bình yên đôi khi là không cần giải thích với ai điều gì.", vibe: "Trưởng thành" },
+            { text: "Có những ngày không buồn cũng chẳng vui, chỉ muốn im lặng trôi qua nhẹ nhàng.", vibe: "Lặng lẽ" },
+            { text: "Mình vẫn đang cố gắng mỗi ngày, chỉ là không còn muốn ồn ào kể ra nữa.", vibe: "Nội tâm" },
+            { text: "Thương lấy bản thân một chút, vì đã đi qua nhiều ngày chẳng dễ dàng.", vibe: "Tự vỗ về" },
+            { text: "Đừng vội, hoa nào rồi cũng đến mùa nở, người nào rồi cũng gặp đúng nhịp.", vibe: "Kiên nhẫn" },
+            { text: "Đêm xuống là lúc mọi suy nghĩ không mời mà vẫn tự động ghé thăm.", vibe: "Đêm muộn" },
+            { text: "Học cách buông những điều khiến lòng chật, để còn chỗ cho niềm vui mới.", vibe: "Buông bỏ" },
+            { text: "Không phải mình lạnh lùng, chỉ là đã qua cái tuổi chuyện gì cũng đem kể.", vibe: "Sâu lắng" },
+            { text: "Sau tất cả, điều đáng giữ nhất vẫn là sự tử tế với chính trái tim mình.", vibe: "Chữa lành" },
+            { text: "Mệt thì dừng lại thở một nhịp, không ai bắt bạn phải chạy mãi không nghỉ.", vibe: "Nhắc nhở" },
+            { text: "Có những câu chuyện dừng lại ở mức từng biết nhau lại là cái kết đẹp nhất.", vibe: "Hoài niệm" },
+            { text: "Giữa thành phố vội vã, mong bạn luôn có một góc nhỏ để được là chính mình.", vibe: "Ấm áp" },
+            { text: "Thời gian không làm ta quên hết, chỉ giúp ta nhìn lại mà không còn nhói lòng.", vibe: "Điềm tĩnh" },
+            { text: "Hôm nay bầu trời hơi xám, nhưng ngày mai nắng vẫn lên như chưa từng có mưa.", vibe: "Hy vọng" },
+            { text: "Ít kỳ vọng lại một chút, tự nhiên thấy lòng nhẹ nhõm đi rất nhiều.", vibe: "Tĩnh tại" }
+          ]
+        }
+      ];
+
+      const DISPLAY_COUNT = 5;
+
+      const state = {
+        activeCategoryId: CATEGORIES[0].id,
+        searchQuery: "",
+        shownByCategory: {},
+        toastTimer: null,
+        copyResetTimers: new Map()
+      };
+
+      const categoryNav = document.getElementById("categoryNav");
+      const captionList = document.getElementById("captionList");
+      const sectionHeading = document.getElementById("sectionHeading");
+      const poolCount = document.getElementById("poolCount");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const searchInput = document.getElementById("searchInput");
+      const clearSearch = document.getElementById("clearSearch");
+      const toastContainer = document.getElementById("toastContainer");
+      const toastText = document.getElementById("toastText");
+
+      function shuffleArray(items) {
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function getCategory(id) {
+        return CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
+      }
+
+      function pickFiveCaptions(category, forceFresh) {
+        const total = category.captions.length;
+        const prevSet = new Set(state.shownByCategory[category.id] || []);
+        const indices = Array.from({ length: total }, (_, i) => i);
+
+        if (!forceFresh && prevSet.size === DISPLAY_COUNT) {
+          return Array.from(prevSet).map((i) => ({ index: i, ...category.captions[i] }));
+        }
+
+        const unseen = indices.filter((i) => !prevSet.has(i));
+        let picked = [];
+
+        if (unseen.length >= DISPLAY_COUNT) {
+          picked = shuffleArray(unseen).slice(0, DISPLAY_COUNT);
+        } else {
+          const remaining = shuffleArray(indices.filter((i) => !unseen.includes(i)));
+          picked = shuffleArray(unseen).concat(remaining.slice(0, DISPLAY_COUNT - unseen.length));
+        }
+
+        state.shownByCategory[category.id] = picked;
+        return picked.map((i) => ({ index: i, ...category.captions[i] }));
+      }
+
+      function normalizeVi(str) {
+        return str
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d");
+      }
+
+      function renderCategories() {
+        categoryNav.innerHTML = "";
+        CATEGORIES.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn" + (cat.id === state.activeCategoryId ? " active" : "");
+          btn.setAttribute("aria-pressed", cat.id === state.activeCategoryId ? "true" : "false");
+          btn.innerHTML = `<span class="cat-emoji" aria-hidden="true">${cat.emoji}</span><span>${cat.name}</span>`;
+          btn.addEventListener("click", () => {
+            if (state.activeCategoryId === cat.id) return;
+            state.activeCategoryId = cat.id;
+            document.body.setAttribute("data-theme", cat.theme);
+            renderCategories();
+            renderCaptions(false);
+          });
+          categoryNav.appendChild(btn);
+        });
+      }
+
+      function showToast(message) {
+        toastText.textContent = message;
+        toastContainer.classList.add("show");
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          toastContainer.classList.remove("show");
+        }, 2100);
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {
+            // Fall through to execCommand fallback
+          }
+        }
+
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.top = "-9999px";
+        textarea.style.left = "-9999px";
+        textarea.style.fontSize = "16px";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+
+        const selection = document.getSelection();
+        const savedRange = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch (_) {
+          copied = false;
+        }
+
+        document.body.removeChild(textarea);
+        if (savedRange && selection) {
+          selection.removeAllRanges();
+          selection.addRange(savedRange);
+        }
+        return copied;
+      }
+
+      function setInlineCopiedState(button) {
+        const existingTimer = state.copyResetTimers.get(button);
+        if (existingTimer) clearTimeout(existingTimer);
+
+        button.classList.add("copied");
+        button.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Đã copy!</span>
+        `;
+
+        const timer = setTimeout(() => {
+          button.classList.remove("copied");
+          button.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy nhanh</span>
+          `;
+          state.copyResetTimers.delete(button);
+        }, 1800);
+
+        state.copyResetTimers.set(button, timer);
+      }
+
+      function renderCaptions(forceFresh) {
+        const category = getCategory(state.activeCategoryId);
+        sectionHeading.textContent = `${category.emoji} ${category.name}`;
+
+        const query = normalizeVi(state.searchQuery.trim());
+        let list = [];
+
+        if (query) {
+          const matched = category.captions
+            .map((item, idx) => ({ index: idx, ...item }))
+            .filter((item) => normalizeVi(item.text + " " + item.vibe).includes(query));
+          list = matched.slice(0, DISPLAY_COUNT);
+          poolCount.textContent = `${list.length} kết quả khớp`;
+        } else {
+          list = pickFiveCaptions(category, forceFresh);
+          poolCount.textContent = `${list.length} / ${category.captions.length} câu`;
+        }
+
+        captionList.innerHTML = "";
+
+        if (list.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = `
+            <strong>Không tìm thấy caption phù hợp</strong>
+            Thử xóa từ khóa hoặc chuyển sang chủ đề khác xem sao nhé.
+          `;
+          captionList.appendChild(empty);
+          return;
+        }
+
+        list.forEach((item, idx) => {
+          const card = document.createElement("article");
+          card.className = "caption-card";
+          card.style.animationDelay = `${idx * 42}ms`;
+
+          const top = document.createElement("div");
+          top.className = "caption-top";
+
+          const indexBadge = document.createElement("span");
+          indexBadge.className = "caption-index";
+          indexBadge.textContent = String(idx + 1);
+
+          const textEl = document.createElement("p");
+          textEl.className = "caption-text";
+          textEl.textContent = item.text;
+
+          top.appendChild(indexBadge);
+          top.appendChild(textEl);
+
+          const footer = document.createElement("div");
+          footer.className = "caption-footer";
+
+          const vibeEl = document.createElement("span");
+          vibeEl.className = "caption-vibe";
+          vibeEl.textContent = `Vibe: ${item.vibe}`;
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-btn";
+          copyBtn.setAttribute("aria-label", `Copy caption ${idx + 1}`);
+          copyBtn.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy nhanh</span>
+          `;
+
+          copyBtn.addEventListener("click", async () => {
+            const ok = await copyText(item.text);
+            if (ok) {
+              setInlineCopiedState(copyBtn);
+              showToast(`Đã copy caption #${idx + 1}!`);
+            } else {
+              showToast("Không thể tự động copy, hãy chạm giữ để chọn chữ.");
+            }
+          });
+
+          footer.appendChild(vibeEl);
+          footer.appendChild(copyBtn);
+
+          card.appendChild(top);
+          card.appendChild(footer);
+          captionList.appendChild(card);
+        });
+      }
+
+      shuffleBtn.addEventListener("click", () => {
+        shuffleBtn.classList.remove("spinning");
+        void shuffleBtn.offsetWidth;
+        shuffleBtn.classList.add("spinning");
+
+        if (state.searchQuery.trim()) {
+          state.searchQuery = "";
+          searchInput.value = "";
+          clearSearch.classList.remove("visible");
+        }
+
+        renderCaptions(true);
+      });
+
+      searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        clearSearch.classList.toggle("visible", state.searchQuery.length > 0);
+        renderCaptions(false);
+      });
+
+      clearSearch.addEventListener("click", () => {
+        state.searchQuery = "";
+        searchInput.value = "";
+        clearSearch.classList.remove("visible");
+        searchInput.focus();
+        renderCaptions(false);
+      });
+
+      renderCategories();
+      renderCaptions(true);
+    })();
+  </script>
+</body>
+</html>

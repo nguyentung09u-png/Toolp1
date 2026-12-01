@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Quản Lý Đơn Hàng — Shop Thời Trang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --ink: #0F172A;
+      --ink-muted: #64748B;
+      --border: #E2E8F0;
+      --accent: #0F766E;
+      --accent-ink: #FFFFFF;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding-bottom: 48px;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .btn-reset {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: transform 120ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .btn-reset:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-reset:hover {
+        opacity: 0.78;
+      }
+    }
+
+    /* Main Layout */
+    .main-stack {
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 3 KPI Stat Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .kpi-value.is-profit {
+      color: var(--accent);
+    }
+
+    .kpi-value.is-return {
+      color: var(--danger);
+    }
+
+    .kpi-note {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* Card Box */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    /* Add Order Form */
+    .order-form {
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr 0.85fr 0.85fr 0.9fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 960px) {
+      .order-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .form-submit-wrap {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .order-form {
+        grid-template-columns: 1fr;
+      }
+      .form-submit-wrap {
+        grid-column: span 1;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 16px;
+    }
+
+    .btn-primary {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      width: 100%;
+      transition: transform 120ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        opacity: 0.88;
+      }
+    }
+
+    .form-msg {
+      padding: 0 18px 14px;
+      font-size: 0.8rem;
+      color: var(--danger);
+      display: none;
+    }
+
+    .form-msg.is-visible {
+      display: block;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      font-size: 16px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pill-btn:not([aria-pressed="true"]):hover {
+        opacity: 0.75;
+      }
+    }
+
+    /* Orders Table (Desktop) + Card Stack (Mobile) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      padding: 11px 16px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr.is-entering {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      font-size: 0.86rem;
+      vertical-align: middle;
+    }
+
+    .num-cell {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .profit-pos {
+      color: var(--accent);
+    }
+
+    .profit-zero {
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .status-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .st-pending { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .st-shipping { background: #E0F2FE; color: #075985; border-color: #BAE6FD; }
+    .st-delivered { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+    .st-returned { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+
+    .btn-del {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--danger);
+      background: var(--danger-soft);
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .btn-del:active {
+      transform: scale(0.94);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-del:hover {
+        opacity: 0.8;
+      }
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Mobile Card Layout for Table */
+    @media (max-width: 720px) {
+      thead {
+        display: none;
+      }
+
+      table, tbody, tr, td {
+        display: block;
+        width: 100%;
+      }
+
+      tbody tr {
+        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 12px;
+      }
+
+      tbody td {
+        padding: 0;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.7rem;
+        color: var(--ink-muted);
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+
+      .td-actions {
+        grid-column: span 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 8px;
+        margin-top: 4px;
+        border-top: 1px dashed var(--border);
+      }
+
+      .td-actions::before {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">ĐH</span>
+        <div>
+          <div class="brand-title">Quản Lý Đơn Hàng</div>
+          <div class="brand-sub">Shop Quần Áo Online · Lưu tự động</div>
+        </div>
+      </div>
+      <button type="button" id="resetDemoBtn" class="btn-reset">Khôi phục đơn mẫu</button>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <!-- 3 KPI Cards -->
+    <section class="kpi-grid" aria-label="Thống kê đơn hàng">
+      <article class="kpi-card">
+        <span class="kpi-label">Tổng doanh thu</span>
+        <strong class="kpi-value" id="kpiRevenue">0 ₫</strong>
+        <span class="kpi-note" id="kpiRevenueNote">Tính trên 0 đơn không hoàn</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Lợi nhuận ròng</span>
+        <strong class="kpi-value is-profit" id="kpiProfit">0 ₫</strong>
+        <span class="kpi-note" id="kpiProfitNote">Giá bán − Giá vốn</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Số đơn hoàn</span>
+        <strong class="kpi-value is-return" id="kpiReturned">0</strong>
+        <span class="kpi-note" id="kpiReturnedNote">Không tính vào doanh thu</span>
+      </article>
+    </section>
+
+    <!-- Add New Order Form -->
+    <section class="panel" aria-labelledby="formHeading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="formHeading">Thêm đơn hàng mới</h2>
+      </div>
+      <form id="orderForm" class="order-form" novalidate>
+        <div class="field">
+          <label for="fCustomer">Tên khách hàng</label>
+          <input id="fCustomer" type="text" placeholder="Nguyễn Thảo Vy" required />
+        </div>
+        <div class="field">
+          <label for="fProduct">Sản phẩm</label>
+          <input id="fProduct" type="text" placeholder="Áo Blazer Kẻ (Size M)" required />
+        </div>
+        <div class="field">
+          <label for="fSell">Giá bán (VNĐ)</label>
+          <input id="fSell" type="number" inputmode="numeric" min="0" step="1000" placeholder="650000" required />
+        </div>
+        <div class="field">
+          <label for="fCost">Giá vốn (VNĐ)</label>
+          <input id="fCost" type="number" inputmode="numeric" min="0" step="1000" placeholder="380000" required />
+        </div>
+        <div class="field">
+          <label for="fStatus">Trạng thái</label>
+          <select id="fStatus">
+            <option value="Chờ xác nhận">Chờ xác nhận</option>
+            <option value="Đang giao">Đang giao</option>
+            <option value="Đã giao">Đã giao</option>
+            <option value="Hoàn hàng">Hoàn hàng</option>
+          </select>
+        </div>
+        <div class="form-submit-wrap">
+          <button type="submit" class="btn-primary">+ Thêm đơn</button>
+        </div>
+      </form>
+      <p id="formError" class="form-msg" role="alert"></p>
+    </section>
+
+    <!-- Orders Table & Filters -->
+    <section class="panel" aria-labelledby="listHeading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="listHeading">Danh sách đơn hàng (<span id="listCount">0</span>)</h2>
+        <div class="toolbar">
+          <input id="searchInput" type="search" class="search-input" placeholder="Tìm tên khách hoặc sản phẩm..." aria-label="Tìm kiếm đơn hàng" />
+          <div class="filter-pills" id="filterPills" role="group" aria-label="Lọc theo trạng thái"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã / Khách hàng</th>
+              <th>Sản phẩm</th>
+              <th>Giá bán</th>
+              <th>Giá vốn</th>
+              <th>Lợi nhuận</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'shop_orders_v1';
+      const STATUSES = ['Chờ xác nhận', 'Đang giao', 'Đã giao', 'Hoàn hàng'];
+      const FILTER_OPTIONS = ['Tất cả', ...STATUSES];
+
+      const SEED_ORDERS = [
+        { id: 'DH-1041', customer: 'Trần Minh Thư', product: 'Áo Khoác Trench Dáng Dài (M)', sell: 1450000, cost: 890000, status: 'Đã giao' },
+        { id: 'DH-1042', customer: 'Lê Hoàng Nam', product: 'Quần Tây Xếp Ly Ống Rộng (L)', sell: 680000, cost: 390000, status: 'Đang giao' },
+        { id: 'DH-1043', customer: 'Phạm Bảo Ngọc', product: 'Áo Sơ Mi Linen Cổ Trụ (S)', sell: 520000, cost: 280000, status: 'Chờ xác nhận' },
+        { id: 'DH-1044', customer: 'Nguyễn Quốc Khánh', product: 'Áo Len Merino Cổ Tròn (M)', sell: 790000, cost: 460000, status: 'Hoàn hàng' },
+        { id: 'DH-1045', customer: 'Vũ Hà Linh', product: 'Chân Váy Lụa Dáng Suông (S)', sell: 640000, cost: 350000, status: 'Đã giao' }
+      ];
+
+      function loadOrders() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return SEED_ORDERS.map((o) => ({ ...o }));
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : SEED_ORDERS.map((o) => ({ ...o }));
+        } catch {
+          return SEED_ORDERS.map((o) => ({ ...o }));
+        }
+      }
+
+      function saveOrders() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      let orders = loadOrders();
+      let activeFilter = 'Tất cả';
+      let searchQuery = '';
+      let lastAddedId = null;
+
+      function formatVND(val) {
+        return val.toLocaleString('vi-VN') + ' ₫';
+      }
+
+      function statusClass(status) {
+        switch (status) {
+          case 'Chờ xác nhận': return 'st-pending';
+          case 'Đang giao': return 'st-shipping';
+          case 'Đã giao': return 'st-delivered';
+          case 'Hoàn hàng': return 'st-returned';
+          default: return 'st-pending';
+        }
+      }
+
+      const kpiRevenueEl = document.getElementById('kpiRevenue');
+      const kpiRevenueNoteEl = document.getElementById('kpiRevenueNote');
+      const kpiProfitEl = document.getElementById('kpiProfit');
+      const kpiProfitNoteEl = document.getElementById('kpiProfitNote');
+      const kpiReturnedEl = document.getElementById('kpiReturned');
+      const kpiReturnedNoteEl = document.getElementById('kpiReturnedNote');
+
+      const filterPillsEl = document.getElementById('filterPills');
+      const searchInputEl = document.getElementById('searchInput');
+      const ordersBodyEl = document.getElementById('ordersBody');
+      const listCountEl = document.getElementById('listCount');
+
+      const orderFormEl = document.getElementById('orderForm');
+      const fCustomer = document.getElementById('fCustomer');
+      const fProduct = document.getElementById('fProduct');
+      const fSell = document.getElementById('fSell');
+      const fCost = document.getElementById('fCost');
+      const fStatus = document.getElementById('fStatus');
+      const formErrorEl = document.getElementById('formError');
+      const resetDemoBtn = document.getElementById('resetDemoBtn');
+
+      function renderKPIs() {
+        const validOrders = orders.filter((o) => o.status !== 'Hoàn hàng');
+        const returnedOrders = orders.filter((o) => o.status === 'Hoàn hàng');
+
+        const revenue = validOrders.reduce((s, o) => s + o.sell, 0);
+        const totalCost = validOrders.reduce((s, o) => s + o.cost, 0);
+        const profit = revenue - totalCost;
+        const deliveredCount = validOrders.filter((o) => o.status === 'Đã giao').length;
+
+        kpiRevenueEl.textContent = formatVND(revenue);
+        kpiRevenueNoteEl.textContent = `Tính trên ${validOrders.length} đơn không hoàn (${deliveredCount} đã giao)`;
+        kpiProfitEl.textContent = formatVND(profit);
+        kpiProfitNoteEl.textContent = revenue > 0 ? `Biên lợi nhuận ${Math.round((profit / revenue) * 100)}%` : 'Giá bán − Giá vốn';
+        kpiReturnedEl.textContent = returnedOrders.length;
+        kpiReturnedNoteEl.textContent = returnedOrders.length > 0
+          ? `Giá trị hoàn: ${formatVND(returnedOrders.reduce((s, o) => s + o.sell, 0))}`
+          : 'Không có đơn hoàn';
+      }
+
+      function renderFilters() {
+        filterPillsEl.innerHTML = FILTER_OPTIONS.map((opt) => `
+          <button
+            type="button"
+            class="pill-btn"
+            data-filter="${opt}"
+            aria-pressed="${activeFilter === opt}"
+          >${opt}</button>
+        `).join('');
+      }
+
+      function renderTable() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = orders.filter((o) => {
+          const matchStatus = activeFilter === 'Tất cả' || o.status === activeFilter;
+          const matchText = !q || o.customer.toLowerCase().includes(q) || o.product.toLowerCase().includes(q) || o.id.toLowerCase().includes(q);
+          return matchStatus && matchText;
+        });
+
+        listCountEl.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          ordersBodyEl.innerHTML = `<tr class="empty-row"><td colspan="7">Không tìm thấy đơn hàng phù hợp.</td></tr>`;
+          return;
+        }
+
+        ordersBodyEl.innerHTML = filtered.map((o) => {
+          const isReturned = o.status === 'Hoàn hàng';
+          const profit = isReturned ? 0 : o.sell - o.cost;
+          const enterClass = o.id === lastAddedId ? 'is-entering' : '';
+
+          return `
+            <tr data-id="${o.id}" class="${enterClass}">
+              <td data-label="Khách hàng">
+                <div style="font-weight:600">${o.customer}</div>
+                <div style="font-size:0.74rem;color:var(--ink-muted)">${o.id}</div>
+              </td>
+              <td data-label="Sản phẩm">${o.product}</td>
+              <td data-label="Giá bán" class="num-cell">${formatVND(o.sell)}</td>
+              <td data-label="Giá vốn" class="num-cell" style="color:var(--ink-muted)">${formatVND(o.cost)}</td>
+              <td data-label="Lợi nhuận" class="num-cell ${isReturned ? 'profit-zero' : 'profit-pos'}">${formatVND(profit)}</td>
+              <td data-label="Trạng thái">
+                <select class="status-select ${statusClass(o.status)}" data-status-id="${o.id}" aria-label="Đổi trạng thái đơn ${o.id}">
+                  ${STATUSES.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+              </td>
+              <td class="td-actions">
+                <button type="button" class="btn-del" data-del-id="${o.id}">Xóa đơn</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (lastAddedId) {
+          const row = ordersBodyEl.querySelector(`tr[data-id="${lastAddedId}"]`);
+          if (row) {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => row.classList.remove('is-entering'));
+            });
+          }
+          lastAddedId = null;
+        }
+      }
+
+      function syncAll() {
+        saveOrders();
+        renderKPIs();
+        renderTable();
+      }
+
+      orderFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const customer = fCustomer.value.trim();
+        const product = fProduct.value.trim();
+        const sell = Number(fSell.value);
+        const cost = Number(fCost.value);
+        const status = fStatus.value;
+
+        if (!customer || !product) {
+          formErrorEl.textContent = 'Vui lòng nhập đầy đủ tên khách hàng và sản phẩm.';
+          formErrorEl.classList.add('is-visible');
+          return;
+        }
+        if (!Number.isFinite(sell) || sell <= 0 || !Number.isFinite(cost) || cost < 0) {
+          formErrorEl.textContent = 'Giá bán phải lớn hơn 0 và giá vốn không được âm.';
+          formErrorEl.classList.add('is-visible');
+          return;
+        }
+
+        formErrorEl.classList.remove('is-visible');
+        const nextNum = 1041 + orders.length + Math.floor(Math.random() * 90);
+        const newId = 'DH-' + nextNum;
+        lastAddedId = newId;
+
+        orders.unshift({ id: newId, customer, product, sell, cost, status });
+        orderFormEl.reset();
+        fStatus.value = 'Chờ xác nhận';
+        syncAll();
+      });
+
+      filterPillsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        activeFilter = btn.dataset.filter;
+        renderFilters();
+        renderTable();
+      });
+
+      searchInputEl.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderTable();
+      });
+
+      ordersBodyEl.addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-status-id]');
+        if (!sel) return;
+        const order = orders.find((o) => o.id === sel.dataset.statusId);
+        if (!order) return;
+        order.status = sel.value;
+        syncAll();
+      });
+
+      ordersBodyEl.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-id]');
+        if (!delBtn) return;
+        const id = delBtn.dataset.delId;
+        orders = orders.filter((o) => o.id !== id);
+        syncAll();
+      });
+
+      resetDemoBtn.addEventListener('click', () => {
+        orders = SEED_ORDERS.map((o) => ({ ...o }));
+        activeFilter = 'Tất cả';
+        searchQuery = '';
+        searchInputEl.value = '';
+        renderFilters();
+        syncAll();
+      });
+
+      renderFilters();
+      renderKPIs();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

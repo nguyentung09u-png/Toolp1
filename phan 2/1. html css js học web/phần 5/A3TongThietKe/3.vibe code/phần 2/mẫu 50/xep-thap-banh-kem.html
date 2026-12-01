@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF4F6" />
+  <title>Xếp Tháp Bánh Kem — Stack Tower</title>
+  <style>
+    :root {
+      --bg-top: #fff4f6;
+      --bg-bottom: #fde8ef;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --text-primary: #3b232e;
+      --text-secondary: #7c5c6a;
+      --accent: #f06292;
+      --accent-dark: #d84377;
+      --accent-soft: #ffe4ee;
+      --mint: #4db6ac;
+      --gold: #f59e0b;
+      --border: rgba(240, 98, 146, 0.16);
+      --shadow-card: 0 20px 50px rgba(74, 32, 52, 0.14), 0 4px 14px rgba(74, 32, 52, 0.06);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      height: 100%;
+    }
+
+    body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      position: relative;
+    }
+
+    /* Fullscreen Game Canvas */
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100dvh;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Controls never select text on long-press */
+    button,
+    [role="button"],
+    .hud-pill,
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Top HUD */
+    .hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 14px;
+      box-shadow: 0 6px 20px rgba(74, 32, 52, 0.08);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .score-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .score-value {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .best-pill {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      width: fit-content;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-center {
+      flex: 1;
+      max-width: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .milestone-pill {
+      width: 100%;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 11px;
+      box-shadow: 0 6px 20px rgba(74, 32, 52, 0.08);
+    }
+
+    .milestone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+
+    .milestone-target {
+      color: var(--accent-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(240, 98, 146, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f48fb1, #f06292);
+      transition: width 260ms var(--ease-out);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(74, 32, 52, 0.08);
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover {
+        background: #ffffff;
+      }
+    }
+
+    /* Bottom Tap Hint */
+    .tap-hint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: none;
+      z-index: 9;
+      white-space: nowrap;
+      opacity: 1;
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+
+    .tap-hint.hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(8px);
+    }
+
+    /* Modal Backdrop & Card */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 20, 34, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface-solid);
+      border-radius: 26px;
+      padding: 24px 22px 22px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      text-align: center;
+      transform-origin: center;
+      transform: scale(0.95) translateY(8px);
+      opacity: 0;
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+      max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      margin-bottom: 12px;
+    }
+
+    .modal-badge.gold {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .modal-subtitle {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: #fff7f9;
+      border: 1px solid rgba(240, 98, 146, 0.14);
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Voucher List inside Modal */
+    .voucher-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .voucher-card {
+      position: relative;
+      background: linear-gradient(135deg, #fff5f8 0%, #fff 100%);
+      border: 1.5px dashed #f48fb1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .voucher-card.vip {
+      background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%);
+      border-color: #f59e0b;
+    }
+
+    .voucher-info {
+      min-width: 0;
+    }
+
+    .voucher-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-dark);
+      margin-bottom: 2px;
+    }
+
+    .voucher-card.vip .voucher-tag {
+      color: #b45309;
+    }
+
+    .voucher-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .voucher-code {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      background: rgba(59, 35, 46, 0.06);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: var(--text-primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.96);
+    }
+
+    .copy-btn.copied {
+      background: #10b981;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .copy-btn:hover {
+        background: #513241;
+      }
+      .copy-btn.copied:hover {
+        background: #059669;
+      }
+    }
+
+    /* Modal Buttons */
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f472b6, #ec4899);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.28);
+      transition: transform 140ms var(--ease-out), filter 160ms var(--ease-out);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 16px;
+      background: #fdf2f6;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      border: 1px solid rgba(240, 98, 146, 0.2);
+      transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        filter: brightness(1.04);
+      }
+      .btn-secondary:hover {
+        background: #fce7ef;
+      }
+    }
+
+    /* Start Overlay */
+    .start-card-tiers {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tier-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #fff5f8;
+      border: 1px solid rgba(240, 98, 146, 0.2);
+      color: var(--text-primary);
+    }
+
+    .tier-chip.vip {
+      background: #fffbeb;
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #92400e;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-card,
+      .modal-backdrop,
+      .progress-fill,
+      .tap-hint {
+        transition-duration: 120ms;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" aria-label="Trò chơi Xếp tháp bánh kem"></canvas>
+
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <div class="score-card no-select">
+        <span class="score-label">Tầng</span>
+        <span class="score-value" id="scoreVal">0</span>
+      </div>
+      <div class="best-pill no-select" id="bestVal">Kỷ lục: 0</div>
+    </div>
+
+    <div class="hud-center no-select">
+      <div class="milestone-pill">
+        <div class="milestone-top">
+          <span id="milestoneText">0/10</span>
+          <span class="milestone-target" id="milestoneReward">🎁 Freeship</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Bật hoặc tắt âm thanh" title="Âm thanh">
+        <svg id="soundIconOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="soundIconOff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="tap-hint no-select" id="tapHint">Chạm màn hình hoặc nhấn Space để thả bánh</div>
+
+  <!-- Start Modal -->
+  <div class="modal-backdrop open" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="modal-card">
+      <div class="modal-badge">🎂 Minigame Tiệm Bánh</div>
+      <h1 class="modal-title" id="startTitle">Xếp Tháp Bánh Kem</h1>
+      <p class="modal-subtitle">
+        Thả từng tầng bánh kem thật khít lên nhau. Lệch càng ít, tháp càng cao!
+      </p>
+      <div class="start-card-tiers no-select">
+        <span class="tier-chip">🚚 10 tầng: Freeship</span>
+        <span class="tier-chip vip">👑 20 tầng: Voucher 40%</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="startBtn" type="button">Bắt đầu xếp bánh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reward / Game Over Modal -->
+  <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card">
+      <div class="modal-badge" id="resultBadge">🎉 Chúc mừng</div>
+      <h2 class="modal-title" id="resultTitle">Hoàn thành!</h2>
+      <p class="modal-subtitle" id="resultSubtitle"></p>
+
+      <div class="stats-row no-select">
+        <div class="stat-box">
+          <div class="stat-num" id="statScore">0</div>
+          <div class="stat-lbl">Số tầng</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statPerfect">0</div>
+          <div class="stat-lbl">Hoàn hảo</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statBest">0</div>
+          <div class="stat-lbl">Kỷ lục</div>
+        </div>
+      </div>
+
+      <div class="voucher-stack" id="voucherStack"></div>
+
+      <div class="modal-actions">
+        <button class="btn-primary" id="continueBtn" type="button" style="display:none;">Tiếp tục leo tháp</button>
+        <button class="btn-primary" id="restartPrimaryBtn" type="button">Chơi lại</button>
+        <button class="btn-secondary" id="restartSecondaryBtn" type="button" style="display:none;">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      // DOM elements
+      const scoreVal = document.getElementById('scoreVal');
+      const bestVal = document.getElementById('bestVal');
+      const milestoneText = document.getElementById('milestoneText');
+      const milestoneReward = document.getElementById('milestoneReward');
+      const progressFill = document.getElementById('progressFill');
+      const tapHint = document.getElementById('tapHint');
+
+      const soundBtn = document.getElementById('soundBtn');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundIconOff = document.getElementById('soundIconOff');
+
+      const startModal = document.getElementById('startModal');
+      const startBtn = document.getElementById('startBtn');
+
+      const resultModal = document.getElementById('resultModal');
+      const resultBadge = document.getElementById('resultBadge');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultSubtitle = document.getElementById('resultSubtitle');
+      const statScore = document.getElementById('statScore');
+      const statPerfect = document.getElementById('statPerfect');
+      const statBest = document.getElementById('statBest');
+      const voucherStack = document.getElementById('voucherStack');
+      const continueBtn = document.getElementById('continueBtn');
+      const restartPrimaryBtn = document.getElementById('restartPrimaryBtn');
+      const restartSecondaryBtn = document.getElementById('restartSecondaryBtn');
+
+      // Constants & Pastel Cake Palette
+      const TIER_HEIGHT = 34;
+      const PERFECT_TOLERANCE = 4.5;
+      const STORAGE_BEST_KEY = 'cake_tower_best_v1';
+
+      const REWARDS = {
+        freeship: {
+          tier: 10,
+          tag: 'Mốc 10 tầng',
+          name: 'Mã Freeship 0đ',
+          code: 'FREESHIPBANH',
+          vip: false
+        },
+        voucher40: {
+          tier: 20,
+          tag: 'Mốc 20 tầng',
+          name: 'Voucher Giảm 40%',
+          code: 'BANHKEM40',
+          vip: true
+        }
+      };
+
+      const CAKE_PALETTES = [
+        { sponge: '#FBCFE8', icing: '#FFF1F6', shade: '#F472B6', sprinkle: '#EC4899' }, // Strawberry Pink
+        { sponge: '#FDE68A', icing: '#FFFBEB', shade: '#F59E0B', sprinkle: '#F97316' }, // Vanilla Lemon
+        { sponge: '#A7F3D0', icing: '#ECFDF5', shade: '#34D399', sprinkle: '#059669' }, // Matcha Mint
+        { sponge: '#DDD6FE', icing: '#F5F3FF', shade: '#A78BFA', sprinkle: '#7C3AED' }, // Taro Lavender
+        { sponge: '#BFDBFE', icing: '#EFF6FF', shade: '#60A5FA', sprinkle: '#2563EB' }, // Blueberry Sky
+        { sponge: '#FECDD3', icing: '#FFF1F2', shade: '#FB7185', sprinkle: '#E11D48' }, // Peach Rose
+        { sponge: '#FED7AA', icing: '#FFF7ED', shade: '#FB923C', sprinkle: '#EA580C' }  // Apricot Cream
+      ];
+
+      // Reduced motion check
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Audio Synthesizer (Web Audio API)
+      let audioCtx = null;
+      let isMuted = false;
+
+      function ensureAudio() {
+        if (isMuted) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.12, delay = 0) {
+        const ac = ensureAudio();
+        if (!ac || isMuted) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function sfxPlace(perfect, combo) {
+        if (perfect) {
+          const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+          const note = pentatonic[Math.min(combo - 1, pentatonic.length - 1)] || 523.25;
+          playTone(note, 0.24, 'triangle', 0.14);
+          playTone(note * 1.5, 0.18, 'sine', 0.08, 0.04);
+        } else {
+          playTone(240, 0.12, 'sine', 0.12);
+          playTone(180, 0.1, 'triangle', 0.06, 0.02);
+        }
+      }
+
+      function sfxMilestone() {
+        playTone(523.25, 0.2, 'triangle', 0.14, 0);
+        playTone(659.25, 0.2, 'triangle', 0.14, 0.09);
+        playTone(783.99, 0.25, 'triangle', 0.15, 0.18);
+        playTone(1046.5, 0.4, 'sine', 0.16, 0.27);
+      }
+
+      function sfxGameOver() {
+        playTone(330, 0.22, 'sine', 0.12, 0);
+        playTone(261.63, 0.32, 'sine', 0.12, 0.12);
+      }
+
+      soundBtn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isMuted = !isMuted;
+        soundIconOn.style.display = isMuted ? 'none' : 'block';
+        soundIconOff.style.display = isMuted ? 'block' : 'none';
+        if (!isMuted) {
+          ensureAudio();
+          playTone(587.33, 0.12, 'triangle', 0.1);
+        }
+      });
+
+      // Viewport & HiDPI State
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      function resizeCanvas() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Game State
+      let state = 'start'; // 'start' | 'playing' | 'paused' | 'gameover'
+      let score = 0;
+      let bestScore = Number(localStorage.getItem(STORAGE_BEST_KEY) || 0);
+      let perfectCount = 0;
+      let combo = 0;
+      let shown10Popup = false;
+      let shown20Popup = false;
+
+      let stack = []; // { x, y, w, h, palette, seed }
+      let activeTier = null; // { x, y, w, h, vx, dir, palette, seed }
+      let fallingPieces = []; // { x, y, w, h, vx, vy, rot, vrot, alpha, palette, seed }
+      let particles = []; // { x, y, vx, vy, r, color, alpha, life, maxLife }
+      let rings = []; // { x, y, w, h, alpha, scale }
+      let floatingTexts = []; // { text, x, y, vy, alpha, color }
+
+      let cameraY = 0;
+      let targetCameraY = 0;
+      let shakeTime = 0;
+      let lastTime = performance.now();
+
+      bestVal.textContent = `Kỷ lục: ${bestScore}`;
+
+      function getBaseWidth() {
+        return Math.min(220, Math.max(150, viewW * 0.48));
+      }
+
+      function getBaseY() {
+        return Math.min(viewH - 130, viewH * 0.78);
+      }
+
+      function initGame() {
+        score = 0;
+        perfectCount = 0;
+        combo = 0;
+        shown10Popup = false;
+        shown20Popup = false;
+        fallingPieces = [];
+        particles = [];
+        rings = [];
+        floatingTexts = [];
+        cameraY = 0;
+        targetCameraY = 0;
+        shakeTime = 0;
+
+        const baseW = getBaseWidth();
+        const baseY = getBaseY();
+        const baseX = (viewW - baseW) / 2;
+
+        stack = [
+          {
+            x: baseX,
+            y: baseY,
+            w: baseW,
+            h: TIER_HEIGHT,
+            palette: CAKE_PALETTES[0],
+            seed: 1
+          }
+        ];
+
+        spawnNextTier();
+        updateHUD();
+      }
+
+      function spawnNextTier() {
+        const top = stack[stack.length - 1];
+        const level = stack.length;
+        const palette = CAKE_PALETTES[level % CAKE_PALETTES.length];
+
+        // Speed scales smoothly with height, capped so it stays fair & fun
+        const baseSpeed = Math.min(430, 185 + level * 9.5);
+        const dir = level % 2 === 1 ? 1 : -1;
+        const margin = Math.max(24, (viewW - top.w) * 0.35);
+        const startX = dir === 1
+          ? Math.max(12, top.x - margin - 60)
+          : Math.min(viewW - top.w - 12, top.x + margin + 60);
+
+        activeTier = {
+          x: startX,
+          y: top.y - TIER_HEIGHT,
+          w: top.w,
+          h: TIER_HEIGHT,
+          speed: baseSpeed,
+          dir: dir,
+          palette,
+          seed: level + 1
+        };
+
+        // Keep active tier comfortably around ~45-55% of viewport height
+        const desiredScreenY = viewH * 0.52;
+        if (activeTier.y + cameraY < desiredScreenY) {
+          targetCameraY = desiredScreenY - activeTier.y;
+        }
+      }
+
+      function updateHUD() {
+        scoreVal.textContent = String(score);
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem(STORAGE_BEST_KEY, String(bestScore));
+        }
+        bestVal.textContent = `Kỷ lục: ${bestScore}`;
+
+        if (score < 10) {
+          milestoneText.textContent = `${score}/10`;
+          milestoneReward.textContent = '🚚 Freeship';
+          progressFill.style.width = `${(score / 10) * 100}%`;
+        } else if (score < 20) {
+          milestoneText.textContent = `${score}/20`;
+          milestoneReward.textContent = '👑 Voucher 40%';
+          progressFill.style.width = `${((score - 10) / 10) * 100}%`;
+        } else {
+          milestoneText.textContent = `${score} tầng`;
+          milestoneReward.textContent = '✨ Đã mở 40%';
+          progressFill.style.width = '100%';
+        }
+      }
+
+      function spawnParticles(cx, cy, color, count = 14) {
+        if (prefersReducedMotion) count = Math.min(count, 5);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = 70 + Math.random() * 140;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 40,
+            r: 2.5 + Math.random() * 3.5,
+            color: i % 2 === 0 ? color : '#FFFFFF',
+            alpha: 1,
+            life: 0,
+            maxLife: 0.45 + Math.random() * 0.25
+          });
+        }
+      }
+
+      function dropTier() {
+        if (state !== 'playing' || !activeTier) return;
+
+        tapHint.classList.add('hidden');
+        const prev = stack[stack.length - 1];
+        const curr = activeTier;
+        const delta = curr.x - prev.x;
+
+        // Check complete miss
+        const overlapStart = Math.max(curr.x, prev.x);
+        const overlapEnd = Math.min(curr.x + curr.w, prev.x + prev.w);
+        const overlapW = overlapEnd - overlapStart;
+
+        if (overlapW <= 2) {
+          // Entire cake tier falls off
+          fallingPieces.push({
+            x: curr.x,
+            y: curr.y,
+            w: curr.w,
+            h: curr.h,
+            vx: delta > 0 ? 70 : -70,
+            vy: -40,
+            rot: 0,
+            vrot: delta > 0 ? 2.4 : -2.4,
+            alpha: 1,
+            palette: curr.palette,
+            seed: curr.seed
+          });
+          activeTier = null;
+          if (!prefersReducedMotion) shakeTime = 0.22;
+          sfxGameOver();
+          state = 'gameover';
+          setTimeout(() => showResultModal('gameover'), 420);
+          return;
+        }
+
+        // Check Perfect Drop
+        const isPerfect = Math.abs(delta) <= PERFECT_TOLERANCE;
+        let placedX = overlapStart;
+        let placedW = overlapW;
+
+        if (isPerfect) {
+          placedX = prev.x;
+          placedW = prev.w;
+          combo += 1;
+          perfectCount += 1;
+
+          rings.push({
+            x: placedX,
+            y: curr.y,
+            w: placedW,
+            h: curr.h,
+            alpha: 0.85,
+            expand: 0
+          });
+          spawnParticles(placedX + placedW / 2, curr.y + curr.h / 2, curr.palette.shade, 16);
+          floatingTexts.push({
+            text: combo >= 2 ? `Hoàn hảo x${combo}! ✨` : 'Hoàn hảo! ✨',
+            x: placedX + placedW / 2,
+            y: curr.y - 10,
+            vy: -46,
+            alpha: 1,
+            color: '#D84377'
+          });
+        } else {
+          combo = 0;
+          // Create falling overhang slice
+          const cutOnLeft = curr.x < prev.x;
+          const cutX = cutOnLeft ? curr.x : prev.x + prev.w;
+          const cutW = curr.w - overlapW;
+
+          if (cutW > 1) {
+            fallingPieces.push({
+              x: cutX,
+              y: curr.y,
+              w: cutW,
+              h: curr.h,
+              vx: cutOnLeft ? -75 : 75,
+              vy: -30,
+              rot: 0,
+              vrot: cutOnLeft ? -2.8 : 2.8,
+              alpha: 1,
+              palette: curr.palette,
+              seed: curr.seed
+            });
+          }
+          spawnParticles(
+            cutOnLeft ? placedX : placedX + placedW,
+            curr.y + curr.h / 2,
+            curr.palette.icing,
+            8
+          );
+        }
+
+        stack.push({
+          x: placedX,
+          y: curr.y,
+          w: placedW,
+          h: curr.h,
+          palette: curr.palette,
+          seed: curr.seed
+        });
+
+        score += 1;
+        updateHUD();
+        sfxPlace(isPerfect, combo);
+
+        // Check Milestones (10 and 20)
+        if (score === 10 && !shown10Popup) {
+          shown10Popup = true;
+          activeTier = null;
+          state = 'paused';
+          sfxMilestone();
+          spawnParticles(placedX + placedW / 2, curr.y, '#F472B6', 24);
+          setTimeout(() => showResultModal('milestone10'), 260);
+          return;
+        }
+
+        if (score === 20 && !shown20Popup) {
+          shown20Popup = true;
+          activeTier = null;
+          state = 'paused';
+          sfxMilestone();
+          spawnParticles(placedX + placedW / 2, curr.y, '#F59E0B', 28);
+          setTimeout(() => showResultModal('milestone20'), 260);
+          return;
+        }
+
+        spawnNextTier();
+      }
+
+      // Build Voucher Card DOM
+      function createVoucherElement(reward) {
+        const card = document.createElement('div');
+        card.className = `voucher-card${reward.vip ? ' vip' : ''}`;
+
+        const info = document.createElement('div');
+        info.className = 'voucher-info';
+
+        const tag = document.createElement('div');
+        tag.className = 'voucher-tag';
+        tag.textContent = reward.tag;
+
+        const name = document.createElement('div');
+        name.className = 'voucher-name';
+        name.textContent = reward.name;
+
+        const code = document.createElement('span');
+        code.className = 'voucher-code';
+        code.textContent = reward.code;
+
+        info.appendChild(tag);
+        info.appendChild(name);
+        info.appendChild(code);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copy mã';
+
+        copyBtn.addEventListener('click', () => {
+          copyCode(reward.code, copyBtn);
+        });
+
+        card.appendChild(info);
+        card.appendChild(copyBtn);
+        return card;
+      }
+
+      function copyCode(text, btn) {
+        const done = () => {
+          btn.textContent = '✓ Đã copy';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = 'Copy mã';
+            btn.classList.remove('copied');
+          }, 1800);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          onSuccess();
+        } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function showResultModal(mode) {
+        statScore.textContent = String(score);
+        statPerfect.textContent = String(perfectCount);
+        statBest.textContent = String(bestScore);
+        voucherStack.innerHTML = '';
+
+        const has10 = score >= 10;
+        const has20 = score >= 20;
+
+        if (has20) voucherStack.appendChild(createVoucherElement(REWARDS.voucher40));
+        if (has10) voucherStack.appendChild(createVoucherElement(REWARDS.freeship));
+
+        if (mode === 'milestone10') {
+          resultBadge.className = 'modal-badge';
+          resultBadge.textContent = '🎁 Đạt mốc 10 tầng!';
+          resultTitle.textContent = 'Nhận mã Freeship!';
+          resultSubtitle.textContent = 'Tuyệt vời! Bạn có thể dùng ngay mã Freeship hoặc tiếp tục lên 20 tầng để săn Voucher 40%.';
+          continueBtn.style.display = 'block';
+          continueBtn.textContent = 'Tiếp tục lên 20 tầng';
+          restartPrimaryBtn.style.display = 'none';
+          restartSecondaryBtn.style.display = 'block';
+        } else if (mode === 'milestone20') {
+          resultBadge.className = 'modal-badge gold';
+          resultBadge.textContent = '👑 Đạt mốc 20 tầng!';
+          resultTitle.textContent = 'Mở khóa Voucher 40%!';
+          resultSubtitle.textContent = 'Đỉnh cao thợ làm bánh! Lưu lại mã ưu đãi bên dưới hoặc chơi tiếp để phá kỷ lục.';
+          continueBtn.style.display = 'block';
+          continueBtn.textContent = 'Chơi tiếp (Phá kỷ lục)';
+          restartPrimaryBtn.style.display = 'none';
+          restartSecondaryBtn.style.display = 'block';
+        } else {
+          // Game Over
+          resultBadge.className = has20 ? 'modal-badge gold' : 'modal-badge';
+          resultBadge.textContent = has10 ? '🎂 Hoàn thành xuất sắc' : '🍰 Tháp bánh đã đổ';
+          resultTitle.textContent = has10 ? `Đạt ${score} tầng bánh!` : `Bạn xếp được ${score} tầng`;
+          resultSubtitle.textContent = has10
+            ? 'Bạn đã mở khóa phần thưởng bên dưới. Bấm Copy mã để sử dụng nhé!'
+            : `Cần thêm ${10 - score} tầng nữa để nhận mã Freeship. Thử lại nào!`;
+          continueBtn.style.display = 'none';
+          restartPrimaryBtn.style.display = 'block';
+          restartSecondaryBtn.style.display = 'none';
+        }
+
+        resultModal.classList.add('open');
+      }
+
+      function startGame() {
+        ensureAudio();
+        startModal.classList.remove('open');
+        resultModal.classList.remove('open');
+        initGame();
+        state = 'playing';
+        tapHint.classList.remove('hidden');
+      }
+
+      function continueGame() {
+        ensureAudio();
+        resultModal.classList.remove('open');
+        spawnNextTier();
+        state = 'playing';
+      }
+
+      // Event Listeners
+      startBtn.addEventListener('click', startGame);
+      continueBtn.addEventListener('click', continueGame);
+      restartPrimaryBtn.addEventListener('click', startGame);
+      restartSecondaryBtn.addEventListener('click', startGame);
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state !== 'playing') return;
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        dropTier();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (state === 'start') {
+            startGame();
+          } else if (state === 'playing') {
+            dropTier();
+          } else if (state === 'gameover' && resultModal.classList.contains('open')) {
+            startGame();
+          }
+        }
+      });
+
+      // Drawing Helpers
+      function drawRoundedRect(x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function drawCakeTier(x, y, w, h, palette, seed) {
+        if (w <= 0.5) return;
+
+        // Soft shadow underneath
+        ctx.fillStyle = 'rgba(74, 32, 52, 0.10)';
+        drawRoundedRect(x + 2, y + 4, w, h, 7);
+        ctx.fill();
+
+        // Sponge body
+        ctx.fillStyle = palette.sponge;
+        drawRoundedRect(x, y, w, h, 7);
+        ctx.fill();
+
+        // Bottom cream stripe
+        ctx.fillStyle = palette.shade;
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(x + 2, y + h - 7, Math.max(0, w - 4), 4);
+        ctx.globalAlpha = 1;
+
+        // Glossy frosting top with wavy drips
+        const icingH = Math.min(11, h * 0.34);
+        ctx.fillStyle = palette.icing;
+        ctx.beginPath();
+        const r = Math.min(7, w / 2);
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + icingH);
+
+        const dripCount = Math.max(2, Math.floor(w / 22));
+        const step = w / dripCount;
+        for (let i = dripCount - 1; i >= 0; i--) {
+          const dx = x + i * step;
+          const dripDepth = ((seed * 7 + i * 13) % 5) + 3;
+          ctx.quadraticCurveTo(dx + step * 0.5, y + icingH + dripDepth, dx, y + icingH);
+        }
+
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Top highlight line
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.fillRect(x + 6, y + 2, Math.max(0, w - 12), 2);
+
+        // Cute sprinkles on top if wide enough
+        if (w >= 40) {
+          ctx.fillStyle = palette.sprinkle;
+          const count = Math.min(6, Math.floor(w / 30));
+          for (let i = 0; i < count; i++) {
+            const sx = x + 14 + ((i + 0.5) * (w - 28)) / count;
+            const sy = y + 5 + ((seed + i) % 3) * 1.5;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawCakeStand(baseX, baseY, baseW) {
+        const plateW = baseW + 34;
+        const plateX = baseX - 17;
+        const plateY = baseY + TIER_HEIGHT;
+
+        // Pedestal stem
+        ctx.fillStyle = '#F3E8EE';
+        ctx.fillRect(viewW / 2 - 14, plateY + 10, 28, 34);
+        ctx.fillStyle = '#E5D3DD';
+        ctx.fillRect(viewW / 2 - 14, plateY + 10, 28, 5);
+
+        // Pedestal foot
+        ctx.fillStyle = '#F9F1F5';
+        drawRoundedRect(viewW / 2 - 48, plateY + 42, 96, 12, 6);
+        ctx.fill();
+
+        // Top plate
+        ctx.fillStyle = 'rgba(74, 32, 52, 0.1)';
+        drawRoundedRect(plateX + 2, plateY + 4, plateW, 12, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundedRect(plateX, plateY, plateW, 12, 6);
+        ctx.fill();
+      }
+
+      function drawBackground() {
+        // Subtle sky shift as tower grows
+        const t = Math.min(1, score / 22);
+        const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+        if (t < 0.5) {
+          grad.addColorStop(0, '#FFF4F6');
+          grad.addColorStop(1, '#FDE8EF');
+        } else {
+          grad.addColorStop(0, '#F5F0FF');
+          grad.addColorStop(1, '#FDEBF2');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Soft decorative bokeh circles
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        const parallax = cameraY * 0.15;
+        for (let i = 0; i < 6; i++) {
+          const cx = ((i * 197 + 40) % viewW);
+          const cy = (((i * 163 + parallax) % (viewH + 120)) + viewH + 120) % (viewH + 120) - 60;
+          const r = 24 + (i % 3) * 18;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Main 60fps Loop
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        // Update active moving tier
+        if (state === 'playing' && activeTier) {
+          activeTier.x += activeTier.speed * activeTier.dir * dt;
+          const minX = 10;
+          const maxX = Math.max(minX, viewW - activeTier.w - 10);
+          if (activeTier.x <= minX) {
+            activeTier.x = minX;
+            activeTier.dir = 1;
+          } else if (activeTier.x >= maxX) {
+            activeTier.x = maxX;
+            activeTier.dir = -1;
+          }
+        }
+
+        // Smooth camera tracking
+        const camSmooth = 1 - Math.exp(-8 * dt);
+        cameraY += (targetCameraY - cameraY) * camSmooth;
+
+        // Update falling sliced pieces
+        for (let i = fallingPieces.length - 1; i >= 0; i--) {
+          const p = fallingPieces[i];
+          p.vy += 920 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+          p.alpha -= 0.9 * dt;
+          if (p.alpha <= 0 || p.y + cameraY > viewH + 120) {
+            fallingPieces.splice(i, 1);
+          }
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.life += dt;
+          pt.vy += 280 * dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.alpha = Math.max(0, 1 - pt.life / pt.maxLife);
+          if (pt.life >= pt.maxLife) {
+            particles.splice(i, 1);
+          }
+        }
+
+        // Update perfect rings
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.expand += 55 * dt;
+          rg.alpha -= 2.1 * dt;
+          if (rg.alpha <= 0) rings.splice(i, 1);
+        }
+
+        // Update floating texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.alpha -= 1.15 * dt;
+          if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+        }
+
+        // Screen shake decay
+        let shakeX = 0;
+        let shakeY = 0;
+        if (shakeTime > 0) {
+          shakeTime = Math.max(0, shakeTime - dt);
+          const mag = shakeTime * 22;
+          shakeX = (Math.random() - 0.5) * mag;
+          shakeY = (Math.random() - 0.5) * mag;
+        }
+
+        // Render
+        drawBackground();
+
+        ctx.save();
+        ctx.translate(shakeX, cameraY + shakeY);
+
+        if (stack.length > 0) {
+          drawCakeStand(stack[0].x, stack[0].y, stack[0].w);
+        }
+
+        // Draw stacked tiers (cull off-screen below)
+        for (let i = 0; i < stack.length; i++) {
+          const t = stack[i];
+          if (t.y + cameraY > viewH + 60) continue;
+          if (t.y + t.h + cameraY < -60) continue;
+          drawCakeTier(t.x, t.y, t.w, t.h, t.palette, t.seed);
+        }
+
+        // Draw active moving tier
+        if (activeTier) {
+          drawCakeTier(
+            activeTier.x,
+            activeTier.y,
+            activeTier.w,
+            activeTier.h,
+            activeTier.palette,
+            activeTier.seed
+          );
+        }
+
+        // Draw falling sliced pieces
+        for (let i = 0; i < fallingPieces.length; i++) {
+          const p = fallingPieces[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+          ctx.rotate(p.rot);
+          drawCakeTier(-p.w / 2, -p.h / 2, p.w, p.h, p.palette, p.seed);
+          ctx.restore();
+        }
+
+        // Draw perfect rings
+        for (let i = 0; i < rings.length; i++) {
+          const rg = rings[i];
+          ctx.save();
+          ctx.strokeStyle = `rgba(240, 98, 146, ${rg.alpha})`;
+          ctx.lineWidth = 2.5;
+          drawRoundedRect(
+            rg.x - rg.expand / 2,
+            rg.y - rg.expand / 4,
+            rg.w + rg.expand,
+            rg.h + rg.expand / 2,
+            10
+          );
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw particles
+        for (let i = 0; i < particles.length; i++) {
+          const pt = particles[i];
+          ctx.save();
+          ctx.globalAlpha = pt.alpha;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw floating texts
+        for (let i = 0; i < floatingTexts.length; i++) {
+          const ft = floatingTexts[i];
+          ctx.save();
+          ctx.globalAlpha = ft.alpha;
+          ctx.font = '800 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize preview cake on start screen
+      initGame();
+      state = 'start';
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

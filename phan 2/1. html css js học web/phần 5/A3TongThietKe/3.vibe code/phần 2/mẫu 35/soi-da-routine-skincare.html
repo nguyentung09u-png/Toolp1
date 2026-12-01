@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <title>Soi Da &amp; Lộ Trình Skincare Cá Nhân Hóa</title>
+  <style>
+    :root {
+      --bg-canvas: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F2EFE9;
+      --bg-accent-soft: #EBF2EE;
+      --bg-amber-soft: #FDF5E6;
+      --bg-indigo-soft: #EEF1F8;
+
+      --ink-primary: #1A221E;
+      --ink-secondary: #5A6660;
+      --ink-muted: #84918A;
+
+      --accent: #255240;
+      --accent-hover: #1D4133;
+      --accent-border: rgba(37, 82, 64, 0.25);
+
+      --danger: #B83B3B;
+      --danger-soft: #FDF0F0;
+
+      --border-hairline: rgba(26, 34, 30, 0.09);
+      --shadow-card: 0 2px 10px rgba(26, 34, 30, 0.04), 0 1px 2px rgba(26, 34, 30, 0.03);
+      --shadow-modal: 0 20px 50px rgba(26, 34, 30, 0.18), 0 4px 12px rgba(26, 34, 30, 0.08);
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a, [role="button"], .option-card, .tab-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    /* Header & Progress */
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 4px 0 16px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 36px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .step-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(26, 34, 30, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      border-radius: var(--radius-pill);
+      transform-origin: left center;
+      transform: scaleX(0.25);
+      transition: transform 280ms var(--ease-out);
+      will-change: transform;
+    }
+
+    /* Stage Container for 60fps Quiz Transitions */
+    .stage-wrapper {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .quiz-viewport {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .question-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(28px) scale(0.985);
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .question-slide.is-active {
+      position: relative;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      transition: transform 260ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    .question-slide.is-exit-left {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-28px) scale(0.985);
+      transition: transform 190ms var(--ease-out), opacity 170ms var(--ease-out);
+    }
+
+    .question-slide.is-exit-right {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(28px) scale(0.985);
+      transition: transform 190ms var(--ease-out), opacity 170ms var(--ease-out);
+    }
+
+    .q-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 4px 0 6px;
+    }
+
+    .q-title {
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin: 0 0 8px;
+    }
+
+    .q-subtitle {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin: 0 0 20px;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 130ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .option-card:active {
+      transform: scale(0.975);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .option-card:hover {
+        border-color: var(--accent-border);
+        background-color: #FCFDFC;
+      }
+    }
+
+    .option-card.is-selected {
+      border-color: var(--accent);
+      background-color: var(--bg-accent-soft);
+    }
+
+    .option-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-out);
+    }
+
+    .option-card.is-selected .option-icon {
+      background: #FFFFFF;
+    }
+
+    .option-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .option-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    .option-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }
+
+    .option-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(26, 34, 30, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .option-card.is-selected .option-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .option-check svg {
+      width: 13px;
+      height: 13px;
+      stroke: #FFFFFF;
+      stroke-width: 2.5;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .option-card.is-selected .option-check svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .quiz-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding-top: 8px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: none;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      margin-left: -12px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 130ms var(--ease-out), color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-ghost:hover {
+        color: var(--ink-primary);
+        background: rgba(26, 34, 30, 0.05);
+      }
+    }
+
+    .btn-ghost[hidden] {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Result Screen */
+    .result-view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+      will-change: transform, opacity;
+      padding-bottom: 100px;
+    }
+
+    .result-view.is-visible {
+      display: flex;
+    }
+
+    .result-view.is-entered {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .analysis-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .analysis-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-accent-soft);
+      color: var(--accent);
+    }
+
+    .pill-badge.neutral {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .analysis-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin: 0 0 8px;
+      color: var(--ink-primary);
+    }
+
+    .analysis-text {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* Routine Tabs (Sáng / Tối) */
+    .routine-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 120ms var(--ease-out), background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tab-btn.is-active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 3px rgba(26, 34, 30, 0.08);
+    }
+
+    /* Routine Steps Timeline */
+    .routine-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .routine-panel.is-switching {
+      opacity: 0.4;
+      transform: translateY(3px);
+    }
+
+    .routine-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .routine-banner.morning {
+      background: var(--bg-amber-soft);
+      color: #784B0B;
+    }
+
+    .routine-banner.evening {
+      background: var(--bg-indigo-soft);
+      color: #2C3968;
+    }
+
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .product-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .product-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-role {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .product-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 3px;
+    }
+
+    .product-usage {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .product-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* Pricing Summary Card */
+    .pricing-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .price-row.discount {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .price-divider {
+      height: 1px;
+      background: var(--border-hairline);
+      margin: 2px 0;
+    }
+
+    .price-row.total {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .price-total-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .strike {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    /* Sticky Bottom Action Bar */
+    .sticky-cta-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-hairline);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 20;
+      display: none;
+    }
+
+    .sticky-cta-bar.is-visible {
+      display: block;
+    }
+
+    .sticky-cta-inner {
+      max-width: 528px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 130ms var(--ease-out), background-color 160ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+    }
+
+    .btn-secondary-icon {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 130ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .btn-secondary-icon:active {
+      transform: scale(0.97);
+    }
+
+    /* In-Page Order Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 24, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--bg-surface);
+      border-radius: 22px;
+      box-shadow: var(--shadow-modal);
+      padding: 20px;
+      transform: translateY(18px) scale(0.96);
+      opacity: 0;
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .btn-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .btn-close:active {
+      transform: scale(0.94);
+    }
+
+    .order-mini-summary {
+      background: var(--bg-accent-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .order-mini-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+      color: var(--ink-secondary);
+    }
+
+    .order-mini-row.final {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(37, 82, 64, 0.25);
+      margin-bottom: 0;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .form-error {
+      font-size: 12px;
+      color: var(--danger);
+      background: var(--danger-soft);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    /* Success State inside Modal */
+    .order-success {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 4px 4px;
+    }
+
+    .order-success.is-visible {
+      display: flex;
+    }
+
+    .success-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--bg-accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+
+    .order-code-box {
+      background: var(--bg-subtle);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      margin: 10px 0 14px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .question-slide,
+      .progress-fill,
+      .result-view,
+      .modal-sheet,
+      .option-card,
+      .btn-primary {
+        transition-duration: 120ms !important;
+      }
+      .question-slide,
+      .question-slide.is-exit-left,
+      .question-slide.is-exit-right,
+      .result-view,
+      .modal-sheet {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar & ScaleX Progress -->
+    <header class="top-bar">
+      <div class="brand-row">
+        <div class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>SkinLab · Soi Da</span>
+        </div>
+        <div class="step-counter tabular" id="stepCounter">Câu 1 / 4</div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="progressTrack">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </header>
+
+    <main class="stage-wrapper">
+      <!-- Quiz Viewport -->
+      <section class="quiz-viewport" id="quizViewport" aria-label="Trắc nghiệm soi da">
+        <!-- Slides injected by JS -->
+      </section>
+
+      <!-- Result View -->
+      <section class="result-view" id="resultView" aria-live="polite">
+        <article class="analysis-card">
+          <div class="analysis-badges" id="analysisBadges"></div>
+          <h1 class="analysis-title" id="analysisTitle"></h1>
+          <p class="analysis-text" id="analysisText"></p>
+        </article>
+
+        <div class="routine-section">
+          <div class="section-header-row">
+            <h2 class="section-title">Lộ trình 3 bước đề xuất</h2>
+            <div class="segmented-control" role="tablist" aria-label="Chọn buổi chăm sóc da">
+              <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-time="morning" id="tabMorning">☀️ Sáng</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-time="evening" id="tabEvening">🌙 Tối</button>
+            </div>
+          </div>
+
+          <div class="routine-panel" id="routinePanel">
+            <div class="routine-banner morning" id="routineBanner"></div>
+            <div class="product-list" id="productList"></div>
+          </div>
+        </div>
+
+        <article class="pricing-card">
+          <div class="price-row">
+            <span>Tổng giá lẻ 3 sản phẩm</span>
+            <span class="strike tabular" id="originalTotal">0đ</span>
+          </div>
+          <div class="price-row discount">
+            <span>Ưu đãi mua cả bộ (-10%)</span>
+            <span class="tabular" id="discountAmount">-0đ</span>
+          </div>
+          <div class="price-divider"></div>
+          <div class="price-row total">
+            <span>Thành tiền cả bộ</span>
+            <span class="price-total-value tabular" id="finalTotal">0đ</span>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="sticky-cta-bar" id="stickyCtaBar">
+    <div class="sticky-cta-inner">
+      <button type="button" class="btn-secondary-icon" id="retakeBtn" aria-label="Làm lại trắc nghiệm">Làm lại</button>
+      <button type="button" class="btn-primary" id="openOrderBtn">
+        <span>Mua cả bộ giảm 10%</span>
+        <span class="tabular" id="ctaPriceTag"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- In-Page Order Confirmation Modal -->
+  <div class="modal-backdrop" id="orderModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet" id="orderModalSheet">
+      <div id="orderFormContainer">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modalTitle">Xác nhận đặt bộ Routine</h2>
+          <button type="button" class="btn-close" id="closeModalBtn" aria-label="Đóng">&times;</button>
+        </div>
+
+        <div class="order-mini-summary" id="orderMiniSummary"></div>
+
+        <form id="orderForm" novalidate>
+          <div class="form-error" id="formError" role="alert"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="custName">Họ và tên *</label>
+            <input class="form-input" id="custName" name="name" type="text" placeholder="Nguyễn Minh Anh" autocomplete="name" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="custPhone">Số điện thoại *</label>
+            <input class="form-input" id="custPhone" name="phone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="tel" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="custAddress">Địa chỉ nhận hàng *</label>
+            <input class="form-input" id="custAddress" name="address" type="text" placeholder="Số nhà, đường, quận/huyện, tỉnh/TP" autocomplete="street-address" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="custNote">Ghi chú (tuỳ chọn)</label>
+            <input class="form-input" id="custNote" name="note" type="text" placeholder="Giao giờ hành chính, gọi trước khi giao..." />
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%; margin-top: 6px;">
+            Xác nhận đặt hàng (<span class="tabular" id="submitPrice"></span>)
+          </button>
+        </form>
+      </div>
+
+      <div class="order-success" id="orderSuccess">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <h2 class="modal-title" style="margin-bottom: 6px;">Đặt hàng thành công!</h2>
+        <p style="font-size: 14px; color: var(--ink-secondary); margin: 0;">
+          Bộ 3 sản phẩm ưu đãi 10% của bạn đã được ghi nhận. Chúng tôi sẽ liên hệ xác nhận trong ít phút.
+        </p>
+        <div class="order-code-box tabular" id="orderCodeBox">MÃ ĐƠN: #SK-0000</div>
+        <p style="font-size: 13px; color: var(--ink-secondary); margin: 0 0 18px;" id="successCustomerInfo"></p>
+        <button type="button" class="btn-primary" id="doneSuccessBtn" style="width: 100%;">Hoàn tất</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const QUESTIONS = [
+        {
+          id: "skinType",
+          eyebrow: "Bước 1 · Đặc điểm nền da",
+          title: "Loại da của bạn là gì?",
+          subtitle: "Quan sát cảm giác da sau khi rửa mặt 30 phút không thoa sản phẩm.",
+          options: [
+            { value: "oily", icon: "💧", label: "Da dầu", desc: "Bóng nhờn toàn mặt, dễ bít tắc và lộ lỗ chân lông." },
+            { value: "dry", icon: "🍂", label: "Da khô", desc: "Căng rát nhẹ, bề mặt kém mịn hoặc dễ bong tróc." },
+            { value: "combo", icon: "⚖️", label: "Da hỗn hợp", desc: "Đổ dầu vùng chữ T (trán, mũi, cằm), hai má bình thường hoặc khô." },
+            { value: "sensitive", icon: "🌿", label: "Da nhạy cảm", desc: "Dễ ửng đỏ, châm chích khi đổi thời tiết hoặc dùng hoạt chất." }
+          ]
+        },
+        {
+          id: "concern",
+          eyebrow: "Bước 2 · Mục tiêu ưu tiên",
+          title: "Vấn đề chính bạn muốn cải thiện?",
+          subtitle: "Chọn 1 mối quan tâm lớn nhất để serum đặc trị phát huy tối đa.",
+          options: [
+            { value: "acne", icon: "🫧", label: "Mụn & Lỗ chân lông", desc: "Mụn ẩn, mụn đầu đen, sợi bã nhờn và tiết dầu dư." },
+            { value: "bright", icon: "✨", label: "Thâm mụn & Xỉn màu", desc: "Vết thâm sau mụn, tàn nhang nhẹ, da thiếu sức sống." },
+            { value: "aging", icon: "⏳", label: "Lão hóa & Nếp nhăn", desc: "Rãnh cười, da kém đàn hồi và dấu hiệu tuổi tác." },
+            { value: "hydration", icon: "🌊", label: "Thiếu ẩm & Hàng rào yếu", desc: "Da mất nước, sần sùi, dễ kích ứng khi thiếu ẩm." }
+          ]
+        },
+        {
+          id: "sun",
+          eyebrow: "Bước 3 · Môi trường tiếp xúc",
+          title: "Thời gian ở ngoài trời mỗi ngày?",
+          subtitle: "Yếu tố này quyết định chỉ số chống nắng và độ bền màng lọc UV.",
+          options: [
+            { value: "low", icon: "🏠", label: "Ít (dưới 1 giờ/ngày)", desc: "Chủ yếu làm việc văn phòng hoặc ở trong nhà." },
+            { value: "medium", icon: "⛅", label: "Trung bình (1 – 3 giờ/ngày)", desc: "Di chuyển đi làm, đi học và hoạt động ngoài trời vừa phải." },
+            { value: "high", icon: "☀️", label: "Nhiều (trên 3 giờ/ngày)", desc: "Thường xuyên di chuyển ngoài nắng hoặc vận động ngoài trời." }
+          ]
+        },
+        {
+          id: "budget",
+          eyebrow: "Bước 4 · Mức đầu tư",
+          title: "Ngân sách cho cả bộ 3 sản phẩm?",
+          subtitle: "Đã tính sẵn ưu đãi giảm 10% khi chọn trọn bộ Sáng & Tối.",
+          options: [
+            { value: "eco", icon: "🌱", label: "Tiết kiệm (dưới 800.000đ)", desc: "Tối giản, tập trung hiệu quả cốt lõi, giá dễ tiếp cận." },
+            { value: "mid", icon: "💎", label: "Tầm trung (800.000đ – 1.500.000đ)", desc: "Cân bằng giữa hoạt chất chuyên sâu và trải nghiệm kết cấu." },
+            { value: "high", icon: "👑", label: "Cao cấp (trên 1.500.000đ)", desc: "Công thức tinh khiết, phục hồi và đặc trị chuyên biệt." }
+          ]
+        }
+      ];
+
+      // Product Catalog by category & budget tier
+      const CATALOG = {
+        cleanser: {
+          eco: {
+            oily: { name: "Gel Rửa Mặt Mild Purifying BHA 0.5%", price: 210000 },
+            dry: { name: "Sữa Rửa Mặt Dịu Nhẹ Amino Ceramide", price: 220000 },
+            combo: { name: "Gel Rửa Mặt Cân Bằng pH 5.5 Green Tea", price: 215000 },
+            sensitive: { name: "Sữa Rửa Mặt Không Bọt Oat Calm", price: 230000 }
+          },
+          mid: {
+            oily: { name: "Gel Rửa Mặt Sebum Control Zinc PCA", price: 360000 },
+            dry: { name: "Kem Rửa Mặt Hydrating Squalane", price: 380000 },
+            combo: { name: "Gel Rửa Mặt Amino Acid Balancing", price: 370000 },
+            sensitive: { name: "Gel Rửa Mặt Centella Barrier Soothing", price: 390000 }
+          },
+          high: {
+            oily: { name: "Sữa Rửa Mặt Thanh Lọc Enzym & Salicylic", price: 590000 },
+            dry: { name: "Sữa Rửa Mặt Tơ Tằm & Ceramide Complex", price: 620000 },
+            combo: { name: "Gel Rửa Mặt Micro-Foam Cân Bằng Hệ Vi Sinh", price: 600000 },
+            sensitive: { name: "Sữa Rửa Mặt Dược Mỹ Phẩm Cicaplast Pro", price: 640000 }
+          }
+        },
+        serum: {
+          eco: {
+            acne: { name: "Serum Niacinamide 10% + Zinc 1%", price: 290000 },
+            bright: { name: "Serum Vitamin C 10% + Ferulic Nhẹ Dịu", price: 310000 },
+            aging: { name: "Serum Bakuchiol 1% + Peptide Cơ Bản", price: 320000 },
+            hydration: { name: "Serum Hyaluronic Acid Đa Phân Tử + B5", price: 285000 }
+          },
+          mid: {
+            acne: { name: "Serum BHA 2% + Tea Tree Oil-Free", price: 520000 },
+            bright: { name: "Serum Alpha Arbutin 2% + Tranexamic 3%", price: 550000 },
+            aging: { name: "Serum Retinol 0.5% Bọc Liposome + Peptide", price: 580000 },
+            hydration: { name: "Serum Panthenol B5 5% + Madecassoside", price: 510000 }
+          },
+          high: {
+            acne: { name: "Tinh Chất Đặc Trị Mandelic & Salicylic Pro", price: 890000 },
+            bright: { name: "Tinh Chất L-Ascorbic 15% + Glutathione", price: 940000 },
+            aging: { name: "Tinh Chất Matrixyl 3000 + Retinal 0.1%", price: 980000 },
+            hydration: { name: "Tinh Chất Phục Hồi Ectoin + Ceramide 5%", price: 860000 }
+          }
+        },
+        care: {
+          eco: {
+            oily: { name: "Combo Kem Dưỡng Gel Kiềm Dầu & Chống Nắng SPF50+", price: 340000 },
+            dry: { name: "Combo Kem Dưỡng Ẩm Shea Ceramide & Chống Nắng SPF50+", price: 350000 },
+            combo: { name: "Combo Lotion Mỏng Nhẹ & Chống Nắng Phổ Rộng", price: 345000 },
+            sensitive: { name: "Combo Kem Dưỡng Rau Má & Chống Nắng Vật Lý", price: 360000 }
+          },
+          mid: {
+            oily: { name: "Bộ Đôi Aqua Gel Cream & Chống Nắng Mỏng Nhẹ SPF50+ PA++++", price: 580000 },
+            dry: { name: "Bộ Đôi Kem Khóa Ẩm Lipid & Chống Nắng Dưỡng Ẩm SPF50+", price: 610000 },
+            combo: { name: "Bộ Đôi Gel-Cream Cân Bằng & Chống Nắng Kiểm Soát Bóng", price: 590000 },
+            sensitive: { name: "Bộ Đôi Kem Phục Hồi B5 & Chống Nắng Thuần Vật Lý Zinc", price: 620000 }
+          },
+          high: {
+            oily: { name: "Bộ Đôi Kem Dưỡng Oil-Control & Chống Nắng Kháng Nước UV Pro", price: 950000 },
+            dry: { name: "Bộ Đôi Kem Dưỡng Tái Tạo Peptide & Chống Nắng Chống Lão Hóa", price: 990000 },
+            combo: { name: "Bộ Đôi Emulsion Đa Tầng & Chống Nắng Phổ Rộng Tế Bào Gốc", price: 970000 },
+            sensitive: { name: "Bộ Đôi Kem Củng Cố Hàng Rào & Chống Nắng Khoáng Chất Siêu Mịn", price: 1020000 }
+          }
+        }
+      };
+
+      const LABEL_MAP = {
+        skinType: { oily: "Da dầu", dry: "Da khô", combo: "Da hỗn hợp", sensitive: "Da nhạy cảm" },
+        concern: { acne: "Mụn & Lỗ chân lông", bright: "Thâm & Xỉn màu", aging: "Lão hóa", hydration: "Thiếu ẩm" },
+        sun: { low: "Ngoài trời < 1h", medium: "Ngoài trời 1–3h", high: "Ngoài trời > 3h" },
+        budget: { eco: "Tiết kiệm", mid: "Tầm trung", high: "Cao cấp" }
+      };
+
+      const state = {
+        currentStep: 0,
+        answers: {},
+        routineTime: "morning",
+        currentPlan: null,
+        isTransitioning: false
+      };
+
+      const els = {
+        stepCounter: document.getElementById("stepCounter"),
+        progressTrack: document.getElementById("progressTrack"),
+        progressFill: document.getElementById("progressFill"),
+        quizViewport: document.getElementById("quizViewport"),
+        resultView: document.getElementById("resultView"),
+        analysisBadges: document.getElementById("analysisBadges"),
+        analysisTitle: document.getElementById("analysisTitle"),
+        analysisText: document.getElementById("analysisText"),
+        tabMorning: document.getElementById("tabMorning"),
+        tabEvening: document.getElementById("tabEvening"),
+        routinePanel: document.getElementById("routinePanel"),
+        routineBanner: document.getElementById("routineBanner"),
+        productList: document.getElementById("productList"),
+        originalTotal: document.getElementById("originalTotal"),
+        discountAmount: document.getElementById("discountAmount"),
+        finalTotal: document.getElementById("finalTotal"),
+        stickyCtaBar: document.getElementById("stickyCtaBar"),
+        ctaPriceTag: document.getElementById("ctaPriceTag"),
+        retakeBtn: document.getElementById("retakeBtn"),
+        openOrderBtn: document.getElementById("openOrderBtn"),
+        orderModalBackdrop: document.getElementById("orderModalBackdrop"),
+        closeModalBtn: document.getElementById("closeModalBtn"),
+        orderFormContainer: document.getElementById("orderFormContainer"),
+        orderMiniSummary: document.getElementById("orderMiniSummary"),
+        orderForm: document.getElementById("orderForm"),
+        formError: document.getElementById("formError"),
+        submitPrice: document.getElementById("submitPrice"),
+        orderSuccess: document.getElementById("orderSuccess"),
+        orderCodeBox: document.getElementById("orderCodeBox"),
+        successCustomerInfo: document.getElementById("successCustomerInfo"),
+        doneSuccessBtn: document.getElementById("doneSuccessBtn")
+      };
+
+      function formatVND(amount) {
+        return amount.toLocaleString("vi-VN") + "đ";
+      }
+
+      function renderQuizSlides() {
+        els.quizViewport.innerHTML = "";
+        QUESTIONS.forEach((q, idx) => {
+          const slide = document.createElement("div");
+          slide.className = "question-slide" + (idx === 0 ? " is-active" : "");
+          slide.dataset.step = idx;
+
+          const optionsHtml = q.options.map((opt) => {
+            const isSelected = state.answers[q.id] === opt.value;
+            return `
+              <button type="button" class="option-card ${isSelected ? "is-selected" : ""}" data-qid="${q.id}" data-value="${opt.value}">
+                <span class="option-icon" aria-hidden="true">${opt.icon}</span>
+                <span class="option-body">
+                  <div class="option-label">${opt.label}</div>
+                  <div class="option-desc">${opt.desc}</div>
+                </span>
+                <span class="option-check" aria-hidden="true">
+                  <svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                </span>
+              </button>
+            `;
+          }).join("");
+
+          slide.innerHTML = `
+            <div class="q-eyebrow">${q.eyebrow}</div>
+            <h1 class="q-title">${q.title}</h1>
+            <p class="q-subtitle">${q.subtitle}</p>
+            <div class="options-grid">${optionsHtml}</div>
+            <div class="quiz-nav">
+              <button type="button" class="btn-ghost" data-action="back" ${idx === 0 ? "hidden" : ""}>
+                ← Quay lại
+              </button>
+            </div>
+          `;
+          els.quizViewport.appendChild(slide);
+        });
+      }
+
+      function updateProgress(stepIndex, isComplete = false) {
+        const total = QUESTIONS.length;
+        const ratio = isComplete ? 1 : (stepIndex + 1) / total;
+        els.progressFill.style.transform = `scaleX(${ratio})`;
+        els.progressTrack.setAttribute("aria-valuenow", Math.round(ratio * 100));
+        els.stepCounter.textContent = isComplete ? "Hoàn tất 4 / 4" : `Câu ${stepIndex + 1} / ${total}`;
+      }
+
+      function goToStep(nextStep) {
+        if (state.isTransitioning || nextStep === state.currentStep) return;
+        const slides = Array.from(els.quizViewport.querySelectorAll(".question-slide"));
+        const currentSlide = slides[state.currentStep];
+        const targetSlide = slides[nextStep];
+        if (!currentSlide || !targetSlide) return;
+
+        state.isTransitioning = true;
+        const goingForward = nextStep > state.currentStep;
+
+        // Prepare target slide entry side
+        targetSlide.classList.remove("is-exit-left", "is-exit-right", "is-active");
+        targetSlide.style.transition = "none";
+        targetSlide.style.transform = goingForward ? "translateX(28px) scale(0.985)" : "translateX(-28px) scale(0.985)";
+        targetSlide.style.opacity = "0";
+        targetSlide.offsetHeight; // force layout for entry start
+        targetSlide.style.transition = "";
+        targetSlide.style.transform = "";
+        targetSlide.style.opacity = "";
+
+        currentSlide.classList.remove("is-active");
+        currentSlide.classList.add(goingForward ? "is-exit-left" : "is-exit-right");
+        targetSlide.classList.add("is-active");
+
+        state.currentStep = nextStep;
+        updateProgress(nextStep);
+
+        setTimeout(() => {
+          currentSlide.classList.remove("is-exit-left", "is-exit-right");
+          state.isTransitioning = false;
+        }, 250);
+      }
+
+      function buildPlan() {
+        const { skinType, concern, sun, budget } = state.answers;
+        const cleanser = CATALOG.cleanser[budget][skinType];
+        const serum = CATALOG.serum[budget][concern];
+        const care = CATALOG.care[budget][skinType];
+
+        const originalTotal = cleanser.price + serum.price + care.price;
+        const discount = Math.round(originalTotal * 0.1);
+        const finalTotal = originalTotal - discount;
+
+        const sunNote = sun === "high"
+          ? "Vì bạn ở ngoài trời trên 3 giờ/ngày, ưu tiên thoa đủ 2 đốt ngón tay kem chống nắng SPF50+ PA++++ và dặm lại sau mỗi 2–3 giờ."
+          : sun === "medium"
+          ? "Với thời gian ngoài trời 1–3 giờ/ngày, lớp chống nắng phổ rộng buổi sáng kết hợp serum chống oxy hóa sẽ bảo vệ da ổn định."
+          : "Dù làm việc trong nhà (<1 giờ ngoài trời), tia UVA vẫn xuyên qua cửa kính nên bạn vẫn cần một lớp chống nắng mỏng nhẹ mỗi sáng.";
+
+        const skinSummaryMap = {
+          oily: "Nền da dầu cần làm sạch dịu nhẹ để tránh phản ứng tiết dầu bù, kết hợp kết cấu gel/lotion thấm nhanh.",
+          dry: "Nền da khô thiếu hụt lipid tự nhiên, cần ưu tiên làm sạch không gây căng rát và khóa ẩm đa tầng.",
+          combo: "Nền da hỗn hợp cần cân bằng vùng chữ T và cấp ẩm đủ cho vùng má để bề mặt da đồng đều.",
+          sensitive: "Nền da nhạy cảm có hàng rào bảo vệ dễ tổn thương, cần hoạt chất nồng độ êm dịu và chống nắng lành tính."
+        };
+
+        const concernFocusMap = {
+          acne: "Serum đặc trị tập trung thông thoáng lỗ chân lông và điều tiết bã nhờn.",
+          bright: "Serum đặc trị giúp ức chế sắc tố thâm sạm và làm đều màu da.",
+          aging: "Serum đặc trị kích thích tái tạo bề mặt và hỗ trợ độ săn chắc đàn hồi.",
+          hydration: "Serum đặc trị cấp nước sâu và làm dịu phục hồi hàng rào ẩm."
+        };
+
+        const items = [
+          {
+            role: "Bước 1 · Sữa rửa mặt",
+            name: cleanser.name,
+            price: cleanser.price,
+            morningUsage: "Dùng 1 lượng bằng hạt đậu, massage nhẹ 30 giây để loại bỏ dầu thừa qua đêm.",
+            eveningUsage: "Làm sạch bụi bẩn, bã nhờn và lớp kem chống nắng tích tụ suốt cả ngày."
+          },
+          {
+            role: "Bước 2 · Serum đặc trị",
+            name: serum.name,
+            price: serum.price,
+            morningUsage: concern === "aging"
+              ? "Buổi sáng dùng lượng mỏng cấp ẩm nền; ưu tiên thoa hoạt chất chính vào buổi tối."
+              : "Thoa 3–4 giọt lên da ẩm nhẹ giúp tăng hiệu quả bảo vệ & xử lý " + LABEL_MAP.concern[concern].toLowerCase() + ".",
+            eveningUsage: "Thoa 3–5 giọt đều khắp mặt sau bước làm sạch để phục hồi và đặc trị chuyên sâu khi ngủ."
+          },
+          {
+            role: "Bước 3 · Kem dưỡng & Chống nắng",
+            name: care.name,
+            price: care.price,
+            morningUsage: sun === "high"
+              ? "Thoa kem chống nắng SPF50+ PA++++ đủ lượng (dặm lại giữa ngày nếu ra nắng liên tục)."
+              : "Khóa ẩm nhẹ với kem dưỡng và kết thúc bằng lớp kem chống nắng phổ rộng trước khi ra ngoài.",
+            eveningUsage: "Thoa kem dưỡng khóa ẩm ở bước cuối để giữ trọn dưỡng chất serum và phục hồi hàng rào da."
+          }
+        ];
+
+        return {
+          title: `Phân tích: ${LABEL_MAP.skinType[skinType]} · ${LABEL_MAP.concern[concern]}`,
+          analysis: `${skinSummaryMap[skinType]} ${concernFocusMap[concern]} ${sunNote}`,
+          badges: [
+            LABEL_MAP.skinType[skinType],
+            LABEL_MAP.concern[concern],
+            LABEL_MAP.sun[sun],
+            `Ngân sách ${LABEL_MAP.budget[budget]}`
+          ],
+          items,
+          originalTotal,
+          discount,
+          finalTotal
+        };
+      }
+
+      function renderRoutineProducts() {
+        const plan = state.currentPlan;
+        if (!plan) return;
+        const isMorning = state.routineTime === "morning";
+
+        els.routineBanner.className = "routine-banner " + (isMorning ? "morning" : "evening");
+        els.routineBanner.textContent = isMorning
+          ? "☀️ Lộ trình Sáng: Làm sạch nhẹ → Bảo vệ & Chống nắng"
+          : "🌙 Lộ trình Tối: Làm sạch sâu → Đặc trị & Phục hồi";
+
+        els.productList.innerHTML = plan.items.map((item, idx) => `
+          <div class="product-item">
+            <div class="step-badge">${idx + 1}</div>
+            <div class="product-info">
+              <div class="product-role">${item.role}</div>
+              <div class="product-name">${item.name}</div>
+              <div class="product-usage">${isMorning ? item.morningUsage : item.eveningUsage}</div>
+              <div class="product-price tabular">${formatVND(item.price)}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function showResults() {
+        state.currentPlan = buildPlan();
+        const plan = state.currentPlan;
+
+        updateProgress(QUESTIONS.length - 1, true);
+
+        els.analysisBadges.innerHTML = plan.badges
+          .map((b, i) => `<span class="pill-badge ${i > 1 ? "neutral" : ""}">${b}</span>`)
+          .join("");
+        els.analysisTitle.textContent = plan.title;
+        els.analysisText.textContent = plan.analysis;
+
+        els.originalTotal.textContent = formatVND(plan.originalTotal);
+        els.discountAmount.textContent = "-" + formatVND(plan.discount);
+        els.finalTotal.textContent = formatVND(plan.finalTotal);
+        els.ctaPriceTag.textContent = formatVND(plan.finalTotal);
+
+        state.routineTime = "morning";
+        els.tabMorning.classList.add("is-active");
+        els.tabMorning.setAttribute("aria-selected", "true");
+        els.tabEvening.classList.remove("is-active");
+        els.tabEvening.setAttribute("aria-selected", "false");
+
+        renderRoutineProducts();
+
+        els.quizViewport.style.display = "none";
+        els.resultView.classList.add("is-visible");
+        els.stickyCtaBar.classList.add("is-visible");
+
+        requestAnimationFrame(() => {
+          els.resultView.classList.add("is-entered");
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetQuiz() {
+        state.currentStep = 0;
+        state.answers = {};
+        state.currentPlan = null;
+        state.isTransitioning = false;
+
+        els.resultView.classList.remove("is-entered", "is-visible");
+        els.stickyCtaBar.classList.remove("is-visible");
+        els.quizViewport.style.display = "block";
+
+        renderQuizSlides();
+        updateProgress(0, false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function openOrderModal() {
+        const plan = state.currentPlan;
+        if (!plan) return;
+
+        els.orderFormContainer.style.display = "block";
+        els.orderSuccess.classList.remove("is-visible");
+        els.formError.classList.remove("is-visible");
+        els.orderForm.reset();
+
+        els.orderMiniSummary.innerHTML = `
+          ${plan.items.map((item) => `
+            <div class="order-mini-row">
+              <span>${item.name}</span>
+              <span class="tabular">${formatVND(item.price)}</span>
+            </div>
+          `).join("")}
+          <div class="order-mini-row">
+            <span>Ưu đãi mua cả bộ (-10%)</span>
+            <span class="tabular">-${formatVND(plan.discount)}</span>
+          </div>
+          <div class="order-mini-row final">
+            <span>Tổng thanh toán</span>
+            <span class="tabular">${formatVND(plan.finalTotal)}</span>
+          </div>
+        `;
+        els.submitPrice.textContent = formatVND(plan.finalTotal);
+
+        els.orderModalBackdrop.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeOrderModal() {
+        els.orderModalBackdrop.classList.remove("is-open");
+        document.body.style.overflow = "";
+      }
+
+      // Event Listeners
+      els.quizViewport.addEventListener("click", (e) => {
+        const backBtn = e.target.closest('[data-action="back"]');
+        if (backBtn) {
+          if (state.currentStep > 0) goToStep(state.currentStep - 1);
+          return;
+        }
+
+        const card = e.target.closest(".option-card");
+        if (!card || state.isTransitioning) return;
+
+        const qid = card.dataset.qid;
+        const val = card.dataset.value;
+        state.answers[qid] = val;
+
+        const slide = card.closest(".question-slide");
+        slide.querySelectorAll(".option-card").forEach((c) => c.classList.remove("is-selected"));
+        card.classList.add("is-selected");
+
+        setTimeout(() => {
+          if (state.currentStep < QUESTIONS.length - 1) {
+            goToStep(state.currentStep + 1);
+          } else {
+            showResults();
+          }
+        }, 160);
+      });
+
+      [els.tabMorning, els.tabEvening].forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const nextTime = tab.dataset.time;
+          if (nextTime === state.routineTime) return;
+          state.routineTime = nextTime;
+
+          els.tabMorning.classList.toggle("is-active", nextTime === "morning");
+          els.tabMorning.setAttribute("aria-selected", String(nextTime === "morning"));
+          els.tabEvening.classList.toggle("is-active", nextTime === "evening");
+          els.tabEvening.setAttribute("aria-selected", String(nextTime === "evening"));
+
+          els.routinePanel.classList.add("is-switching");
+          setTimeout(() => {
+            renderRoutineProducts();
+            els.routinePanel.classList.remove("is-switching");
+          }, 120);
+        });
+      });
+
+      els.retakeBtn.addEventListener("click", resetQuiz);
+      els.openOrderBtn.addEventListener("click", openOrderModal);
+      els.closeModalBtn.addEventListener("click", closeOrderModal);
+      els.doneSuccessBtn.addEventListener("click", closeOrderModal);
+
+      els.orderModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === els.orderModalBackdrop) closeOrderModal();
+      });
+
+      els.orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("custName").value.trim();
+        const phone = document.getElementById("custPhone").value.trim();
+        const address = document.getElementById("custAddress").value.trim();
+
+        if (!name || !phone || !address) {
+          els.formError.textContent = "Vui lòng điền đầy đủ Họ tên, Số điện thoại và Địa chỉ nhận hàng.";
+          els.formError.classList.add("is-visible");
+          return;
+        }
+
+        const digits = phone.replace(/\D/g, "");
+        if (digits.length < 9 || digits.length > 11) {
+          els.formError.textContent = "Số điện thoại chưa hợp lệ (cần 9–11 chữ số).";
+          els.formError.classList.add("is-visible");
+          return;
+        }
+
+        els.formError.classList.remove("is-visible");
+        const orderCode = "#SK-" + Math.floor(1000 + Math.random() * 9000);
+        els.orderCodeBox.textContent = `MÃ ĐƠN: ${orderCode}`;
+        els.successCustomerInfo.textContent = `${name} · ${phone} · ${address}`;
+
+        els.orderFormContainer.style.display = "none";
+        els.orderSuccess.classList.add("is-visible");
+      });
+
+      // Initialize
+      renderQuizSlides();
+      updateProgress(0, false);
+    })();
+  </script>
+</body>
+</html>

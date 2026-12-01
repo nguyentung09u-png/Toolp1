@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FDF9F5">
+  <title>Tính Ngày Dự Sinh &amp; Combo Đồ Sơ Sinh</title>
+  <style>
+    :root {
+      --bg: #FDF9F5;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF2EA;
+      --surface-rose: #FFF3F4;
+      --surface-mint: #EFF7F3;
+      --ink: #2A2321;
+      --ink-muted: #766A65;
+      --ink-subtle: #9E918B;
+      --rose: #DF6474;
+      --rose-dark: #C64D5E;
+      --rose-soft: rgba(223, 100, 116, 0.14);
+      --mint: #3F886D;
+      --mint-soft: rgba(63, 136, 109, 0.14);
+      --amber: #D98A3A;
+      --border: #EFE4DC;
+      --shadow-sm: 0 2px 10px rgba(42, 35, 33, 0.04);
+      --shadow-md: 0 8px 24px rgba(42, 35, 33, 0.07);
+      --shadow-float: 0 12px 32px rgba(42, 35, 33, 0.14);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      min-height: 100vh;
+      touch-action: manipulation;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    input, select, textarea {
+      font-size: 16px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 16px 24px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FBE2E5 0%, #F7C7CE 100%);
+      color: var(--rose-dark);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Date input block */
+    .date-field-wrap {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .date-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .date-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .quick-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 30px;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease, background-color 0.16s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.95);
+    }
+
+    .chip-btn.is-active {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #FFFFFF;
+    }
+
+    .date-input {
+      width: 100%;
+      min-height: 48px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1.5px solid #E3D4C8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .date-input:focus {
+      border-color: var(--rose);
+    }
+
+    .date-feedback {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--rose-dark);
+      font-weight: 500;
+      min-height: 18px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out);
+    }
+
+    .date-feedback.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Pregnancy stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.28s var(--ease-out), opacity 0.28s var(--ease-out);
+    }
+
+    .stat-box.is-primary {
+      background: var(--surface-rose);
+      border-color: #F6D2D7;
+    }
+
+    .stat-box.is-accent {
+      background: var(--surface-mint);
+      border-color: #CBE4D8;
+    }
+
+    .stat-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .stat-box.is-primary .stat-value {
+      color: var(--rose-dark);
+    }
+
+    .stat-box.is-accent .stat-value {
+      color: var(--mint);
+    }
+
+    .stat-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Trimester progress bar (scaleX 60fps) */
+    .trimester-card {
+      background: #FCF7F2;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .trimester-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .trimester-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--rose-dark);
+      background: var(--rose-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .trimester-pct {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .progress-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: #EADFD6;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #F0939F 0%, #DF6474 52%, #3F886D 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.55s var(--ease-out);
+      will-change: transform;
+    }
+
+    .progress-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+    }
+
+    .progress-tick {
+      height: 100%;
+      border-right: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .tick-t1 { width: 32.5%; }  /* 13 / 40 weeks */
+    .tick-t2 { width: 35%; }    /* 14..27 -> +14 / 40 weeks */
+
+    .trimester-legend {
+      display: grid;
+      grid-template-columns: 32.5% 35% 32.5%;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .trimester-legend span:nth-child(2) {
+      text-align: center;
+    }
+
+    .trimester-legend span:nth-child(3) {
+      text-align: right;
+    }
+
+    .trimester-legend span.is-current {
+      color: var(--rose-dark);
+      font-weight: 700;
+    }
+
+    .milestone-note {
+      margin: 10px 0 0;
+      padding-top: 10px;
+      border-top: 1px dashed #E2D5CA;
+      font-size: 13px;
+      color: var(--ink);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .milestone-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Checklist section */
+    .checklist-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-tab {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 36px;
+      transition: transform 0.16s var(--ease-out), background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .filter-tab:active {
+      transform: scale(0.96);
+    }
+
+    .filter-tab.is-active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .checklist-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .checklist-meta strong {
+      color: var(--ink);
+    }
+
+    .text-action-btn {
+      background: none;
+      border: none;
+      color: var(--rose-dark);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s ease;
+    }
+
+    .text-action-btn:active {
+      transform: scale(0.95);
+      opacity: 0.75;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.2s var(--ease-out), opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-item:active {
+      transform: scale(0.99);
+    }
+
+    .check-item.is-selected {
+      border-color: #EFC6CC;
+      background: #FFFAFB;
+    }
+
+    .check-item.is-hidden {
+      display: none;
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid #D5C5B8;
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-out);
+    }
+
+    .check-box svg {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.18s ease, transform 0.22s var(--ease-out);
+      color: #FFFFFF;
+    }
+
+    .check-item.is-selected .check-box {
+      background: var(--rose);
+      border-color: var(--rose);
+    }
+
+    .check-item.is-selected .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .item-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--rose-dark);
+      white-space: nowrap;
+    }
+
+    .item-note {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .item-bottom {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-out);
+    }
+
+    .qty-btn:active {
+      transform: scale(0.9);
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Combo Banner Card */
+    .combo-banner {
+      background: linear-gradient(135deg, #FFF5F6 0%, #FAF2EA 100%);
+      border: 1.5px solid #F2C9CF;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .combo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .combo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--rose);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .combo-pricing {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0 14px;
+    }
+
+    .combo-price-now {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--rose-dark);
+    }
+
+    .combo-price-old {
+      font-size: 14px;
+      color: var(--ink-subtle);
+      text-decoration: line-through;
+    }
+
+    .combo-save-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mint);
+      background: var(--mint-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(223, 100, 116, 0.28);
+      transition: transform 0.18s var(--ease-out), opacity 0.18s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      min-height: 46px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s var(--ease-out), opacity 0.18s ease;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Inline Order Confirmation Panel */
+    .inline-confirm-wrap {
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(12px);
+      max-height: 0;
+      pointer-events: none;
+      transition: opacity 0.32s var(--ease-out), transform 0.32s var(--ease-out), max-height 0.4s var(--ease-out);
+    }
+
+    .inline-confirm-wrap.is-open {
+      opacity: 1;
+      transform: translateY(0);
+      max-height: 1400px;
+      pointer-events: auto;
+    }
+
+    .confirm-card {
+      background: var(--surface);
+      border: 2px solid var(--rose);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+    }
+
+    .confirm-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-out);
+    }
+
+    .close-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s var(--ease-out);
+    }
+
+    .mode-btn.is-active {
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(42, 35, 33, 0.08);
+    }
+
+    .summary-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .summary-row.total {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed #DFCFC2;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--rose-dark);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 46px;
+      font-size: 16px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1.5px solid #E3D4C8;
+      border-radius: 12px;
+      padding: 10px 13px;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--rose);
+    }
+
+    .inline-error {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--rose-dark);
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .order-success {
+      text-align: center;
+      padding: 10px 4px;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+    }
+
+    .order-success.is-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .success-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--mint-soft);
+      color: var(--mint);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    .order-code {
+      display: inline-block;
+      margin: 8px 0 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px dashed #D8C5B8;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Sticky bottom bar */
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 24px rgba(42, 35, 33, 0.06);
+    }
+
+    .sticky-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sticky-price-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .sticky-price-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--rose-dark);
+      line-height: 1.2;
+    }
+
+    .sticky-cta {
+      border: none;
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 0 18px;
+      background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(223, 100, 116, 0.28);
+      transition: transform 0.16s var(--ease-out);
+    }
+
+    .sticky-cta:active {
+      transform: scale(0.96);
+    }
+
+    @media (min-width: 560px) {
+      .app-shell {
+        padding: 24px 20px 32px;
+      }
+      .form-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Ngày Dự Sinh &amp; Đồ Sơ Sinh</h1>
+          <p class="brand-sub">Theo dõi thai kỳ &amp; chuẩn bị giỏ đồ đi sinh</p>
+        </div>
+      </div>
+      <span class="pill-badge" id="header-week-badge">Thai kỳ 40 tuần</span>
+    </header>
+
+    <!-- Section 1: Due Date Calculator -->
+    <section class="card" aria-labelledby="calc-heading">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="calc-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DF6474" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            Tính ngày dự sinh (Naegele +280 ngày)
+          </h2>
+          <p class="section-desc">Chọn ngày đầu tiên của kỳ kinh cuối (KCC) để tính tuổi thai tự động.</p>
+        </div>
+      </div>
+
+      <div class="date-field-wrap">
+        <div class="date-label-row">
+          <label class="date-label" for="lmp-date">Ngày đầu kỳ kinh cuối</label>
+          <div class="quick-presets" role="group" aria-label="Gợi ý nhanh">
+            <button type="button" class="chip-btn" data-weeks-ago="12">~12 tuần</button>
+            <button type="button" class="chip-btn is-active" data-weeks-ago="24">~24 tuần</button>
+            <button type="button" class="chip-btn" data-weeks-ago="34">~34 tuần</button>
+          </div>
+        </div>
+        <input type="date" id="lmp-date" class="date-input tabular" aria-describedby="lmp-feedback">
+        <p class="date-feedback" id="lmp-feedback" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box is-primary">
+          <div class="stat-kicker">Ngày dự sinh (EDD)</div>
+          <div class="stat-value tabular" id="edd-display">--/--/----</div>
+          <div class="stat-sub" id="edd-weekday">Đang tính theo Naegele</div>
+        </div>
+        <div class="stat-box is-accent">
+          <div class="stat-kicker">Tuổi thai hiện tại</div>
+          <div class="stat-value tabular" id="ga-display">-- tuần -- ngày</div>
+          <div class="stat-sub tabular" id="days-left-display">Còn -- ngày nữa</div>
+        </div>
+      </div>
+
+      <div class="trimester-card">
+        <div class="trimester-top">
+          <span class="trimester-tag" id="trimester-badge">Tam cá nguyệt 2</span>
+          <span class="trimester-pct tabular" id="progress-pct">0% hành trình</span>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trimester-progressbar">
+          <div class="progress-fill" id="progress-fill"></div>
+          <div class="progress-ticks" aria-hidden="true">
+            <div class="progress-tick tick-t1"></div>
+            <div class="progress-tick tick-t2"></div>
+          </div>
+        </div>
+
+        <div class="trimester-legend">
+          <span id="leg-t1">T1 (0–13w)</span>
+          <span id="leg-t2">T2 (14–27w)</span>
+          <span id="leg-t3">T3 (28–40w)</span>
+        </div>
+
+        <p class="milestone-note" id="milestone-note">
+          <span class="milestone-dot" aria-hidden="true"></span>
+          <span id="milestone-text">Mẹ nên bắt đầu lên danh sách đồ sơ sinh từ tuần 28–32 để chủ động chuẩn bị.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: Combo Banner -->
+    <section class="combo-banner" aria-label="Combo đồ đi sinh trọn gói">
+      <div class="combo-head">
+        <span class="combo-badge">Tiết kiệm 10% khi đặt trọn gói</span>
+        <span class="tabular" style="font-size:12.5px; font-weight:700; color:var(--ink-muted);" id="combo-count-label">10 món thiết yếu</span>
+      </div>
+      <h2 class="section-title" style="margin-bottom:4px;">Combo Đi Sinh &amp; Sơ Sinh Chuẩn Bệnh Viện</h2>
+      <p class="section-desc">Đầy đủ quần áo sơ sinh, khăn xô, tã, bình sữa và đồ chăm sóc mẹ sau sinh.</p>
+
+      <div class="combo-pricing">
+        <span class="combo-price-now tabular" id="combo-final-price">2.313.000đ</span>
+        <span class="combo-price-old tabular" id="combo-orig-price">2.570.000đ</span>
+        <span class="combo-save-pill tabular" id="combo-save-amount">Giảm 257.000đ</span>
+      </div>
+
+      <button type="button" class="primary-btn" id="open-combo-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+          <path d="M3 6h18"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        Đặt combo trọn gói
+      </button>
+    </section>
+
+    <!-- Inline Order Confirmation Panel -->
+    <section class="inline-confirm-wrap" id="inline-confirm-wrap" aria-live="polite">
+      <div class="confirm-card" id="confirm-card">
+        <div id="order-form-view">
+          <div class="confirm-header">
+            <div>
+              <h2 class="section-title" style="color:var(--rose-dark);">Xác nhận đặt hàng nhanh</h2>
+              <p class="section-desc">Kiểm tra lại gói đồ và thông tin nhận hàng trước khi xác nhận.</p>
+            </div>
+            <button type="button" class="close-icon-btn" id="close-confirm-btn" aria-label="Đóng khung xác nhận">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="mode-switch" role="tablist" aria-label="Chọn gói đặt">
+            <button type="button" class="mode-btn is-active" id="mode-full-combo" data-order-mode="combo">Combo trọn gói (-10%)</button>
+            <button type="button" class="mode-btn" id="mode-selected-items" data-order-mode="custom">Theo món đã tick</button>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>Gói sản phẩm</span>
+              <strong id="summary-package-name">Combo trọn gói (10 món)</strong>
+            </div>
+            <div class="summary-row">
+              <span>Dự kiến giao trước dự sinh</span>
+              <strong class="tabular" id="summary-delivery-date">--/--/----</strong>
+            </div>
+            <div class="summary-row">
+              <span>Tạm tính</span>
+              <span class="tabular" id="summary-subtotal">2.570.000đ</span>
+            </div>
+            <div class="summary-row">
+              <span>Ưu đãi combo</span>
+              <span class="tabular" style="color:var(--mint); font-weight:700;" id="summary-discount">-257.000đ</span>
+            </div>
+            <div class="summary-row total">
+              <span>Tổng thanh toán</span>
+              <span class="tabular" id="summary-total">2.313.000đ</span>
+            </div>
+          </div>
+
+          <form id="order-confirm-form" novalidate>
+            <div class="form-grid two-col">
+              <div class="field-group">
+                <label for="buyer-name">Họ tên mẹ / người nhận</label>
+                <input type="text" id="buyer-name" class="text-input" placeholder="VD: Nguyễn Minh Anh" autocomplete="name">
+              </div>
+              <div class="field-group">
+                <label for="buyer-phone">Số điện thoại liên hệ</label>
+                <input type="tel" id="buyer-phone" class="text-input tabular" placeholder="VD: 0912345678" autocomplete="tel">
+              </div>
+            </div>
+            <div class="field-group" style="margin-bottom:10px;">
+              <label for="buyer-address">Địa chỉ nhận hàng</label>
+              <input type="text" id="buyer-address" class="text-input" placeholder="Số nhà, đường, phường/xã, quận/huyện" autocomplete="street-address">
+            </div>
+            <p class="inline-error" id="order-form-error" role="alert"></p>
+            <button type="submit" class="primary-btn" id="submit-order-btn">
+              Xác nhận đặt đơn ngay
+            </button>
+          </form>
+        </div>
+
+        <div id="order-success-view" class="order-success" hidden>
+          <div class="success-badge" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <h2 class="section-title" style="justify-content:center; font-size:18px;">Đặt đơn thành công!</h2>
+          <span class="order-code tabular" id="confirmed-order-code">Mã đơn: #SS-2026</span>
+          <p class="section-desc" id="confirmed-order-desc" style="font-size:13.5px; color:var(--ink); margin-bottom:14px;"></p>
+          <div class="summary-box" style="text-align:left;">
+            <div class="summary-row">
+              <span>Người nhận</span>
+              <strong id="rec-name"></strong>
+            </div>
+            <div class="summary-row">
+              <span>Số điện thoại</span>
+              <strong class="tabular" id="rec-phone"></strong>
+            </div>
+            <div class="summary-row">
+              <span>Gói đã đặt</span>
+              <strong id="rec-pack"></strong>
+            </div>
+            <div class="summary-row total">
+              <span>Tổng thanh toán (COD)</span>
+              <span class="tabular" id="rec-total"></span>
+            </div>
+          </div>
+          <button type="button" class="secondary-btn" id="edit-new-order-btn">Đặt thêm hoặc chỉnh sửa đơn</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Hospital Bag Checklist -->
+    <section class="card" aria-labelledby="checklist-heading">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="checklist-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3F886D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            Checklist Giỏ Đồ Đi Sinh Thiết Yếu
+          </h2>
+          <p class="section-desc">Tick chọn từng món để theo dõi hoặc tùy chỉnh theo nhu cầu riêng.</p>
+        </div>
+      </div>
+
+      <div class="checklist-controls">
+        <div class="filter-row" role="tablist" aria-label="Lọc danh mục đồ sơ sinh">
+          <button type="button" class="filter-tab is-active" data-cat="all">Tất cả</button>
+          <button type="button" class="filter-tab" data-cat="baby">Cho bé</button>
+          <button type="button" class="filter-tab" data-cat="mom">Cho mẹ</button>
+          <button type="button" class="filter-tab" data-cat="hospital">Phòng sinh</button>
+        </div>
+      </div>
+
+      <div class="checklist-meta">
+        <span>Đã chọn: <strong class="tabular" id="selected-count">10/10 món</strong></span>
+        <button type="button" class="text-action-btn" id="toggle-all-btn">Bỏ chọn tất cả</button>
+      </div>
+
+      <div class="item-list" id="checklist-items"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div>
+        <div class="sticky-price-label" id="sticky-sub-label">Combo trọn gói (giảm 10%)</div>
+        <div class="sticky-price-val tabular" id="sticky-price-val">2.313.000đ</div>
+      </div>
+      <button type="button" class="sticky-cta" id="sticky-order-btn">Đặt combo trọn gói</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MS_PER_DAY = 86400000;
+      const GESTATION_DAYS = 280;
+      const COMBO_DISCOUNT_RATE = 0.10;
+
+      const CHECKLIST_DATA = [
+        {
+          id: "baby-clothes",
+          category: "baby",
+          catLabel: "Cho bé",
+          name: "Bộ quần áo cotton sơ sinh (5 bộ)",
+          note: "Vải bamboo thoáng khí, cài cúc lệch không cấn rốn bé.",
+          price: 420000,
+          qty: 1,
+          selected: true
+        },
+        {
+          id: "swaddle-set",
+          category: "baby",
+          catLabel: "Cho bé",
+          name: "Ủ kén / Chũn quấn cotton mềm (2 chiếc)",
+          note: "Giúp bé ngủ sâu giấc, hạn chế giật mình trong tháng đầu.",
+          price: 210000,
+          qty: 1,
+          selected: true
+        },
+        {
+          id: "muslin-towels",
+          category: "baby",
+          catLabel: "Cho bé",
+          name: "Khăn xô sữa 4 lớp & khăn tắm (12 chiếc)",
+          note: "Thấm hút tốt, không xổ lông khi lau mặt và quấn bé.",
+          price: 165000,
+          qty: 1,
+          selected: true
+        },
+        {
+          id: "newborn-diapers",
+          category: "baby",
+          catLabel: "Cho bé",
+          name: "Tã dán sơ sinh NB1 siêu mềm (64 miếng)",
+          note: "Có rãnh rốn Oheso bảo vệ cuống rốn khô thoáng.",
+          price: 215000,
+          qty: 1,
+          selected: true
+        },
+        {
+          id: "baby-care",
+          category: "baby",
+          catLabel: "Cho bé",
+          name: "Sữa tắm gội dịu nhẹ & kem chống hăm",
+          note: "Thành phần lành tính cho da nhạy cảm của trẻ sơ sinh.",
+          price: 280000,
+          qty: 1,
+          selected: true
+        },
+        {
+          id: "ppsu-bottle",
+          category: "baby",
+          catLabel: "Cho bé",
+          name: "Bình sữa PPSU 160ml + cọ rửa bình",
+          note: "Chịu nhiệt 180°C, núm ti silicon siêu mềm chống đầy hơi.",
+          price: 340000,
+          qty: 1,
+          selected: true
+        },
+        {
+          id: "mom-pajamas",
+          category: "mom",
+          catLabel: "Cho mẹ",
+          name: "Bộ đồ sau sinh cài cúc cho con bú (2 bộ)",
+          note: "Cotton co giãn nhẹ, thuận tiện cho bé ti và thăm khám.",
+          price: 390000,
+          qty: 1,
+          selected: true
+        },
+        {
+          id: "mom-hygiene",
+          category: "mom",
+          catLabel: "Cho mẹ",
+          name: "Bỉm mẹ sau sinh, băng Mama & quần lót giấy",
+          note: "Đủ dùng 4–5 ngày lưu viện cho cả sinh thường và sinh mổ.",
+          price: 145000,
+          qty: 1,
+          selected: true
+        },
+        {
+          id: "breast-pads",
+          category: "mom",
+          catLabel: "Cho mẹ",
+          name: "Túi trữ sữa + miếng lót thấm sữa (hộp 60)",
+          note: "Giữ áo mẹ luôn khô ráo khi sữa về nhiều sau sinh.",
+          price: 220000,
+          qty: 1,
+          selected: true
+        },
+        {
+          id: "hospital-docs",
+          category: "hospital",
+          catLabel: "Phòng sinh",
+          name: "Túi zip chia đồ phòng sinh & bìa hồ sơ",
+          note: "Phân loại sẵn bộ đồ mặc ngay sau sinh và giấy tờ viện phí.",
+          price: 185000,
+          qty: 1,
+          selected: true
+        }
+      ];
+
+      const WEEKDAYS_VI = [
+        "Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"
+      ];
+
+      // State
+      const state = {
+        items: CHECKLIST_DATA.map((item) => ({ ...item })),
+        activeCategory: "all",
+        orderPanelOpen: false,
+        orderMode: "combo", // "combo" | "custom"
+        dueDate: null
+      };
+
+      // DOM elements
+      const lmpInput = document.getElementById("lmp-date");
+      const lmpFeedback = document.getElementById("lmp-feedback");
+      const presetBtns = Array.from(document.querySelectorAll(".chip-btn[data-weeks-ago]"));
+      const eddDisplay = document.getElementById("edd-display");
+      const eddWeekday = document.getElementById("edd-weekday");
+      const gaDisplay = document.getElementById("ga-display");
+      const daysLeftDisplay = document.getElementById("days-left-display");
+      const headerWeekBadge = document.getElementById("header-week-badge");
+      const trimesterBadge = document.getElementById("trimester-badge");
+      const progressPct = document.getElementById("progress-pct");
+      const progressBar = document.getElementById("trimester-progressbar");
+      const progressFill = document.getElementById("progress-fill");
+      const legT1 = document.getElementById("leg-t1");
+      const legT2 = document.getElementById("leg-t2");
+      const legT3 = document.getElementById("leg-t3");
+      const milestoneText = document.getElementById("milestone-text");
+
+      const filterTabs = Array.from(document.querySelectorAll(".filter-tab[data-cat]"));
+      const checklistContainer = document.getElementById("checklist-items");
+      const selectedCountEl = document.getElementById("selected-count");
+      const toggleAllBtn = document.getElementById("toggle-all-btn");
+
+      const comboCountLabel = document.getElementById("combo-count-label");
+      const comboFinalPrice = document.getElementById("combo-final-price");
+      const comboOrigPrice = document.getElementById("combo-orig-price");
+      const comboSaveAmount = document.getElementById("combo-save-amount");
+
+      const openComboBtn = document.getElementById("open-combo-btn");
+      const stickyOrderBtn = document.getElementById("sticky-order-btn");
+      const stickySubLabel = document.getElementById("sticky-sub-label");
+      const stickyPriceVal = document.getElementById("sticky-price-val");
+
+      const inlineConfirmWrap = document.getElementById("inline-confirm-wrap");
+      const closeConfirmBtn = document.getElementById("close-confirm-btn");
+      const orderFormView = document.getElementById("order-form-view");
+      const orderSuccessView = document.getElementById("order-success-view");
+      const modeBtns = Array.from(document.querySelectorAll(".mode-btn[data-order-mode]"));
+      const summaryPackageName = document.getElementById("summary-package-name");
+      const summaryDeliveryDate = document.getElementById("summary-delivery-date");
+      const summarySubtotal = document.getElementById("summary-subtotal");
+      const summaryDiscount = document.getElementById("summary-discount");
+      const summaryTotal = document.getElementById("summary-total");
+      const orderForm = document.getElementById("order-confirm-form");
+      const buyerNameInput = document.getElementById("buyer-name");
+      const buyerPhoneInput = document.getElementById("buyer-phone");
+      const buyerAddressInput = document.getElementById("buyer-address");
+      const orderFormError = document.getElementById("order-form-error");
+
+      const confirmedOrderCode = document.getElementById("confirmed-order-code");
+      const confirmedOrderDesc = document.getElementById("confirmed-order-desc");
+      const recName = document.getElementById("rec-name");
+      const recPhone = document.getElementById("rec-phone");
+      const recPack = document.getElementById("rec-pack");
+      const recTotal = document.getElementById("rec-total");
+      const editNewOrderBtn = document.getElementById("edit-new-order-btn");
+
+      function formatVND(amount) {
+        return amount.toLocaleString("vi-VN") + "đ";
+      }
+
+      function stripTime(date) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      }
+
+      function toISODate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function parseISODate(str) {
+        if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+        const parts = str.split("-").map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        if (
+          dt.getFullYear() !== parts[0] ||
+          dt.getMonth() !== parts[1] - 1 ||
+          dt.getDate() !== parts[2]
+        ) {
+          return null;
+        }
+        return dt;
+      }
+
+      function formatDisplayDate(date) {
+        const d = String(date.getDate()).padStart(2, "0");
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const y = date.getFullYear();
+        return d + "/" + m + "/" + y;
+      }
+
+      function getMilestoneMessage(weeks) {
+        if (weeks < 14) {
+          return "Tam cá nguyệt 1: Mẹ nhớ bổ sung axit folic, khám thai định kỳ và giữ tinh thần thoải mái.";
+        }
+        if (weeks < 28) {
+          return "Tam cá nguyệt 2: Giai đoạn mẹ khỏe nhất — thích hợp tham khảo danh sách đồ sơ sinh thiết yếu.";
+        }
+        if (weeks < 36) {
+          return "Tam cá nguyệt 3: Nên giặt ủi sẵn quần áo, khăn xô cho bé và chuẩn bị giỏ đồ đi sinh.";
+        }
+        return "Giai đoạn cận sinh: Kiểm tra kỹ giấy tờ tùy thân, hồ sơ thai sản và để giỏ đồ ở nơi dễ lấy.";
+      }
+
+      function updatePregnancyCalculation() {
+        const lmpDate = parseISODate(lmpInput.value);
+        const today = stripTime(new Date());
+
+        if (!lmpDate) {
+          lmpFeedback.textContent = "Vui lòng chọn ngày đầu kỳ kinh cuối hợp lệ.";
+          lmpFeedback.classList.add("is-visible");
+          return;
+        }
+
+        const diffDays = Math.round((today.getTime() - lmpDate.getTime()) / MS_PER_DAY);
+
+        if (diffDays < 0) {
+          lmpFeedback.textContent = "Ngày kinh cuối không thể ở tương lai. Mẹ chọn lại nhé.";
+          lmpFeedback.classList.add("is-visible");
+          eddDisplay.textContent = "--/--/----";
+          eddWeekday.textContent = "Ngày nhập chưa hợp lệ";
+          gaDisplay.textContent = "-- tuần -- ngày";
+          daysLeftDisplay.textContent = "Vui lòng kiểm tra lại";
+          progressFill.style.transform = "scaleX(0)";
+          return;
+        }
+
+        if (diffDays > 300) {
+          lmpFeedback.textContent = "Mốc thời gian vượt quá 42 tuần thai kỳ. Hãy kiểm tra lại ngày kinh cuối.";
+          lmpFeedback.classList.add("is-visible");
+        } else {
+          lmpFeedback.textContent = "";
+          lmpFeedback.classList.remove("is-visible");
+        }
+
+        // Naegele's rule: +280 days
+        const edd = new Date(lmpDate.getTime() + GESTATION_DAYS * MS_PER_DAY);
+        state.dueDate = edd;
+
+        const clampedDays = Math.max(0, Math.min(diffDays, GESTATION_DAYS));
+        const gaWeeks = Math.floor(diffDays / 7);
+        const gaDays = diffDays % 7;
+        const remainingDays = GESTATION_DAYS - diffDays;
+
+        eddDisplay.textContent = formatDisplayDate(edd);
+        eddWeekday.textContent = WEEKDAYS_VI[edd.getDay()] + " (Naegele +280 ngày)";
+        gaDisplay.textContent = gaWeeks + " tuần " + gaDays + " ngày";
+        headerWeekBadge.textContent = "Tuần " + gaWeeks + " • " + gaDays + " ngày";
+
+        if (remainingDays > 0) {
+          daysLeftDisplay.textContent = "Còn " + remainingDays + " ngày tới dự sinh";
+        } else if (remainingDays === 0) {
+          daysLeftDisplay.textContent = "Hôm nay là ngày dự sinh!";
+        } else {
+          daysLeftDisplay.textContent = "Đã qua ngày dự sinh " + Math.abs(remainingDays) + " ngày";
+        }
+
+        // Trimester calculation
+        let trimester = 1;
+        if (gaWeeks >= 28) trimester = 3;
+        else if (gaWeeks >= 14) trimester = 2;
+
+        trimesterBadge.textContent = "Tam cá nguyệt " + trimester;
+        legT1.classList.toggle("is-current", trimester === 1);
+        legT2.classList.toggle("is-current", trimester === 2);
+        legT3.classList.toggle("is-current", trimester === 3);
+
+        const ratio = Math.max(0, Math.min(1, clampedDays / GESTATION_DAYS));
+        const pct = Math.round(ratio * 100);
+        progressPct.textContent = pct + "% hành trình";
+        progressBar.setAttribute("aria-valuenow", String(pct));
+        progressFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+
+        milestoneText.textContent = getMilestoneMessage(gaWeeks);
+        updateOrderSummary();
+      }
+
+      function computeTotals() {
+        const fullComboOriginal = CHECKLIST_DATA.reduce((sum, item) => sum + item.price, 0);
+        const fullComboDiscount = Math.round(fullComboOriginal * COMBO_DISCOUNT_RATE);
+        const fullComboFinal = fullComboOriginal - fullComboDiscount;
+
+        const selectedItems = state.items.filter((i) => i.selected);
+        const customSubtotal = selectedItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const allSelectedBase = selectedItems.length === state.items.length;
+        const customDiscount = allSelectedBase ? Math.round(customSubtotal * COMBO_DISCOUNT_RATE) : 0;
+        const customFinal = customSubtotal - customDiscount;
+
+        return {
+          fullComboOriginal,
+          fullComboDiscount,
+          fullComboFinal,
+          selectedCount: selectedItems.length,
+          totalCount: state.items.length,
+          customSubtotal,
+          customDiscount,
+          customFinal
+        };
+      }
+
+      function renderChecklist() {
+        checklistContainer.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+
+        state.items.forEach((item) => {
+          const row = document.createElement("div");
+          const hidden = state.activeCategory !== "all" && item.category !== state.activeCategory;
+          row.className = "check-item" + (item.selected ? " is-selected" : "") + (hidden ? " is-hidden" : "");
+          row.setAttribute("role", "checkbox");
+          row.setAttribute("aria-checked", String(item.selected));
+          row.setAttribute("tabindex", "0");
+          row.dataset.itemId = item.id;
+
+          row.innerHTML =
+            '<div class="check-box" aria-hidden="true">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+                '<polyline points="20 6 9 17 4 12"/>' +
+              '</svg>' +
+            '</div>' +
+            '<div class="item-body">' +
+              '<div class="item-top">' +
+                '<span class="item-name"></span>' +
+                '<span class="item-price tabular"></span>' +
+              '</div>' +
+              '<p class="item-note"></p>' +
+              '<div class="item-bottom">' +
+                '<span class="cat-tag"></span>' +
+                '<div class="qty-stepper">' +
+                  '<button type="button" class="qty-btn" data-action="dec" aria-label="Giảm số lượng">−</button>' +
+                  '<span class="qty-val tabular"></span>' +
+                  '<button type="button" class="qty-btn" data-action="inc" aria-label="Tăng số lượng">+</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          row.querySelector(".item-name").textContent = item.name;
+          row.querySelector(".item-price").textContent = formatVND(item.price * item.qty);
+          row.querySelector(".item-note").textContent = item.note;
+          row.querySelector(".cat-tag").textContent = item.catLabel;
+          row.querySelector(".qty-val").textContent = String(item.qty);
+
+          fragment.appendChild(row);
+        });
+
+        checklistContainer.appendChild(fragment);
+        updatePricingUI();
+      }
+
+      function updatePricingUI() {
+        const totals = computeTotals();
+
+        comboCountLabel.textContent = totals.totalCount + " món thiết yếu";
+        comboOrigPrice.textContent = formatVND(totals.fullComboOriginal);
+        comboFinalPrice.textContent = formatVND(totals.fullComboFinal);
+        comboSaveAmount.textContent = "Giảm " + formatVND(totals.fullComboDiscount);
+
+        selectedCountEl.textContent = totals.selectedCount + "/" + totals.totalCount + " món";
+        toggleAllBtn.textContent = totals.selectedCount === totals.totalCount ? "Bỏ chọn tất cả" : "Chọn đủ combo";
+
+        if (state.orderMode === "custom") {
+          stickySubLabel.textContent = "Tùy chọn (" + totals.selectedCount + " món đã tick)";
+          stickyPriceVal.textContent = formatVND(totals.customFinal);
+        } else {
+          stickySubLabel.textContent = "Combo trọn gói (giảm 10%)";
+          stickyPriceVal.textContent = formatVND(totals.fullComboFinal);
+        }
+
+        updateOrderSummary();
+      }
+
+      function updateOrderSummary() {
+        const totals = computeTotals();
+        const isCombo = state.orderMode === "combo";
+
+        if (state.dueDate) {
+          const shipTarget = new Date(state.dueDate.getTime() - 28 * MS_PER_DAY);
+          const today = stripTime(new Date());
+          const deliveryDate = shipTarget < today ? new Date(today.getTime() + 2 * MS_PER_DAY) : shipTarget;
+          summaryDeliveryDate.textContent = formatDisplayDate(deliveryDate);
+        } else {
+          summaryDeliveryDate.textContent = "Trong 2–3 ngày";
+        }
+
+        if (isCombo) {
+          summaryPackageName.textContent = "Combo trọn gói (" + totals.totalCount + " món)";
+          summarySubtotal.textContent = formatVND(totals.fullComboOriginal);
+          summaryDiscount.textContent = "-" + formatVND(totals.fullComboDiscount);
+          summaryTotal.textContent = formatVND(totals.fullComboFinal);
+        } else {
+          summaryPackageName.textContent = "Giỏ đồ tự chọn (" + totals.selectedCount + " món)";
+          summarySubtotal.textContent = formatVND(totals.customSubtotal);
+          summaryDiscount.textContent = totals.customDiscount > 0 ? "-" + formatVND(totals.customDiscount) : "0đ";
+          summaryTotal.textContent = formatVND(totals.customFinal);
+        }
+      }
+
+      function openInlineOrderPanel(mode) {
+        if (mode) {
+          state.orderMode = mode;
+        }
+        modeBtns.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.orderMode === state.orderMode);
+        });
+
+        orderFormView.hidden = false;
+        orderSuccessView.hidden = true;
+        orderSuccessView.classList.remove("is-visible");
+        orderFormError.textContent = "";
+
+        state.orderPanelOpen = true;
+        inlineConfirmWrap.classList.add("is-open");
+        updatePricingUI();
+
+        requestAnimationFrame(() => {
+          inlineConfirmWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+
+      function closeInlineOrderPanel() {
+        state.orderPanelOpen = false;
+        inlineConfirmWrap.classList.remove("is-open");
+      }
+
+      // Event listeners: LMP date & presets
+      lmpInput.addEventListener("change", () => {
+        presetBtns.forEach((b) => b.classList.remove("is-active"));
+        updatePregnancyCalculation();
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const weeksAgo = Number(btn.dataset.weeksAgo);
+          const today = stripTime(new Date());
+          const target = new Date(today.getTime() - weeksAgo * 7 * MS_PER_DAY);
+          lmpInput.value = toISODate(target);
+          presetBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          updatePregnancyCalculation();
+        });
+      });
+
+      // Checklist interactions
+      filterTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.activeCategory = tab.dataset.cat;
+          filterTabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+          renderChecklist();
+        });
+      });
+
+      toggleAllBtn.addEventListener("click", () => {
+        const allSelected = state.items.every((i) => i.selected);
+        state.items.forEach((i) => {
+          i.selected = !allSelected;
+        });
+        renderChecklist();
+      });
+
+      checklistContainer.addEventListener("click", (e) => {
+        const row = e.target.closest(".check-item");
+        if (!row) return;
+        const item = state.items.find((i) => i.id === row.dataset.itemId);
+        if (!item) return;
+
+        const qtyBtn = e.target.closest(".qty-btn");
+        if (qtyBtn) {
+          e.stopPropagation();
+          const action = qtyBtn.dataset.action;
+          if (action === "inc") {
+            item.qty = Math.min(10, item.qty + 1);
+            item.selected = true;
+          } else if (action === "dec") {
+            if (item.qty > 1) {
+              item.qty -= 1;
+            } else {
+              item.selected = false;
+            }
+          }
+          renderChecklist();
+          return;
+        }
+
+        item.selected = !item.selected;
+        renderChecklist();
+      });
+
+      checklistContainer.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const row = e.target.closest(".check-item");
+          if (!row || e.target.closest(".qty-btn")) return;
+          e.preventDefault();
+          const item = state.items.find((i) => i.id === row.dataset.itemId);
+          if (item) {
+            item.selected = !item.selected;
+            renderChecklist();
+          }
+        }
+      });
+
+      // Order panel triggers
+      openComboBtn.addEventListener("click", () => openInlineOrderPanel("combo"));
+      stickyOrderBtn.addEventListener("click", () => openInlineOrderPanel("combo"));
+      closeConfirmBtn.addEventListener("click", closeInlineOrderPanel);
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.orderMode = btn.dataset.orderMode;
+          modeBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          orderFormError.textContent = "";
+          updatePricingUI();
+        });
+      });
+
+      orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const totals = computeTotals();
+
+        if (state.orderMode === "custom" && totals.selectedCount === 0) {
+          orderFormError.textContent = "Mẹ chưa chọn món nào trong danh sách. Hãy chuyển sang Combo trọn gói hoặc tick ít nhất 1 món.";
+          return;
+        }
+
+        const name = buyerNameInput.value.trim();
+        const phone = buyerPhoneInput.value.trim();
+        const address = buyerAddressInput.value.trim();
+
+        if (name.length < 2) {
+          orderFormError.textContent = "Vui lòng nhập họ tên người nhận.";
+          buyerNameInput.focus();
+          return;
+        }
+
+        const cleanPhone = phone.replace(/[\s.-]/g, "");
+        if (!/^0\d{8,10}$/.test(cleanPhone)) {
+          orderFormError.textContent = "Số điện thoại chưa hợp lệ (gồm 9–11 chữ số, bắt đầu bằng số 0).";
+          buyerPhoneInput.focus();
+          return;
+        }
+
+        if (address.length < 5) {
+          orderFormError.textContent = "Vui lòng nhập địa chỉ nhận hàng cụ thể.";
+          buyerAddressInput.focus();
+          return;
+        }
+
+        orderFormError.textContent = "";
+
+        const isCombo = state.orderMode === "combo";
+        const finalPrice = isCombo ? totals.fullComboFinal : totals.customFinal;
+        const packLabel = isCombo
+          ? "Combo trọn gói (" + totals.totalCount + " món, giảm 10%)"
+          : "Giỏ đồ tự chọn (" + totals.selectedCount + " món)";
+
+        const randomCode = "#SS-" + String(Math.floor(1000 + Math.random() * 9000));
+        confirmedOrderCode.textContent = "Mã đơn: " + randomCode;
+        confirmedOrderDesc.textContent =
+          "Đơn hàng đã được ghi nhận và sẽ giao tới " + address + " trước mốc dự sinh (" + eddDisplay.textContent + ").";
+        recName.textContent = name;
+        recPhone.textContent = phone;
+        recPack.textContent = packLabel;
+        recTotal.textContent = formatVND(finalPrice);
+
+        orderFormView.hidden = true;
+        orderSuccessView.hidden = false;
+        requestAnimationFrame(() => {
+          orderSuccessView.classList.add("is-visible");
+        });
+      });
+
+      editNewOrderBtn.addEventListener("click", () => {
+        orderSuccessView.classList.remove("is-visible");
+        orderSuccessView.hidden = true;
+        orderFormView.hidden = false;
+      });
+
+      // Initialize default date (~24 weeks ago)
+      const initialDate = new Date(stripTime(new Date()).getTime() - 24 * 7 * MS_PER_DAY);
+      lmpInput.value = toISODate(initialDate);
+      updatePregnancyCalculation();
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>

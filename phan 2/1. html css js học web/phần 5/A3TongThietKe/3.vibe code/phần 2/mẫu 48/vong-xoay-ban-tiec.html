@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#100c0a" />
+  <meta name="color-scheme" content="dark" />
+  <title>Vòng Xoay Bàn Tiệc — Truth or Dare</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-deep: #100c0a;
+      --bg-wood: #1c1410;
+      --bg-card: #221813;
+      --bg-elevated: #2c2019;
+      --border-brass: rgba(217, 155, 67, 0.28);
+      --border-brass-strong: rgba(245, 185, 92, 0.55);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.25);
+      --gold: #fbbf24;
+      --copper: #c26d38;
+      --truth: #38bdf8;
+      --truth-bg: rgba(56, 189, 248, 0.14);
+      --dare: #fb7185;
+      --dare-bg: rgba(251, 113, 133, 0.14);
+      --text-main: #f7efe2;
+      --text-muted: #b8a590;
+      --text-dim: #84705d;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(217, 119, 6, 0.16) 0%, rgba(28, 20, 16, 0.92) 48%, #0c0907 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Subtle pub ambient vignette & grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.08), transparent 55%);
+      z-index: 0;
+    }
+
+    button, a, [role="button"], .chip, .bottle-hitbox {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(16px + env(safe-area-inset-left, 0px));
+      padding-right: calc(16px + env(safe-area-inset-right, 0px));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .brand-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.25rem, 4.5vw, 1.55rem);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(44, 32, 25, 0.85);
+      border: 1px solid var(--border-brass);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background-color 150ms, border-color 150ms;
+      backdrop-filter: blur(8px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+      background: var(--bg-elevated);
+    }
+
+    .icon-btn .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--amber);
+      color: #1a1108;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Mode Selector */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 14, 11, 0.88);
+      border: 1px solid var(--border-brass);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 100ms var(--ease-out), color 180ms, background-color 180ms, box-shadow 180ms;
+    }
+
+    .mode-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #160e06;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+    }
+
+    /* Table Stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0;
+    }
+
+    .pub-table {
+      position: relative;
+      width: min(76vw, 44dvh, 330px);
+      height: min(76vw, 44dvh, 330px);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 45%, #342419 0%, #241811 58%, #160e0a 100%);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 2px rgba(245, 185, 92, 0.25),
+        inset 0 0 0 12px rgba(20, 13, 9, 0.65),
+        inset 0 0 40px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Brass ring & compass ticks */
+    .table-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px dashed rgba(251, 191, 36, 0.22);
+      pointer-events: none;
+    }
+
+    .sector-glow {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      background: conic-gradient(
+        from -18deg,
+        rgba(251, 191, 36, 0.42) 0deg,
+        rgba(251, 191, 36, 0.14) 18deg,
+        transparent 36deg,
+        transparent 324deg,
+        rgba(251, 191, 36, 0.14) 342deg,
+        rgba(251, 191, 36, 0.42) 360deg
+      );
+      mask-image: radial-gradient(circle, transparent 42%, black 72%, transparent 98%);
+      -webkit-mask-image: radial-gradient(circle, transparent 42%, black 72%, transparent 98%);
+      will-change: transform, opacity;
+    }
+
+    .tick-marks {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .tick {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 2px;
+      height: 8px;
+      margin-left: -1px;
+      background: rgba(251, 191, 36, 0.35);
+      transform-origin: 50% calc(min(76vw, 44dvh, 330px) / 2 - 6px);
+      border-radius: 2px;
+    }
+
+    .tick.major {
+      height: 12px;
+      width: 3px;
+      margin-left: -1.5px;
+      background: rgba(251, 191, 36, 0.72);
+    }
+
+    /* Coaster in center */
+    .coaster {
+      position: absolute;
+      width: 38%;
+      height: 38%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2b1d14 0%, #1d130d 100%);
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+    }
+
+    /* Bottle Wrapper */
+    .bottle-wrap {
+      position: relative;
+      width: 68%;
+      height: 68%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      will-change: transform;
+      transform-origin: 50% 50%;
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.72));
+    }
+
+    .bottle-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Direction Indicator Pill */
+    .direction-pill {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 14, 10, 0.92);
+      border: 1px solid var(--border-brass);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+
+    /* Bottom Action Area */
+    .bottom-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Result Card Preview / Inline Card */
+    .prompt-card {
+      background: linear-gradient(160deg, rgba(38, 27, 21, 0.96), rgba(24, 17, 13, 0.98));
+      border: 1px solid var(--border-brass);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 108px;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prompt-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      opacity: 0.6;
+    }
+
+    .prompt-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .type-pill.truth {
+      background: var(--truth-bg);
+      color: var(--truth);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .type-pill.dare {
+      background: var(--dare-bg);
+      color: var(--dare);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+
+    .type-pill.idle {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .card-actions-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 100ms var(--ease-out), background-color 150ms, color 150ms;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.95);
+    }
+
+    .prompt-text {
+      font-size: 15px;
+      line-height: 1.48;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .prompt-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Primary Spin Button */
+    .spin-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .spin-btn {
+      flex: 1;
+      height: 52px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 55%, #b45309 100%);
+      color: #160d05;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        0 8px 24px rgba(217, 119, 6, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 110ms var(--ease-out), filter 150ms, opacity 150ms;
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .reroll-btn {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-brass);
+      color: var(--gold);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 110ms var(--ease-out), background-color 150ms;
+    }
+
+    .reroll-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Modal / Bottom Sheet for Custom Questions */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 5, 4, 0.76);
+      backdrop-filter: blur(5px);
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86dvh;
+      background: #19120e;
+      border-top: 1px solid var(--border-brass-strong);
+      border-left: 1px solid var(--border-brass);
+      border-right: 1px solid var(--border-brass);
+      border-radius: 24px 24px 0 0;
+      padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.2rem;
+      color: var(--text-main);
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-brass);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:active {
+      transform: scale(0.94);
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(217, 155, 67, 0.18);
+      padding: 12px;
+      border-radius: var(--radius-md);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-select, .field-textarea {
+      width: 100%;
+      background: #120d0a;
+      border: 1px solid rgba(217, 155, 67, 0.25);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .field-select:focus, .field-textarea:focus {
+      border-color: var(--amber);
+    }
+
+    .field-textarea {
+      resize: none;
+      min-height: 70px;
+      line-height: 1.4;
+    }
+
+    .add-btn {
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #160d05;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-btn:active {
+      transform: scale(0.98);
+    }
+
+    .custom-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .custom-list {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 30dvh;
+      padding-right: 2px;
+    }
+
+    .custom-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .custom-item-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .custom-item-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-mini {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+    }
+
+    .custom-item-text {
+      font-size: 13.5px;
+      color: var(--text-main);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .delete-item-btn {
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.3);
+      color: #fda4af;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .delete-item-btn:active {
+      transform: scale(0.94);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    /* Toast Notification (no alert()) */
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: #271c15;
+      border: 1px solid var(--border-brass-strong);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover {
+        border-color: var(--border-brass-strong);
+        background: var(--bg-elevated);
+      }
+      .mode-btn:not(.active):hover {
+        color: var(--text-main);
+      }
+      .spin-btn:hover:not(:disabled) {
+        filter: brightness(1.08);
+      }
+      .reroll-btn:hover, .mini-btn:hover, .close-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+      }
+      .add-btn:hover {
+        filter: brightness(1.08);
+      }
+    }
+
+    @media (min-width: 640px) {
+      .sheet-panel {
+        border-radius: 22px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--border-brass);
+      }
+      .sheet-backdrop {
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-kicker">Pub Edition • Truth or Dare</span>
+        <h1 class="brand-title">Vòng Xoay Bàn Tiệc</h1>
+      </div>
+      <button type="button" id="openCustomBtn" class="icon-btn" aria-label="Quản lý câu hỏi riêng">
+        <span>+ Câu hỏi</span>
+        <span id="customCountBadge" class="badge-count">0</span>
+      </button>
+    </header>
+
+    <nav class="mode-bar" aria-label="Chọn chế độ chơi">
+      <button type="button" class="mode-btn active" data-mode="nhe">
+        <span>🍻</span><span>Nhẹ nhàng</span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="lay">
+        <span>🔥</span><span>Lầy lội</span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="xoay">
+        <span>🥃</span><span>Hỏi xoáy</span>
+      </button>
+    </nav>
+
+    <section class="stage" aria-label="Bàn xoay chai bia">
+      <div class="pub-table" id="pubTable">
+        <div class="sector-glow" id="sectorGlow"></div>
+        <div class="table-ring"></div>
+        <div class="tick-marks" id="tickMarks"></div>
+        <div class="coaster"></div>
+
+        <!-- Bottle SVG centered & rotated with GSAP -->
+        <div class="bottle-wrap" id="bottle" role="button" tabindex="0" aria-label="Chạm để xoay chai">
+          <svg class="bottle-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <!-- Amber/Emerald craft beer glass gradient -->
+              <linearGradient id="glassBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#173824" />
+                <stop offset="28%" stop-color="#2a6b43" />
+                <stop offset="52%" stop-color="#1f5434" />
+                <stop offset="82%" stop-color="#12301e" />
+                <stop offset="100%" stop-color="#0b1f13" />
+              </linearGradient>
+              <linearGradient id="glassHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0)" />
+                <stop offset="45%" stop-color="rgba(255,255,255,0.34)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+              </linearGradient>
+              <linearGradient id="brassCap" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde68a" />
+                <stop offset="50%" stop-color="#d97706" />
+                <stop offset="100%" stop-color="#78350f" />
+              </linearGradient>
+              <linearGradient id="labelGold" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fef3c7" />
+                <stop offset="100%" stop-color="#d97706" />
+              </linearGradient>
+            </defs>
+
+            <!-- Bottle silhouette pointing UP (0 deg = 12 o'clock) -->
+            <!-- Main body + shoulder + neck -->
+            <path
+              d="M92,16 L108,16 L109,46 C110,60 124,68 125,84 L125,168 C125,178 117,184 108,184 L92,184 C83,184 75,178 75,168 L75,84 C76,68 90,60 91,46 Z"
+              fill="url(#glassBody)"
+              stroke="#4ade80"
+              stroke-opacity="0.22"
+              stroke-width="1.2"
+            />
+
+            <!-- Specular glass shine -->
+            <path
+              d="M84,88 C84,74 93,65 94,48 L95,22 L99,22 L98,49 C97,66 89,75 89,89 L89,172 L84,172 Z"
+              fill="url(#glassHighlight)"
+            />
+
+            <!-- Neck collar foil -->
+            <path d="M90.5,24 L109.5,24 L110,36 L90,36 Z" fill="url(#brassCap)" opacity="0.92" />
+
+            <!-- Crown cap -->
+            <rect x="89" y="10" width="22" height="8" rx="3" fill="url(#brassCap)" stroke="#451a03" stroke-width="0.8" />
+            <line x1="92" y1="11" x2="92" y2="17" stroke="#78350f" stroke-width="1.2" />
+            <line x1="96" y1="11" x2="96" y2="17" stroke="#78350f" stroke-width="1.2" />
+            <line x1="100" y1="11" x2="100" y2="17" stroke="#78350f" stroke-width="1.2" />
+            <line x1="104" y1="11" x2="104" y2="17" stroke="#78350f" stroke-width="1.2" />
+            <line x1="108" y1="11" x2="108" y2="17" stroke="#78350f" stroke-width="1.2" />
+
+            <!-- Vintage Pub Label -->
+            <rect x="78" y="96" width="44" height="58" rx="5" fill="#1a120c" stroke="url(#labelGold)" stroke-width="1.5" />
+            <rect x="81" y="99" width="38" height="52" rx="3" fill="none" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="0.8" />
+            <text x="100" y="114" text-anchor="middle" fill="#fbbf24" font-family="Playfair Display, serif" font-size="8.5" font-weight="700">PUB</text>
+            <line x1="86" y1="119" x2="114" y2="119" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="0.8" />
+            <text x="100" y="131" text-anchor="middle" fill="#f7efe2" font-family="Be Vietnam Pro, sans-serif" font-size="7" font-weight="700">XOAY</text>
+            <text x="100" y="142" text-anchor="middle" fill="#d97706" font-family="Be Vietnam Pro, sans-serif" font-size="6.2" font-weight="600">CHAI</text>
+
+            <!-- Pointer tip aura at top -->
+            <polygon points="100,2 95,10 105,10" fill="#fbbf24" opacity="0.9" />
+          </svg>
+        </div>
+
+        <div class="direction-pill" id="directionPill">Chạm chai hoặc bấm Xoay</div>
+      </div>
+    </section>
+
+    <section class="bottom-controls">
+      <article class="prompt-card" id="promptCard" aria-live="polite">
+        <div class="prompt-meta">
+          <span class="type-pill idle" id="typePill">🍺 Sẵn sàng</span>
+          <div class="card-actions-mini">
+            <button type="button" class="mini-btn" id="switchTypeBtn" title="Đổi Thật lòng / Thử thách">Đổi loại</button>
+          </div>
+        </div>
+        <p class="prompt-text" id="promptText">Chọn chế độ bên trên rồi bấm <strong>Xoay chai</strong>. Mũi chai chỉ về ai, người đó nhận thẻ!</p>
+        <span class="prompt-sub" id="promptSub">Hỗ trợ thêm câu hỏi riêng ở góc trên bên phải.</span>
+      </article>
+
+      <div class="spin-row">
+        <button type="button" id="spinBtn" class="spin-btn">
+          <span>🍾</span>
+          <span id="spinBtnText">Xoay chai</span>
+        </button>
+        <button type="button" id="rerollCardBtn" class="reroll-btn" aria-label="Đổi thẻ câu hỏi khác" title="Đổi câu hỏi khác">
+          🎲
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Questions Bottom Sheet -->
+  <div class="sheet-backdrop" id="customSheet" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-panel" id="sheetPanel">
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="sheetTitle">Thêm câu hỏi riêng</h2>
+        <button type="button" class="close-btn" id="closeSheetBtn" aria-label="Đóng">✕</button>
+      </div>
+
+      <form id="customForm" class="form-grid">
+        <div class="form-row">
+          <select id="customMode" class="field-select" aria-label="Chế độ">
+            <option value="nhe">🍻 Nhẹ nhàng</option>
+            <option value="lay">🔥 Lầy lội</option>
+            <option value="xoay">🥃 Hỏi xoáy</option>
+          </select>
+          <select id="customType" class="field-select" aria-label="Loại thẻ">
+            <option value="truth">💬 Thật lòng</option>
+            <option value="dare">⚡ Thử thách</option>
+          </select>
+        </div>
+        <textarea id="customInput" class="field-textarea" maxlength="220" placeholder="Nhập câu hỏi thật lòng hoặc thử thách bá đạo của bàn bạn..."></textarea>
+        <button type="submit" class="add-btn">+ Lưu vào bộ bài</button>
+      </form>
+
+      <div class="custom-list-header">
+        <span>Câu hỏi đã thêm</span>
+        <span id="customListCount">0 câu</span>
+      </div>
+      <div class="custom-list" id="customList"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "vong_xoay_ban_tiec_custom_v1";
+
+      const DEFAULT_CARDS = {
+        nhe: [
+          { type: "truth", text: "Ấn tượng đầu tiên của bạn về người ngồi bên phải mình là gì?" },
+          { type: "truth", text: "Món ăn hoặc đồ uống nào bạn có thể ăn/uống cả tuần không chán?" },
+          { type: "truth", text: "Lần gần nhất bạn cười chảy nước mắt là vì chuyện gì?" },
+          { type: "truth", text: "Nếu được đi du lịch miễn phí ngay ngày mai, bạn sẽ rủ ai trong bàn này đi cùng?" },
+          { type: "truth", text: "Thói quen kỳ quặc nhất của bạn khi ở một mình là gì?" },
+          { type: "dare", text: "Cụng ly với tất cả mọi người trong bàn và khen mỗi người một câu thật lòng." },
+          { type: "dare", text: "Hát một đoạn điệp khúc bài hát bạn thích nhất (ít nhất 10 giây)." },
+          { type: "dare", text: "Giữ khuôn mặt nghiêm túc trong 20 giây trong khi cả bàn cố chọc bạn cười." },
+          { type: "dare", text: "Đổi chỗ ngồi với người đối diện bằng dáng đi catwalk." },
+          { type: "dare", text: "Chụp một tấm selfie thật ngầu cùng người ngồi bên trái." }
+        ],
+        lay: [
+          { type: "truth", text: "Tin nhắn gần nhất bạn gửi cho crush hoặc người yêu cũ có nội dung gì?" },
+          { type: "truth", text: "Pha 'quê độ' để đời nhất của bạn ở chốn đông người là gì?" },
+          { type: "truth", text: "Trong bàn này, ai là người bạn nghĩ dễ bị lừa nhất? Giải thích!" },
+          { type: "truth", text: "Lần cuối bạn nói dối để trốn đi chơi hoặc trốn làm là khi nào?" },
+          { type: "truth", text: "Bức ảnh dìm hàng nhất trong điện thoại bạn hiện tại là ảnh của ai?" },
+          { type: "dare", text: "Đọc to tin nhắn gần nhất trong hộp thư đến của bạn (trừ mã OTP)." },
+          { type: "dare", text: "Gọi điện cho một người bạn bất kỳ và nói 'Tớ nhớ cậu lắm' rồi cúp máy sau 5 giây." },
+          { type: "dare", text: "Nhảy 15 giây theo một bài nhạc do người bên phải chọn (không nhạc vẫn phải nhảy!)." },
+          { type: "dare", text: "Để người bên trái đăng một dòng trạng thái bất kỳ lên story/trạng thái của bạn trong 10 phút." },
+          { type: "dare", text: "Uống một ngụm đầy không dùng tay (hoặc nhờ người bên cạnh đút)." }
+        ],
+        xoay: [
+          { type: "truth", text: "Nếu phải xóa ký ức về một người yêu cũ hoặc một mối tình, bạn chọn ai? Tại sao?" },
+          { type: "truth", text: "Bạn từng thích thầm ai trong nhóm bạn thân chưa? Nếu có, người đó có mặt ở đây không?" },
+          { type: "truth", text: "Điều gì ở bản thân khiến bạn tự ti nhất nhưng ít khi nói ra?" },
+          { type: "truth", text: "Giữa tiền bạc, tình yêu và tình bạn: thứ gì bạn từng đánh mất và hối tiếc nhất?" },
+          { type: "truth", text: "Nếu biết ngày mai là tận thế, bạn sẽ thú nhận bí mật gì với ai ngay tối nay?" },
+          { type: "dare", text: "Nhìn thẳng vào mắt người đối diện trong 15 giây và nói thật một điều bạn chưa từng nói với họ." },
+          { type: "dare", text: "Cho người bên phải xem lịch sử tìm kiếm gần nhất trên mạng xã hội của bạn." },
+          { type: "dare", text: "Trả lời thật 3 câu hỏi liên tiếp từ 3 người khác nhau trong bàn, không được né tránh." },
+          { type: "dare", text: "Kể tên 1 điểm tốt và 1 tật xấu của người ngồi bên trái bạn ngay lúc này." },
+          { type: "dare", text: "Chọn 1 người trong bàn và cùng họ uống giao bôi (hoặc chạm ly chéo tay)." }
+        ]
+      };
+
+      const MODE_LABELS = {
+        nhe: "🍻 Nhẹ nhàng",
+        lay: "🔥 Lầy lội",
+        xoay: "🥃 Hỏi xoáy"
+      };
+
+      const DIRECTIONS = [
+        "12 giờ (Phía trên)",
+        "1 giờ",
+        "2 giờ",
+        "3 giờ (Bên phải)",
+        "4 giờ",
+        "5 giờ",
+        "6 giờ (Phía dưới)",
+        "7 giờ",
+        "8 giờ",
+        "9 giờ (Bên trái)",
+        "10 giờ",
+        "11 giờ"
+      ];
+
+      const state = {
+        mode: "nhe",
+        isSpinning: false,
+        currentRotation: 0,
+        lastCard: null,
+        reduceMotion: false,
+        customCards: loadCustomCards()
+      };
+
+      // DOM elements
+      const bottleEl = document.getElementById("bottle");
+      const sectorGlowEl = document.getElementById("sectorGlow");
+      const directionPillEl = document.getElementById("directionPill");
+      const spinBtn = document.getElementById("spinBtn");
+      const spinBtnText = document.getElementById("spinBtnText");
+      const rerollCardBtn = document.getElementById("rerollCardBtn");
+      const switchTypeBtn = document.getElementById("switchTypeBtn");
+      const typePillEl = document.getElementById("typePill");
+      const promptTextEl = document.getElementById("promptText");
+      const promptSubEl = document.getElementById("promptSub");
+      const promptCardEl = document.getElementById("promptCard");
+      const modeBtns = document.querySelectorAll(".mode-btn");
+      const tickMarksEl = document.getElementById("tickMarks");
+
+      // Sheet DOM
+      const openCustomBtn = document.getElementById("openCustomBtn");
+      const customCountBadge = document.getElementById("customCountBadge");
+      const customSheet = document.getElementById("customSheet");
+      const sheetPanel = document.getElementById("sheetPanel");
+      const closeSheetBtn = document.getElementById("closeSheetBtn");
+      const customForm = document.getElementById("customForm");
+      const customModeEl = document.getElementById("customMode");
+      const customTypeEl = document.getElementById("customType");
+      const customInputEl = document.getElementById("customInput");
+      const customListEl = document.getElementById("customList");
+      const customListCountEl = document.getElementById("customListCount");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function loadCustomCards() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCustomCards() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.customCards));
+        } catch {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        if (toastTimer) clearTimeout(toastTimer);
+        if (window.gsap) {
+          gsap.killTweensOf(toastEl);
+          gsap.fromTo(
+            toastEl,
+            { autoAlpha: 0, y: -10 },
+            { autoAlpha: 1, y: 0, duration: state.reduceMotion ? 0 : 0.25, ease: "power2.out" }
+          );
+          toastTimer = setTimeout(() => {
+            gsap.to(toastEl, { autoAlpha: 0, y: -8, duration: state.reduceMotion ? 0 : 0.2 });
+          }, 2200);
+        } else {
+          toastEl.style.visibility = "visible";
+          toastEl.style.opacity = "1";
+          toastTimer = setTimeout(() => {
+            toastEl.style.opacity = "0";
+            toastEl.style.visibility = "hidden";
+          }, 2200);
+        }
+      }
+
+      // Build 12 clock ticks around the table
+      function buildTicks() {
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 12; i++) {
+          const tick = document.createElement("div");
+          tick.className = i % 3 === 0 ? "tick major" : "tick";
+          tick.style.transform = `rotate(${i * 30}deg)`;
+          frag.appendChild(tick);
+        }
+        tickMarksEl.appendChild(frag);
+      }
+
+      function getPool(mode, preferredType = null) {
+        const defaults = DEFAULT_CARDS[mode] || DEFAULT_CARDS.nhe;
+        const customs = state.customCards.filter((c) => c.mode === mode);
+        const combined = [...defaults, ...customs];
+        if (!preferredType) return combined;
+        const filtered = combined.filter((c) => c.type === preferredType);
+        return filtered.length > 0 ? filtered : combined;
+      }
+
+      function pickCard(preferredType = null) {
+        const pool = getPool(state.mode, preferredType);
+        if (pool.length === 0) return null;
+        let candidate = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && state.lastCard && candidate.text === state.lastCard.text) {
+          const others = pool.filter((c) => c.text !== state.lastCard.text);
+          candidate = others[Math.floor(Math.random() * others.length)];
+        }
+        state.lastCard = candidate;
+        return candidate;
+      }
+
+      function renderCard(card, animate = true) {
+        if (!card) return;
+        const isTruth = card.type === "truth";
+        typePillEl.className = `type-pill ${isTruth ? "truth" : "dare"}`;
+        typePillEl.textContent = isTruth ? "💬 Thật lòng" : "⚡ Thử thách";
+        promptTextEl.textContent = card.text;
+        promptSubEl.textContent = `Chế độ: ${MODE_LABELS[state.mode]}${card.isCustom ? " • Câu hỏi riêng" : ""}`;
+
+        if (animate && window.gsap && !state.reduceMotion) {
+          gsap.fromTo(
+            promptCardEl,
+            { y: 8, scale: 0.98 },
+            { y: 0, scale: 1, duration: 0.35, ease: "power3.out" }
+          );
+        }
+      }
+
+      function getDirectionLabel(angleDeg) {
+        const normalized = ((angleDeg % 360) + 360) % 360;
+        const index = Math.round(normalized / 30) % 12;
+        return DIRECTIONS[index];
+      }
+
+      function spinBottle() {
+        if (state.isSpinning) return;
+        state.isSpinning = true;
+        spinBtn.disabled = true;
+        spinBtnText.textContent = "Đang xoay...";
+        directionPillEl.textContent = "Chờ xem trúng ai nào...";
+
+        // Random 4 to 7 full turns + random angle 0-359
+        const extraSpins = (4 + Math.floor(Math.random() * 4)) * 360;
+        const randomOffset = Math.floor(Math.random() * 360);
+        const targetRotation = state.currentRotation + extraSpins + randomOffset;
+        state.currentRotation = targetRotation;
+
+        const duration = state.reduceMotion ? 0 : 3.4 + Math.random() * 0.8;
+
+        if (window.gsap) {
+          gsap.to(sectorGlowEl, { autoAlpha: 0, duration: state.reduceMotion ? 0 : 0.2 });
+          gsap.to(bottleEl, {
+            rotation: targetRotation,
+            duration,
+            ease: "power4.out",
+            overwrite: true,
+            onComplete: () => finishSpin(targetRotation)
+          });
+        } else {
+          bottleEl.style.transform = `rotate(${targetRotation}deg)`;
+          finishSpin(targetRotation);
+        }
+      }
+
+      function finishSpin(finalRotation) {
+        state.isSpinning = false;
+        spinBtn.disabled = false;
+        spinBtnText.textContent = "Xoay tiếp";
+
+        const dirLabel = getDirectionLabel(finalRotation);
+        directionPillEl.textContent = `👉 Hướng ${dirLabel}`;
+
+        if (window.gsap) {
+          const normalized = ((finalRotation % 360) + 360) % 360;
+          gsap.set(sectorGlowEl, { rotation: normalized });
+          gsap.to(sectorGlowEl, {
+            autoAlpha: 1,
+            duration: state.reduceMotion ? 0 : 0.4,
+            ease: "power2.out"
+          });
+        }
+
+        const card = pickCard();
+        renderCard(card, true);
+      }
+
+      // Mode switching
+      modeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextMode = btn.dataset.mode;
+          if (nextMode === state.mode) return;
+          state.mode = nextMode;
+          modeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          customModeEl.value = nextMode;
+          showToast(`Đã chuyển sang: ${MODE_LABELS[nextMode]}`);
+          if (state.lastCard) {
+            renderCard(pickCard(), true);
+          }
+        });
+      });
+
+      // Reroll or switch type
+      rerollCardBtn.addEventListener("click", () => {
+        if (state.isSpinning) return;
+        renderCard(pickCard(), true);
+      });
+
+      switchTypeBtn.addEventListener("click", () => {
+        if (state.isSpinning) return;
+        const nextType = state.lastCard && state.lastCard.type === "truth" ? "dare" : "truth";
+        renderCard(pickCard(nextType), true);
+      });
+
+      // Bottle & button triggers
+      spinBtn.addEventListener("click", spinBottle);
+      bottleEl.addEventListener("click", spinBottle);
+      bottleEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          spinBottle();
+        }
+      });
+
+      // Custom Questions Sheet
+      function renderCustomList() {
+        customCountBadge.textContent = state.customCards.length;
+        customListCountEl.textContent = `${state.customCards.length} câu`;
+
+        if (state.customCards.length === 0) {
+          customListEl.innerHTML = `<div class="empty-state">Chưa có câu hỏi riêng nào. Thêm vài câu để bàn tiệc thêm kịch tính nhé!</div>`;
+          return;
+        }
+
+        customListEl.innerHTML = "";
+        state.customCards
+          .slice()
+          .reverse()
+          .forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "custom-item";
+
+            const body = document.createElement("div");
+            body.className = "custom-item-body";
+
+            const tags = document.createElement("div");
+            tags.className = "custom-item-tags";
+            tags.innerHTML = `
+              <span class="tag-mini">${MODE_LABELS[item.mode] || item.mode}</span>
+              <span class="tag-mini">${item.type === "truth" ? "💬 Thật lòng" : "⚡ Thử thách"}</span>
+            `;
+
+            const text = document.createElement("p");
+            text.className = "custom-item-text";
+            text.textContent = item.text;
+
+            body.appendChild(tags);
+            body.appendChild(text);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "delete-item-btn";
+            delBtn.textContent = "Xóa";
+            delBtn.addEventListener("click", () => {
+              state.customCards = state.customCards.filter((c) => c.id !== item.id);
+              saveCustomCards();
+              renderCustomList();
+              showToast("Đã xóa câu hỏi");
+            });
+
+            row.appendChild(body);
+            row.appendChild(delBtn);
+            customListEl.appendChild(row);
+          });
+      }
+
+      function openSheet() {
+        customSheet.setAttribute("aria-hidden", "false");
+        customModeEl.value = state.mode;
+        renderCustomList();
+        if (window.gsap) {
+          gsap.to(customSheet, {
+            autoAlpha: 1,
+            duration: state.reduceMotion ? 0 : 0.22,
+            ease: "power2.out"
+          });
+          gsap.fromTo(
+            sheetPanel,
+            { y: state.reduceMotion ? 0 : 40 },
+            { y: 0, duration: state.reduceMotion ? 0 : 0.3, ease: "power3.out" }
+          );
+        } else {
+          customSheet.style.visibility = "visible";
+          customSheet.style.opacity = "1";
+        }
+      }
+
+      function closeSheet() {
+        customSheet.setAttribute("aria-hidden", "true");
+        if (window.gsap) {
+          gsap.to(customSheet, {
+            autoAlpha: 0,
+            duration: state.reduceMotion ? 0 : 0.2,
+            ease: "power2.in"
+          });
+        } else {
+          customSheet.style.opacity = "0";
+          customSheet.style.visibility = "hidden";
+        }
+      }
+
+      openCustomBtn.addEventListener("click", openSheet);
+      closeSheetBtn.addEventListener("click", closeSheet);
+      customSheet.addEventListener("click", (e) => {
+        if (e.target === customSheet) closeSheet();
+      });
+
+      customForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = customInputEl.value.trim();
+        if (!text) {
+          showToast("Hãy nhập nội dung câu hỏi trước nhé!");
+          customInputEl.focus();
+          return;
+        }
+        const newCard = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          mode: customModeEl.value,
+          type: customTypeEl.value,
+          text,
+          isCustom: true
+        };
+        state.customCards.push(newCard);
+        saveCustomCards();
+        customInputEl.value = "";
+        renderCustomList();
+        showToast("Đã thêm câu hỏi vào bộ bài!");
+      });
+
+      // Initialize GSAP matchMedia for prefers-reduced-motion
+      window.addEventListener("DOMContentLoaded", () => {
+        buildTicks();
+        renderCustomList();
+
+        if (window.gsap) {
+          const mm = gsap.matchMedia();
+          mm.add(
+            {
+              reduceMotion: "(prefers-reduced-motion: reduce)"
+            },
+            (context) => {
+              state.reduceMotion = Boolean(context.conditions.reduceMotion);
+              if (!state.reduceMotion) {
+                gsap.from(".pub-table", {
+                  scale: 0.92,
+                  autoAlpha: 0,
+                  duration: 0.6,
+                  ease: "power3.out"
+                });
+              }
+            }
+          );
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

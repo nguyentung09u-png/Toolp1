@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PT Thể Hình — Tính TDEE, Macro &amp; Thực Đơn 7 Ngày</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-hairline: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: #ffedd5;
+      --protein-color: #059669;
+      --carb-color: #d97706;
+      --fat-color: #0284c7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, select {
+      font-size: 16px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      padding: 11px 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    .btn-coach-cta {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .btn-coach-cta:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-coach-cta:hover {
+        background: var(--accent-hover);
+      }
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Form Controls */
+    .inputs-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--text-primary);
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      height: 40px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out), border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.97);
+    }
+
+    .seg-btn.is-active {
+      border-color: var(--text-primary);
+      background: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .goal-btn.is-active[data-goal="cut"] {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .goal-btn.is-active[data-goal="bulk"] {
+      border-color: var(--protein-color);
+      background: var(--protein-color);
+    }
+
+    /* Metrics Output */
+    .metrics-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-tile {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .metric-tile.is-highlight {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .metric-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .metric-tile.is-highlight .metric-lbl {
+      color: #94a3b8;
+    }
+
+    .metric-val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-unit {
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-left: 3px;
+      opacity: 0.78;
+    }
+
+    /* Macro Ratio Bar (60fps scaleX) */
+    .macro-bar-wrap {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border-hairline);
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 14px;
+    }
+
+    .macro-seg {
+      height: 100%;
+      transform-origin: left center;
+      transition: transform 240ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .macro-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .macro-card {
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      text-align: center;
+    }
+
+    .macro-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .macro-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .macro-gram {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 2px 0 0;
+      color: var(--text-primary);
+    }
+
+    .macro-pct {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      height: 46px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .btn-primary-full:active {
+      transform: scale(0.98);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary-full:hover {
+        background: var(--accent-hover);
+      }
+    }
+
+    /* 7-Day Meal Plan */
+    .meal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .goal-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .goal-pill.is-bulk {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .day-tab {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 100ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+    }
+
+    .day-tab:active {
+      transform: scale(0.95);
+    }
+
+    .day-tab.is-active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      will-change: transform, opacity;
+      transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .meals-grid.is-switching {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .meal-box {
+      padding: 13px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .meal-time {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .meal-food {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .meal-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Coaching Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-radius: 16px;
+      padding: 20px;
+      transform: scale(0.95) translateY(10px);
+      transition: transform 240ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .modal-backdrop.is-open .modal-panel {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-close {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .pkg-card {
+      padding: 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .pkg-card.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pkg-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pkg-price {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 2px 0;
+    }
+
+    .pkg-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .qr-mini-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 14px;
+    }
+
+    .qr-mini-frame {
+      width: 96px;
+      height: 96px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 4px;
+      flex-shrink: 0;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .qr-mini-frame img,
+    .qr-mini-frame canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .form-error {
+      display: none;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    .reg-done {
+      display: none;
+      text-align: center;
+      padding: 10px 4px;
+    }
+
+    .reg-done.is-visible {
+      display: block;
+    }
+
+    .done-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--teal-soft);
+      color: var(--teal);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+    }
+
+    @media (max-width: 860px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+      .meals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .meals-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M2 12h2M20 12h2M8 6.5v11M16 6.5v11"/>
+          </svg>
+        </span>
+        <span>COACH PT STUDIO</span>
+      </div>
+
+      <button type="button" class="btn-coach-cta" id="btnOpenModalTop">
+        Đăng ký gói kèm 1-1
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="top-grid">
+      <!-- Left: Body Stats Form -->
+      <section class="card" aria-label="Thông số cơ thể">
+        <h1 class="card-title">Tính chỉ số TDEE &amp; Macro</h1>
+        <p class="card-sub">Nhập thông số hiện tại để nhận mức Calo và thực đơn phù hợp.</p>
+
+        <div class="inputs-3">
+          <div>
+            <label class="field-label" for="inHeight">Chiều cao (cm)</label>
+            <input type="number" id="inHeight" class="field-input tabular" min="130" max="220" value="173" />
+          </div>
+          <div>
+            <label class="field-label" for="inWeight">Cân nặng (kg)</label>
+            <input type="number" id="inWeight" class="field-input tabular" min="35" max="160" value="70" />
+          </div>
+          <div>
+            <label class="field-label" for="inAge">Tuổi</label>
+            <input type="number" id="inAge" class="field-input tabular" min="14" max="80" value="26" />
+          </div>
+        </div>
+
+        <span class="field-label">Giới tính</span>
+        <div class="seg-row" role="radiogroup" aria-label="Giới tính">
+          <button type="button" class="seg-btn gender-btn is-active" data-gender="male" aria-pressed="true">Nam</button>
+          <button type="button" class="seg-btn gender-btn" data-gender="female" aria-pressed="false">Nữ</button>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label class="field-label" for="inActivity">Tần suất tập luyện</label>
+          <select id="inActivity" class="field-input">
+            <option value="1.2">Ít vận động (ngồi văn phòng)</option>
+            <option value="1.375">Nhẹ (1–2 buổi / tuần)</option>
+            <option value="1.55" selected>Vừa (3–5 buổi / tuần)</option>
+            <option value="1.725">Năng động (6–7 buổi / tuần)</option>
+          </select>
+        </div>
+
+        <span class="field-label">Mục tiêu</span>
+        <div class="seg-row" style="margin-bottom: 0;" role="radiogroup" aria-label="Mục tiêu tập luyện">
+          <button type="button" class="seg-btn goal-btn is-active" data-goal="cut" aria-pressed="true">Giảm mỡ (Cutting)</button>
+          <button type="button" class="seg-btn goal-btn" data-goal="bulk" aria-pressed="false">Tăng cơ (Lean Bulk)</button>
+        </div>
+      </section>
+
+      <!-- Right: Live TDEE, Calories & Macros -->
+      <section class="card" aria-label="Kết quả TDEE và Macro">
+        <h2 class="card-title">Chỉ số dinh dưỡng mục tiêu</h2>
+        <p class="card-sub" id="goalSummaryText">Thâm hụt ~18% giúp giảm mỡ giữ cơ bền vững.</p>
+
+        <div class="metrics-top">
+          <div class="metric-tile">
+            <div class="metric-lbl">TDEE (Duy trì)</div>
+            <div class="metric-val tabular"><span id="valTdee">2.567</span><span class="metric-unit">kcal</span></div>
+          </div>
+          <div class="metric-tile is-highlight">
+            <div class="metric-lbl">Calo mục tiêu / ngày</div>
+            <div class="metric-val tabular"><span id="valTarget">2.105</span><span class="metric-unit">kcal</span></div>
+          </div>
+        </div>
+
+        <div class="macro-bar-wrap" aria-hidden="true">
+          <div class="macro-seg" id="barP" style="background: var(--protein-color); width: 35%;"></div>
+          <div class="macro-seg" id="barC" style="background: var(--carb-color); width: 40%;"></div>
+          <div class="macro-seg" id="barF" style="background: var(--fat-color); width: 25%;"></div>
+        </div>
+
+        <div class="macro-cards">
+          <div class="macro-card">
+            <div class="macro-name"><span class="macro-dot" style="background: var(--protein-color);"></span>Protein</div>
+            <div class="macro-gram tabular" id="valProtein">147g</div>
+            <div class="macro-pct tabular" id="pctProtein">28%</div>
+          </div>
+          <div class="macro-card">
+            <div class="macro-name"><span class="macro-dot" style="background: var(--carb-color);"></span>Carb</div>
+            <div class="macro-gram tabular" id="valCarb">247g</div>
+            <div class="macro-pct tabular" id="pctCarb">47%</div>
+          </div>
+          <div class="macro-card">
+            <div class="macro-name"><span class="macro-dot" style="background: var(--fat-color);"></span>Fat</div>
+            <div class="macro-gram tabular" id="valFat">58g</div>
+            <div class="macro-pct tabular" id="pctFat">25%</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary-full" id="btnOpenModalMain">
+          Đăng ký gói kèm 1-1 cùng PT
+        </button>
+      </section>
+    </div>
+
+    <!-- 7-Day Sample Meal Plan -->
+    <section class="card" aria-label="Thực đơn mẫu 7 ngày">
+      <div class="meal-header">
+        <div>
+          <h2 class="card-title">Thực đơn mẫu 7 ngày</h2>
+          <p class="card-sub" style="margin-bottom: 0;">Gợi ý tự động điều chỉnh theo mục tiêu bạn đang chọn.</p>
+        </div>
+        <span class="goal-pill" id="mealGoalBadge">Chế độ: Giảm mỡ</span>
+      </div>
+
+      <div class="day-tabs" id="dayTabs" role="tablist" aria-label="Chọn ngày trong tuần"></div>
+      <div class="meals-grid" id="mealsGrid" role="tabpanel"></div>
+    </section>
+  </main>
+
+  <!-- 1-on-1 Coaching Registration Modal -->
+  <div class="modal-backdrop" id="coachModal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Đăng ký gói kèm 1-1">
+      <div class="modal-head">
+        <h2>Đăng ký gói kèm 1-1</h2>
+        <button type="button" class="btn-close" id="btnCloseModal">Đóng</button>
+      </div>
+
+      <form id="coachForm" novalidate>
+        <div class="pkg-grid" role="radiogroup" aria-label="Chọn gói coaching">
+          <button type="button" class="pkg-card is-selected" data-pkg="Gói 4 Tuần (Online 1-1)" data-price="1500000">
+            <div class="pkg-name">Gói 4 Tuần</div>
+            <div class="pkg-price tabular">1.500.000đ</div>
+            <div class="pkg-desc">Lịch tập + thực đơn + check-in tuần</div>
+          </button>
+          <button type="button" class="pkg-card" data-pkg="Gói 12 Tuần (Toàn diện)" data-price="3900000">
+            <div class="pkg-name">Gói 12 Tuần</div>
+            <div class="pkg-price tabular">3.900.000đ</div>
+            <div class="pkg-desc">Chỉnh form video + kèm sát mỗi ngày</div>
+          </button>
+        </div>
+
+        <div class="qr-mini-box">
+          <div class="qr-mini-frame">
+            <img id="coachQrImg" alt="QR thanh toán gói PT" />
+            <canvas id="coachQrFallback" width="88" height="88" style="display:none;"></canvas>
+          </div>
+          <div style="font-size: 12.5px; line-height: 1.45;">
+            <strong id="qrPkgName">Gói 4 Tuần (Online 1-1)</strong><br />
+            Số tiền: <strong class="tabular" style="color:var(--accent);" id="qrPkgPrice">1.500.000đ</strong><br />
+            Nội dung: <strong class="tabular" id="qrNote">PT11 4TUAN</strong>
+          </div>
+        </div>
+
+        <div style="display: grid; gap: 10px; margin-bottom: 12px;">
+          <div>
+            <label class="field-label" for="regName">Họ và tên</label>
+            <input type="text" id="regName" class="field-input" placeholder="Nguyễn Minh Tuấn" />
+          </div>
+          <div>
+            <label class="field-label" for="regPhone">Số điện thoại / Zalo</label>
+            <input type="tel" id="regPhone" class="field-input tabular" inputmode="tel" placeholder="0909 123 456" />
+          </div>
+        </div>
+
+        <div class="form-error" id="regError" role="alert"></div>
+
+        <button type="submit" class="btn-primary-full">Xác nhận đăng ký</button>
+      </form>
+
+      <div class="reg-done" id="regDone" aria-live="polite">
+        <div class="done-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h3 style="margin:0 0 6px;font-size:18px;">Đăng ký thành công!</h3>
+        <p id="regDoneText" style="margin:0 0 16px;font-size:13.5px;color:var(--text-secondary);"></p>
+        <button type="button" class="btn-primary-full" id="btnDoneClose">Hoàn tất</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ Nhật"];
+
+      const MEALS_DB = {
+        cut: [
+          [
+            { time: "Bữa sáng", food: "3 lòng trắng + 1 trứng nguyên quả, 1 lát bánh mì đen", note: "Giàu protein, ít calo" },
+            { time: "Bữa trưa", food: "150g ức gà áp chảo, 100g cơm gạo lứt, bông cải luộc", note: "Chất xơ cao giúp no lâu" },
+            { time: "Trước/Sau tập", food: "1 muỗng Whey Protein + 1 quả chuối vừa", note: "Phục hồi cơ nhanh" },
+            { time: "Bữa tối", food: "150g cá phi lê hấp, salad dưa leo cà chua dầu giấm", note: "Hạn chế tinh bột buổi tối" }
+          ],
+          [
+            { time: "Bữa sáng", food: "40g yến mạch nấu sữa tươi không đường + hạt chia", note: "Tinh bột chậm ổn định đường huyết" },
+            { time: "Bữa trưa", food: "150g thịt bò nạc xào ớt chuông, 100g khoai lang luộc", note: "Bổ sung sắt & creatin tự nhiên" },
+            { time: "Trước/Sau tập", food: "1 quả táo + 150g sữa chua Hy Lạp ít đường", note: "Nhẹ bụng trước buổi tập" },
+            { time: "Bữa tối", food: "150g tôm hấp sả, canh bí đao nấu nấm", note: "Đạm sạch, ít béo" }
+          ],
+          [
+            { time: "Bữa sáng", food: "2 trứng ốp la, 1 quả bơ nhỏ, 1 lát bánh mì nguyên cám", note: "Chất béo tốt hỗ trợ hormone" },
+            { time: "Bữa trưa", food: "150g phi lê cá hồi áp chảo, 100g cơm trắng, măng tây", note: "Omega-3 giảm viêm cơ" },
+            { time: "Trước/Sau tập", food: "1 muỗng Whey + 15g hạnh nhân", note: "Đủ năng lượng tập tạ" },
+            { time: "Bữa tối", food: "150g ức gà xé phay trộn rau củ", note: "Thanh đạm, dễ tiêu" }
+          ],
+          [
+            { time: "Bữa sáng", food: "Sinh tố 1 muỗng Whey + 40g yến mạch + việt quất", note: "Nhanh gọn dưới 5 phút" },
+            { time: "Bữa trưa", food: "150g thịt heo thăn nướng, 100g bún gạo lứt, rau sống", note: "Đổi vị chống ngán" },
+            { time: "Trước/Sau tập", food: "100g khoai lang + 2 lòng trắng trứng luộc", note: "Nạp carb sạch" },
+            { time: "Bữa tối", food: "150g mực hấp gừng, rau muống luộc", note: "Ít calo, giàu đạm" }
+          ],
+          [
+            { time: "Bữa sáng", food: "150g sữa chua Hy Lạp + 20g granola không đường + dâu", note: "Lợi khuẩn tiêu hóa" },
+            { time: "Bữa trưa", food: "150g ức gà sốt tiêu đen, 100g cơm gạo lứt, đậu que", note: "Chuẩn meal prep văn phòng" },
+            { time: "Trước/Sau tập", food: "1 quả chuối + 1 ly cà phê đen không đường", note: "Tăng tỉnh táo khi tập" },
+            { time: "Bữa tối", food: "150g cá điêu hồng hấp xì dầu, cải thìa luộc", note: "Nhẹ bụng trước khi ngủ" }
+          ],
+          [
+            { time: "Bữa sáng", food: "Phở bò nạc ít bánh (tách béo nước dùng)", note: "Thoải mái cuối tuần" },
+            { time: "Bữa trưa", food: "150g ức vịt bỏ da nướng, salad trộn, 100g khoai tây", note: "Đổi nguồn đạm" },
+            { time: "Trước/Sau tập", food: "1 muỗng Whey Protein", note: "Bù đạm sau cardio" },
+            { time: "Bữa tối", food: "Canh rong biển đậu hũ non + 120g thịt nạc băm", note: "Khoáng chất & đạm" }
+          ],
+          [
+            { time: "Bữa sáng", food: "2 trứng luộc, 1 củ khoai lang nhỏ, trà xanh", note: "Nhẹ nhàng ngày nghỉ" },
+            { time: "Bữa trưa", food: "160g bò bít tết nạc, măng tây & 100g cơm", note: "Nạp lại glycogen" },
+            { time: "Trước/Sau tập", food: "1 hộp sữa tươi tách béo + 1 quả cam", note: "Vitamin C & điện giải" },
+            { time: "Bữa tối", food: "150g cá thu sốt cà chua (ít dầu), rau luộc", note: "Chuẩn bị cho tuần mới" }
+          ]
+        ],
+        bulk: [
+          [
+            { time: "Bữa sáng", food: "3 trứng nguyên quả, 2 lát bánh mì nguyên cám, 1 ly sữa tươi", note: "Khởi đầu giàu năng lượng" },
+            { time: "Bữa trưa", food: "180g ức gà áp chảo, 250g cơm trắng, canh rau củ", note: "Carb dồi dào nuôi cơ" },
+            { time: "Trước/Sau tập", food: "1.5 muỗng Whey + 2 quả chuối + 20g bơ đậu phộng", note: "Tối ưu tổng hợp cơ bắp" },
+            { time: "Bữa tối", food: "180g cá hồi áp chảo, 200g khoai tây nghiền, bông cải", note: "Đủ calo tăng cân sạch" }
+          ],
+          [
+            { time: "Bữa sáng", food: "70g yến mạch + 1 muỗng Whey + 1 quả chuối + óc chó", note: "Mass tự nhiên tại nhà" },
+            { time: "Bữa trưa", food: "180g thịt bò xào hành tây, 250g cơm, đậu hũ sốt cà", note: "Giàu kẽm & creatin" },
+            { time: "Trước/Sau tập", food: "2 lát bánh mì sandwich + 100g ức gà xé", note: "Nạp carb trước tập nặng" },
+            { time: "Bữa tối", food: "180g đùi gà bỏ da nướng mật ong, 200g cơm, rau luộc", note: "Dễ ăn, đủ đạm" }
+          ],
+          [
+            { time: "Bữa sáng", food: "1 tô bún bò nạc đầy đủ + 1 trứng chần", note: "Nạp năng lượng buổi sáng" },
+            { time: "Bữa trưa", food: "180g thịt heo thăn rim tiêu, 250g cơm, canh bí đỏ", note: "Tỷ lệ carb/protein cân bằng" },
+            { time: "Trước/Sau tập", food: "1 muỗng Whey + 50g ngũ cốc granola", note: "Phục hồi glycogen" },
+            { time: "Bữa tối", food: "180g tôm rim tỏi, 200g cơm trắng, cải ngọt xào", note: "Tăng cường khoáng chất" }
+          ],
+          [
+            { time: "Bữa sáng", food: "2 trứng ốp la, 1 hộp pate nhỏ, 1 ổ bánh mì giòn, sữa đậu nành", note: "Calo cao tiện lợi" },
+            { time: "Bữa trưa", food: "180g cá basa kho tộ, 250g cơm, rau muống xào tỏi", note: "Chất béo lành mạnh" },
+            { time: "Trước/Sau tập", food: "200g khoai lang mật + 1 hộp sữa chua Hy Lạp", note: "Carb chậm bền sức" },
+            { time: "Bữa tối", food: "180g bò lúc lắc, 200g khoai tây chiên nồi không dầu", note: "Phát triển khối lượng cơ" }
+          ],
+          [
+            { time: "Bữa sáng", food: "Sinh tố chuối + bơ + 60g yến mạch + 1 muỗng Whey", note: "~650 kcal dễ uống" },
+            { time: "Bữa trưa", food: "180g ức gà chiên giòn nồi không dầu, 250g cơm, salad", note: "Giữ vị ngon không ngấy" },
+            { time: "Trước/Sau tập", food: "1.5 muỗng Whey + 2 quả táo", note: "Bổ sung nhanh sau tập" },
+            { time: "Bữa tối", food: "180g cá thu nướng, 200g cơm gạo lứt, canh chua", note: "Ngủ sâu phục hồi cơ" }
+          ],
+          [
+            { time: "Bữa sáng", food: "Cơm tấm sườn nạc bì chả + 1 trứng ốp la", note: "Bữa sáng giàu năng lượng" },
+            { time: "Bữa trưa", food: "180g thịt vịt luộc, 200g bún tươi, măng xào", note: "Đổi món cuối tuần" },
+            { time: "Trước/Sau tập", food: "1 thanh Protein Bar + 1 hộp sữa tươi", note: "Tiện mang theo phòng gym" },
+            { time: "Bữa tối", food: "Lẩu nấm hải sản (tôm, mực, bò) + mì udon", note: "Đạm đa dạng" }
+          ],
+          [
+            { time: "Bữa sáng", food: "3 trứng bác phô mai, 2 lát bánh mì bơ tỏi, nước cam", note: "Phục hồi ngày nghỉ" },
+            { time: "Bữa trưa", food: "200g bò bít tết, 200g mì Ý sốt cà chua thịt băm", note: "Nạp carb cho tuần tập mới" },
+            { time: "Trước/Sau tập", food: "200g sữa chua + trái cây + 20g hạt điều", note: "Chất béo tốt" },
+            { time: "Bữa tối", food: "180g ức gà nấu cà ri nhẹ + 200g cơm trắng", note: "Đủ dưỡng chất" }
+          ]
+        ]
+      };
+
+      let state = {
+        gender: "male",
+        goal: "cut",
+        dayIdx: 0,
+        pkgName: "Gói 4 Tuần (Online 1-1)",
+        pkgPrice: 1500000
+      };
+
+      const inHeight = document.getElementById("inHeight");
+      const inWeight = document.getElementById("inWeight");
+      const inAge = document.getElementById("inAge");
+      const inActivity = document.getElementById("inActivity");
+      const mealsGrid = document.getElementById("mealsGrid");
+      const dayTabs = document.getElementById("dayTabs");
+
+      function calculateStats() {
+        const h = Math.max(130, Math.min(220, Number(inHeight.value) || 170));
+        const w = Math.max(35, Math.min(160, Number(inWeight.value) || 65));
+        const age = Math.max(14, Math.min(80, Number(inAge.value) || 25));
+        const act = Number(inActivity.value) || 1.55;
+
+        const bmr = 10 * w + 6.25 * h - 5 * age + (state.gender === "male" ? 5 : -161);
+        const tdee = Math.round(bmr * act);
+        const target = state.goal === "cut"
+          ? Math.max(1200, Math.round(tdee * 0.82))
+          : Math.round(tdee * 1.12);
+
+        const proteinPerKg = state.goal === "cut" ? 2.1 : 2.0;
+        const pGrams = Math.round(w * proteinPerKg);
+        const fGrams = Math.round((target * 0.25) / 9);
+        const usedKcal = pGrams * 4 + fGrams * 9;
+        const cGrams = Math.max(40, Math.round((target - usedKcal) / 4));
+
+        const totalMacroKcal = pGrams * 4 + cGrams * 4 + fGrams * 9;
+        const pPct = Math.round(((pGrams * 4) / totalMacroKcal) * 100);
+        const fPct = Math.round(((fGrams * 9) / totalMacroKcal) * 100);
+        const cPct = Math.max(0, 100 - pPct - fPct);
+
+        document.getElementById("valTdee").textContent = tdee.toLocaleString("vi-VN");
+        document.getElementById("valTarget").textContent = target.toLocaleString("vi-VN");
+        document.getElementById("valProtein").textContent = pGrams + "g";
+        document.getElementById("valCarb").textContent = cGrams + "g";
+        document.getElementById("valFat").textContent = fGrams + "g";
+        document.getElementById("pctProtein").textContent = pPct + "%";
+        document.getElementById("pctCarb").textContent = cPct + "%";
+        document.getElementById("pctFat").textContent = fPct + "%";
+
+        document.getElementById("barP").style.width = pPct + "%";
+        document.getElementById("barC").style.width = cPct + "%";
+        document.getElementById("barF").style.width = fPct + "%";
+
+        document.getElementById("goalSummaryText").textContent = state.goal === "cut"
+          ? "Thâm hụt ~18% giúp giảm mỡ giữ cơ bền vững."
+          : "Dư nhẹ ~12% hỗ trợ tăng cơ nạc, hạn chế tích mỡ.";
+
+        const badge = document.getElementById("mealGoalBadge");
+        badge.textContent = state.goal === "cut" ? "Chế độ: Giảm mỡ" : "Chế độ: Tăng cơ";
+        badge.classList.toggle("is-bulk", state.goal === "bulk");
+      }
+
+      function renderDayTabs() {
+        dayTabs.innerHTML = DAYS.map((d, i) => `
+          <button type="button" class="day-tab${i === state.dayIdx ? " is-active" : ""}" data-day="${i}" role="tab" aria-selected="${i === state.dayIdx}">
+            ${i === 6 ? "CN" : "T" + (i + 2)}
+          </button>
+        `).join("");
+      }
+
+      function renderMeals(animate) {
+        const list = MEALS_DB[state.goal][state.dayIdx];
+        const apply = () => {
+          mealsGrid.innerHTML = list.map((m) => `
+            <div class="meal-box">
+              <div class="meal-time">${m.time}</div>
+              <div class="meal-food">${m.food}</div>
+              <div class="meal-note">${m.note}</div>
+            </div>
+          `).join("");
+        };
+
+        if (animate) {
+          mealsGrid.classList.add("is-switching");
+          setTimeout(() => {
+            apply();
+            requestAnimationFrame(() => mealsGrid.classList.remove("is-switching"));
+          }, 120);
+        } else {
+          apply();
+        }
+      }
+
+      [inHeight, inWeight, inAge, inActivity].forEach((el) => {
+        el.addEventListener("input", calculateStats);
+        el.addEventListener("change", calculateStats);
+      });
+
+      document.querySelectorAll(".gender-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".gender-btn").forEach((b) => {
+            b.classList.remove("is-active");
+            b.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("is-active");
+          btn.setAttribute("aria-pressed", "true");
+          state.gender = btn.dataset.gender;
+          calculateStats();
+        });
+      });
+
+      document.querySelectorAll(".goal-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".goal-btn").forEach((b) => {
+            b.classList.remove("is-active");
+            b.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("is-active");
+          btn.setAttribute("aria-pressed", "true");
+          state.goal = btn.dataset.goal;
+          calculateStats();
+          renderMeals(true);
+        });
+      });
+
+      dayTabs.addEventListener("click", (e) => {
+        const tab = e.target.closest("[data-day]");
+        if (!tab) return;
+        state.dayIdx = Number(tab.dataset.day);
+        renderDayTabs();
+        renderMeals(true);
+      });
+
+      // Modal & QR Logic
+      const coachModal = document.getElementById("coachModal");
+      const coachForm = document.getElementById("coachForm");
+      const regDone = document.getElementById("regDone");
+      const regError = document.getElementById("regError");
+
+      function drawFallbackQR(canvas, seed) {
+        const ctx = canvas.getContext("2d");
+        const s = canvas.width;
+        const cells = 19;
+        const cs = Math.floor((s - 8) / cells);
+        const off = Math.floor((s - cells * cs) / 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, s, s);
+        ctx.fillStyle = "#0f172a";
+        let h = 2166136261;
+        for (let i = 0; i < seed.length; i++) {
+          h ^= seed.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const corner = (r < 6 && c < 6) || (r < 6 && c >= cells - 6) || (r >= cells - 6 && c < 6);
+            if (corner) {
+              if (r === 0 || c === 0 || r === 5 || c === 5 || r === cells - 1 || c === cells - 1 || r === cells - 6 || c === cells - 6 || (r % 6 >= 2 && r % 6 <= 3 && c % 6 >= 2 && c % 6 <= 3)) {
+                ctx.fillRect(off + c * cs, off + r * cs, cs, cs);
+              }
+              continue;
+            }
+            h ^= (r * 29 + c * 17);
+            h = Math.imul(h, 16777619);
+            if ((h >>> 0) % 2 === 0) ctx.fillRect(off + c * cs, off + r * cs, cs, cs);
+          }
+        }
+      }
+
+      function updatePackageQR() {
+        const note = state.pkgPrice === 1500000 ? "PT11 4TUAN" : "PT11 12TUAN";
+        document.getElementById("qrPkgName").textContent = state.pkgName;
+        document.getElementById("qrPkgPrice").textContent = state.pkgPrice.toLocaleString("vi-VN") + "đ";
+        document.getElementById("qrNote").textContent = note;
+
+        const img = document.getElementById("coachQrImg");
+        const fb = document.getElementById("coachQrFallback");
+        img.style.display = "block";
+        fb.style.display = "none";
+        img.onerror = () => {
+          img.style.display = "none";
+          fb.style.display = "block";
+          drawFallbackQR(fb, `${state.pkgPrice}-${note}`);
+        };
+        img.src = `https://img.vietqr.io/image/MB-0909888666-compact2.png?amount=${state.pkgPrice}&addInfo=${encodeURIComponent(note)}&accountName=COACH%20PT%20STUDIO`;
+      }
+
+      function openModal() {
+        regError.classList.remove("is-visible");
+        coachForm.style.display = "block";
+        regDone.classList.remove("is-visible");
+        updatePackageQR();
+        coachModal.classList.add("is-open");
+        coachModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal() {
+        coachModal.classList.remove("is-open");
+        coachModal.setAttribute("aria-hidden", "true");
+      }
+
+      document.getElementById("btnOpenModalTop").addEventListener("click", openModal);
+      document.getElementById("btnOpenModalMain").addEventListener("click", openModal);
+      document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+      document.getElementById("btnDoneClose").addEventListener("click", closeModal);
+      coachModal.addEventListener("click", (e) => {
+        if (e.target === coachModal) closeModal();
+      });
+
+      document.querySelectorAll(".pkg-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".pkg-card").forEach((c) => c.classList.remove("is-selected"));
+          card.classList.add("is-selected");
+          state.pkgName = card.dataset.pkg;
+          state.pkgPrice = Number(card.dataset.price);
+          updatePackageQR();
+        });
+      });
+
+      coachForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("regName").value.trim();
+        const phone = document.getElementById("regPhone").value.trim().replace(/[\s.-]/g, "");
+        if (!name) {
+          regError.textContent = "Vui lòng nhập họ và tên.";
+          regError.classList.add("is-visible");
+          return;
+        }
+        if (!/^(0|\+84)\d{8,10}$/.test(phone)) {
+          regError.textContent = "Số điện thoại chưa hợp lệ.";
+          regError.classList.add("is-visible");
+          return;
+        }
+        regError.classList.remove("is-visible");
+        coachForm.style.display = "none";
+        document.getElementById("regDoneText").textContent =
+          `Cảm ơn ${name}. PT sẽ liên hệ qua số ${phone} để kích hoạt ${state.pkgName} và gửi giáo án chi tiết.`;
+        regDone.classList.add("is-visible");
+      });
+
+      calculateStats();
+      renderDayTabs();
+      renderMeals(false);
+    })();
+  </script>
+</body>
+</html>

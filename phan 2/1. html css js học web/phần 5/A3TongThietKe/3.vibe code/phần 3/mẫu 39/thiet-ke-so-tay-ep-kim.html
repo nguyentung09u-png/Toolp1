@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EC" />
+  <title>Đặt Làm Sổ Tay Dập Tên Cá Nhân Hóa</title>
+  <style>
+    :root {
+      --bg: #F7F3EC;
+      --surface: #FFFDF9;
+      --surface-muted: #EFE9DF;
+      --ink: #1F1B18;
+      --ink-muted: #6C635B;
+      --border: #E2D9CC;
+      --accent: #7A4424;
+      --accent-ink: #FFFDF9;
+      --success-bg: #EDF5EE;
+      --success-border: #A8CBB0;
+      --success-ink: #1E5631;
+      --error-ink: #A62626;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      padding-top: calc(16px + var(--safe-top));
+      padding-right: calc(16px + var(--safe-right));
+      padding-bottom: calc(28px + var(--safe-bottom));
+      padding-left: calc(16px + var(--safe-left));
+    }
+
+    button,
+    input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+      color: inherit;
+    }
+
+    .app {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 4px;
+    }
+
+    .title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(22px, 4.8vw, 30px);
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 840px) {
+      .layout {
+        grid-template-columns: 1.02fr 0.98fr;
+        gap: 28px;
+      }
+
+      .preview-column {
+        position: sticky;
+        top: calc(16px + var(--safe-top));
+      }
+    }
+
+    /* Preview Stage */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 16px;
+      box-shadow: 0 12px 30px rgba(31, 27, 24, 0.05);
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stage-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .refill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .notebook-viewport {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #FAF7F1 0%, #EFE8DC 100%);
+      border-radius: var(--radius-md);
+      padding: 18px 12px;
+      overflow: hidden;
+    }
+
+    .notebook-svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 18px 24px rgba(24, 18, 12, 0.22));
+      transition: transform 0.35s var(--ease-out);
+      will-change: transform;
+    }
+
+    .notebook-svg.is-updating {
+      transform: scale(0.985);
+    }
+
+    .preview-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-item {
+      min-width: 0;
+    }
+
+    .meta-key {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .meta-val {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Controls Column */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Name Input */
+    .input-wrap {
+      position: relative;
+    }
+
+    .name-input {
+      width: 100%;
+      font-size: 16px;
+      line-height: 1.4;
+      padding: 13px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      outline: none;
+      transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+    }
+
+    .name-input[aria-invalid="true"] {
+      border-color: var(--error-ink);
+    }
+
+    .input-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+
+    .error-msg {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--error-ink);
+      opacity: 0;
+      transform: translateY(-2px);
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+    }
+
+    .error-msg.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .char-count {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Leather Color Swatches */
+    .leather-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 440px) {
+      .leather-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .choice-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 6px;
+      min-height: 76px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      text-align: center;
+      transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+    }
+
+    .choice-btn::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: calc(var(--radius-sm) + 2px);
+      border: 2px solid var(--accent);
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+    }
+
+    .choice-btn[aria-checked="true"]::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.96);
+    }
+
+    .swatch-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+
+    .choice-label {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    /* 3-Column Option Cards (Refill & Foil) */
+    .option-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 12px 11px;
+      min-height: 86px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      text-align: left;
+      transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+    }
+
+    .option-card::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: calc(var(--radius-sm) + 2px);
+      border: 2px solid var(--accent);
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+    }
+
+    .option-card[aria-checked="true"]::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .option-card:active {
+      transform: scale(0.97);
+    }
+
+    .option-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .option-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .option-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .foil-pill {
+      width: 32px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+    }
+
+    .foil-pill--gold {
+      background: linear-gradient(135deg, #FFF0B3 0%, #D4AF37 52%, #8F6B13 100%);
+    }
+
+    .foil-pill--silver {
+      background: linear-gradient(135deg, #FFFFFF 0%, #CFD6E0 52%, #7E8794 100%);
+    }
+
+    .foil-pill--deboss {
+      background: linear-gradient(135deg, #CFC4B4 0%, #B4A592 100%);
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Order Summary & CTA */
+    .checkout-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .price-label {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .price-value {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+
+    /* Inline Order Confirmation */
+    .order-confirm {
+      display: none;
+      background: var(--success-bg);
+      border: 1.5px solid var(--success-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.28s var(--ease-out), transform 0.28s var(--ease-out);
+    }
+
+    .order-confirm.is-open {
+      display: block;
+    }
+
+    .order-confirm.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .confirm-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .confirm-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--success-ink);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .confirm-title {
+      margin: 0 0 2px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--success-ink);
+    }
+
+    .confirm-sub {
+      margin: 0;
+      font-size: 13px;
+      color: #2E5E3E;
+    }
+
+    .receipt-list {
+      margin: 0;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(30, 86, 49, 0.15);
+      border-radius: var(--radius-sm);
+      display: grid;
+      gap: 8px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .receipt-row dt {
+      color: var(--ink-muted);
+    }
+
+    .receipt-row dd {
+      margin: 0;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .secondary-btn {
+      margin-top: 12px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--success-border);
+      background: #FFFFFF;
+      color: var(--success-ink);
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <p class="brand-kicker">Xưởng Sổ Tay Thủ Công</p>
+        <h1 class="title">Đặt Làm Sổ Tay Dập Tên</h1>
+      </div>
+      <span class="spec-pill">Khổ A5 • Da PU cao cấp • 192 trang 100gsm</span>
+    </header>
+
+    <div class="layout">
+      <!-- Live SVG Notebook Preview -->
+      <section class="preview-column" aria-label="Xem trước sổ tay">
+        <div class="stage-card">
+          <div class="stage-top">
+            <span class="stage-label">Xem trước trực tiếp</span>
+            <span class="refill-chip" id="previewRefillBadge">Ruột: Kẻ ngang</span>
+          </div>
+
+          <div class="notebook-viewport">
+            <svg
+              id="notebookSvg"
+              class="notebook-svg"
+              viewBox="0 0 340 420"
+              role="img"
+              aria-label="Mô phỏng sổ tay bìa da dập tên góc dưới bên phải"
+            >
+              <defs>
+                <!-- Subtle tactile leather grain -->
+                <filter id="leatherGrain" x="0%" y="0%" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="7" result="noise" />
+                  <feColorMatrix type="matrix" values="
+                    0 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 0.075 0" in="noise" result="grain" />
+                  <feComposite in="grain" in2="SourceGraphic" operator="over" />
+                </filter>
+
+                <!-- Metallic Gold Foil Gradient -->
+                <linearGradient id="goldFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFF2B2" />
+                  <stop offset="35%" stop-color="#E3BE52" />
+                  <stop offset="68%" stop-color="#B0831F" />
+                  <stop offset="100%" stop-color="#F6DA78" />
+                </linearGradient>
+
+                <!-- Metallic Silver Foil Gradient -->
+                <linearGradient id="silverFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="38%" stop-color="#D6DCE4" />
+                  <stop offset="72%" stop-color="#8A93A2" />
+                  <stop offset="100%" stop-color="#EFF3F8" />
+                </linearGradient>
+
+                <!-- Spine lighting gradient -->
+                <linearGradient id="spineShade" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#000000" stop-opacity="0.28" />
+                  <stop offset="55%" stop-color="#000000" stop-opacity="0.06" />
+                  <stop offset="85%" stop-color="#FFFFFF" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </linearGradient>
+
+                <!-- Page stack edge shading -->
+                <linearGradient id="pageEdgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#DCD2C0" />
+                  <stop offset="55%" stop-color="#F6F1E7" />
+                  <stop offset="100%" stop-color="#E4DAC7" />
+                </linearGradient>
+
+                <!-- Subtle cover sheen -->
+                <linearGradient id="coverSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.02" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+                </linearGradient>
+              </defs>
+
+              <!-- Ribbon bookmark peeking below -->
+              <path id="ribbonBookmark" d="M222 384 L222 414 L232 406 L242 414 L242 384 Z" fill="#5A2A14" />
+
+              <!-- Exposed cream page stack on right & bottom edge -->
+              <rect x="64" y="34" width="234" height="354" rx="14" fill="url(#pageEdgeGrad)" />
+              <line x1="291" y1="46" x2="291" y2="376" stroke="#D3C8B5" stroke-width="1" />
+              <line x1="294" y1="49" x2="294" y2="373" stroke="#C7BBA6" stroke-width="1" />
+
+              <!-- Refill paper peek tab at top right -->
+              <g id="refillPeekGroup" transform="translate(216, 22)">
+                <rect x="0" y="0" width="66" height="44" rx="5" fill="#FFFDF7" stroke="#D8CEBE" stroke-width="1.2" />
+                <!-- Lined pattern -->
+                <g id="peekLined">
+                  <line x1="8" y1="12" x2="58" y2="12" stroke="#B7AEA0" stroke-width="1.2" />
+                  <line x1="8" y1="20" x2="58" y2="20" stroke="#B7AEA0" stroke-width="1.2" />
+                  <line x1="8" y1="28" x2="58" y2="28" stroke="#B7AEA0" stroke-width="1.2" />
+                </g>
+                <!-- Dotted pattern -->
+                <g id="peekDotted" opacity="0">
+                  <circle cx="14" cy="11" r="1.3" fill="#9D9486" />
+                  <circle cx="24" cy="11" r="1.3" fill="#9D9486" />
+                  <circle cx="34" cy="11" r="1.3" fill="#9D9486" />
+                  <circle cx="44" cy="11" r="1.3" fill="#9D9486" />
+                  <circle cx="54" cy="11" r="1.3" fill="#9D9486" />
+                  <circle cx="14" cy="20" r="1.3" fill="#9D9486" />
+                  <circle cx="24" cy="20" r="1.3" fill="#9D9486" />
+                  <circle cx="34" cy="20" r="1.3" fill="#9D9486" />
+                  <circle cx="44" cy="20" r="1.3" fill="#9D9486" />
+                  <circle cx="54" cy="20" r="1.3" fill="#9D9486" />
+                  <circle cx="14" cy="29" r="1.3" fill="#9D9486" />
+                  <circle cx="24" cy="29" r="1.3" fill="#9D9486" />
+                  <circle cx="34" cy="29" r="1.3" fill="#9D9486" />
+                  <circle cx="44" cy="29" r="1.3" fill="#9D9486" />
+                  <circle cx="54" cy="29" r="1.3" fill="#9D9486" />
+                </g>
+                <!-- Weekly planner pattern -->
+                <g id="peekWeekly" opacity="0">
+                  <rect x="8" y="8" width="23" height="10" rx="1.5" fill="none" stroke="#9D9486" stroke-width="1" />
+                  <rect x="35" y="8" width="23" height="10" rx="1.5" fill="none" stroke="#9D9486" stroke-width="1" />
+                  <rect x="8" y="21" width="23" height="10" rx="1.5" fill="none" stroke="#9D9486" stroke-width="1" />
+                  <rect x="35" y="21" width="23" height="10" rx="1.5" fill="none" stroke="#9D9486" stroke-width="1" />
+                </g>
+              </g>
+
+              <!-- Main Leather Cover -->
+              <g id="leatherCoverGroup">
+                <rect id="coverBase" x="48" y="28" width="242" height="356" rx="16" fill="#8B4E24" />
+                <rect x="48" y="28" width="242" height="356" rx="16" fill="url(#coverSheen)" filter="url(#leatherGrain)" />
+
+                <!-- Left spine crease -->
+                <path d="M64 28 L48 28 Q48 28 48 44 L48 368 Q48 384 64 384 L74 384 L74 28 Z" fill="url(#spineShade)" />
+                <line x1="74" y1="30" x2="74" y2="382" stroke="#000000" stroke-opacity="0.22" stroke-width="1.2" />
+                <line x1="75.5" y1="30" x2="75.5" y2="382" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1" />
+
+                <!-- Perimeter saddle stitching -->
+                <rect
+                  id="coverStitch"
+                  x="57"
+                  y="37"
+                  width="224"
+                  height="338"
+                  rx="11"
+                  fill="none"
+                  stroke="#D6A676"
+                  stroke-opacity="0.65"
+                  stroke-width="1.3"
+                  stroke-dasharray="4 4"
+                />
+
+                <!-- Elastic closure band -->
+                <rect id="elasticBand" x="262" y="27" width="14" height="358" rx="2" fill="#4A2710" />
+                <rect x="262" y="27" width="2" height="358" fill="#000000" fill-opacity="0.2" />
+
+                <!-- Subtle blind-embossed crest line near top center -->
+                <line x1="146" y1="86" x2="196" y2="86" stroke="#000000" stroke-opacity="0.16" stroke-width="1.2" />
+              </g>
+
+              <!-- Corner Foil-Stamped Name (Bottom-Right Corner of Leather Cover) -->
+              <g id="foilStampGroup">
+                <!-- Highlight layer used for Blind Deboss (Ép lún) bottom edge -->
+                <text
+                  id="stampHighlight"
+                  x="248"
+                  y="353"
+                  text-anchor="end"
+                  font-family="Georgia, 'Times New Roman', serif"
+                  font-size="18"
+                  font-weight="700"
+                  letter-spacing="1.2"
+                  fill="#FFFFFF"
+                  fill-opacity="0"
+                >MINH ANH</text>
+
+                <!-- Shadow layer for metallic foil relief -->
+                <text
+                  id="stampShadow"
+                  x="248"
+                  y="353.8"
+                  text-anchor="end"
+                  font-family="Georgia, 'Times New Roman', serif"
+                  font-size="18"
+                  font-weight="700"
+                  letter-spacing="1.2"
+                  fill="#000000"
+                  fill-opacity="0.32"
+                >MINH ANH</text>
+
+                <!-- Primary Foil-Stamped Name -->
+                <text
+                  id="stampText"
+                  x="248"
+                  y="352"
+                  text-anchor="end"
+                  font-family="Georgia, 'Times New Roman', serif"
+                  font-size="18"
+                  font-weight="700"
+                  letter-spacing="1.2"
+                  fill="url(#goldFoilGrad)"
+                >MINH ANH</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="preview-meta" aria-label="Tóm tắt cấu hình">
+            <div class="meta-item">
+              <span class="meta-key">Màu da</span>
+              <span class="meta-val" id="summaryLeather">Nâu Bò</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-key">Ruột giấy</span>
+              <span class="meta-val" id="summaryRefill">Kẻ ngang</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-key">Kiểu ép</span>
+              <span class="meta-val" id="summaryFoil">Vàng kim</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customizer Form & Controls -->
+      <section class="controls-stack" aria-label="Tùy chỉnh sổ tay">
+        <!-- 1. Custom Name -->
+        <div class="panel">
+          <div class="section-head">
+            <h2 class="section-title">1. Tên dập góc bìa</h2>
+            <span class="section-hint">Tối đa 20 ký tự</span>
+          </div>
+          <div class="input-wrap">
+            <input
+              id="customNameInput"
+              class="name-input"
+              type="text"
+              maxlength="20"
+              value="Minh Anh"
+              placeholder="Nhập tên hoặc chữ viết tắt..."
+              autocomplete="name"
+              aria-label="Tên dập góc bìa"
+              aria-invalid="false"
+            />
+          </div>
+          <div class="input-footer">
+            <span id="nameError" class="error-msg" role="alert">Vui lòng nhập tên cần dập lên bìa sổ.</span>
+            <span id="charCount" class="char-count">8/20</span>
+          </div>
+        </div>
+
+        <!-- 2. Leather Cover Color -->
+        <div class="panel">
+          <div class="section-head">
+            <h2 class="section-title">2. Chọn màu da bìa</h2>
+            <span class="section-hint" id="leatherHint">Nâu Bò</span>
+          </div>
+          <div class="leather-grid" role="radiogroup" aria-label="Chọn 5 màu da bìa">
+            <button type="button" class="choice-btn" role="radio" aria-checked="true" data-leather="nau-bo">
+              <span class="swatch-dot" style="background: #8B4E24;"></span>
+              <span class="choice-label">Nâu Bò</span>
+            </button>
+            <button type="button" class="choice-btn" role="radio" aria-checked="false" data-leather="xanh-navy">
+              <span class="swatch-dot" style="background: #1B2A4A;"></span>
+              <span class="choice-label">Xanh Navy</span>
+            </button>
+            <button type="button" class="choice-btn" role="radio" aria-checked="false" data-leather="den-nham">
+              <span class="swatch-dot" style="background: #222428;"></span>
+              <span class="choice-label">Đen Nhám</span>
+            </button>
+            <button type="button" class="choice-btn" role="radio" aria-checked="false" data-leather="do-ruou">
+              <span class="swatch-dot" style="background: #631D28;"></span>
+              <span class="choice-label">Đỏ Rượu</span>
+            </button>
+            <button type="button" class="choice-btn" role="radio" aria-checked="false" data-leather="kem-sua">
+              <span class="swatch-dot" style="background: #EFE7DA;"></span>
+              <span class="choice-label">Kem Sữa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Paper Refill Type -->
+        <div class="panel">
+          <div class="section-head">
+            <h2 class="section-title">3. Chọn ruột giấy</h2>
+            <span class="section-hint">Giấy kem chống lóa</span>
+          </div>
+          <div class="option-grid-3" role="radiogroup" aria-label="Chọn loại ruột giấy">
+            <button type="button" class="option-card" role="radio" aria-checked="true" data-refill="ke-ngang">
+              <span class="option-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18">
+                  <line x1="2" y1="5" x2="16" y2="5" stroke="#5E544B" stroke-width="1.5" stroke-linecap="round" />
+                  <line x1="2" y1="9" x2="16" y2="9" stroke="#5E544B" stroke-width="1.5" stroke-linecap="round" />
+                  <line x1="2" y1="13" x2="16" y2="13" stroke="#5E544B" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="option-title">Kẻ ngang</span>
+              <span class="option-sub">Ghi chép gọn</span>
+            </button>
+
+            <button type="button" class="option-card" role="radio" aria-checked="false" data-refill="cham-dot">
+              <span class="option-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18">
+                  <circle cx="4" cy="4" r="1.2" fill="#5E544B" />
+                  <circle cx="9" cy="4" r="1.2" fill="#5E544B" />
+                  <circle cx="14" cy="4" r="1.2" fill="#5E544B" />
+                  <circle cx="4" cy="9" r="1.2" fill="#5E544B" />
+                  <circle cx="9" cy="9" r="1.2" fill="#5E544B" />
+                  <circle cx="14" cy="9" r="1.2" fill="#5E544B" />
+                  <circle cx="4" cy="14" r="1.2" fill="#5E544B" />
+                  <circle cx="9" cy="14" r="1.2" fill="#5E544B" />
+                  <circle cx="14" cy="14" r="1.2" fill="#5E544B" />
+                </svg>
+              </span>
+              <span class="option-title">Chấm dot</span>
+              <span class="option-sub">Bullet journal</span>
+            </button>
+
+            <button type="button" class="option-card" role="radio" aria-checked="false" data-refill="lich-tuan">
+              <span class="option-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18">
+                  <rect x="2.5" y="3" width="5.5" height="5" rx="1" fill="none" stroke="#5E544B" stroke-width="1.3" />
+                  <rect x="10" y="3" width="5.5" height="5" rx="1" fill="none" stroke="#5E544B" stroke-width="1.3" />
+                  <rect x="2.5" y="10" width="5.5" height="5" rx="1" fill="none" stroke="#5E544B" stroke-width="1.3" />
+                  <rect x="10" y="10" width="5.5" height="5" rx="1" fill="none" stroke="#5E544B" stroke-width="1.3" />
+                </svg>
+              </span>
+              <span class="option-title">Lịch tuần</span>
+              <span class="option-sub">Lập kế hoạch</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Foil Color -->
+        <div class="panel">
+          <div class="section-head">
+            <h2 class="section-title">4. Chọn màu ép kim</h2>
+            <span class="section-hint">Dập nhiệt thủ công</span>
+          </div>
+          <div class="option-grid-3" role="radiogroup" aria-label="Chọn màu ép kim">
+            <button type="button" class="option-card" role="radio" aria-checked="true" data-foil="vang-kim">
+              <span class="foil-pill foil-pill--gold" aria-hidden="true"></span>
+              <span class="option-title">Vàng kim</span>
+              <span class="option-sub">Ánh kim ấm</span>
+            </button>
+
+            <button type="button" class="option-card" role="radio" aria-checked="false" data-foil="bac">
+              <span class="foil-pill foil-pill--silver" aria-hidden="true"></span>
+              <span class="option-title">Bạc</span>
+              <span class="option-sub">Hiện đại tinh tế</span>
+            </button>
+
+            <button type="button" class="option-card" role="radio" aria-checked="false" data-foil="ep-lun">
+              <span class="foil-pill foil-pill--deboss" aria-hidden="true"></span>
+              <span class="option-title">Ép lún</span>
+              <span class="option-sub">Chìm không nhũ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Checkout & Inline Confirmation -->
+        <div class="panel checkout-panel">
+          <div class="price-row">
+            <span class="price-label">Giá hoàn thiện dập tên riêng</span>
+            <span class="price-value" id="priceValue">285.000đ</span>
+          </div>
+          <button type="button" id="orderBtn" class="primary-btn">
+            Đặt làm sổ riêng
+          </button>
+        </div>
+
+        <div id="orderConfirm" class="order-confirm" role="status" aria-live="polite">
+          <div class="confirm-head">
+            <span class="confirm-badge" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M3.5 9.5L7.2 13L14.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <div>
+              <h3 class="confirm-title">Đã ghi nhận đơn đặt làm sổ riêng</h3>
+              <p class="confirm-sub" id="confirmOrderCode">Mã đơn #ST-3401 • Hoàn thiện trong 2–3 ngày</p>
+            </div>
+          </div>
+
+          <dl class="receipt-list">
+            <div class="receipt-row">
+              <dt>Tên dập góc bìa</dt>
+              <dd id="confirmName">Minh Anh</dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Màu da bìa</dt>
+              <dd id="confirmLeather">Nâu Bò</dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Ruột giấy</dt>
+              <dd id="confirmRefill">Kẻ ngang</dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Kiểu ép kim</dt>
+              <dd id="confirmFoil">Vàng kim</dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Thành tiền</dt>
+              <dd id="confirmPrice">285.000đ</dd>
+            </div>
+          </dl>
+
+          <button type="button" id="resetConfirmBtn" class="secondary-btn">
+            Chỉnh sửa hoặc đặt thêm cuốn khác
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const LEATHERS = {
+        "nau-bo": {
+          name: "Nâu Bò",
+          base: "#8B4E24",
+          stitch: "#D6A676",
+          band: "#4A2710",
+          ribbon: "#5A2A14",
+          debossFill: "#522A0E",
+          debossHighlight: "#B87544",
+          debossHighlightOpacity: 0.35
+        },
+        "xanh-navy": {
+          name: "Xanh Navy",
+          base: "#1B2A4A",
+          stitch: "#6A83B5",
+          band: "#0E172B",
+          ribbon: "#111C33",
+          debossFill: "#0D1529",
+          debossHighlight: "#435D91",
+          debossHighlightOpacity: 0.42
+        },
+        "den-nham": {
+          name: "Đen Nhám",
+          base: "#222428",
+          stitch: "#636872",
+          band: "#101114",
+          ribbon: "#151619",
+          debossFill: "#0D0E10",
+          debossHighlight: "#525760",
+          debossHighlightOpacity: 0.45
+        },
+        "do-ruou": {
+          name: "Đỏ Rượu",
+          base: "#631D28",
+          stitch: "#BA6E7B",
+          band: "#380D14",
+          ribbon: "#421119",
+          debossFill: "#3B0D15",
+          debossHighlight: "#994250",
+          debossHighlightOpacity: 0.38
+        },
+        "kem-sua": {
+          name: "Kem Sữa",
+          base: "#EFE7DA",
+          stitch: "#B0A088",
+          band: "#C7B79E",
+          ribbon: "#A8977D",
+          debossFill: "#B9AA93",
+          debossHighlight: "#FFFFFF",
+          debossHighlightOpacity: 0.78
+        }
+      };
+
+      const REFILLS = {
+        "ke-ngang": { name: "Kẻ ngang", price: 285000 },
+        "cham-dot": { name: "Chấm dot", price: 285000 },
+        "lich-tuan": { name: "Lịch tuần", price: 305000 }
+      };
+
+      const FOILS = {
+        "vang-kim": { name: "Vàng kim", priceDelta: 0 },
+        "bac": { name: "Bạc", priceDelta: 0 },
+        "ep-lun": { name: "Ép lún", priceDelta: -15000 }
+      };
+
+      const state = {
+        leather: "nau-bo",
+        refill: "ke-ngang",
+        foil: "vang-kim",
+        name: "Minh Anh"
+      };
+
+      // DOM elements
+      const notebookSvg = document.getElementById("notebookSvg");
+      const coverBase = document.getElementById("coverBase");
+      const coverStitch = document.getElementById("coverStitch");
+      const elasticBand = document.getElementById("elasticBand");
+      const ribbonBookmark = document.getElementById("ribbonBookmark");
+
+      const peekLined = document.getElementById("peekLined");
+      const peekDotted = document.getElementById("peekDotted");
+      const peekWeekly = document.getElementById("peekWeekly");
+
+      const stampText = document.getElementById("stampText");
+      const stampShadow = document.getElementById("stampShadow");
+      const stampHighlight = document.getElementById("stampHighlight");
+
+      const previewRefillBadge = document.getElementById("previewRefillBadge");
+      const summaryLeather = document.getElementById("summaryLeather");
+      const summaryRefill = document.getElementById("summaryRefill");
+      const summaryFoil = document.getElementById("summaryFoil");
+      const leatherHint = document.getElementById("leatherHint");
+      const priceValue = document.getElementById("priceValue");
+
+      const customNameInput = document.getElementById("customNameInput");
+      const charCount = document.getElementById("charCount");
+      const nameError = document.getElementById("nameError");
+
+      const leatherButtons = document.querySelectorAll("[data-leather]");
+      const refillButtons = document.querySelectorAll("[data-refill]");
+      const foilButtons = document.querySelectorAll("[data-foil]");
+
+      const orderBtn = document.getElementById("orderBtn");
+      const orderConfirm = document.getElementById("orderConfirm");
+      const resetConfirmBtn = document.getElementById("resetConfirmBtn");
+
+      const confirmOrderCode = document.getElementById("confirmOrderCode");
+      const confirmName = document.getElementById("confirmName");
+      const confirmLeather = document.getElementById("confirmLeather");
+      const confirmRefill = document.getElementById("confirmRefill");
+      const confirmFoil = document.getElementById("confirmFoil");
+      const confirmPrice = document.getElementById("confirmPrice");
+
+      let pulseTimer = null;
+
+      function formatVND(amount) {
+        return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ";
+      }
+
+      function triggerPreviewPulse() {
+        notebookSvg.classList.add("is-updating");
+        window.clearTimeout(pulseTimer);
+        pulseTimer = window.setTimeout(function () {
+          notebookSvg.classList.remove("is-updating");
+        }, 120);
+      }
+
+      function computeFontSize(text) {
+        const len = text.length;
+        if (len <= 10) return 18;
+        if (len <= 14) return 15.5;
+        if (len <= 17) return 13.5;
+        return 11.8;
+      }
+
+      function renderPreview() {
+        const leather = LEATHERS[state.leather];
+        const refill = REFILLS[state.refill];
+        const foil = FOILS[state.foil];
+
+        // Cover colors
+        coverBase.setAttribute("fill", leather.base);
+        coverStitch.setAttribute("stroke", leather.stitch);
+        elasticBand.setAttribute("fill", leather.band);
+        ribbonBookmark.setAttribute("fill", leather.ribbon);
+
+        // Paper refill peek tab
+        peekLined.setAttribute("opacity", state.refill === "ke-ngang" ? "1" : "0");
+        peekDotted.setAttribute("opacity", state.refill === "cham-dot" ? "1" : "0");
+        peekWeekly.setAttribute("opacity", state.refill === "lich-tuan" ? "1" : "0");
+
+        // Stamped name & sizing
+        const cleanName = state.name.trim();
+        const displayText = cleanName ? cleanName.toUpperCase() : "TÊN CỦA BẠN";
+        const fontSize = computeFontSize(displayText);
+        const opacity = cleanName ? "1" : "0.42";
+
+        [stampText, stampShadow, stampHighlight].forEach(function (el) {
+          el.textContent = displayText;
+          el.setAttribute("font-size", String(fontSize));
+        });
+
+        stampText.setAttribute("opacity", opacity);
+
+        if (state.foil === "vang-kim") {
+          stampText.setAttribute("fill", "url(#goldFoilGrad)");
+          stampShadow.setAttribute("fill-opacity", cleanName ? (state.leather === "kem-sua" ? "0.22" : "0.4") : "0.15");
+          stampHighlight.setAttribute("fill-opacity", "0");
+        } else if (state.foil === "bac") {
+          stampText.setAttribute("fill", "url(#silverFoilGrad)");
+          stampShadow.setAttribute("fill-opacity", cleanName ? (state.leather === "kem-sua" ? "0.28" : "0.42") : "0.15");
+          stampHighlight.setAttribute("fill-opacity", "0");
+        } else {
+          // Blind deboss
+          stampText.setAttribute("fill", leather.debossFill);
+          stampShadow.setAttribute("fill-opacity", "0");
+          stampHighlight.setAttribute("fill", leather.debossHighlight);
+          stampHighlight.setAttribute("fill-opacity", cleanName ? String(leather.debossHighlightOpacity) : "0.2");
+        }
+
+        // Metadata & price
+        previewRefillBadge.textContent = "Ruột: " + refill.name;
+        summaryLeather.textContent = leather.name;
+        summaryRefill.textContent = refill.name;
+        summaryFoil.textContent = foil.name;
+        leatherHint.textContent = leather.name;
+
+        const total = refill.price + foil.priceDelta;
+        priceValue.textContent = formatVND(total);
+      }
+
+      function setRadioGroup(buttons, attr, selectedValue) {
+        buttons.forEach(function (btn) {
+          const isMatch = btn.getAttribute(attr) === selectedValue;
+          btn.setAttribute("aria-checked", isMatch ? "true" : "false");
+        });
+      }
+
+      function clearNameError() {
+        customNameInput.setAttribute("aria-invalid", "false");
+        nameError.classList.remove("is-visible");
+      }
+
+      function hideConfirmation() {
+        if (!orderConfirm.classList.contains("is-open")) return;
+        orderConfirm.classList.remove("is-visible");
+        orderConfirm.classList.remove("is-open");
+      }
+
+      // Bind leather swatches
+      leatherButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.leather = btn.getAttribute("data-leather");
+          setRadioGroup(leatherButtons, "data-leather", state.leather);
+          triggerPreviewPulse();
+          renderPreview();
+          hideConfirmation();
+        });
+      });
+
+      // Bind refill options
+      refillButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.refill = btn.getAttribute("data-refill");
+          setRadioGroup(refillButtons, "data-refill", state.refill);
+          triggerPreviewPulse();
+          renderPreview();
+          hideConfirmation();
+        });
+      });
+
+      // Bind foil options
+      foilButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.foil = btn.getAttribute("data-foil");
+          setRadioGroup(foilButtons, "data-foil", state.foil);
+          triggerPreviewPulse();
+          renderPreview();
+          hideConfirmation();
+        });
+      });
+
+      // Bind custom name input
+      customNameInput.addEventListener("input", function () {
+        state.name = customNameInput.value;
+        charCount.textContent = state.name.length + "/20";
+        if (state.name.trim().length > 0) {
+          clearNameError();
+        }
+        renderPreview();
+        hideConfirmation();
+      });
+
+      // Inline order confirmation
+      orderBtn.addEventListener("click", function () {
+        const cleanName = customNameInput.value.trim();
+        if (!cleanName) {
+          customNameInput.setAttribute("aria-invalid", "true");
+          nameError.classList.add("is-visible");
+          customNameInput.focus();
+          return;
+        }
+
+        clearNameError();
+
+        const leather = LEATHERS[state.leather];
+        const refill = REFILLS[state.refill];
+        const foil = FOILS[state.foil];
+        const total = refill.price + foil.priceDelta;
+        const codeNum = Math.floor(1000 + Math.random() * 9000);
+
+        confirmOrderCode.textContent = "Mã đơn #ST-" + codeNum + " • Hoàn thiện thủ công trong 2–3 ngày";
+        confirmName.textContent = cleanName.toUpperCase();
+        confirmLeather.textContent = leather.name;
+        confirmRefill.textContent = refill.name;
+        confirmFoil.textContent = foil.name;
+        confirmPrice.textContent = formatVND(total);
+
+        orderConfirm.classList.add("is-open");
+        window.requestAnimationFrame(function () {
+          orderConfirm.classList.add("is-visible");
+        });
+        orderConfirm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      resetConfirmBtn.addEventListener("click", function () {
+        hideConfirmation();
+        customNameInput.focus();
+      });
+
+      // Initial render
+      renderPreview();
+    })();
+  </script>
+</body>
+</html>

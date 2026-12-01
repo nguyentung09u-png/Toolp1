@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tạo CV Trực Tuyến — Live A4 &amp; Xuất PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F3F4F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --ink: #111827;
+      --ink-muted: #6B7280;
+      --border: #E5E7EB;
+      --cv-accent: #1E3A5F;
+      --cv-accent-soft: #EEF2F7;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--cv-accent);
+      outline-offset: 2px;
+    }
+
+    /* Top App Bar */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--cv-accent);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-text {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-hint {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Workspace 2 Columns */
+    .workspace {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .brand-hint {
+        display: none;
+      }
+    }
+
+    /* Left Column: Form */
+    .editor-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-alt);
+      font-size: 16px;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--cv-accent);
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .btn-sm:active {
+      transform: scale(0.95);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-sm:hover {
+        opacity: 0.78;
+      }
+    }
+
+    /* Experience Editor Items */
+    .exp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .exp-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .exp-item.is-entering {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .exp-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .btn-remove {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #DC2626;
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .btn-remove:active {
+      transform: scale(0.94);
+    }
+
+    /* Skills Tag Editor */
+    .skill-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .skill-input-row input {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-alt);
+      font-size: 16px;
+    }
+
+    .btn-add-skill {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 9px;
+      background: var(--cv-accent);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform 110ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .btn-add-skill:active {
+      transform: scale(0.95);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .skill-tag.is-entering {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+
+    .skill-tag button {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Right Column: Preview + Toolbar */
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 76px;
+    }
+
+    @media (max-width: 980px) {
+      .preview-col {
+        position: static;
+      }
+    }
+
+    .preview-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .accent-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .accent-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px var(--border);
+      transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .swatch-btn[aria-pressed="true"] {
+      transform: scale(1.14);
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.94);
+    }
+
+    .btn-pdf {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 10px;
+      background: var(--cv-accent);
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 120ms var(--ease-out), opacity 140ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .btn-pdf:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-pdf:hover,
+      .btn-add-skill:hover {
+        opacity: 0.88;
+      }
+    }
+
+    /* A4 Sheet */
+    .a4-frame {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .cv-paper {
+      width: 100%;
+      max-width: 794px;
+      min-height: 1020px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+      padding: 44px 48px;
+      color: #1F2937;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .cv-paper {
+        padding: 26px 22px;
+        min-height: auto;
+      }
+    }
+
+    .cv-header {
+      border-left: 4px solid var(--cv-accent);
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cv-name {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #111827;
+    }
+
+    .cv-role {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--cv-accent);
+    }
+
+    .cv-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: #4B5563;
+    }
+
+    .cv-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cv-sec-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cv-accent);
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--cv-accent);
+    }
+
+    .cv-summary {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #374151;
+      white-space: pre-line;
+    }
+
+    .cv-exp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cv-exp-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cv-exp-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cv-exp-role {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .cv-exp-period {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #6B7280;
+    }
+
+    .cv-exp-company {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--cv-accent);
+    }
+
+    .cv-exp-desc {
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #374151;
+      white-space: pre-line;
+      margin-top: 2px;
+    }
+
+    .cv-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cv-skill-pill {
+      padding: 5px 12px;
+      border-radius: 6px;
+      background: var(--cv-accent-soft);
+      color: var(--cv-accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Print Styles (Clean A4 PDF) */
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .app-header,
+      .editor-col,
+      .preview-toolbar {
+        display: none !important;
+      }
+
+      .workspace,
+      .preview-col,
+      .a4-frame {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .cv-paper {
+        width: 210mm !important;
+        max-width: 210mm !important;
+        min-height: 297mm !important;
+        padding: 18mm 18mm !important;
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="app-brand">
+        <span class="brand-badge">CV</span>
+        <div>
+          <div class="brand-text">Trình Tạo CV Trực Tuyến</div>
+          <div class="brand-hint">Cập nhật trực tiếp trên khổ A4 · Xuất PDF chuẩn in</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Editor Form -->
+    <section class="editor-col" aria-label="Biểu mẫu nhập liệu CV">
+      <div class="form-card">
+        <div class="card-head">
+          <h2 class="card-title">1. Thông tin cá nhân</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inName">Họ và tên</label>
+            <input id="inName" type="text" />
+          </div>
+          <div class="field">
+            <label for="inRole">Chức danh ứng tuyển</label>
+            <input id="inRole" type="text" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inPhone">Số điện thoại</label>
+            <input id="inPhone" type="tel" inputmode="tel" />
+          </div>
+          <div class="field">
+            <label for="inEmail">Email</label>
+            <input id="inEmail" type="email" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inAddress">Địa chỉ</label>
+          <input id="inAddress" type="text" />
+        </div>
+
+        <div class="field">
+          <label for="inSummary">Tóm tắt bản thân</label>
+          <textarea id="inSummary"></textarea>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="card-head">
+          <h2 class="card-title">2. Kinh nghiệm làm việc</h2>
+          <button type="button" id="addExpBtn" class="btn-sm">+ Thêm kinh nghiệm</button>
+        </div>
+        <div class="exp-list" id="expEditorList"></div>
+      </div>
+
+      <div class="form-card">
+        <div class="card-head">
+          <h2 class="card-title">3. Kỹ năng</h2>
+        </div>
+        <div class="skill-input-row">
+          <input id="newSkillInput" type="text" placeholder="Nhập kỹ năng rồi nhấn Enter..." aria-label="Thêm kỹ năng mới" />
+          <button type="button" id="addSkillBtn" class="btn-add-skill">+ Thêm</button>
+        </div>
+        <div class="skill-tags" id="skillEditorTags"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live A4 Preview -->
+    <section class="preview-col" aria-label="Xem trước CV khổ A4">
+      <div class="preview-toolbar">
+        <div class="accent-picker">
+          <span class="accent-label">Màu chủ đạo</span>
+          <div class="swatch-group" id="swatchGroup" role="group" aria-label="Chọn màu chủ đạo CV">
+            <button type="button" class="swatch-btn" data-accent="#1E3A5F" data-soft="#EEF2F7" style="background: #1E3A5F;" aria-label="Xanh Navy" aria-pressed="true"></button>
+            <button type="button" class="swatch-btn" data-accent="#1E4D3B" data-soft="#EBF3EF" style="background: #1E4D3B;" aria-label="Xanh Rừng" aria-pressed="false"></button>
+            <button type="button" class="swatch-btn" data-accent="#27272A" data-soft="#F4F4F5" style="background: #27272A;" aria-label="Đen Than" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <button type="button" id="printPdfBtn" class="btn-pdf">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5 2.75C5 1.784 5.784 1 6.75 1h6.5c.966 0 1.75.784 1.75 1.75v2.5h1.25A2.75 2.75 0 0 1 19 8v4.25A2.75 2.75 0 0 1 16.25 15H15v2.25A1.75 1.75 0 0 1 13.25 19h-6.5A1.75 1.75 0 0 1 5 17.25V15H3.75A2.75 2.75 0 0 1 1 12.25V8a2.75 2.75 0 0 1 2.75-2.75H5v-2.5Zm1.5 0v2.5h7v-2.5a.25.25 0 0 0-.25-.25h-6.5a.25.25 0 0 0-.25.25Zm7 10.75h-7v3.75c0 .138.112.25.25.25h6.5a.25.25 0 0 0 .25-.25V13.5Z" clip-rule="evenodd"/>
+          </svg>
+          <span>Tải xuống PDF</span>
+        </button>
+      </div>
+
+      <div class="a4-frame">
+        <article class="cv-paper" id="cvPaper"></article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const state = {
+        name: 'Nguyễn Minh Khôi',
+        role: 'Senior Product Designer',
+        phone: '0908 456 789',
+        email: 'minhkhoi.design@gmail.com',
+        address: 'Quận 3, TP. Hồ Chí Minh',
+        summary: 'Product Designer với hơn 5 năm kinh nghiệm thiết kế hệ thống sản phẩm SaaS và ứng dụng di động. Tập trung vào cấu trúc thông tin rõ ràng, tối ưu trải nghiệm người dùng và phối hợp chặt chẽ cùng đội ngũ kỹ thuật.',
+        experiences: [
+          {
+            id: 'exp-1',
+            role: 'Senior Product Designer',
+            company: 'Kinh Đô Tech Studio',
+            period: '03/2023 – Hiện tại',
+            desc: '• Xây dựng và duy trì Design System cho 4 sản phẩm B2B, rút ngắn 35% thời gian bàn giao UI.\n• Thiết kế lại luồng thanh toán và đặt lịch trên mobile, tăng tỷ lệ hoàn tất lên 24%.'
+          },
+          {
+            id: 'exp-2',
+            role: 'UI/UX Designer',
+            company: 'Sóng Digital Agency',
+            period: '06/2020 – 02/2023',
+            desc: '• Phụ trách nghiên cứu người dùng, wireframe và prototype cho các dự án thương mại điện tử.\n• Phối hợp trực tiếp với team Frontend để chuẩn hóa micro-interaction 60fps.'
+          }
+        ],
+        skills: ['Product Design', 'Design System', 'Figma', 'HTML / CSS', 'Prototyping', 'UX Research']
+      };
+
+      const inName = document.getElementById('inName');
+      const inRole = document.getElementById('inRole');
+      const inPhone = document.getElementById('inPhone');
+      const inEmail = document.getElementById('inEmail');
+      const inAddress = document.getElementById('inAddress');
+      const inSummary = document.getElementById('inSummary');
+
+      const expEditorList = document.getElementById('expEditorList');
+      const addExpBtn = document.getElementById('addExpBtn');
+      const newSkillInput = document.getElementById('newSkillInput');
+      const addSkillBtn = document.getElementById('addSkillBtn');
+      const skillEditorTags = document.getElementById('skillEditorTags');
+      const cvPaper = document.getElementById('cvPaper');
+      const swatchGroup = document.getElementById('swatchGroup');
+      const printPdfBtn = document.getElementById('printPdfBtn');
+
+      let lastAddedExpId = null;
+      let lastAddedSkillIdx = -1;
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function syncPersonalInputs() {
+        inName.value = state.name;
+        inRole.value = state.role;
+        inPhone.value = state.phone;
+        inEmail.value = state.email;
+        inAddress.value = state.address;
+        inSummary.value = state.summary;
+      }
+
+      function renderExpEditor() {
+        expEditorList.innerHTML = state.experiences.map((exp, idx) => `
+          <div class="exp-item ${exp.id === lastAddedExpId ? 'is-entering' : ''}" data-exp-id="${exp.id}">
+            <div class="exp-item-head">
+              <span>Kinh nghiệm #${idx + 1}</span>
+              <button type="button" class="btn-remove" data-remove-exp="${exp.id}">Xóa</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Vị trí / Chức vụ</label>
+                <input type="text" data-exp-field="role" data-id="${exp.id}" value="${esc(exp.role)}" placeholder="Ví dụ: Frontend Developer" />
+              </div>
+              <div class="field">
+                <label>Công ty</label>
+                <input type="text" data-exp-field="company" data-id="${exp.id}" value="${esc(exp.company)}" placeholder="Tên công ty" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Thời gian</label>
+              <input type="text" data-exp-field="period" data-id="${exp.id}" value="${esc(exp.period)}" placeholder="01/2022 – Hiện tại" />
+            </div>
+            <div class="field">
+              <label>Mô tả công việc</label>
+              <textarea data-exp-field="desc" data-id="${exp.id}" placeholder="Thành tựu và trách nhiệm chính...">${esc(exp.desc)}</textarea>
+            </div>
+          </div>
+        `).join('');
+
+        if (lastAddedExpId) {
+          const el = expEditorList.querySelector(`[data-exp-id="${lastAddedExpId}"]`);
+          if (el) {
+            requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('is-entering')));
+          }
+          lastAddedExpId = null;
+        }
+      }
+
+      function renderSkillEditor() {
+        skillEditorTags.innerHTML = state.skills.map((skill, idx) => `
+          <span class="skill-tag ${idx === lastAddedSkillIdx ? 'is-entering' : ''}" data-skill-idx="${idx}">
+            <span>${esc(skill)}</span>
+            <button type="button" data-remove-skill="${idx}" aria-label="Xóa kỹ năng ${esc(skill)}">✕</button>
+          </span>
+        `).join('');
+
+        if (lastAddedSkillIdx !== -1) {
+          const el = skillEditorTags.querySelector(`[data-skill-idx="${lastAddedSkillIdx}"]`);
+          if (el) {
+            requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('is-entering')));
+          }
+          lastAddedSkillIdx = -1;
+        }
+      }
+
+      function renderPreview() {
+        const contactItems = [state.phone, state.email, state.address].filter((v) => v.trim());
+
+        cvPaper.innerHTML = `
+          <header class="cv-header">
+            <h1 class="cv-name">${esc(state.name || 'Họ và Tên')}</h1>
+            <div class="cv-role">${esc(state.role || 'Chức danh nghề nghiệp')}</div>
+            <div class="cv-contacts">
+              ${contactItems.map((c) => `<span>${esc(c)}</span>`).join('')}
+            </div>
+          </header>
+
+          ${state.summary.trim() ? `
+            <section class="cv-section">
+              <h2 class="cv-sec-title">Giới thiệu</h2>
+              <p class="cv-summary">${esc(state.summary)}</p>
+            </section>
+          ` : ''}
+
+          ${state.experiences.length > 0 ? `
+            <section class="cv-section">
+              <h2 class="cv-sec-title">Kinh nghiệm làm việc</h2>
+              <div class="cv-exp-list">
+                ${state.experiences.map((exp) => `
+                  <div class="cv-exp-item">
+                    <div class="cv-exp-top">
+                      <span class="cv-exp-role">${esc(exp.role || 'Chức vụ')}</span>
+                      <span class="cv-exp-period">${esc(exp.period)}</span>
+                    </div>
+                    <div class="cv-exp-company">${esc(exp.company)}</div>
+                    ${exp.desc.trim() ? `<p class="cv-exp-desc">${esc(exp.desc)}</p>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          ${state.skills.length > 0 ? `
+            <section class="cv-section">
+              <h2 class="cv-sec-title">Kỹ năng</h2>
+              <div class="cv-skills">
+                ${state.skills.map((s) => `<span class="cv-skill-pill">${esc(s)}</span>`).join('')}
+              </div>
+            </section>
+          ` : ''}
+        `;
+      }
+
+      // Personal info live binding
+      [
+        [inName, 'name'],
+        [inRole, 'role'],
+        [inPhone, 'phone'],
+        [inEmail, 'email'],
+        [inAddress, 'address'],
+        [inSummary, 'summary']
+      ].forEach(([el, key]) => {
+        el.addEventListener('input', () => {
+          state[key] = el.value;
+          renderPreview();
+        });
+      });
+
+      // Experience live binding & add/remove
+      expEditorList.addEventListener('input', (e) => {
+        const target = e.target;
+        const { expField, id } = target.dataset;
+        if (!expField || !id) return;
+        const item = state.experiences.find((x) => x.id === id);
+        if (!item) return;
+        item[expField] = target.value;
+        renderPreview();
+      });
+
+      expEditorList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-exp]');
+        if (!btn) return;
+        const id = btn.dataset.removeExp;
+        state.experiences = state.experiences.filter((x) => x.id !== id);
+        renderExpEditor();
+        renderPreview();
+      });
+
+      addExpBtn.addEventListener('click', () => {
+        const id = 'exp-' + Date.now();
+        lastAddedExpId = id;
+        state.experiences.push({
+          id,
+          role: '',
+          company: '',
+          period: '',
+          desc: ''
+        });
+        renderExpEditor();
+        renderPreview();
+      });
+
+      // Skills add/remove
+      function addSkill() {
+        const val = newSkillInput.value.trim();
+        if (!val) return;
+        state.skills.push(val);
+        lastAddedSkillIdx = state.skills.length - 1;
+        newSkillInput.value = '';
+        renderSkillEditor();
+        renderPreview();
+      }
+
+      addSkillBtn.addEventListener('click', addSkill);
+      newSkillInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addSkill();
+        }
+      });
+
+      skillEditorTags.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-skill]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.removeSkill);
+        state.skills.splice(idx, 1);
+        renderSkillEditor();
+        renderPreview();
+      });
+
+      // Accent Color Switcher
+      swatchGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-accent]');
+        if (!btn) return;
+        document.documentElement.style.setProperty('--cv-accent', btn.dataset.accent);
+        document.documentElement.style.setProperty('--cv-accent-soft', btn.dataset.soft);
+        swatchGroup.querySelectorAll('.swatch-btn').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+      });
+
+      // Print to PDF
+      printPdfBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      syncPersonalInputs();
+      renderExpEditor();
+      renderSkillEditor();
+      renderPreview();
+    })();
+  </script>
+</body>
+</html>

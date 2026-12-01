@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuyến — Bảng giá tương tác theo quy mô nhân sự</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F7F8FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F4F9;
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --border-hairline: #E2E6EE;
+      --border-strong: #CBD5E1;
+      --accent-cobalt: #1D4ED8;
+      --accent-cobalt-hover: #1E40AF;
+      --accent-tint: #EFF6FF;
+      --emerald: #059669;
+      --emerald-tint: #ECFDF5;
+      --danger: #DC2626;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page-shell {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 40px 20px 72px;
+    }
+
+    /* Top bar */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background-color: var(--accent-cobalt);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+    }
+
+    .brand-note {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 660px;
+      margin: 0 auto 32px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 1.0625rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Interactive Control Panel */
+    .control-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin: 0 auto 40px;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1.35fr auto;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .slider-label {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .seat-readout {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .seat-count {
+      font-size: 1.625rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent-cobalt);
+      line-height: 1;
+    }
+
+    .seat-unit {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .range-wrap {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+    }
+
+    .range-track-bg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .range-track-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--accent-cobalt);
+      transform-origin: left center;
+      transform: scaleX(0.24);
+      will-change: transform;
+    }
+
+    input[type="range"].seat-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 36px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+
+    input[type="range"].seat-slider:focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    input[type="range"].seat-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      border: 2.5px solid var(--accent-cobalt);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      transition: transform 140ms var(--ease-out);
+    }
+
+    input[type="range"].seat-slider:active::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].seat-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      border: 2.5px solid var(--accent-cobalt);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      transition: transform 140ms var(--ease-out);
+    }
+
+    input[type="range"].seat-slider:active::-moz-range-thumb {
+      transform: scale(1.12);
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .tick-btn {
+      background: none;
+      border: none;
+      padding: 2px 6px;
+      margin: -2px -6px;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tick-btn:hover {
+        color: var(--ink-primary);
+        background-color: var(--bg-subtle);
+      }
+    }
+
+    /* Billing Toggle */
+    .billing-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      padding-left: 28px;
+      border-left: 1px solid var(--border-hairline);
+    }
+
+    .billing-caption {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .billing-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .billing-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      transition: transform 220ms var(--ease-out);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .billing-switch[data-billing="annual"] .billing-thumb {
+      transform: translateX(100%);
+    }
+
+    .billing-opt {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: color 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .billing-opt:active {
+      transform: scale(0.97);
+    }
+
+    .billing-opt[aria-pressed="true"] {
+      color: var(--ink-primary);
+    }
+
+    .billing-opt:focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    .discount-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: var(--radius-pill);
+      background-color: var(--emerald-tint);
+      color: var(--emerald);
+    }
+
+    /* Pricing Grid */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .plan-card {
+      position: relative;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(0) scale(1);
+      transition: transform 240ms var(--ease-out);
+      will-change: transform;
+    }
+
+    /* 60fps GPU-only highlight ring layer (opacity + transform only) */
+    .plan-highlight-ring {
+      position: absolute;
+      inset: -1px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--accent-cobalt);
+      box-shadow: 0 18px 36px -14px rgba(29, 78, 216, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+      will-change: opacity;
+    }
+
+    .plan-card.is-optimal {
+      transform: translateY(-6px) scale(1.015);
+      z-index: 2;
+    }
+
+    .plan-card.is-optimal .plan-highlight-ring {
+      opacity: 1;
+    }
+
+    .plan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      min-height: 28px;
+    }
+
+    .plan-name {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .optimal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-tint);
+      color: var(--accent-cobalt);
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .plan-card.is-optimal .optimal-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .plan-desc {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      min-height: 44px;
+    }
+
+    .price-box {
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .price-amount {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .price-period {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .price-sub {
+      margin-top: 6px;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 22px;
+    }
+
+    .savings-tag {
+      font-weight: 600;
+      color: var(--emerald);
+      opacity: 0;
+      transform: translateY(2px);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .savings-tag.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cta-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+      margin-bottom: 22px;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    .cta-btn:focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .cta-btn:hover {
+        background-color: var(--bg-subtle);
+        border-color: var(--ink-muted);
+      }
+    }
+
+    .plan-card.is-optimal .cta-btn {
+      background-color: var(--accent-cobalt);
+      border-color: var(--accent-cobalt);
+      color: #FFFFFF;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .plan-card.is-optimal .cta-btn:hover {
+        background-color: var(--accent-cobalt-hover);
+        border-color: var(--accent-cobalt-hover);
+      }
+    }
+
+    .fit-note {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      margin: -12px 0 18px;
+      min-height: 20px;
+    }
+
+    .fit-note.is-warn {
+      color: #B45309;
+      font-weight: 500;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .check-icon {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      color: var(--accent-cobalt);
+    }
+
+    /* Footer note */
+    .pricing-footnote {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    /* Trial Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 250ms var(--ease-out);
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+      transform-origin: center;
+      transform: scale(0.95);
+      opacity: 0;
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .modal-backdrop.is-open .modal-dialog {
+      transform: scale(1);
+      opacity: 1;
+      transition: transform 250ms var(--ease-out), opacity 250ms var(--ease-out);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-subtitle {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, color 150ms ease, transform 140ms var(--ease-out);
+    }
+
+    .modal-close:active {
+      transform: scale(0.95);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .modal-close:hover {
+        background-color: var(--bg-subtle);
+        color: var(--ink-primary);
+      }
+    }
+
+    .modal-summary {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-plan {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--ink-primary);
+    }
+
+    .summary-meta {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .summary-price {
+      text-align: right;
+    }
+
+    .summary-amount {
+      font-weight: 700;
+      font-size: 1.0625rem;
+      color: var(--accent-cobalt);
+    }
+
+    .summary-trial {
+      font-size: 0.75rem;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 0.9375rem;
+      color: var(--ink-primary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-cobalt);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .form-input[aria-invalid="true"] {
+      border-color: var(--danger);
+    }
+
+    .form-error {
+      margin: 5px 0 0;
+      font-size: 0.75rem;
+      color: var(--danger);
+      display: none;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-cobalt);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms ease, transform 160ms var(--ease-out);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .submit-btn:hover {
+        background-color: var(--accent-cobalt-hover);
+      }
+    }
+
+    .modal-legal {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .success-state {
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+
+    .success-badge {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background-color: var(--emerald-tint);
+      color: var(--emerald);
+      display: grid;
+      place-items: center;
+    }
+
+    .success-state h3 {
+      margin: 0 0 8px;
+      font-size: 1.1875rem;
+      font-weight: 700;
+    }
+
+    .success-state p {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .plan-card.is-optimal {
+        transform: translateY(0) scale(1.01);
+      }
+
+      .control-panel {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .billing-block {
+        align-items: flex-start;
+        padding-left: 0;
+        padding-top: 18px;
+        border-left: none;
+        border-top: 1px solid var(--border-hairline);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .page-shell {
+        padding: 24px 16px 56px;
+      }
+
+      .control-panel {
+        padding: 18px 18px;
+      }
+
+      .brand-note {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+      .plan-card.is-optimal {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="brand-bar">
+      <a href="#" class="brand-mark" aria-label="Tuyến">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2.5 4.5H13.5M2.5 8H9.5M2.5 11.5H11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>Tuyến</span>
+      </a>
+      <span class="brand-note">Nền tảng vận hành &amp; điều phối đội ngũ</span>
+    </header>
+
+    <section class="hero">
+      <h1>Chi phí rõ ràng theo từng quy mô nhân sự</h1>
+      <p>Kéo thanh trượt để ước tính chi phí hàng tháng và xem gói phù hợp nhất với đội ngũ của bạn.</p>
+    </section>
+
+    <section class="control-panel" aria-label="Bộ tính chi phí">
+      <div class="slider-block">
+        <div class="slider-header">
+          <label for="seat-slider" class="slider-label">Số nhân sự (1–100)</label>
+          <div class="seat-readout">
+            <span id="seat-count" class="seat-count tabular">24</span>
+            <span class="seat-unit">nhân sự</span>
+          </div>
+        </div>
+
+        <div class="range-wrap">
+          <div class="range-track-bg" aria-hidden="true">
+            <div id="range-fill" class="range-track-fill"></div>
+          </div>
+          <input
+            id="seat-slider"
+            class="seat-slider"
+            type="range"
+            min="1"
+            max="100"
+            value="24"
+            aria-valuemin="1"
+            aria-valuemax="100"
+            aria-valuenow="24"
+          />
+        </div>
+
+        <div class="slider-ticks tabular">
+          <button type="button" class="tick-btn" data-seats="1">1</button>
+          <button type="button" class="tick-btn" data-seats="15">15</button>
+          <button type="button" class="tick-btn" data-seats="35">35</button>
+          <button type="button" class="tick-btn" data-seats="50">50</button>
+          <button type="button" class="tick-btn" data-seats="75">75</button>
+          <button type="button" class="tick-btn" data-seats="100">100</button>
+        </div>
+      </div>
+
+      <div class="billing-block">
+        <span class="billing-caption">Chu kỳ thanh toán</span>
+        <div id="billing-switch" class="billing-switch" data-billing="annual" role="group" aria-label="Chọn chu kỳ thanh toán">
+          <div class="billing-thumb" aria-hidden="true"></div>
+          <button type="button" class="billing-opt" data-cycle="monthly" aria-pressed="false">
+            Tháng
+          </button>
+          <button type="button" class="billing-opt" data-cycle="annual" aria-pressed="true">
+            Năm <span class="discount-pill">-20%</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main class="pricing-grid" id="pricing-grid">
+      <!-- Starter -->
+      <article class="plan-card" data-plan="starter">
+        <div class="plan-highlight-ring" aria-hidden="true"></div>
+        <div class="plan-top">
+          <h2 class="plan-name">Starter</h2>
+          <span class="optimal-badge">Tối ưu cho quy mô này</span>
+        </div>
+        <p class="plan-desc">Dành cho nhóm nhỏ khởi đầu quy trình làm việc tập trung, gọn nhẹ.</p>
+
+        <div class="price-box">
+          <div class="price-row">
+            <span class="price-amount tabular" data-price-total>—</span>
+            <span class="price-period">/ tháng</span>
+          </div>
+          <div class="price-sub tabular">
+            <span data-price-per-seat>—</span>
+            <span class="savings-tag" data-savings>Tiết kiệm 20%</span>
+          </div>
+        </div>
+
+        <button type="button" class="cta-btn" data-open-trial="starter">Dùng thử ngay</button>
+        <p class="fit-note" data-fit-note>Phù hợp nhất cho 1–15 nhân sự</p>
+
+        <ul class="feature-list">
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Không giới hạn dự án &amp; bảng công việc</span>
+          </li>
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>20 GB lưu trữ tệp đính kèm</span>
+          </li>
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Tích hợp Slack &amp; Google Calendar</span>
+          </li>
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Hỗ trợ qua email trong giờ hành chính</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- Growth -->
+      <article class="plan-card" data-plan="growth">
+        <div class="plan-highlight-ring" aria-hidden="true"></div>
+        <div class="plan-top">
+          <h2 class="plan-name">Growth</h2>
+          <span class="optimal-badge">Tối ưu cho quy mô này</span>
+        </div>
+        <p class="plan-desc">Tự động hóa quy trình và báo cáo tiến độ theo từng phòng ban.</p>
+
+        <div class="price-box">
+          <div class="price-row">
+            <span class="price-amount tabular" data-price-total>—</span>
+            <span class="price-period">/ tháng</span>
+          </div>
+          <div class="price-sub tabular">
+            <span data-price-per-seat>—</span>
+            <span class="savings-tag" data-savings>Tiết kiệm 20%</span>
+          </div>
+        </div>
+
+        <button type="button" class="cta-btn" data-open-trial="growth">Dùng thử ngay</button>
+        <p class="fit-note" data-fit-note>Phù hợp nhất cho 16–50 nhân sự</p>
+
+        <ul class="feature-list">
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Mọi tính năng của gói Starter</span>
+          </li>
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Tự động hóa quy trình không giới hạn</span>
+          </li>
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Phân quyền chi tiết theo vai trò &amp; nhóm</span>
+          </li>
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Báo cáo hiệu suất &amp; tải công việc trực quan</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- Enterprise -->
+      <article class="plan-card" data-plan="enterprise">
+        <div class="plan-highlight-ring" aria-hidden="true"></div>
+        <div class="plan-top">
+          <h2 class="plan-name">Enterprise</h2>
+          <span class="optimal-badge">Tối ưu cho quy mô này</span>
+        </div>
+        <p class="plan-desc">Kiểm soát bảo mật cấp doanh nghiệp, đa chi nhánh và cam kết SLA.</p>
+
+        <div class="price-box">
+          <div class="price-row">
+            <span class="price-amount tabular" data-price-total>—</span>
+            <span class="price-period">/ tháng</span>
+          </div>
+          <div class="price-sub tabular">
+            <span data-price-per-seat>—</span>
+            <span class="savings-tag" data-savings>Tiết kiệm 20%</span>
+          </div>
+        </div>
+
+        <button type="button" class="cta-btn" data-open-trial="enterprise">Dùng thử ngay</button>
+        <p class="fit-note" data-fit-note>Phù hợp nhất cho 51–100 nhân sự</p>
+
+        <ul class="feature-list">
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Mọi tính năng của gói Growth</span>
+          </li>
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Đăng nhập một lần SSO (SAML 2.0) &amp; nhật ký kiểm toán</span>
+          </li>
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Cam kết uptime SLA 99,99% &amp; sao lưu riêng</span>
+          </li>
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.75 11.836l6.543-6.546a1 1 0 011.411 0z" clip-rule="evenodd"/></svg>
+            <span>Chuyên viên triển khai &amp; hỗ trợ ưu tiên 24/7</span>
+          </li>
+        </ul>
+      </article>
+    </main>
+
+    <p class="pricing-footnote">Tất cả các gói đều bao gồm 14 ngày dùng thử miễn phí, không cần thẻ tín dụng và có thể hủy bất cứ lúc nào.</p>
+  </div>
+
+  <!-- 14-day Trial Modal -->
+  <div id="trial-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title" class="modal-title">Dùng thử 14 ngày miễn phí</h2>
+          <p id="modal-subtitle" class="modal-subtitle">Kích hoạt không gian làm việc ngay, không cần thẻ.</p>
+        </div>
+        <button type="button" id="modal-close" class="modal-close" aria-label="Đóng cửa sổ">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 5l10 10M15 5L5 15"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-summary">
+        <div>
+          <div class="summary-plan" id="summary-plan-name">Gói Growth</div>
+          <div class="summary-meta tabular" id="summary-meta">24 nhân sự · Thanh toán năm (-20%)</div>
+        </div>
+        <div class="summary-price tabular">
+          <div class="summary-amount" id="summary-amount">—</div>
+          <div class="summary-trial">0 ₫ hôm nay</div>
+        </div>
+      </div>
+
+      <form id="trial-form" novalidate>
+        <div class="form-group">
+          <label for="input-name" class="form-label">Họ và tên</label>
+          <input id="input-name" class="form-input" type="text" placeholder="Nguyễn Minh Anh" autocomplete="name" required />
+          <p class="form-error" id="err-name">Vui lòng nhập họ và tên.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="input-email" class="form-label">Email công việc</label>
+          <input id="input-email" class="form-input" type="email" placeholder="minhanh@congty.vn" autocomplete="email" required />
+          <p class="form-error" id="err-email">Vui lòng nhập email công việc hợp lệ.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="input-company" class="form-label">Tên công ty hoặc đội nhóm</label>
+          <input id="input-company" class="form-input" type="text" placeholder="Công ty Cổ phần Ánh Dương" autocomplete="organization" required />
+          <p class="form-error" id="err-company">Vui lòng nhập tên công ty hoặc đội nhóm.</p>
+        </div>
+
+        <button type="submit" class="submit-btn">Bắt đầu dùng thử 14 ngày</button>
+        <p class="modal-legal">Sau 14 ngày, bạn có thể chọn nâng cấp hoặc tiếp tục với dữ liệu được bảo lưu 30 ngày.</p>
+      </form>
+
+      <div id="trial-success" class="success-state hidden">
+        <div class="success-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <h3>Đã kích hoạt dùng thử 14 ngày</h3>
+        <p id="success-message"></p>
+        <button type="button" id="success-done" class="submit-btn">Hoàn tất</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PLANS = {
+        starter: {
+          name: 'Starter',
+          monthlyPerSeat: 150000,
+          recommendedMax: 15,
+          defaultFit: 'Phù hợp nhất cho 1–15 nhân sự'
+        },
+        growth: {
+          name: 'Growth',
+          monthlyPerSeat: 260000,
+          recommendedMin: 16,
+          recommendedMax: 50,
+          defaultFit: 'Phù hợp nhất cho 16–50 nhân sự'
+        },
+        enterprise: {
+          name: 'Enterprise',
+          monthlyPerSeat: 420000,
+          recommendedMin: 51,
+          defaultFit: 'Phù hợp nhất cho 51–100 nhân sự'
+        }
+      };
+
+      const ANNUAL_DISCOUNT = 0.8; // Giảm 20%
+
+      const state = {
+        seats: 24,
+        billing: 'annual', // 'monthly' | 'annual'
+        selectedPlan: 'growth'
+      };
+
+      const slider = document.getElementById('seat-slider');
+      const rangeFill = document.getElementById('range-fill');
+      const seatCountEl = document.getElementById('seat-count');
+      const billingSwitch = document.getElementById('billing-switch');
+      const billingButtons = billingSwitch.querySelectorAll('.billing-opt');
+      const tickButtons = document.querySelectorAll('.tick-btn');
+      const planCards = document.querySelectorAll('.plan-card');
+
+      // Modal elements
+      const modalBackdrop = document.getElementById('trial-modal-backdrop');
+      const modalCloseBtn = document.getElementById('modal-close');
+      const trialForm = document.getElementById('trial-form');
+      const trialSuccess = document.getElementById('trial-success');
+      const successMessage = document.getElementById('success-message');
+      const successDoneBtn = document.getElementById('success-done');
+      const summaryPlanName = document.getElementById('summary-plan-name');
+      const summaryMeta = document.getElementById('summary-meta');
+      const summaryAmount = document.getElementById('summary-amount');
+
+      const inputName = document.getElementById('input-name');
+      const inputEmail = document.getElementById('input-email');
+      const inputCompany = document.getElementById('input-company');
+      const errName = document.getElementById('err-name');
+      const errEmail = document.getElementById('err-email');
+      const errCompany = document.getElementById('err-company');
+
+      let lastFocusedTrigger = null;
+
+      function formatVND(amount) {
+        return amount.toLocaleString('vi-VN') + ' ₫';
+      }
+
+      function getOptimalPlan(seats) {
+        if (seats <= 15) return 'starter';
+        if (seats <= 50) return 'growth';
+        return 'enterprise';
+      }
+
+      function computePlanCost(planKey, seats, billing) {
+        const base = PLANS[planKey].monthlyPerSeat;
+        const unitPrice = billing === 'annual' ? Math.round(base * ANNUAL_DISCOUNT) : base;
+        return {
+          unitPrice,
+          totalMonthly: unitPrice * seats
+        };
+      }
+
+      function render() {
+        const { seats, billing } = state;
+        const optimalKey = getOptimalPlan(seats);
+        const progress = (seats - 1) / 99;
+
+        seatCountEl.textContent = seats;
+        slider.value = seats;
+        slider.setAttribute('aria-valuenow', String(seats));
+        rangeFill.style.transform = `scaleX(${Math.max(0.005, progress)})`;
+
+        billingSwitch.setAttribute('data-billing', billing);
+        billingButtons.forEach((btn) => {
+          const isActive = btn.getAttribute('data-cycle') === billing;
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+
+        planCards.forEach((card) => {
+          const key = card.getAttribute('data-plan');
+          const { unitPrice, totalMonthly } = computePlanCost(key, seats, billing);
+
+          card.classList.toggle('is-optimal', key === optimalKey);
+
+          const totalEl = card.querySelector('[data-price-total]');
+          const perSeatEl = card.querySelector('[data-price-per-seat]');
+          const savingsEl = card.querySelector('[data-savings]');
+          const fitNoteEl = card.querySelector('[data-fit-note]');
+
+          totalEl.textContent = formatVND(totalMonthly);
+          perSeatEl.textContent = `${formatVND(unitPrice)} / nhân sự`;
+          savingsEl.classList.toggle('is-visible', billing === 'annual');
+
+          if (key === 'starter' && seats > 15) {
+            fitNoteEl.textContent = 'Vượt ngưỡng tối ưu 15 nhân sự — cân nhắc Growth';
+            fitNoteEl.classList.add('is-warn');
+          } else {
+            fitNoteEl.textContent = PLANS[key].defaultFit;
+            fitNoteEl.classList.remove('is-warn');
+          }
+        });
+      }
+
+      // Smooth slider updates via requestAnimationFrame
+      let rafId = null;
+      slider.addEventListener('input', function (e) {
+        const nextSeats = Number(e.target.value);
+        if (nextSeats === state.seats) return;
+        state.seats = nextSeats;
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          render();
+          rafId = null;
+        });
+      });
+
+      tickButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.seats = Number(btn.getAttribute('data-seats'));
+          render();
+        });
+      });
+
+      billingButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cycle = btn.getAttribute('data-cycle');
+          if (cycle === state.billing) return;
+          state.billing = cycle;
+          render();
+        });
+      });
+
+      // Modal logic
+      function clearErrors() {
+        [
+          [inputName, errName],
+          [inputEmail, errEmail],
+          [inputCompany, errCompany]
+        ].forEach(([input, err]) => {
+          input.removeAttribute('aria-invalid');
+          err.classList.remove('is-visible');
+        });
+      }
+
+      function openTrialModal(planKey, triggerEl) {
+        state.selectedPlan = planKey;
+        lastFocusedTrigger = triggerEl || document.activeElement;
+
+        const { totalMonthly } = computePlanCost(planKey, state.seats, state.billing);
+        const cycleLabel = state.billing === 'annual' ? 'Thanh toán năm (-20%)' : 'Thanh toán tháng';
+
+        summaryPlanName.textContent = `Gói ${PLANS[planKey].name}`;
+        summaryMeta.textContent = `${state.seats} nhân sự · ${cycleLabel}`;
+        summaryAmount.textContent = `${formatVND(totalMonthly)}/tháng`;
+
+        clearErrors();
+        trialForm.reset();
+        trialForm.classList.remove('hidden');
+        trialSuccess.classList.add('hidden');
+
+        modalBackdrop.classList.add('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+
+        requestAnimationFrame(() => {
+          inputName.focus();
+        });
+      }
+
+      function closeTrialModal() {
+        modalBackdrop.classList.remove('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+          lastFocusedTrigger.focus();
+        }
+      }
+
+      document.querySelectorAll('[data-open-trial]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openTrialModal(btn.getAttribute('data-open-trial'), btn);
+        });
+      });
+
+      modalCloseBtn.addEventListener('click', closeTrialModal);
+      successDoneBtn.addEventListener('click', closeTrialModal);
+
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) {
+          closeTrialModal();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('is-open')) {
+          closeTrialModal();
+        }
+      });
+
+      trialForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        let valid = true;
+        const nameVal = inputName.value.trim();
+        const emailVal = inputEmail.value.trim();
+        const companyVal = inputCompany.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!nameVal) {
+          inputName.setAttribute('aria-invalid', 'true');
+          errName.classList.add('is-visible');
+          valid = false;
+        }
+        if (!emailRegex.test(emailVal)) {
+          inputEmail.setAttribute('aria-invalid', 'true');
+          errEmail.classList.add('is-visible');
+          valid = false;
+        }
+        if (!companyVal) {
+          inputCompany.setAttribute('aria-invalid', 'true');
+          errCompany.classList.add('is-visible');
+          valid = false;
+        }
+
+        if (!valid) return;
+
+        const planName = PLANS[state.selectedPlan].name;
+        successMessage.textContent = `Không gian làm việc cho ${companyVal} (gói ${planName}, ${state.seats} nhân sự) đã sẵn sàng. Chúng tôi đã gửi liên kết kích hoạt đến ${emailVal}.`;
+
+        trialForm.classList.add('hidden');
+        trialSuccess.classList.remove('hidden');
+        successDoneBtn.focus();
+      });
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>

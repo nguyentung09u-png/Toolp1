@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <title>FoodSwipe — Quẹt chọn món ngon</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-muted: #F3EFE8;
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #78716C;
+      --border: rgba(28, 25, 23, 0.08);
+      --accent: #FF5A36;
+      --accent-soft: rgba(255, 90, 54, 0.12);
+      --like: #10B981;
+      --like-soft: rgba(16, 185, 129, 0.12);
+      --skip: #EF4444;
+      --skip-soft: rgba(239, 68, 68, 0.12);
+      --shadow-card: 0 18px 40px -14px rgba(28, 25, 23, 0.14), 0 4px 12px -2px rgba(28, 25, 23, 0.06);
+      --shadow-btn: 0 8px 20px -6px rgba(28, 25, 23, 0.12), 0 2px 6px -1px rgba(28, 25, 23, 0.06);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    button, [role="button"] {
+      font-family: inherit;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      padding: 14px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(255, 90, 54, 0.3);
+    }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .stat-pill.liked {
+      color: var(--like);
+      background: var(--like-soft);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    .progress-track {
+      height: 4px;
+      width: 100%;
+      background: rgba(28, 25, 23, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transform-origin: left center;
+      transition: width 260ms var(--ease-out);
+    }
+
+    /* Main Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 20px 18px;
+      position: relative;
+    }
+
+    .swipe-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .swipe-view.hidden,
+    .summary-view.hidden {
+      display: none;
+    }
+
+    /* Card Deck */
+    .deck-wrapper {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 520px;
+    }
+
+    .food-card {
+      position: absolute;
+      inset: 0;
+      background: var(--surface);
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      will-change: transform, opacity;
+      transform-origin: 50% 80%;
+      cursor: grab;
+    }
+
+    .food-card.is-dragging {
+      cursor: grabbing;
+    }
+
+    .food-card.is-animating {
+      transition: transform 320ms var(--ease-out), opacity 260ms var(--ease-out);
+    }
+
+    .food-card.is-top {
+      z-index: 3;
+    }
+
+    .food-card.is-second {
+      z-index: 2;
+      pointer-events: none;
+      transform: translate3d(0, 12px, 0) scale(0.95);
+    }
+
+    .food-card.is-third {
+      z-index: 1;
+      pointer-events: none;
+      transform: translate3d(0, 22px, 0) scale(0.90);
+      opacity: 0.7;
+    }
+
+    /* Illustration Area */
+    .card-visual {
+      position: relative;
+      flex: 1.15;
+      min-height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .card-visual svg {
+      width: 100%;
+      max-width: 220px;
+      height: auto;
+      max-height: 100%;
+      filter: drop-shadow(0 14px 20px rgba(28, 25, 23, 0.14));
+      pointer-events: none;
+    }
+
+    .card-badges {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .badge {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-primary);
+      border: 1px solid rgba(28, 25, 23, 0.06);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .badge-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #B45309;
+    }
+
+    /* Swipe Stamps */
+    .stamp {
+      position: absolute;
+      top: 56px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      border: 3.5px solid currentColor;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .stamp-like {
+      left: 20px;
+      color: var(--like);
+      transform: rotate(-12deg);
+    }
+
+    .stamp-skip {
+      right: 20px;
+      color: var(--skip);
+      transform: rotate(12deg);
+    }
+
+    /* Card Content */
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+      border-top: 1px solid rgba(28, 25, 23, 0.05);
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .card-price {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-hint {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Action Buttons */
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 4px 0 2px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 60px;
+      min-width: 136px;
+      padding: 0 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--surface);
+      box-shadow: var(--shadow-btn);
+      border: 1px solid var(--border);
+      transition: transform 130ms var(--ease-out), background-color 130ms var(--ease-out);
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn.btn-skip {
+      color: var(--skip);
+    }
+
+    .action-btn.btn-like {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 10px 24px -6px rgba(255, 90, 54, 0.45);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .action-btn.btn-skip:hover {
+        background: var(--skip-soft);
+        transform: translateY(-2px);
+      }
+      .action-btn.btn-like:hover {
+        background: #F04E2A;
+        transform: translateY(-2px);
+      }
+      .primary-btn:hover {
+        background: #F04E2A;
+        transform: translateY(-1px);
+      }
+      .secondary-btn:hover {
+        background: var(--surface-muted);
+      }
+    }
+
+    /* Summary & Confirmation View */
+    .summary-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 260ms var(--ease-out), transform 280ms var(--ease-out);
+    }
+
+    .summary-view.entering {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .summary-header {
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .summary-header h2 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .summary-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid rgba(28, 25, 23, 0.05);
+    }
+
+    .summary-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 6px;
+    }
+
+    .summary-thumb svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .summary-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .summary-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .summary-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .summary-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 20px;
+      gap: 12px;
+    }
+
+    .empty-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--surface-muted);
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 260px;
+      line-height: 1.45;
+    }
+
+    .summary-footer {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .total-amount {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .primary-btn {
+      flex: 1.5;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px -6px rgba(255, 90, 54, 0.45);
+      transition: transform 130ms var(--ease-out), background-color 130ms var(--ease-out);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      flex: 1;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 130ms var(--ease-out), background-color 130ms var(--ease-out);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Order Confirmation Card */
+    .order-confirm {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 22px;
+      gap: 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .confirm-check {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: var(--like-soft);
+      color: var(--like);
+      display: grid;
+      place-items: center;
+      animation: popIn 320ms var(--ease-out);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .confirm-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .confirm-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      max-width: 300px;
+    }
+
+    .order-ticket {
+      width: 100%;
+      background: var(--bg);
+      border: 1px dashed rgba(28, 25, 23, 0.16);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ticket-label {
+      color: var(--text-muted);
+    }
+
+    .ticket-val {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .food-card.is-animating,
+      .summary-view,
+      .progress-fill,
+      .action-btn,
+      .primary-btn,
+      .secondary-btn {
+        transition-duration: 0.01ms !important;
+      }
+      .confirm-check {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2c1.5 3 4 4.5 4 8a4 4 0 1 1-8 0c0-1.5.5-2.8 1.4-4 .3 1.4 1.1 2.2 2.1 2.2-.3-2-.2-4.2.5-6.2z"/>
+              <path d="M6 19h12"/>
+            </svg>
+          </div>
+          <span>FoodSwipe</span>
+        </div>
+        <div class="header-stats">
+          <span class="stat-pill" id="counterPill">1 / 10</span>
+          <span class="stat-pill liked" id="likedPill">♥ 0</span>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- Swipe Deck View -->
+      <section class="swipe-view" id="swipeView" aria-label="Chọn món ăn">
+        <div class="deck-wrapper">
+          <div class="card-deck" id="cardDeck"></div>
+        </div>
+
+        <div class="actions-bar">
+          <button type="button" class="action-btn btn-skip" id="btnSkip" aria-label="Bỏ qua món này">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+            <span>Bỏ qua</span>
+          </button>
+          <button type="button" class="action-btn btn-like" id="btnLike" aria-label="Thích món này">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span>Thích</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Summary & Order View -->
+      <section class="summary-view hidden" id="summaryView" aria-label="Tổng hợp món đã chọn"></section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const FOODS = [
+        {
+          id: 1,
+          name: 'Phở Bò Tái Nạm',
+          category: 'Món Nước',
+          rating: '4.9',
+          time: '20p',
+          price: 65000,
+          bg: 'radial-gradient(circle at 50% 45%, #FFF4E6 0%, #FDE4C8 100%)',
+          desc: 'Nước dùng xương hầm 12 tiếng thơm mùi quế hồi, thịt bò tái mềm cùng bánh phở dai mượt.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="148" rx="64" ry="12" fill="#D97706" fill-opacity="0.16"/>
+            <path d="M36 86C36 124 62 146 100 146C138 146 164 124 164 86H36Z" fill="#FFFFFF" stroke="#1C1917" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M52 135C66 143 82 146 100 146C118 146 134 143 148 135H52Z" fill="#E7E5E4"/>
+            <ellipse cx="100" cy="86" rx="64" ry="20" fill="#FDE68A" stroke="#1C1917" stroke-width="3.5"/>
+            <ellipse cx="100" cy="88" rx="54" ry="14" fill="#D97706" fill-opacity="0.78"/>
+            <path d="M62 88C74 82 88 94 100 88C112 82 126 94 138 88" stroke="#FEF3C7" stroke-width="4" stroke-linecap="round"/>
+            <path d="M68 94C80 88 94 98 106 93C118 88 128 96 134 93" stroke="#FEF3C7" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="82" cy="82" rx="14" ry="7" transform="rotate(-10 82 82)" fill="#B91C1C" stroke="#1C1917" stroke-width="2.5"/>
+            <ellipse cx="116" cy="84" rx="15" ry="7" transform="rotate(8 116 84)" fill="#DC2626" stroke="#1C1917" stroke-width="2.5"/>
+            <circle cx="96" cy="79" r="3.5" fill="#16A34A"/>
+            <circle cx="105" cy="88" r="3" fill="#16A34A"/>
+            <circle cx="72" cy="89" r="2.5" fill="#16A34A"/>
+            <path d="M126 42L168 24M132 50L174 34" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+            <path d="M74 52C70 42 78 34 74 24M100 48C96 38 104 30 100 20M120 54C116 44 124 36 120 26" stroke="#92400E" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 2,
+          name: 'Bánh Mì Thịt Nướng',
+          category: 'Ăn Nhanh',
+          rating: '4.8',
+          time: '12p',
+          price: 35000,
+          bg: 'radial-gradient(circle at 50% 45%, #FEF3C7 0%, #FCD34D 100%)',
+          desc: 'Vỏ bánh mì giòn rụm, nhân thịt nướng than hoa đậm vị, đồ chua thanh mát và sốt bơ trứng béo ngậy.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="144" rx="68" ry="12" fill="#92400E" fill-opacity="0.16"/>
+            <g transform="rotate(-14 100 94)">
+              <rect x="26" y="64" width="148" height="58" rx="29" fill="#F59E0B" stroke="#1C1917" stroke-width="3.5"/>
+              <path d="M38 82C68 72 132 72 162 82" stroke="#FEF3C7" stroke-width="4" stroke-linecap="round" stroke-opacity="0.7"/>
+              <path d="M52 72L62 82M88 68L98 78M124 72L134 82" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+              <path d="M38 96C54 88 70 102 86 94C102 86 118 102 134 94C146 88 156 94 162 96" stroke="#16A34A" stroke-width="7" stroke-linecap="round"/>
+              <rect x="48" y="92" width="26" height="12" rx="6" fill="#9A3412" stroke="#1C1917" stroke-width="2.5"/>
+              <rect x="86" y="90" width="28" height="13" rx="6" fill="#B91C1C" stroke="#1C1917" stroke-width="2.5"/>
+              <rect x="122" y="92" width="26" height="12" rx="6" fill="#9A3412" stroke="#1C1917" stroke-width="2.5"/>
+              <path d="M62 88L74 96M108 86L118 94" stroke="#FB923C" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+          </svg>`
+        },
+        {
+          id: 3,
+          name: 'Cơm Tấm Sườn Bì Chả',
+          category: 'Cơm Ngon',
+          rating: '4.9',
+          time: '25p',
+          price: 55000,
+          bg: 'radial-gradient(circle at 50% 45%, #ECFDF5 0%, #A7F3D0 100%)',
+          desc: 'Sườn cốt lết nướng mật ong xém cạnh, chả trứng hấp béo bùi, bì thính giòn và nước mắm kẹo.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="148" rx="70" ry="12" fill="#065F46" fill-opacity="0.15"/>
+            <ellipse cx="100" cy="96" rx="70" ry="48" fill="#FFFFFF" stroke="#1C1917" stroke-width="3.5"/>
+            <ellipse cx="100" cy="96" rx="56" ry="36" fill="#F5F5F4"/>
+            <circle cx="80" cy="104" r="22" fill="#FFFBEB" stroke="#D6D3D1" stroke-width="2"/>
+            <path d="M96 66C118 60 138 72 134 90C130 104 108 106 96 96C88 90 88 70 96 66Z" fill="#B45309" stroke="#1C1917" stroke-width="3"/>
+            <path d="M104 74L124 84M102 84L118 92" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="74" cy="78" r="14" fill="#FFFFFF" stroke="#1C1917" stroke-width="2.5"/>
+            <circle cx="75" cy="78" r="6.5" fill="#F59E0B"/>
+            <circle cx="122" cy="112" r="9" fill="#EF4444" stroke="#1C1917" stroke-width="2.5"/>
+            <ellipse cx="62" cy="114" rx="10" ry="6" transform="rotate(-20 62 114)" fill="#22C55E" stroke="#1C1917" stroke-width="2.5"/>
+          </svg>`
+        },
+        {
+          id: 4,
+          name: 'Bún Chả Hà Nội',
+          category: 'Đặc Sản',
+          rating: '4.8',
+          time: '22p',
+          price: 50000,
+          bg: 'radial-gradient(circle at 50% 45%, #FFF1F2 0%, #FECDD3 100%)',
+          desc: 'Chả viên và ba chỉ nướng thơm lừng ngâm trong bát nước chấm chua ngọt ấm nóng, ăn kèm bún rối.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="148" rx="64" ry="11" fill="#9F1239" fill-opacity="0.14"/>
+            <path d="M44 92C44 124 68 142 100 142C132 142 156 124 156 92H44Z" fill="#FFFFFF" stroke="#1C1917" stroke-width="3.5"/>
+            <ellipse cx="100" cy="92" rx="56" ry="17" fill="#FDBA74" stroke="#1C1917" stroke-width="3.5"/>
+            <ellipse cx="100" cy="94" rx="46" ry="12" fill="#EA580C" fill-opacity="0.72"/>
+            <circle cx="80" cy="92" r="10" fill="#7C2D12" stroke="#1C1917" stroke-width="2.5"/>
+            <circle cx="102" cy="88" r="11" fill="#9A3412" stroke="#1C1917" stroke-width="2.5"/>
+            <circle cx="122" cy="93" r="9.5" fill="#7C2D12" stroke="#1C1917" stroke-width="2.5"/>
+            <path d="M58 62C58 50 76 44 90 52C102 44 118 50 118 62" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/>
+            <rect x="64" y="62" width="72" height="14" rx="7" fill="#FFFBEB" stroke="#1C1917" stroke-width="2.5"/>
+          </svg>`
+        },
+        {
+          id: 5,
+          name: 'Gỏi Cuốn Tôm Thịt',
+          category: 'Thanh Đạm',
+          rating: '4.7',
+          time: '15p',
+          price: 40000,
+          bg: 'radial-gradient(circle at 50% 45%, #F0FDF4 0%, #BBF7D0 100%)',
+          desc: 'Bánh tráng mỏng cuốn tôm tươi đỏ au, thịt ba chỉ, rau sống giòn mát cùng tương đậu phộng béo bùi.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="146" rx="64" ry="11" fill="#15803D" fill-opacity="0.14"/>
+            <g transform="rotate(-18 82 94)">
+              <rect x="48" y="48" width="44" height="92" rx="18" fill="#FFFFFF" fill-opacity="0.92" stroke="#1C1917" stroke-width="3.5"/>
+              <path d="M58 64V124M68 62V126" stroke="#22C55E" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="74" cy="74" r="7" fill="#F97316"/>
+              <circle cx="74" cy="96" r="7" fill="#F97316"/>
+              <circle cx="74" cy="118" r="7" fill="#F97316"/>
+            </g>
+            <g transform="rotate(14 124 96)">
+              <rect x="102" y="50" width="44" height="92" rx="18" fill="#FFFFFF" fill-opacity="0.95" stroke="#1C1917" stroke-width="3.5"/>
+              <path d="M112 66V126M122 64V128" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="128" cy="76" r="7" fill="#EA580C"/>
+              <circle cx="128" cy="98" r="7" fill="#EA580C"/>
+              <circle cx="128" cy="120" r="7" fill="#EA580C"/>
+            </g>
+          </svg>`
+        },
+        {
+          id: 6,
+          name: 'Bánh Xèo Miền Tây',
+          category: 'Đặc Sản',
+          rating: '4.8',
+          time: '20p',
+          price: 45000,
+          bg: 'radial-gradient(circle at 50% 45%, #FEF9C3 0%, #FDE047 100%)',
+          desc: 'Vỏ bánh nghệ vàng ươm giòn rụm, nhân tôm thịt giá đỗ đầy đặn, cuốn cải xanh chấm mắm chua ngọt.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="146" rx="68" ry="12" fill="#A16207" fill-opacity="0.16"/>
+            <path d="M34 114C34 72 64 50 100 50C136 50 166 72 166 114C166 122 158 126 146 126H54C42 126 34 122 34 114Z" fill="#FACC15" stroke="#1C1917" stroke-width="3.5"/>
+            <path d="M44 114C70 104 130 104 156 114" stroke="#CA8A04" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="78" cy="86" r="9" fill="#EA580C" stroke="#1C1917" stroke-width="2.5"/>
+            <circle cx="118" cy="82" r="9" fill="#EA580C" stroke="#1C1917" stroke-width="2.5"/>
+            <path d="M90 96L106 88M68 100L76 106M126 98L136 104" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="102" cy="72" r="3" fill="#CA8A04"/>
+            <circle cx="84" cy="70" r="2.5" fill="#CA8A04"/>
+            <circle cx="132" cy="96" r="3" fill="#CA8A04"/>
+          </svg>`
+        },
+        {
+          id: 7,
+          name: 'Bún Bò Huế',
+          category: 'Món Nước',
+          rating: '4.9',
+          time: '25p',
+          price: 60000,
+          bg: 'radial-gradient(circle at 50% 45%, #FFEDD5 0%, #FDBA74 100%)',
+          desc: 'Nước dùng sả ruốc Huế cay nồng đậm đà, thịt bắp bò, chả cua và sợi bún to tròn đặc trưng.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="148" rx="64" ry="12" fill="#9A3412" fill-opacity="0.16"/>
+            <path d="M36 88C36 124 62 146 100 146C138 146 164 124 164 88H36Z" fill="#1C1917"/>
+            <ellipse cx="100" cy="88" rx="64" ry="20" fill="#FB923C" stroke="#1C1917" stroke-width="3.5"/>
+            <ellipse cx="100" cy="90" rx="54" ry="14" fill="#DC2626"/>
+            <path d="M62 90C76 84 88 96 100 90C112 84 124 96 138 90" stroke="#FEF3C7" stroke-width="4.5" stroke-linecap="round"/>
+            <ellipse cx="82" cy="84" rx="13" ry="7" fill="#7C2D12" stroke="#1C1917" stroke-width="2.5"/>
+            <circle cx="118" cy="85" r="9" fill="#F59E0B" stroke="#1C1917" stroke-width="2.5"/>
+            <path d="M96 78L108 74" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="94" cy="94" r="3" fill="#22C55E"/>
+            <circle cx="110" cy="95" r="3" fill="#22C55E"/>
+          </svg>`
+        },
+        {
+          id: 8,
+          name: 'Trà Sữa Trân Châu',
+          category: 'Đồ Uống',
+          rating: '4.8',
+          time: '10p',
+          price: 38000,
+          bg: 'radial-gradient(circle at 50% 45%, #F5F3FF 0%, #DDD6FE 100%)',
+          desc: 'Trà đen ủ lạnh hòa quyện sữa tươi béo ngậy, đường đen thơm lừng và trân châu dẻo dai.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="154" rx="44" ry="9" fill="#5B21B6" fill-opacity="0.14"/>
+            <path d="M106 24L116 56" stroke="#FF5A36" stroke-width="8" stroke-linecap="round"/>
+            <path d="M68 56H132L122 148H78L68 56Z" fill="#E7C8A0" stroke="#1C1917" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M74 114C86 122 96 112 106 120C114 126 120 116 125 118L122 148H78L74 114Z" fill="#78350F" fill-opacity="0.85"/>
+            <ellipse cx="100" cy="56" rx="34" ry="8" fill="#FFFFFF" stroke="#1C1917" stroke-width="3.5"/>
+            <circle cx="88" cy="136" r="5" fill="#1C1917"/>
+            <circle cx="101" cy="139" r="5" fill="#1C1917"/>
+            <circle cx="113" cy="135" r="5" fill="#1C1917"/>
+            <circle cx="95" cy="127" r="4.5" fill="#1C1917"/>
+            <circle cx="108" cy="126" r="4.5" fill="#1C1917"/>
+          </svg>`
+        },
+        {
+          id: 9,
+          name: 'Pizza Hải Sản Phô Mai',
+          category: 'Món Âu',
+          rating: '4.9',
+          time: '28p',
+          price: 145000,
+          bg: 'radial-gradient(circle at 50% 45%, #FFF7ED 0%, #FED7AA 100%)',
+          desc: 'Đế bánh nướng giòn xốp phủ phô mai Mozzarella kéo sợi cùng tôm, mực tươi và lá húng quế.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="148" rx="64" ry="11" fill="#C2410C" fill-opacity="0.16"/>
+            <path d="M100 32L156 134C122 146 78 146 44 134L100 32Z" fill="#FBBF24" stroke="#1C1917" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M44 134C78 148 122 148 156 134" stroke="#D97706" stroke-width="12" stroke-linecap="round"/>
+            <circle cx="98" cy="84" r="9" fill="#EF4444" stroke="#1C1917" stroke-width="2.5"/>
+            <circle cx="82" cy="112" r="8" fill="#F97316" stroke="#1C1917" stroke-width="2.5"/>
+            <circle cx="116" cy="110" r="8" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+            <ellipse cx="100" cy="102" rx="5" ry="3" fill="#16A34A"/>
+            <ellipse cx="88" cy="94" rx="4" ry="2.5" fill="#16A34A"/>
+          </svg>`
+        },
+        {
+          id: 10,
+          name: 'Mì Cay Hàn Quốc',
+          category: 'Cay Nồng',
+          rating: '4.7',
+          time: '22p',
+          price: 58000,
+          bg: 'radial-gradient(circle at 50% 45%, #FEE2E2 0%, #FCA5A5 100%)',
+          desc: 'Thố mì nóng hổi với sợi mì dai giòn, tôm mực, xúc xích, kim chi cải thảo và trứng lòng đào.',
+          svg: `<svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="148" rx="64" ry="12" fill="#991B1B" fill-opacity="0.18"/>
+            <path d="M36 90C36 126 62 146 100 146C138 146 164 126 164 90H36Z" fill="#292524" stroke="#1C1917" stroke-width="3.5"/>
+            <ellipse cx="100" cy="90" rx="64" ry="19" fill="#EF4444" stroke="#1C1917" stroke-width="3.5"/>
+            <path d="M58 90C68 82 78 98 88 90C98 82 108 98 118 90C128 82 138 98 144 90" stroke="#FDE047" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="118" cy="84" r="13" fill="#FFFFFF" stroke="#1C1917" stroke-width="2.5"/>
+            <circle cx="118" cy="84" r="6" fill="#F59E0B"/>
+            <circle cx="76" cy="84" r="8" fill="#FB923C" stroke="#1C1917" stroke-width="2.5"/>
+            <path d="M78 52C74 42 82 34 78 24M106 50C102 40 110 32 106 22" stroke="#DC2626" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        }
+      ];
+
+      const SWIPE_THRESHOLD = 100;
+      const VELOCITY_THRESHOLD = 0.36;
+
+      const cardDeckEl = document.getElementById('cardDeck');
+      const swipeViewEl = document.getElementById('swipeView');
+      const summaryViewEl = document.getElementById('summaryView');
+      const counterPillEl = document.getElementById('counterPill');
+      const likedPillEl = document.getElementById('likedPill');
+      const progressFillEl = document.getElementById('progressFill');
+      const btnSkipEl = document.getElementById('btnSkip');
+      const btnLikeEl = document.getElementById('btnLike');
+
+      let currentIndex = 0;
+      let likedItems = [];
+      let isAnimatingExit = false;
+
+      // Active drag state
+      let activeCard = null;
+      let activePointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let dragStartTime = 0;
+      let rafId = null;
+
+      function formatVND(amount) {
+        return amount.toLocaleString('vi-VN') + '₫';
+      }
+
+      function updateHeader() {
+        const displayIndex = Math.min(currentIndex + 1, FOODS.length);
+        counterPillEl.textContent = currentIndex >= FOODS.length
+          ? `${FOODS.length} / ${FOODS.length}`
+          : `${displayIndex} / ${FOODS.length}`;
+        likedPillEl.textContent = `♥ ${likedItems.length}`;
+        const pct = (currentIndex / FOODS.length) * 100;
+        progressFillEl.style.width = `${pct}%`;
+      }
+
+      function createCardElement(food, stackOffset) {
+        const card = document.createElement('article');
+        card.className = 'food-card';
+        if (stackOffset === 0) card.classList.add('is-top');
+        else if (stackOffset === 1) card.classList.add('is-second');
+        else if (stackOffset === 2) card.classList.add('is-third');
+
+        card.innerHTML = `
+          <div class="card-visual" style="background: ${food.bg}">
+            <div class="card-badges">
+              <span class="badge">${food.category}</span>
+              <span class="badge badge-rating">★ ${food.rating} · ${food.time}</span>
+            </div>
+            <div class="stamp stamp-like">THÍCH ♥</div>
+            <div class="stamp stamp-skip">BỎ QUA ✕</div>
+            ${food.svg}
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h2 class="card-title">${food.name}</h2>
+              <span class="card-price">${formatVND(food.price)}</span>
+            </div>
+            <p class="card-desc">${food.desc}</p>
+            <div class="card-hint">
+              <span>← Vuốt trái để bỏ qua</span>
+              <span>Vuốt phải để thích →</span>
+            </div>
+          </div>
+        `;
+        return card;
+      }
+
+      function renderDeck() {
+        cardDeckEl.innerHTML = '';
+        const visibleCount = Math.min(3, FOODS.length - currentIndex);
+        // Render back-to-front so DOM order matches stack
+        for (let i = visibleCount - 1; i >= 0; i--) {
+          const card = createCardElement(FOODS[currentIndex + i], i);
+          cardDeckEl.appendChild(card);
+        }
+        bindTopCard();
+        updateHeader();
+      }
+
+      function bindTopCard() {
+        const topCard = cardDeckEl.querySelector('.food-card.is-top');
+        if (!topCard) return;
+        topCard.addEventListener('pointerdown', onPointerDown);
+      }
+
+      function applyDragVisuals() {
+        rafId = null;
+        if (!activeCard) return;
+
+        const rotate = currentX * 0.065;
+        activeCard.style.transform = `translate3d(${currentX}px, ${currentY * 0.35}px, 0) rotate(${rotate}deg)`;
+
+        const progress = Math.min(1, Math.abs(currentX) / SWIPE_THRESHOLD);
+        const likeStamp = activeCard.querySelector('.stamp-like');
+        const skipStamp = activeCard.querySelector('.stamp-skip');
+
+        if (currentX > 0) {
+          likeStamp.style.opacity = progress;
+          skipStamp.style.opacity = 0;
+        } else if (currentX < 0) {
+          skipStamp.style.opacity = progress;
+          likeStamp.style.opacity = 0;
+        } else {
+          likeStamp.style.opacity = 0;
+          skipStamp.style.opacity = 0;
+        }
+
+        // Smoothly bring the second card forward as the top card moves
+        const secondCard = cardDeckEl.querySelector('.food-card.is-second');
+        if (secondCard) {
+          const scale = 0.95 + 0.05 * progress;
+          const yOffset = 12 * (1 - progress);
+          secondCard.style.transform = `translate3d(0, ${yOffset}px, 0) scale(${scale})`;
+        }
+      }
+
+      function onPointerDown(e) {
+        if (isAnimatingExit || activePointerId !== null) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+        activeCard = e.currentTarget;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        currentX = 0;
+        currentY = 0;
+        dragStartTime = performance.now();
+
+        activeCard.classList.remove('is-animating');
+        activeCard.classList.add('is-dragging');
+        activeCard.setPointerCapture(e.pointerId);
+
+        activeCard.addEventListener('pointermove', onPointerMove);
+        activeCard.addEventListener('pointerup', onPointerUp);
+        activeCard.addEventListener('pointercancel', onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (e.pointerId !== activePointerId || !activeCard) return;
+        currentX = e.clientX - startX;
+        currentY = e.clientY - startY;
+
+        if (!rafId) {
+          rafId = requestAnimationFrame(applyDragVisuals);
+        }
+      }
+
+      function onPointerUp(e) {
+        if (e.pointerId !== activePointerId || !activeCard) return;
+
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+
+        const elapsed = Math.max(1, performance.now() - dragStartTime);
+        const velocity = Math.abs(currentX) / elapsed;
+
+        activeCard.removeEventListener('pointermove', onPointerMove);
+        activeCard.removeEventListener('pointerup', onPointerUp);
+        activeCard.removeEventListener('pointercancel', onPointerUp);
+        activeCard.classList.remove('is-dragging');
+
+        const shouldDismiss = Math.abs(currentX) >= SWIPE_THRESHOLD || (velocity > VELOCITY_THRESHOLD && Math.abs(currentX) > 24);
+
+        if (shouldDismiss) {
+          const direction = currentX >= 0 ? 'right' : 'left';
+          dismissCard(activeCard, direction);
+        } else {
+          // Snap back smoothly
+          activeCard.classList.add('is-animating');
+          activeCard.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+          activeCard.querySelector('.stamp-like').style.opacity = 0;
+          activeCard.querySelector('.stamp-skip').style.opacity = 0;
+
+          const secondCard = cardDeckEl.querySelector('.food-card.is-second');
+          if (secondCard) {
+            secondCard.classList.add('is-animating');
+            secondCard.style.transform = 'translate3d(0, 12px, 0) scale(0.95)';
+          }
+        }
+
+        activeCard = null;
+        activePointerId = null;
+      }
+
+      function dismissCard(card, direction) {
+        if (!card || isAnimatingExit) return;
+        isAnimatingExit = true;
+
+        const isLike = direction === 'right';
+        const food = FOODS[currentIndex];
+        if (isLike) {
+          likedItems.push(food);
+        }
+
+        const stamp = card.querySelector(isLike ? '.stamp-like' : '.stamp-skip');
+        if (stamp) stamp.style.opacity = 1;
+
+        const flyX = (isLike ? 1 : -1) * (window.innerWidth * 0.95 + 180);
+        const flyY = currentY * 0.4 + 40;
+        const flyRot = isLike ? 22 : -22;
+
+        card.classList.add('is-animating');
+        card.style.transform = `translate3d(${flyX}px, ${flyY}px, 0) rotate(${flyRot}deg)`;
+        card.style.opacity = '0';
+
+        // Promote second card immediately in sync
+        const secondCard = cardDeckEl.querySelector('.food-card.is-second');
+        if (secondCard) {
+          secondCard.classList.add('is-animating');
+          secondCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        }
+
+        currentIndex += 1;
+        updateHeader();
+
+        setTimeout(() => {
+          isAnimatingExit = false;
+          currentX = 0;
+          currentY = 0;
+
+          if (currentIndex >= FOODS.length) {
+            showSummary();
+          } else {
+            renderDeck();
+          }
+        }, 250);
+      }
+
+      function triggerButtonSwipe(direction) {
+        if (isAnimatingExit || currentIndex >= FOODS.length) return;
+        const topCard = cardDeckEl.querySelector('.food-card.is-top');
+        if (!topCard) return;
+        currentY = 0;
+        dismissCard(topCard, direction);
+      }
+
+      function showSummary() {
+        swipeViewEl.classList.add('hidden');
+        summaryViewEl.classList.remove('hidden');
+        summaryViewEl.classList.add('entering');
+
+        requestAnimationFrame(() => {
+          summaryViewEl.classList.remove('entering');
+        });
+
+        const total = likedItems.reduce((sum, item) => sum + item.price, 0);
+
+        if (likedItems.length === 0) {
+          summaryViewEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M16 16s-1.5-2-4-2-4 2-4 2"/>
+                  <line x1="9" y1="9" x2="9.01" y2="9"/>
+                  <line x1="15" y1="9" x2="15.01" y2="9"/>
+                </svg>
+              </div>
+              <h3>Chưa chọn được món nào</h3>
+              <p>Bạn đã bỏ qua cả 10 món ăn. Hãy quẹt lại để tìm bữa ăn chân ái nhé!</p>
+              <button type="button" class="primary-btn" id="btnRestartEmpty" style="flex: none; width: 200px; margin-top: 8px;">
+                Quẹt lại
+              </button>
+            </div>
+          `;
+          document.getElementById('btnRestartEmpty').addEventListener('click', resetApp);
+          return;
+        }
+
+        const listHTML = likedItems.map(item => `
+          <div class="summary-item">
+            <div class="summary-thumb" style="background: ${item.bg}">
+              ${item.svg}
+            </div>
+            <div class="summary-info">
+              <div class="summary-name">${item.name}</div>
+              <div class="summary-tag">${item.category} · ${item.time}</div>
+            </div>
+            <div class="summary-price">${formatVND(item.price)}</div>
+          </div>
+        `).join('');
+
+        summaryViewEl.innerHTML = `
+          <div class="summary-header">
+            <h2>Món bạn đã chọn (${likedItems.length})</h2>
+            <p class="summary-subtitle">Kiểm tra lại thực đơn trước khi đặt giao nhé.</p>
+          </div>
+          <div class="summary-list">
+            ${listHTML}
+          </div>
+          <div class="summary-footer">
+            <div class="total-row">
+              <span>Tổng cộng (${likedItems.length} món)</span>
+              <span class="total-amount">${formatVND(total)}</span>
+            </div>
+            <div class="footer-actions">
+              <button type="button" class="secondary-btn" id="btnRestart">Quẹt lại</button>
+              <button type="button" class="primary-btn" id="btnOrder">Đặt giao ngay</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btnRestart').addEventListener('click', resetApp);
+        document.getElementById('btnOrder').addEventListener('click', () => showOrderConfirmation(total));
+      }
+
+      function showOrderConfirmation(total) {
+        const orderCode = `#FS-${Math.floor(1000 + Math.random() * 9000)}`;
+        const names = likedItems.map(i => i.name).join(', ');
+
+        summaryViewEl.innerHTML = `
+          <div class="order-confirm">
+            <div class="confirm-check" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <h2 class="confirm-title">Đặt giao thành công!</h2>
+            <p class="confirm-desc">Nhà hàng đang chuẩn bị món ăn nóng hổi và sẽ giao đến bạn trong chốc lát.</p>
+
+            <div class="order-ticket">
+              <div class="ticket-row">
+                <span class="ticket-label">Mã đơn hàng</span>
+                <span class="ticket-val">${orderCode}</span>
+              </div>
+              <div class="ticket-row">
+                <span class="ticket-label">Số lượng món</span>
+                <span class="ticket-val">${likedItems.length} món</span>
+              </div>
+              <div class="ticket-row">
+                <span class="ticket-label">Dự kiến giao</span>
+                <span class="ticket-val">20 – 30 phút</span>
+              </div>
+              <div class="ticket-row" style="align-items: flex-start;">
+                <span class="ticket-label" style="flex-shrink: 0;">Thực đơn</span>
+                <span class="ticket-val" style="text-align: right; font-weight: 600;">${names}</span>
+              </div>
+              <div class="ticket-row" style="padding-top: 6px; border-top: 1px solid rgba(28,25,23,0.08);">
+                <span class="ticket-label">Tổng thanh toán</span>
+                <span class="ticket-val" style="color: var(--accent); font-size: 16px;">${formatVND(total)}</span>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn" id="btnNewSwipe" style="flex: none; width: 100%; margin-top: 6px;">
+              Quẹt lại thực đơn mới
+            </button>
+          </div>
+        `;
+
+        document.getElementById('btnNewSwipe').addEventListener('click', resetApp);
+      }
+
+      function resetApp() {
+        currentIndex = 0;
+        likedItems = [];
+        isAnimatingExit = false;
+        activeCard = null;
+        activePointerId = null;
+
+        summaryViewEl.classList.add('hidden');
+        swipeViewEl.classList.remove('hidden');
+        renderDeck();
+      }
+
+      btnSkipEl.addEventListener('click', () => triggerButtonSwipe('left'));
+      btnLikeEl.addEventListener('click', () => triggerButtonSwipe('right'));
+
+      document.addEventListener('keydown', (e) => {
+        if (currentIndex >= FOODS.length) return;
+        if (e.key === 'ArrowLeft') triggerButtonSwipe('left');
+        if (e.key === 'ArrowRight') triggerButtonSwipe('right');
+      });
+
+      renderDeck();
+    })();
+  </script>
+</body>
+</html>

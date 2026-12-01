@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Vòng Quay May Mắn — Nhận Voucher Giảm Giá</title>
+  <style>
+    :root {
+      --bg-page: #fffbf5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fef3c7;
+      --border-hairline: #fde68a;
+      --border-strong: #d1d5db;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --gold: #d97706;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #fff1e6 0%, var(--bg-page) 60%);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      font-size: 16px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    .sound-btn.is-muted {
+      color: var(--text-muted);
+      background: #f4f4f5;
+    }
+
+    /* Main Layout */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 16px 36px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    /* Left: Wheel Stage */
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: min(86vw, 390px);
+      height: min(86vw, 390px);
+      display: grid;
+      place-items: center;
+    }
+
+    /* Top Pointer */
+    .wheel-pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      transform-origin: 50% 18%;
+      z-index: 10;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .wheel-rotator {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      will-change: transform;
+      filter: drop-shadow(0 12px 28px rgba(185, 28, 28, 0.18));
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Center Hub Spin Button */
+    .hub-btn {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      background: linear-gradient(145deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      z-index: 8;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      display: grid;
+      place-items: center;
+      transition: transform 120ms var(--ease-out), opacity 150ms ease;
+    }
+
+    .hub-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .hub-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Right: Unlock Panel */
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid #f3e8d2;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(24, 24, 27, 0.06);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef2f2;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 28px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-desc {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    .phone-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: -6px;
+    }
+
+    .phone-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+
+    .phone-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+
+    .btn-spin-main {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background-color 140ms ease, opacity 140ms ease;
+    }
+
+    .btn-spin-main:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-spin-main:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-spin-main:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+      .sound-btn:hover {
+        background: #f4f4f5;
+      }
+    }
+
+    .status-msg {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .status-msg.is-error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .status-msg.is-info {
+      display: block;
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid #99f6e4;
+    }
+
+    .rules-note {
+      margin: 16px 0 0;
+      padding-top: 14px;
+      border-top: 1px dashed #e4e4e7;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    /* Prize Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(24, 24, 27, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .modal-backdrop.is-open {
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
+      will-change: transform, opacity;
+    }
+
+    .modal-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fef3c7;
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-prize-name {
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .voucher-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px dashed var(--gold);
+      background: #fffbeb;
+      margin-bottom: 16px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .btn-copy {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--text-primary);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .btn-copy:active {
+      transform: scale(0.95);
+    }
+
+    .btn-copy.is-copied {
+      background: var(--teal);
+    }
+
+    .btn-close-modal {
+      width: 100%;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding-top: 4px;
+      }
+      .panel-card {
+        padding: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </span>
+      <span>Vòng Quay Voucher</span>
+    </div>
+
+    <button type="button" class="sound-btn" id="btnSound" aria-pressed="true">
+      <svg id="iconSoundOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+      <svg id="iconSoundOff" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <line x1="23" y1="9" x2="17" y2="15"/>
+        <line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+      <span id="soundLabel">Âm thanh: Bật</span>
+    </button>
+  </header>
+
+  <main class="main-container">
+    <!-- Wheel Stage -->
+    <section class="wheel-stage" aria-label="Vòng quay may mắn">
+      <div class="wheel-wrapper">
+        <svg class="wheel-pointer" id="wheelPointer" width="38" height="46" viewBox="0 0 38 46" aria-hidden="true">
+          <path d="M19 44 L4 14 A16 16 0 1 1 34 14 Z" fill="#18181b" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="19" cy="14" r="5" fill="#fbbf24"/>
+        </svg>
+
+        <div class="wheel-rotator" id="wheelRotator">
+          <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 400 400" role="img" aria-label="Vòng quay 8 phần thưởng"></svg>
+        </div>
+
+        <button type="button" class="hub-btn" id="btnHubSpin" aria-label="Quay ngay">
+          QUAY
+        </button>
+      </div>
+    </section>
+
+    <!-- Phone Unlock Card -->
+    <section class="panel-card" aria-label="Mở khóa lượt quay">
+      <span class="eyebrow">100% Trúng Thưởng</span>
+      <h1 class="panel-title">Nhập SĐT để nhận 1 lượt quay voucher</h1>
+      <p class="panel-desc">
+        Ưu đãi giảm giá lên đến 200.000đ và Freeship toàn quốc. Mã giảm giá dùng được ngay sau khi quay.
+      </p>
+
+      <form class="phone-form" id="spinForm" novalidate>
+        <label class="input-label" for="phoneInput">Số điện thoại của bạn</label>
+        <input
+          type="tel"
+          id="phoneInput"
+          class="phone-input tabular"
+          inputmode="tel"
+          placeholder="Ví dụ: 0909 123 456"
+          autocomplete="tel"
+        />
+
+        <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
+
+        <button type="submit" class="btn-spin-main" id="btnMainSpin">
+          Mở khóa &amp; Quay ngay
+        </button>
+      </form>
+
+      <div class="rules-note">
+        <div>• Mỗi số điện thoại chỉ được quay 01 lần duy nhất.</div>
+        <div>• Mã voucher được lưu lại để bạn xem lại bất cứ lúc nào.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Prize Modal -->
+  <div class="modal-backdrop" id="prizeModal" aria-hidden="true">
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 12 20 22 4 22 4 12"/>
+          <rect x="2" y="7" width="20" height="5"/>
+          <line x1="12" y1="22" x2="12" y2="7"/>
+          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+        </svg>
+      </div>
+      <h2 id="modalTitle">Chúc mừng bạn đã trúng!</h2>
+      <p class="modal-prize-name" id="modalPrizeName">Giảm 50.000đ</p>
+
+      <div class="voucher-box">
+        <span class="voucher-code" id="modalVoucherCode">GIAM50K</span>
+        <button type="button" class="btn-copy" id="btnCopyCode">Copy mã</button>
+      </div>
+
+      <button type="button" class="btn-close-modal" id="btnCloseModal">Đóng</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "lucky_wheel_spun_phones_v1";
+
+      const PRIZES = [
+        { label: "Giảm 200K", title: "Voucher Giảm 200.000đ (Đơn từ 1TR)", code: "VIP200K", color: "#dc2626", text: "#ffffff", weight: 5 },
+        { label: "Freeship", title: "Mã Miễn Phí Vận Chuyển Toàn Quốc", code: "FREESHIP0D", color: "#fef3c7", text: "#92400e", weight: 20 },
+        { label: "Giảm 50K", title: "Voucher Giảm 50.000đ", code: "GIAM50K", color: "#0f766e", text: "#ffffff", weight: 18 },
+        { label: "Giảm 10%", title: "Voucher Giảm 10% Tổng Đơn", code: "SALE10PT", color: "#ffffff", text: "#18181b", weight: 20 },
+        { label: "Giảm 100K", title: "Voucher Giảm 100.000đ", code: "SIEUSALE100", color: "#d97706", text: "#ffffff", weight: 10 },
+        { label: "Tặng Quà", title: "Quà Tặng Bí Mật Kèm Đơn Hàng", code: "QUATANG2026", color: "#fef3c7", text: "#92400e", weight: 12 },
+        { label: "Giảm 30K", title: "Voucher Giảm 30.000đ", code: "GIAM30K", color: "#1d4ed8", text: "#ffffff", weight: 12 },
+        { label: "Giảm 20%", title: "Voucher Giảm 20% Tối Đa 150K", code: "LUCKY20", color: "#ffffff", text: "#18181b", weight: 3 }
+      ];
+
+      const sliceCount = PRIZES.length;
+      const sliceDeg = 360 / sliceCount;
+
+      const wheelSvg = document.getElementById("wheelSvg");
+      const wheelRotator = document.getElementById("wheelRotator");
+      const wheelPointer = document.getElementById("wheelPointer");
+      const phoneInput = document.getElementById("phoneInput");
+      const statusMsg = document.getElementById("statusMsg");
+      const btnMainSpin = document.getElementById("btnMainSpin");
+      const btnHubSpin = document.getElementById("btnHubSpin");
+      const btnSound = document.getElementById("btnSound");
+      const prizeModal = document.getElementById("prizeModal");
+      const modalCard = document.getElementById("modalCard");
+      const btnCopyCode = document.getElementById("btnCopyCode");
+
+      let isSpinning = false;
+      let soundEnabled = true;
+      let currentRotation = 0;
+      let audioCtx = null;
+
+      const hasGsap = typeof window.gsap !== "undefined";
+      const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Build crisp SVG wheel
+      function buildWheelSVG() {
+        const cx = 200;
+        const cy = 200;
+        const r = 186;
+        let svg = `<circle cx="${cx}" cy="${cy}" r="196" fill="#18181b"/>`;
+        svg += `<circle cx="${cx}" cy="${cy}" r="190" fill="none" stroke="#fbbf24" stroke-width="3"/>`;
+
+        for (let i = 0; i < sliceCount; i++) {
+          const startAngle = (-90 + i * sliceDeg) * (Math.PI / 180);
+          const endAngle = (-90 + (i + 1) * sliceDeg) * (Math.PI / 180);
+          const x1 = cx + r * Math.cos(startAngle);
+          const y1 = cy + r * Math.sin(startAngle);
+          const x2 = cx + r * Math.cos(endAngle);
+          const y2 = cy + r * Math.sin(endAngle);
+
+          svg += `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${PRIZES[i].color}" stroke="#fbbf24" stroke-width="1.2"/>`;
+
+          // Radial label
+          const midDeg = -90 + i * sliceDeg + sliceDeg / 2;
+          svg += `
+            <g transform="rotate(${midDeg}, ${cx}, ${cy})">
+              <text x="${cx + r * 0.62}" y="${cy + 5}" fill="${PRIZES[i].text}" font-size="14" font-weight="800" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+                ${PRIZES[i].label}
+              </text>
+            </g>
+          `;
+        }
+
+        // Rim pegs at every boundary
+        for (let i = 0; i < sliceCount; i++) {
+          const a = (-90 + i * sliceDeg) * (Math.PI / 180);
+          const px = cx + 190 * Math.cos(a);
+          const py = cy + 190 * Math.sin(a);
+          svg += `<circle cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>`;
+        }
+
+        wheelSvg.innerHTML = svg;
+      }
+
+      // Offline Web Audio API Synthesizer
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTick() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.032);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+
+      function playWinFanfare() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const now = ctx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t = now + idx * 0.085;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.4);
+        });
+      }
+
+      // Storage helpers
+      function getSpunMap() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveSpunPhone(phone, prize) {
+        const map = getSpunMap();
+        map[phone] = {
+          title: prize.title,
+          code: prize.code,
+          time: new Date().toISOString()
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      function normalizePhone(raw) {
+        let p = raw.replace(/[\s.-]/g, "");
+        if (p.startsWith("+84")) p = "0" + p.slice(3);
+        return p;
+      }
+
+      function isValidVNPhone(phone) {
+        return /^0\d{9,10}$/.test(phone);
+      }
+
+      function pickWeightedIndex() {
+        const totalW = PRIZES.reduce((s, p) => s + p.weight, 0);
+        let r = Math.random() * totalW;
+        for (let i = 0; i < PRIZES.length; i++) {
+          r -= PRIZES[i].weight;
+          if (r <= 0) return i;
+        }
+        return 0;
+      }
+
+      function kickPointer() {
+        if (!hasGsap || prefersReducedMotion) return;
+        gsap.fromTo(
+          wheelPointer,
+          { xPercent: -50, rotation: -22 },
+          { xPercent: -50, rotation: 0, duration: 0.14, ease: "power2.out", overwrite: "auto" }
+        );
+      }
+
+      function openPrizeModal(prize, isRepeat) {
+        document.getElementById("modalTitle").textContent = isRepeat
+          ? "Mã voucher bạn đã trúng"
+          : "Chúc mừng bạn đã trúng!";
+        document.getElementById("modalPrizeName").textContent = prize.title;
+        document.getElementById("modalVoucherCode").textContent = prize.code;
+        btnCopyCode.textContent = "Copy mã";
+        btnCopyCode.classList.remove("is-copied");
+
+        prizeModal.classList.add("is-open");
+        prizeModal.setAttribute("aria-hidden", "false");
+
+        if (hasGsap && !prefersReducedMotion) {
+          gsap.to(prizeModal, { autoAlpha: 1, duration: 0.22, ease: "power2.out" });
+          gsap.fromTo(
+            modalCard,
+            { scale: 0.9, y: 14, autoAlpha: 0 },
+            { scale: 1, y: 0, autoAlpha: 1, duration: 0.32, ease: "back.out(1.4)" }
+          );
+        } else {
+          prizeModal.style.opacity = "1";
+          prizeModal.style.visibility = "visible";
+        }
+      }
+
+      function closePrizeModal() {
+        prizeModal.classList.remove("is-open");
+        prizeModal.setAttribute("aria-hidden", "true");
+        if (hasGsap && !prefersReducedMotion) {
+          gsap.to(prizeModal, { autoAlpha: 0, duration: 0.18, ease: "power2.in" });
+        } else {
+          prizeModal.style.opacity = "0";
+          prizeModal.style.visibility = "hidden";
+        }
+      }
+
+      function startSpin() {
+        if (isSpinning) return;
+
+        const phone = normalizePhone(phoneInput.value.trim());
+        if (!isValidVNPhone(phone)) {
+          statusMsg.className = "status-msg is-error";
+          statusMsg.textContent = "Vui lòng nhập số điện thoại hợp lệ (10–11 số, bắt đầu bằng 0 hoặc +84).";
+          phoneInput.focus();
+          return;
+        }
+
+        const spunMap = getSpunMap();
+        if (spunMap[phone]) {
+          statusMsg.className = "status-msg is-info";
+          statusMsg.innerHTML = `SĐT <strong>${phone}</strong> đã tham gia quay thưởng và nhận mã <strong>${spunMap[phone].code}</strong>.`;
+          openPrizeModal(spunMap[phone], true);
+          return;
+        }
+
+        statusMsg.className = "status-msg";
+        statusMsg.textContent = "";
+
+        ensureAudio();
+        isSpinning = true;
+        btnMainSpin.disabled = true;
+        btnHubSpin.disabled = true;
+
+        const targetIdx = pickWeightedIndex();
+        const prize = PRIZES[targetIdx];
+
+        // Compute exact target angle so 12 o'clock pointer lands inside slice targetIdx
+        const randomOffset = (Math.random() - 0.5) * (sliceDeg * 0.6);
+        const centerAngle = targetIdx * sliceDeg + sliceDeg / 2 + randomOffset;
+        const desiredMod = (360 - (centerAngle % 360) + 360) % 360;
+        const currentMod = ((currentRotation % 360) + 360) % 360;
+        const deltaMod = (desiredMod - currentMod + 360) % 360;
+        const targetRotation = currentRotation + 360 * 6 + deltaMod;
+
+        let lastStep = Math.floor(currentRotation / sliceDeg);
+
+        if (hasGsap && !prefersReducedMotion) {
+          gsap.to(wheelRotator, {
+            rotation: targetRotation,
+            duration: 5.2,
+            ease: "power4.out",
+            onUpdate: () => {
+              const rot = gsap.getProperty(wheelRotator, "rotation");
+              const step = Math.floor(rot / sliceDeg);
+              if (step !== lastStep) {
+                lastStep = step;
+                playTick();
+                kickPointer();
+              }
+            },
+            onComplete: () => {
+              currentRotation = targetRotation;
+              isSpinning = false;
+              btnMainSpin.disabled = false;
+              btnHubSpin.disabled = false;
+              saveSpunPhone(phone, prize);
+              playWinFanfare();
+              openPrizeModal(prize, false);
+              statusMsg.className = "status-msg is-info";
+              statusMsg.innerHTML = `SĐT <strong>${phone}</strong> đã trúng: <strong>${prize.code}</strong>.`;
+            }
+          });
+        } else {
+          currentRotation = targetRotation;
+          wheelRotator.style.transform = `rotate(${targetRotation}deg)`;
+          isSpinning = false;
+          btnMainSpin.disabled = false;
+          btnHubSpin.disabled = false;
+          saveSpunPhone(phone, prize);
+          playWinFanfare();
+          openPrizeModal(prize, false);
+        }
+      }
+
+      document.getElementById("spinForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        startSpin();
+      });
+
+      btnHubSpin.addEventListener("click", startSpin);
+
+      btnSound.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        btnSound.classList.toggle("is-muted", !soundEnabled);
+        btnSound.setAttribute("aria-pressed", String(soundEnabled));
+        document.getElementById("iconSoundOn").style.display = soundEnabled ? "block" : "none";
+        document.getElementById("iconSoundOff").style.display = soundEnabled ? "none" : "block";
+        document.getElementById("soundLabel").textContent = soundEnabled ? "Âm thanh: Bật" : "Âm thanh: Tắt";
+        if (soundEnabled) ensureAudio();
+      });
+
+      btnCopyCode.addEventListener("click", () => {
+        const code = document.getElementById("modalVoucherCode").textContent;
+        const done = () => {
+          btnCopyCode.textContent = "Đã copy!";
+          btnCopyCode.classList.add("is-copied");
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done).catch(() => fallbackCopy(code, done));
+        } else {
+          fallbackCopy(code, done);
+        }
+      });
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        cb();
+      }
+
+      document.getElementById("btnCloseModal").addEventListener("click", closePrizeModal);
+      prizeModal.addEventListener("click", (e) => {
+        if (e.target === prizeModal) closePrizeModal();
+      });
+
+      // Center pointer accurately with GSAP
+      if (hasGsap) {
+        gsap.set(wheelPointer, { xPercent: -50 });
+      }
+      buildWheelSVG();
+    })();
+  </script>
+</body>
+</html>

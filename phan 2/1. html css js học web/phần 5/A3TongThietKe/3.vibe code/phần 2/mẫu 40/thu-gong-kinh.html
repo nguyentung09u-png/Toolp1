@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141413" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kính Mắt Studio — Thử Gọng Kính Theo Dáng Khuôn Mặt</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-muted: #eeebe4;
+      --surface-elevated: #ffffff;
+      --text: #181715;
+      --text-secondary: #625f58;
+      --text-tertiary: #8c887f;
+      --border: rgba(24, 23, 21, 0.09);
+      --border-strong: rgba(24, 23, 21, 0.18);
+      --accent: #181715;
+      --accent-text: #ffffff;
+      --match-bg: #e7efe8;
+      --match-text: #1f5c34;
+      --match-border: rgba(31, 92, 52, 0.22);
+      --danger: #b9382c;
+      --shadow-sm: 0 1px 2px rgba(24, 23, 21, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 23, 21, 0.08);
+      --shadow-lg: 0 20px 48px rgba(24, 23, 21, 0.16);
+
+      --skin: #f3d2bd;
+      --skin-shadow: #e4b99f;
+      --hair: #2a2421;
+      --lip: #d89082;
+      --eye: #25201e;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --surface: #1d1c1a;
+        --surface-muted: #262522;
+        --surface-elevated: #232220;
+        --text: #f3f1ec;
+        --text-secondary: #a8a49c;
+        --text-tertiary: #78746d;
+        --border: rgba(243, 241, 236, 0.09);
+        --border-strong: rgba(243, 241, 236, 0.2);
+        --accent: #f3f1ec;
+        --accent-text: #141413;
+        --match-bg: rgba(52, 148, 86, 0.18);
+        --match-text: #7ed49b;
+        --match-border: rgba(126, 212, 155, 0.28);
+        --danger: #f06e62;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    button, a, [role="button"], .chip {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    input, textarea, select {
+      font: inherit;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    /* Header */
+    .app-header {
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .header-price {
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Main Layout */
+    .studio {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    @media (min-width: 820px) {
+      .studio {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        align-items: start;
+        padding: 28px 24px 40px;
+        gap: 24px;
+      }
+    }
+
+    /* Stage Card */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .stage-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+    }
+
+    .match-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--match-bg);
+      color: var(--match-text);
+      border: 1px solid var(--match-border);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .match-badge.is-neutral {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    /* Mirror Viewport */
+    .mirror-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 320 / 340;
+      display: grid;
+      place-items: center;
+      margin: 4px 0 8px;
+      background: radial-gradient(circle at 50% 45%, var(--surface-muted) 0%, transparent 72%);
+      border-radius: 20px;
+    }
+
+    .mirror-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    /* GPU-composited transitions for 60fps try-on */
+    .face-layer {
+      transform-origin: 160px 160px;
+      transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+    }
+
+    .face-layer.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .glasses-rig {
+      transform-origin: 160px 152px;
+      transition: transform 220ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .glasses-layer {
+      transform-origin: 160px 152px;
+      transition: opacity 170ms var(--ease-out), transform 190ms var(--ease-out);
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+      pointer-events: none;
+    }
+
+    .glasses-layer.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Recommendation banner inside stage */
+    .advice-box {
+      width: 100%;
+      background: var(--surface-muted);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .advice-title {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .advice-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Controls Panel */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Face Shape Grid */
+    .face-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .face-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      transition: transform 140ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .face-btn:active {
+      transform: scale(0.97);
+    }
+
+    .face-btn.is-active {
+      border-color: var(--accent);
+      background: var(--surface-muted);
+    }
+
+    .face-icon {
+      width: 28px;
+      height: 32px;
+      color: var(--text-secondary);
+    }
+
+    .face-btn.is-active .face-icon {
+      color: var(--text);
+    }
+
+    .face-name {
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Frame Selector */
+    .frame-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .frame-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .frame-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 8px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+      transition: transform 140ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .frame-btn:active {
+      transform: scale(0.97);
+    }
+
+    .frame-btn.is-active {
+      border-color: var(--accent);
+      background: var(--surface-muted);
+    }
+
+    .frame-thumb {
+      width: 68px;
+      height: 28px;
+      color: var(--text);
+    }
+
+    .frame-name {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .frame-price {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rec-tag {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 10px;
+      font-weight: 650;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--match-bg);
+      color: var(--match-text);
+    }
+
+    /* Color Swatches */
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .color-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px 7px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 550;
+      transition: transform 140ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .color-btn:active {
+      transform: scale(0.97);
+    }
+
+    .color-btn.is-active {
+      border-color: var(--accent);
+      background: var(--surface-muted);
+      font-weight: 650;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+    }
+
+    /* Primary CTA */
+    .cta-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-md);
+      transition: transform 140ms var(--ease-out), opacity 160ms ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    .cta-sub {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Hover states strictly gated for fine pointer devices */
+    @media (hover: hover) and (pointer: fine) {
+      .face-btn:hover,
+      .frame-btn:hover,
+      .color-btn:hover {
+        border-color: var(--border-strong);
+      }
+      .cta-btn:hover {
+        opacity: 0.92;
+      }
+      .close-btn:hover {
+        background: var(--surface-muted);
+      }
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 14, 12, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--surface-elevated);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+      box-shadow: var(--shadow-lg);
+      transform: translateY(100%);
+      transition: transform 320ms var(--ease-drawer);
+    }
+
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .modal-sheet {
+        border-radius: 24px;
+        padding: 22px 24px 24px;
+        transform-origin: center;
+        transform: scale(0.95);
+        opacity: 0;
+        transition: transform 220ms var(--ease-out), opacity 180ms var(--ease-out);
+      }
+      .modal-backdrop.is-open .modal-sheet {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+    }
+
+    @media (min-width: 640px) {
+      .sheet-handle {
+        display: none;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: transform 140ms var(--ease-out), background-color 150ms ease;
+    }
+
+    .close-btn:active {
+      transform: scale(0.93);
+    }
+
+    .order-summary {
+      background: var(--surface-muted);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-name {
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .summary-detail {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .summary-price {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .form-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 150ms ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+    }
+
+    .form-error {
+      font-size: 12.5px;
+      color: var(--danger);
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    /* Success State */
+    .success-view {
+      text-align: center;
+      padding: 12px 4px 4px;
+      display: none;
+    }
+
+    .success-view.is-visible {
+      display: block;
+    }
+
+    .success-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--match-bg);
+      color: var(--match-text);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    .success-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .success-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .order-code {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      margin-bottom: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="12" viewBox="0 0 28 14" fill="none">
+          <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2.2" />
+          <circle cx="21" cy="7" r="5" stroke="currentColor" stroke-width="2.2" />
+          <path d="M12 6.5C13.2 5.4 14.8 5.4 16 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Kính Mắt Studio</div>
+        <div class="brand-sub">Ướm thử gọng kính theo dáng mặt</div>
+      </div>
+    </div>
+    <div class="header-price" id="headerPrice">1.490.000₫</div>
+  </header>
+
+  <main class="studio">
+    <!-- Left: Interactive Mirror Stage -->
+    <section class="stage-card" aria-label="Khung ướm thử kính">
+      <div class="stage-top">
+        <span class="stage-label">Gương thử trực tiếp</span>
+        <span class="match-badge" id="matchBadge">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span id="matchBadgeText">Rất hợp mặt Trái xoan</span>
+        </span>
+      </div>
+
+      <div class="mirror-wrap">
+        <svg class="mirror-svg" viewBox="0 0 320 340" role="img" aria-label="Minh họa khuôn mặt đeo gọng kính">
+          <defs>
+            <linearGradient id="tortoiseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5c2f14" />
+              <stop offset="45%" stop-color="#b46a32" />
+              <stop offset="100%" stop-color="#4b240d" />
+            </linearGradient>
+            <linearGradient id="lensSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
+              <stop offset="55%" stop-color="#ffffff" stop-opacity="0.06" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16" />
+            </linearGradient>
+          </defs>
+
+          <!-- Neck & Shoulders (Shared) -->
+          <g aria-hidden="true">
+            <path d="M134 242 L134 282 C134 294 186 294 186 282 L186 242 Z" fill="var(--skin-shadow)" />
+            <path d="M74 336 C82 296 118 284 160 284 C202 284 238 296 246 336 Z" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1.2" />
+          </g>
+
+          <!-- FACE 1: Tròn (Round) -->
+          <g class="face-layer" data-face="tron">
+            <path d="M90 140 C88 86 118 60 160 60 C202 60 232 86 230 140 C228 112 212 94 160 94 C108 94 92 112 90 140 Z" fill="var(--hair)" />
+            <ellipse cx="90" cy="162" rx="9" ry="16" fill="var(--skin-shadow)" />
+            <ellipse cx="230" cy="162" rx="9" ry="16" fill="var(--skin-shadow)" />
+            <path d="M92 146 C92 98 118 74 160 74 C202 74 228 98 228 146 C230 198 205 240 160 240 C115 240 90 198 92 146 Z" fill="var(--skin)" />
+            <ellipse cx="114" cy="176" rx="14" ry="8" fill="var(--skin-shadow)" opacity="0.4" />
+            <ellipse cx="206" cy="176" rx="14" ry="8" fill="var(--skin-shadow)" opacity="0.4" />
+          </g>
+
+          <!-- FACE 2: Vuông (Square) -->
+          <g class="face-layer" data-face="vuong">
+            <path d="M94 136 C92 84 118 62 160 62 C202 62 228 84 226 136 C220 108 204 92 160 92 C116 92 100 108 94 136 Z" fill="var(--hair)" />
+            <ellipse cx="94" cy="162" rx="8.5" ry="16" fill="var(--skin-shadow)" />
+            <ellipse cx="226" cy="162" rx="8.5" ry="16" fill="var(--skin-shadow)" />
+            <path d="M97 132 C97 92 120 74 160 74 C200 74 223 92 223 132 L222 204 C221 224 202 238 160 242 C118 238 99 224 98 204 Z" fill="var(--skin)" />
+            <path d="M108 202 L120 226" stroke="var(--skin-shadow)" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+            <path d="M212 202 L200 226" stroke="var(--skin-shadow)" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+          </g>
+
+          <!-- FACE 3: Trái xoan (Oval) -->
+          <g class="face-layer is-active" data-face="trai-xoan">
+            <path d="M96 138 C94 84 120 60 160 60 C200 60 226 84 224 138 C218 108 200 92 160 92 C120 92 102 108 96 138 Z" fill="var(--hair)" />
+            <ellipse cx="97" cy="160" rx="8" ry="15" fill="var(--skin-shadow)" />
+            <ellipse cx="223" cy="160" rx="8" ry="15" fill="var(--skin-shadow)" />
+            <path d="M100 144 C100 94 122 72 160 72 C198 72 220 94 220 144 C220 198 192 246 160 248 C128 246 100 198 100 144 Z" fill="var(--skin)" />
+          </g>
+
+          <!-- FACE 4: Dài (Long) -->
+          <g class="face-layer" data-face="dai">
+            <path d="M101 132 C100 76 124 52 160 52 C196 52 220 76 219 132 C214 102 198 86 160 86 C122 86 106 102 101 132 Z" fill="var(--hair)" />
+            <ellipse cx="102" cy="160" rx="7.5" ry="15" fill="var(--skin-shadow)" />
+            <ellipse cx="218" cy="160" rx="7.5" ry="15" fill="var(--skin-shadow)" />
+            <path d="M105 138 C105 86 124 64 160 64 C196 64 215 86 215 138 C215 202 192 258 160 260 C128 258 105 202 105 138 Z" fill="var(--skin)" />
+          </g>
+
+          <!-- Shared Facial Features (Anchored to Eye Line y=152) -->
+          <g aria-hidden="true">
+            <!-- Eyebrows -->
+            <path d="M112 134 C121 128 135 129 144 134" fill="none" stroke="var(--hair)" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M176 134 C185 129 199 128 208 134" fill="none" stroke="var(--hair)" stroke-width="3.2" stroke-linecap="round" />
+            <!-- Eyes -->
+            <ellipse cx="128" cy="152" rx="7.5" ry="4.5" fill="#ffffff" />
+            <circle cx="128" cy="152" r="3.6" fill="var(--eye)" />
+            <circle cx="129.2" cy="150.8" r="1.1" fill="#ffffff" />
+
+            <ellipse cx="192" cy="152" rx="7.5" ry="4.5" fill="#ffffff" />
+            <circle cx="192" cy="152" r="3.6" fill="var(--eye)" />
+            <circle cx="193.2" cy="150.8" r="1.1" fill="#ffffff" />
+
+            <!-- Nose -->
+            <path d="M160 148 L158 182 C157 186 163 186 164 182" fill="none" stroke="var(--skin-shadow)" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M153 185 C157 188 163 188 167 185" fill="none" stroke="var(--skin-shadow)" stroke-width="1.8" stroke-linecap="round" />
+
+            <!-- Lips -->
+            <path d="M144 210 C151 206 157 208 160 209 C163 208 169 206 176 210 C170 218 150 218 144 210 Z" fill="var(--lip)" />
+            <path d="M145 210 C154 212 166 212 175 210" fill="none" stroke="#b96d60" stroke-width="1" stroke-linecap="round" opacity="0.65" />
+          </g>
+
+          <!-- GLASSES OVERLAY RIG -->
+          <g class="glasses-rig" id="glassesRig">
+            <!-- 1. Gọng tròn kim loại -->
+            <g class="glasses-layer is-active" data-frame="round-metal">
+              <line x1="94" y1="147" x2="103" y2="150" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.4" stroke-linecap="round" />
+              <line x1="226" y1="147" x2="217" y2="150" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="128" cy="153" r="24" fill="url(#lensSheen)" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.8" />
+              <circle cx="192" cy="153" r="24" fill="url(#lensSheen)" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.8" />
+              <path d="M152 150 C156 144 164 144 168 150" fill="none" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.6" stroke-linecap="round" />
+              <!-- Nose pads -->
+              <ellipse cx="149" cy="157" rx="1.8" ry="3.2" fill="var(--frame-accent, #71717a)" opacity="0.7" />
+              <ellipse cx="171" cy="157" rx="1.8" ry="3.2" fill="var(--frame-accent, #71717a)" opacity="0.7" />
+            </g>
+
+            <!-- 2. Vuông Acetate -->
+            <g class="glasses-layer" data-frame="square-acetate">
+              <line x1="94" y1="145" x2="102" y2="146" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="226" y1="145" x2="218" y2="146" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="4.5" stroke-linecap="round" />
+              <rect x="102" y="133" width="50" height="40" rx="10" fill="url(#lensSheen)" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="5.6" />
+              <rect x="168" y="133" width="50" height="40" rx="10" fill="url(#lensSheen)" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="5.6" />
+              <path d="M152 145 C157 141 163 141 168 145" fill="none" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="5.2" stroke-linecap="round" />
+              <circle cx="106" cy="141" r="1.4" fill="var(--frame-accent, #d4d4d8)" />
+              <circle cx="214" cy="141" r="1.4" fill="var(--frame-accent, #d4d4d8)" />
+            </g>
+
+            <!-- 3. Mắt mèo -->
+            <g class="glasses-layer" data-frame="cat-eye">
+              <line x1="94" y1="140" x2="100" y2="141" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="3.6" stroke-linecap="round" />
+              <line x1="226" y1="140" x2="220" y2="141" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="3.6" stroke-linecap="round" />
+              <path d="M98 134 C114 134 144 136 151 146 C153 164 140 174 126 174 C108 174 99 156 98 134 Z" fill="url(#lensSheen)" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="4.6" stroke-linejoin="round" />
+              <path d="M222 134 C206 134 176 136 169 146 C167 164 180 174 194 174 C212 174 221 156 222 134 Z" fill="url(#lensSheen)" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="4.6" stroke-linejoin="round" />
+              <path d="M151 146 C156 142 164 142 169 146" fill="none" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="4.2" stroke-linecap="round" />
+            </g>
+
+            <!-- 4. Aviator -->
+            <g class="glasses-layer" data-frame="aviator">
+              <line x1="94" y1="142" x2="101" y2="144" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="226" y1="142" x2="219" y2="144" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Top brow bar -->
+              <line x1="128" y1="134" x2="192" y2="134" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Lower bridge -->
+              <path d="M152 145 C157 141 163 141 168 145" fill="none" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Teardrop lenses -->
+              <path d="M101 142 C102 134 148 134 152 145 C154 166 142 179 125 179 C108 179 99 162 101 142 Z" fill="url(#lensSheen)" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.5" stroke-linejoin="round" />
+              <path d="M219 142 C218 134 172 134 168 145 C166 166 178 179 195 179 C212 179 221 162 219 142 Z" fill="url(#lensSheen)" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.5" stroke-linejoin="round" />
+            </g>
+
+            <!-- 5. Không viền (Rimless) -->
+            <g class="glasses-layer" data-frame="rimless">
+              <rect x="103" y="136" width="48" height="34" rx="8" fill="url(#lensSheen)" stroke="rgba(180,190,200,0.45)" stroke-width="1" />
+              <rect x="169" y="136" width="48" height="34" rx="8" fill="url(#lensSheen)" stroke="rgba(180,190,200,0.45)" stroke-width="1" />
+              <!-- Minimalist bridge & temple mounts -->
+              <path d="M150 148 C156 144 164 144 170 148" fill="none" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="94" y1="146" x2="105" y2="147" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="226" y1="146" x2="215" y2="147" stroke="var(--frame-stroke, #1c1c1e)" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="105" cy="147" r="1.8" fill="var(--frame-stroke, #1c1c1e)" />
+              <circle cx="215" cy="147" r="1.8" fill="var(--frame-stroke, #1c1c1e)" />
+              <circle cx="149" cy="148" r="1.6" fill="var(--frame-stroke, #1c1c1e)" />
+              <circle cx="171" cy="148" r="1.6" fill="var(--frame-stroke, #1c1c1e)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="advice-box" aria-live="polite">
+        <div class="advice-title" id="adviceTitle">Gợi ý cho mặt Trái xoan</div>
+        <div class="advice-text" id="adviceText">Khuôn mặt cân đối tự nhiên, hợp hầu hết các dáng gọng. Nổi bật nhất với Mắt mèo, Vuông Acetate hoặc Gọng tròn kim loại.</div>
+      </div>
+    </section>
+
+    <!-- Right: Controls -->
+    <div class="controls">
+      <!-- 1. Face Shape -->
+      <section class="panel" aria-labelledby="faceHeading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="faceHeading">1. Chọn dáng khuôn mặt</h2>
+          <span class="panel-meta" id="faceSelectedLabel">Trái xoan</span>
+        </div>
+        <div class="face-grid" role="radiogroup" aria-label="Dáng khuôn mặt">
+          <button type="button" class="face-btn" data-face="tron" role="radio" aria-checked="false">
+            <svg class="face-icon" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+              <circle cx="14" cy="16" r="10.5" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span class="face-name">Tròn</span>
+          </button>
+          <button type="button" class="face-btn" data-face="vuong" role="radio" aria-checked="false">
+            <svg class="face-icon" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+              <rect x="4" y="5" width="20" height="22" rx="4.5" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span class="face-name">Vuông</span>
+          </button>
+          <button type="button" class="face-btn is-active" data-face="trai-xoan" role="radio" aria-checked="true">
+            <svg class="face-icon" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+              <ellipse cx="14" cy="16" rx="9" ry="12" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span class="face-name">Trái xoan</span>
+          </button>
+          <button type="button" class="face-btn" data-face="dai" role="radio" aria-checked="false">
+            <svg class="face-icon" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+              <rect x="6" y="3" width="16" height="26" rx="8" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span class="face-name">Dài</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Frame Style -->
+      <section class="panel" aria-labelledby="frameHeading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="frameHeading">2. Ướm mẫu gọng kính</h2>
+          <span class="panel-meta" id="frameSelectedLabel">Gọng tròn kim loại</span>
+        </div>
+        <div class="frame-list" id="frameList" role="radiogroup" aria-label="Mẫu gọng kính">
+          <!-- Rendered by JS for clean data binding -->
+        </div>
+      </section>
+
+      <!-- 3. Frame Color -->
+      <section class="panel" aria-labelledby="colorHeading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="colorHeading">3. Chọn màu gọng</h2>
+          <span class="panel-meta" id="colorSelectedLabel">Đen bóng</span>
+        </div>
+        <div class="color-row" id="colorRow" role="radiogroup" aria-label="Màu gọng kính">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- 4. Buy CTA -->
+      <div class="cta-wrap">
+        <button type="button" class="cta-btn" id="buyBtn">
+          <span>Mua gọng kính này</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <div class="cta-sub">Miễn phí đo mắt &amp; cắt tròng chống ánh sáng xanh tại cửa hàng</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Quick Order Modal / Bottom Sheet -->
+  <div class="modal-backdrop" id="orderModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="modalTitle">Đặt nhanh gọng kính</h2>
+          <p class="modal-subtitle">Giữ hàng trong 48h hoặc giao tận nơi toàn quốc</p>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="orderFormView">
+        <div class="order-summary">
+          <div>
+            <div class="summary-name" id="summaryName">Gọng tròn kim loại</div>
+            <div class="summary-detail" id="summaryDetail">Màu Đen bóng · Hợp mặt Trái xoan</div>
+          </div>
+          <div class="summary-price" id="summaryPrice">1.490.000₫</div>
+        </div>
+
+        <form id="quickOrderForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="customerName">Họ và tên</label>
+            <input class="form-input" id="customerName" name="name" type="text" autocomplete="name" placeholder="Nguyễn Minh Anh" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="customerPhone">Số điện thoại</label>
+            <input class="form-input" id="customerPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912 345 678" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="customerNote">Ghi chú / Độ cận (không bắt buộc)</label>
+            <input class="form-input" id="customerNote" name="note" type="text" placeholder="Ví dụ: Cận 2.0 diop, giao giờ hành chính" />
+          </div>
+          <div class="form-error" id="formError" role="alert"></div>
+          <button type="submit" class="cta-btn">Xác nhận đặt gọng kính</button>
+        </form>
+      </div>
+
+      <div class="success-view" id="orderSuccessView">
+        <div class="success-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13L9.5 17.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h3 class="success-title">Đã tiếp nhận đơn đặt gọng!</h3>
+        <div class="order-code" id="orderCode">#KM-2048</div>
+        <p class="success-desc" id="successDesc"></p>
+        <button type="button" class="cta-btn" id="doneOrderBtn">Tiếp tục thử mẫu khác</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const FACES = {
+        tron: {
+          label: 'Tròn',
+          adviceTitle: 'Gợi ý cho mặt Tròn',
+          adviceText: 'Ưu tiên gọng có góc cạnh như Vuông Acetate hoặc Mắt mèo để tạo đường nét thanh thoát và cân bằng chiều ngang khuôn mặt.',
+          bestFrames: ['square-acetate', 'cat-eye'],
+          rigTransform: 'translateY(1px) scale(1.03)'
+        },
+        vuong: {
+          label: 'Vuông',
+          adviceTitle: 'Gợi ý cho mặt Vuông',
+          adviceText: 'Gọng tròn kim loại hoặc Aviator với đường cong mềm mại sẽ làm dịu góc hàm và tạo sự hài hòa tự nhiên.',
+          bestFrames: ['round-metal', 'aviator'],
+          rigTransform: 'translateY(0px) scale(1.01)'
+        },
+        'trai-xoan': {
+          label: 'Trái xoan',
+          adviceTitle: 'Gợi ý cho mặt Trái xoan',
+          adviceText: 'Khuôn mặt cân đối tự nhiên, hợp hầu hết các dáng gọng. Nổi bật nhất với Gọng tròn kim loại, Vuông Acetate hoặc Mắt mèo.',
+          bestFrames: ['round-metal', 'square-acetate', 'cat-eye'],
+          rigTransform: 'translateY(0px) scale(1)'
+        },
+        dai: {
+          label: 'Dài',
+          adviceTitle: 'Gợi ý cho mặt Dài',
+          adviceText: 'Chọn gọng bản vừa hoặc dáng sâu như Aviator, Vuông Acetate để tăng chiều rộng thị giác và cân đối tỷ lệ khuôn mặt.',
+          bestFrames: ['aviator', 'square-acetate'],
+          rigTransform: 'translateY(-1px) scale(0.98)'
+        }
+      };
+
+      const FRAMES = [
+        {
+          id: 'round-metal',
+          name: 'Gọng tròn kim loại',
+          price: '1.490.000₫',
+          thumb: '<svg class="frame-thumb" viewBox="0 0 80 32" fill="none"><circle cx="24" cy="16" r="11" stroke="currentColor" stroke-width="2.2"/><circle cx="56" cy="16" r="11" stroke="currentColor" stroke-width="2.2"/><path d="M35 14.5C37.5 11.5 42.5 11.5 45 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+        },
+        {
+          id: 'square-acetate',
+          name: 'Vuông Acetate',
+          price: '1.690.000₫',
+          thumb: '<svg class="frame-thumb" viewBox="0 0 80 32" fill="none"><rect x="11" y="6" width="23" height="20" rx="4.5" stroke="currentColor" stroke-width="3.2"/><rect x="46" y="6" width="23" height="20" rx="4.5" stroke="currentColor" stroke-width="3.2"/><path d="M34 13C37 11 43 11 46 13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
+        },
+        {
+          id: 'cat-eye',
+          name: 'Mắt mèo',
+          price: '1.790.000₫',
+          thumb: '<svg class="frame-thumb" viewBox="0 0 80 32" fill="none"><path d="M9 8C18 8 31 10 35 15C35 23 28 26 21 26C13 26 10 18 9 8Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M71 8C62 8 49 10 45 15C45 23 52 26 59 26C67 26 70 18 71 8Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M35 14.5C38 12.5 42 12.5 45 14.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'
+        },
+        {
+          id: 'aviator',
+          name: 'Aviator',
+          price: '1.890.000₫',
+          thumb: '<svg class="frame-thumb" viewBox="0 0 80 32" fill="none"><line x1="24" y1="6" x2="56" y2="6" stroke="currentColor" stroke-width="1.8"/><path d="M11 10C12 6 33 6 35 12C36 22 30 27 22 27C14 27 10 19 11 10Z" stroke="currentColor" stroke-width="2.1"/><path d="M69 10C68 6 47 6 45 12C44 22 50 27 58 27C66 27 70 19 69 10Z" stroke="currentColor" stroke-width="2.1"/><path d="M35 12C38 10 42 10 45 12" stroke="currentColor" stroke-width="1.8"/></svg>'
+        },
+        {
+          id: 'rimless',
+          name: 'Không viền',
+          price: '1.590.000₫',
+          thumb: '<svg class="frame-thumb" viewBox="0 0 80 32" fill="none"><rect x="12" y="8" width="22" height="16" rx="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/><rect x="46" y="8" width="22" height="16" rx="4" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/><path d="M34 15C37 12.5 43 12.5 46 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="6" y1="14" x2="12" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="68" y1="14.5" x2="74" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+        }
+      ];
+
+      const COLORS = [
+        { id: 'black', name: 'Đen bóng', swatch: '#1c1c1e', stroke: '#1c1c1e', accent: '#71717a' },
+        { id: 'tortoise', name: 'Đồi mồi', swatch: 'linear-gradient(135deg, #5c2f14, #b46a32)', stroke: 'url(#tortoiseGrad)', accent: '#d99b66' },
+        { id: 'champagne', name: 'Vàng Champagne', swatch: '#c5a059', stroke: '#b8924a', accent: '#e5cc93' },
+        { id: 'silver', name: 'Bạc Titan', swatch: '#9aa2ad', stroke: '#838b96', accent: '#cbd1d8' },
+        { id: 'burgundy', name: 'Đỏ Rượu', swatch: '#7a2634', stroke: '#7a2634', accent: '#b85c6c' }
+      ];
+
+      const state = {
+        face: 'trai-xoan',
+        frame: 'round-metal',
+        color: 'black'
+      };
+
+      const el = {
+        headerPrice: document.getElementById('headerPrice'),
+        matchBadge: document.getElementById('matchBadge'),
+        matchBadgeText: document.getElementById('matchBadgeText'),
+        adviceTitle: document.getElementById('adviceTitle'),
+        adviceText: document.getElementById('adviceText'),
+        faceSelectedLabel: document.getElementById('faceSelectedLabel'),
+        frameSelectedLabel: document.getElementById('frameSelectedLabel'),
+        colorSelectedLabel: document.getElementById('colorSelectedLabel'),
+        glassesRig: document.getElementById('glassesRig'),
+        frameList: document.getElementById('frameList'),
+        colorRow: document.getElementById('colorRow'),
+        buyBtn: document.getElementById('buyBtn'),
+        orderModal: document.getElementById('orderModal'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        orderFormView: document.getElementById('orderFormView'),
+        orderSuccessView: document.getElementById('orderSuccessView'),
+        quickOrderForm: document.getElementById('quickOrderForm'),
+        formError: document.getElementById('formError'),
+        summaryName: document.getElementById('summaryName'),
+        summaryDetail: document.getElementById('summaryDetail'),
+        summaryPrice: document.getElementById('summaryPrice'),
+        orderCode: document.getElementById('orderCode'),
+        successDesc: document.getElementById('successDesc'),
+        doneOrderBtn: document.getElementById('doneOrderBtn'),
+        customerName: document.getElementById('customerName'),
+        customerPhone: document.getElementById('customerPhone'),
+        customerNote: document.getElementById('customerNote')
+      };
+
+      function renderFrames() {
+        const bestSet = new Set(FACES[state.face].bestFrames);
+        el.frameList.innerHTML = FRAMES.map((f) => {
+          const isActive = f.id === state.frame;
+          const isBest = bestSet.has(f.id);
+          return `
+            <button type="button" class="frame-btn${isActive ? ' is-active' : ''}" data-frame="${f.id}" role="radio" aria-checked="${isActive}">
+              ${isBest ? '<span class="rec-tag">Hợp nhất</span>' : ''}
+              ${f.thumb}
+              <span class="frame-name">${f.name}</span>
+              <span class="frame-price">${f.price}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderColors() {
+        el.colorRow.innerHTML = COLORS.map((c) => {
+          const isActive = c.id === state.color;
+          return `
+            <button type="button" class="color-btn${isActive ? ' is-active' : ''}" data-color="${c.id}" role="radio" aria-checked="${isActive}">
+              <span class="swatch" style="background: ${c.swatch}"></span>
+              <span>${c.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function syncStage() {
+        const faceCfg = FACES[state.face];
+        const frameCfg = FRAMES.find((f) => f.id === state.frame);
+        const colorCfg = COLORS.find((c) => c.id === state.color);
+        const isRecommended = faceCfg.bestFrames.includes(state.frame);
+
+        // Update SVG face layers via GPU opacity/transform
+        document.querySelectorAll('.face-layer').forEach((layer) => {
+          layer.classList.toggle('is-active', layer.dataset.face === state.face);
+        });
+
+        // Update glasses rig alignment per face shape
+        el.glassesRig.style.transform = faceCfg.rigTransform;
+        el.glassesRig.style.setProperty('--frame-stroke', colorCfg.stroke);
+        el.glassesRig.style.setProperty('--frame-accent', colorCfg.accent);
+
+        // Update SVG glasses layers via GPU opacity/transform
+        document.querySelectorAll('.glasses-layer').forEach((layer) => {
+          layer.classList.toggle('is-active', layer.dataset.frame === state.frame);
+        });
+
+        // Update face buttons
+        document.querySelectorAll('.face-btn').forEach((btn) => {
+          const active = btn.dataset.face === state.face;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
+
+        // Update text & badges
+        el.faceSelectedLabel.textContent = faceCfg.label;
+        el.frameSelectedLabel.textContent = frameCfg.name;
+        el.colorSelectedLabel.textContent = colorCfg.name;
+        el.headerPrice.textContent = frameCfg.price;
+        el.adviceTitle.textContent = faceCfg.adviceTitle;
+        el.adviceText.textContent = faceCfg.adviceText;
+
+        el.matchBadge.classList.toggle('is-neutral', !isRecommended);
+        el.matchBadgeText.textContent = isRecommended
+          ? `Rất hợp mặt ${faceCfg.label}`
+          : `Phong cách cá tính cho mặt ${faceCfg.label}`;
+
+        renderFrames();
+        renderColors();
+      }
+
+      // Event delegation for face buttons
+      document.querySelector('.face-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.face-btn');
+        if (!btn || btn.dataset.face === state.face) return;
+        state.face = btn.dataset.face;
+        syncStage();
+      });
+
+      // Event delegation for frame buttons
+      el.frameList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.frame-btn');
+        if (!btn || btn.dataset.frame === state.frame) return;
+        state.frame = btn.dataset.frame;
+        syncStage();
+      });
+
+      // Event delegation for color buttons
+      el.colorRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.color-btn');
+        if (!btn || btn.dataset.color === state.color) return;
+        state.color = btn.dataset.color;
+        syncStage();
+      });
+
+      // Modal open / close
+      function openModal() {
+        const faceCfg = FACES[state.face];
+        const frameCfg = FRAMES.find((f) => f.id === state.frame);
+        const colorCfg = COLORS.find((c) => c.id === state.color);
+
+        el.summaryName.textContent = frameCfg.name;
+        el.summaryDetail.textContent = `Màu ${colorCfg.name} · Mặt ${faceCfg.label}`;
+        el.summaryPrice.textContent = frameCfg.price;
+        el.formError.textContent = '';
+
+        el.orderFormView.style.display = 'block';
+        el.orderSuccessView.classList.remove('is-visible');
+
+        el.orderModal.classList.add('is-open');
+        el.orderModal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => el.customerName.focus(), 80);
+      }
+
+      function closeModal() {
+        el.orderModal.classList.remove('is-open');
+        el.orderModal.setAttribute('aria-hidden', 'true');
+      }
+
+      el.buyBtn.addEventListener('click', openModal);
+      el.closeModalBtn.addEventListener('click', closeModal);
+      el.doneOrderBtn.addEventListener('click', closeModal);
+
+      el.orderModal.addEventListener('click', (e) => {
+        if (e.target === el.orderModal) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && el.orderModal.classList.contains('is-open')) {
+          closeModal();
+        }
+      });
+
+      // Quick order form submission (inline validation, zero alert())
+      el.quickOrderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = el.customerName.value.trim();
+        const phone = el.customerPhone.value.replace(/\s+/g, '');
+        const note = el.customerNote.value.trim();
+
+        if (name.length < 2) {
+          el.formError.textContent = 'Vui lòng nhập họ và tên của bạn.';
+          el.customerName.focus();
+          return;
+        }
+        if (!/^(0|\+84)[0-9]{8,10}$/.test(phone)) {
+          el.formError.textContent = 'Số điện thoại chưa hợp lệ (ví dụ: 0912345678).';
+          el.customerPhone.focus();
+          return;
+        }
+
+        el.formError.textContent = '';
+        const frameCfg = FRAMES.find((f) => f.id === state.frame);
+        const colorCfg = COLORS.find((c) => c.id === state.color);
+        const code = '#KM-' + Math.floor(1000 + Math.random() * 9000);
+
+        el.orderCode.textContent = code;
+        el.successDesc.textContent = `Cảm ơn ${name}! Chúng tôi sẽ liên hệ số ${phone} để xác nhận mẫu ${frameCfg.name} (${colorCfg.name})${note ? ' — Ghi chú: ' + note : ''}.`;
+
+        el.orderFormView.style.display = 'none';
+        el.orderSuccessView.classList.add('is-visible');
+        el.quickOrderForm.reset();
+      });
+
+      // Initialize
+      syncStage();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#f5f4f0" />
+  <title>Thử Màu Sơn Phòng Khách — Room Visualizer</title>
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface-muted: #eeece6;
+      --border: rgba(24, 24, 27, 0.09);
+      --border-strong: rgba(24, 24, 27, 0.16);
+      --ink: #18181b;
+      --ink-muted: #52525b;
+      --ink-subtle: #71717a;
+      --accent: #18181b;
+      --accent-ink: #ffffff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.04);
+      --shadow-lg: 0 12px 36px rgba(24, 24, 27, 0.14), 0 2px 8px rgba(24, 24, 27, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    input, textarea, select, button {
+      font-family: inherit;
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+    }
+
+    button, a, [role="button"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 16px 28px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+      margin: 0;
+    }
+
+    .lighting-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .lighting-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .lighting-btn:active {
+      transform: scale(0.97);
+    }
+
+    .lighting-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .app-shell {
+        padding: 24px 24px 36px;
+      }
+      .workspace {
+        grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr);
+        gap: 20px;
+      }
+      .stage-column {
+        position: sticky;
+        top: 20px;
+      }
+    }
+
+    /* Room Stage Card */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .room-viewport {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #e9e6df;
+      aspect-ratio: 16 / 10;
+      width: 100%;
+    }
+
+    .room-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 60fps smooth wall color transitions */
+    .wall-surface {
+      transition: fill 280ms var(--ease-out);
+      will-change: fill;
+    }
+
+    .lighting-layer {
+      transition: opacity 320ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 4px 2px;
+    }
+
+    .active-color-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .active-swatch-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+      transition: background-color 280ms var(--ease-out);
+    }
+
+    .active-color-meta {
+      min-width: 0;
+    }
+
+    .active-color-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .active-color-code {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .active-color-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+    }
+
+    .tone-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Control Cards */
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .panel-subtitle {
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Filter Chips */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+      touch-action: pan-x pan-y;
+    }
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .filter-chip:active {
+      transform: scale(0.97);
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* 20-Color Swatch Grid */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) and (max-width: 959px) {
+      .swatch-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.97);
+    }
+
+    .swatch-btn[aria-checked="true"] {
+      border-color: var(--ink);
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+
+    .swatch-chip {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .swatch-check {
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .swatch-btn[aria-checked="true"] .swatch-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .swatch-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .swatch-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .swatch-hex {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--ink-subtle);
+      line-height: 1.3;
+    }
+
+    /* Calculator Form */
+    .calc-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-subtle);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .area-input {
+      width: 100%;
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 48px 11px 14px;
+      outline: none;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .area-input:focus {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .preset-btn:active {
+      transform: scale(0.97);
+    }
+
+    .preset-btn.is-active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* Coat Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .coat-btn {
+      border: 0;
+      background: transparent;
+      border-radius: 9px;
+      padding: 9px 10px;
+      cursor: pointer;
+      text-align: center;
+      color: var(--ink-muted);
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .coat-btn:active {
+      transform: scale(0.97);
+    }
+
+    .coat-btn[aria-checked="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(24, 24, 27, 0.08);
+    }
+
+    .coat-title {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .coat-desc {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+    }
+
+    /* Estimation Results */
+    .estimate-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .estimate-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .estimate-label {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-bottom: 2px;
+    }
+
+    .estimate-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .estimate-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .formula-note {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin: 0;
+    }
+
+    /* Primary CTA */
+    .order-cta {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 700;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 150ms var(--ease-out), background-color 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+
+    .order-cta:active {
+      transform: scale(0.97);
+    }
+
+    .order-cta:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .cta-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      flex-shrink: 0;
+      transition: background-color 280ms var(--ease-out);
+    }
+
+    /* Inline Order Banner (after confirming) */
+    .inline-receipt {
+      display: none;
+      background: var(--success-bg);
+      border: 1px solid rgba(21, 128, 61, 0.22);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: #14532d;
+      font-size: 13px;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .inline-receipt.is-visible {
+      display: flex;
+    }
+
+    .inline-receipt strong {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    /* Modal / Confirmation Sheet (No alert()) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--surface);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      transform: scale(0.95) translateY(8px);
+      opacity: 0;
+      transition: transform 240ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.is-open .modal-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .icon-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .icon-close:active {
+      transform: scale(0.94);
+    }
+
+    .order-summary-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .order-color-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-color-preview {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      flex-shrink: 0;
+    }
+
+    .summary-rows {
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-row span:first-child {
+      color: var(--ink-muted);
+    }
+
+    .summary-row strong {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .modal-form {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .text-input {
+      width: 100%;
+      font-size: 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 160ms var(--ease-out);
+    }
+
+    .text-input:focus {
+      border-color: var(--ink);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-confirm {
+      border: 0;
+      background: var(--ink);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .btn-confirm:active {
+      transform: scale(0.97);
+    }
+
+    .success-state {
+      text-align: center;
+      padding: 8px 4px 4px;
+    }
+
+    .success-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      color: var(--success);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    .success-code {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin: 6px 0 12px;
+    }
+
+    /* Hover rules gated behind pointer capability */
+    @media (hover: hover) and (pointer: fine) {
+      .lighting-btn[aria-pressed="false"]:hover {
+        color: var(--ink);
+      }
+      .filter-chip[aria-pressed="false"]:hover {
+        background: var(--surface-muted);
+        color: var(--ink);
+      }
+      .swatch-btn:hover {
+        border-color: rgba(24, 24, 27, 0.32);
+      }
+      .preset-btn:hover:not(.is-active) {
+        background: var(--surface-muted);
+        color: var(--ink);
+      }
+      .order-cta:hover:not(:disabled),
+      .btn-confirm:hover {
+        background: #27272a;
+      }
+      .btn-secondary:hover,
+      .icon-close:hover {
+        background: var(--bg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wall-surface,
+      .lighting-layer,
+      .modal-backdrop,
+      .modal-card,
+      .swatch-btn,
+      .order-cta,
+      .lighting-btn,
+      .coat-btn,
+      .filter-chip,
+      .preset-btn {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 3H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z"/>
+            <path d="M12 11v4"/>
+            <path d="M10 15h4v4a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2v-4Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Thử Màu Sơn Phòng Khách</h1>
+          <p class="brand-sub">Phối màu trực quan 60fps &amp; dự toán sơn chuẩn xác</p>
+        </div>
+      </div>
+
+      <div class="lighting-toggle" role="group" aria-label="Chế độ ánh sáng">
+        <button type="button" class="lighting-btn" data-light="day" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          Ban ngày
+        </button>
+        <button type="button" class="lighting-btn" data-light="evening" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          Buổi tối
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Detailed SVG Living Room -->
+      <section class="stage-column" aria-label="Xem trước phòng khách">
+        <div class="stage-card">
+          <div class="room-viewport">
+            <svg class="room-svg" viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa phòng khách đổi màu tường">
+              <defs>
+                <!-- Architectural wall shading gradients (multiplied/blended over dynamic wall fill) -->
+                <linearGradient id="wallShadow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#000000" stop-opacity="0.09" />
+                  <stop offset="14%" stop-color="#000000" stop-opacity="0.01" />
+                  <stop offset="82%" stop-color="#000000" stop-opacity="0.03" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.11" />
+                </linearGradient>
+
+                <linearGradient id="leftReturnShade" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#000000" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.06" />
+                </linearGradient>
+
+                <linearGradient id="rightReturnShade" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#000000" stop-opacity="0.04" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+                </linearGradient>
+
+                <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#b9dcf2" />
+                  <stop offset="65%" stop-color="#e3f1fa" />
+                  <stop offset="100%" stop-color="#f7f5eb" />
+                </linearGradient>
+
+                <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#17233b" />
+                  <stop offset="70%" stop-color="#283c5f" />
+                  <stop offset="100%" stop-color="#3c5175" />
+                </linearGradient>
+
+                <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff8dc" stop-opacity="0.34" />
+                  <stop offset="60%" stop-color="#fff8dc" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#fff8dc" stop-opacity="0" />
+                </linearGradient>
+
+                <radialGradient id="lampGlow" cx="50%" cy="35%" r="55%">
+                  <stop offset="0%" stop-color="#ffcf75" stop-opacity="0.58" />
+                  <stop offset="45%" stop-color="#ffb84d" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#ffb84d" stop-opacity="0" />
+                </radialGradient>
+
+                <linearGradient id="woodFloor" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#c49a6c" />
+                  <stop offset="45%" stop-color="#cfa87c" />
+                  <stop offset="100%" stop-color="#b88b5b" />
+                </linearGradient>
+
+                <linearGradient id="sofaFabric" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f1eee8" />
+                  <stop offset="100%" stop-color="#dcd6ca" />
+                </linearGradient>
+
+                <linearGradient id="sofaCushion" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f7f5f0" />
+                  <stop offset="100%" stop-color="#e4dfd4" />
+                </linearGradient>
+
+                <linearGradient id="curtainLeft" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f5f2eb" />
+                  <stop offset="35%" stop-color="#e6e0d5" />
+                  <stop offset="70%" stop-color="#f7f4ee" />
+                  <stop offset="100%" stop-color="#dfd8cb" />
+                </linearGradient>
+
+                <clipPath id="windowGlassClip">
+                  <rect x="88" y="96" width="204" height="252" rx="2" />
+                </clipPath>
+
+                <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#18181b" flood-opacity="0.14" />
+                </filter>
+              </defs>
+
+              <!-- 1. Ceiling -->
+              <polygon points="0,0 960,0 875,46 85,46" fill="#f7f6f2" />
+              <line x1="85" y1="46" x2="875" y2="46" stroke="#e3e0d8" stroke-width="2" />
+
+              <!-- 2. Dynamic Paintable Walls -->
+              <polygon id="wall-left" class="wall-surface" points="0,0 85,46 85,442 0,492" fill="#C4D3C3" />
+              <rect id="wall-main" class="wall-surface" x="85" y="46" width="790" height="396" fill="#C4D3C3" />
+              <polygon id="wall-right" class="wall-surface" points="875,46 960,0 960,492 875,442" fill="#C4D3C3" />
+
+              <!-- Wall Architectural Shading Overlays -->
+              <polygon points="0,0 85,46 85,442 0,492" fill="url(#leftReturnShade)" pointer-events="none" />
+              <rect x="85" y="46" width="790" height="396" fill="url(#wallShadow)" pointer-events="none" />
+              <polygon points="875,46 960,0 960,492 875,442" fill="url(#rightReturnShade)" pointer-events="none" />
+              <!-- Corner creases -->
+              <line x1="85" y1="46" x2="85" y2="442" stroke="#18181b" stroke-opacity="0.08" stroke-width="1.5" />
+              <line x1="875" y1="46" x2="875" y2="442" stroke="#18181b" stroke-opacity="0.08" stroke-width="1.5" />
+
+              <!-- 3. Wooden Floor (Sàn gỗ) -->
+              <polygon points="0,492 85,442 875,442 960,492 960,600 0,600" fill="url(#woodFloor)" />
+              <!-- Perspective wood planks -->
+              <g stroke="#8c6239" stroke-opacity="0.24" stroke-width="1.2">
+                <line x1="85" y1="454" x2="875" y2="454" />
+                <line x1="58" y1="470" x2="902" y2="470" />
+                <line x1="25" y1="490" x2="935" y2="490" />
+                <line x1="0" y1="516" x2="960" y2="516" />
+                <line x1="0" y1="548" x2="960" y2="548" />
+                <line x1="0" y1="582" x2="960" y2="582" />
+                <!-- Diagonal perspective plank joints -->
+                <line x1="190" y1="442" x2="120" y2="600" />
+                <line x1="330" y1="442" x2="295" y2="600" />
+                <line x1="480" y1="442" x2="480" y2="600" />
+                <line x1="630" y1="442" x2="665" y2="600" />
+                <line x1="770" y1="442" x2="840" y2="600" />
+              </g>
+              <!-- Floor shadow near wall -->
+              <polygon points="0,492 85,442 875,442 960,492 960,506 875,456 85,456 0,506" fill="#18181b" fill-opacity="0.08" />
+
+              <!-- 4. Baseboard / Skirting (Len chân tường) -->
+              <polygon points="0,478 85,430 85,442 0,492" fill="#f3f1ec" stroke="#d8d4ca" stroke-width="1" />
+              <rect x="85" y="430" width="790" height="12" fill="#f8f7f3" stroke="#dcd8ce" stroke-width="1" />
+              <polygon points="875,430 960,478 960,492 875,442" fill="#ece9e1" stroke="#d8d4ca" stroke-width="1" />
+
+              <!-- 5. Detailed Window (Cửa sổ) -->
+              <g id="room-window">
+                <!-- Window outer frame shadow -->
+                <rect x="78" y="88" width="224" height="270" rx="3" fill="#18181b" fill-opacity="0.1" />
+                <!-- Window outer frame -->
+                <rect x="76" y="84" width="228" height="272" rx="3" fill="#faf9f6" stroke="#dedad0" stroke-width="1.5" />
+                <!-- Sky inside window -->
+                <g clip-path="url(#windowGlassClip)">
+                  <rect id="sky-day" class="lighting-layer" x="88" y="96" width="204" height="252" fill="url(#daySky)" opacity="1" />
+                  <rect id="sky-night" class="lighting-layer" x="88" y="96" width="204" height="252" fill="url(#nightSky)" opacity="0" />
+                  <!-- Soft distant hills / trees -->
+                  <path d="M88 308 Q145 278 196 296 T292 292 L292 348 L88 348 Z" fill="#89a88a" fill-opacity="0.45" />
+                  <path d="M88 322 Q160 302 225 320 T292 315 L292 348 L88 348 Z" fill="#6b8e6e" fill-opacity="0.55" />
+                  <!-- Glass reflection -->
+                  <polygon points="96,96 146,96 106,348 88,348 88,150" fill="#ffffff" fill-opacity="0.16" />
+                </g>
+                <!-- Window mullions -->
+                <rect x="187" y="96" width="6" height="252" fill="#faf9f6" />
+                <rect x="88" y="218" width="204" height="6" fill="#faf9f6" />
+                <!-- Window sill -->
+                <rect x="68" y="352" width="244" height="10" rx="2" fill="#ffffff" stroke="#d8d4ca" stroke-width="1" />
+                <!-- Curtain rod -->
+                <line x1="60" y1="74" x2="320" y2="74" stroke="#44403c" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="58" cy="74" r="4" fill="#44403c" />
+                <circle cx="322" cy="74" r="4" fill="#44403c" />
+                <!-- Left sheer curtain -->
+                <path d="M68 76 L118 76 Q112 220 124 428 L66 428 Q74 230 68 76 Z" fill="url(#curtainLeft)" opacity="0.92" />
+                <!-- Right sheer curtain -->
+                <path d="M262 76 L312 76 Q306 230 314 428 L256 428 Q268 220 262 76 Z" fill="url(#curtainLeft)" opacity="0.92" />
+              </g>
+
+              <!-- Sunlight beam in day mode -->
+              <polygon id="day-sunbeam" class="lighting-layer" points="292,96 520,442 290,600 88,348" fill="url(#sunBeam)" opacity="1" />
+
+              <!-- 6. Framed Gallery Artworks (Tranh treo tường) -->
+              <g id="wall-art" filter="url(#softShadow)">
+                <!-- Left Frame -->
+                <rect x="388" y="122" width="114" height="148" rx="2" fill="#2c2520" />
+                <rect x="394" y="128" width="102" height="136" fill="#faf8f3" />
+                <rect x="406" y="140" width="78" height="112" fill="#efeae0" />
+                <!-- Abstract terracotta & sage art -->
+                <circle cx="445" cy="182" r="24" fill="#c97a5e" fill-opacity="0.88" />
+                <path d="M412 246 Q445 202 478 246 Z" fill="#5c7263" fill-opacity="0.85" />
+                <path d="M418 158 Q445 144 470 162" fill="none" stroke="#2c2520" stroke-width="2" stroke-linecap="round" />
+
+                <!-- Right Frame -->
+                <rect x="524" y="122" width="114" height="148" rx="2" fill="#2c2520" />
+                <rect x="530" y="128" width="102" height="136" fill="#faf8f3" />
+                <rect x="542" y="140" width="78" height="112" fill="#efeae0" />
+                <!-- Abstract minimalist arch -->
+                <path d="M554 246 L554 188 A27 27 0 0 1 608 188 L608 246 Z" fill="#3a4e63" fill-opacity="0.82" />
+                <circle cx="592" cy="168" r="10" fill="#d4a76a" />
+              </g>
+
+              <!-- 7. Woven Area Rug (Thảm) -->
+              <polygon points="240,572 308,476 742,476 804,572" fill="#e6e0d4" stroke="#d1c9b8" stroke-width="1.5" />
+              <polygon points="262,562 320,486 730,486 782,562" fill="none" stroke="#cfc6b4" stroke-width="1.2" stroke-dasharray="6 4" />
+
+              <!-- 8. Floor Lamp (Đèn đứng) -->
+              <g id="floor-lamp">
+                <!-- Lamp base -->
+                <ellipse cx="732" cy="458" rx="26" ry="7" fill="#3f3f46" />
+                <!-- Brass/dark stem -->
+                <rect x="729" y="196" width="5" height="262" fill="#52525b" />
+                <!-- Lamp glow (stronger in evening) -->
+                <circle id="evening-lamp-glow" class="lighting-layer" cx="732" cy="215" r="165" fill="url(#lampGlow)" opacity="0.22" />
+                <!-- Lampshade -->
+                <polygon points="702,162 762,162 778,220 686,220" fill="#f7f2e6" stroke="#ded6c4" stroke-width="1.2" />
+                <ellipse cx="732" cy="220" rx="46" ry="6" fill="#ffe6a8" fill-opacity="0.55" />
+              </g>
+
+              <!-- 9. Sofa (Ghế sofa) -->
+              <g id="sofa">
+                <!-- Floor drop shadow -->
+                <ellipse cx="512" cy="482" rx="196" ry="16" fill="#18181b" fill-opacity="0.16" />
+                <!-- Wooden tapered legs -->
+                <polygon points="348,452 358,452 352,482 344,482" fill="#7c5432" />
+                <polygon points="668,452 678,452 684,482 676,482" fill="#7c5432" />
+                <polygon points="376,448 384,448 380,470 374,470" fill="#5c3d22" />
+                <polygon points="642,448 650,448 654,470 648,470" fill="#5c3d22" />
+
+                <!-- Sofa base frame -->
+                <rect x="330" y="422" width="364" height="32" rx="6" fill="#d8d1c3" stroke="#c7bfb0" stroke-width="1" />
+                <!-- Backrest -->
+                <rect x="342" y="316" width="340" height="82" rx="14" fill="url(#sofaFabric)" stroke="#d2cab9" stroke-width="1" />
+                <!-- Left & right armrests -->
+                <rect x="318" y="352" width="34" height="94" rx="12" fill="url(#sofaFabric)" stroke="#d2cab9" stroke-width="1" />
+                <rect x="672" y="352" width="34" height="94" rx="12" fill="url(#sofaFabric)" stroke="#d2cab9" stroke-width="1" />
+                <!-- Back cushions (3) -->
+                <rect x="354" y="324" width="104" height="68" rx="12" fill="url(#sofaCushion)" stroke="#dad3c5" stroke-width="1" />
+                <rect x="460" y="324" width="104" height="68" rx="12" fill="url(#sofaCushion)" stroke="#dad3c5" stroke-width="1" />
+                <rect x="566" y="324" width="104" height="68" rx="12" fill="url(#sofaCushion)" stroke="#dad3c5" stroke-width="1" />
+                <!-- Seat cushions (3) -->
+                <rect x="352" y="388" width="106" height="36" rx="8" fill="#f7f5f0" stroke="#dad3c5" stroke-width="1" />
+                <rect x="459" y="388" width="106" height="36" rx="8" fill="#f7f5f0" stroke="#dad3c5" stroke-width="1" />
+                <rect x="566" y="388" width="106" height="36" rx="8" fill="#f7f5f0" stroke="#dad3c5" stroke-width="1" />
+
+                <!-- Accent throw pillows -->
+                <rect x="360" y="350" width="44" height="42" rx="8" transform="rotate(-10 382 371)" fill="#b86f58" stroke="#9e5b46" stroke-width="1" />
+                <rect x="618" y="352" width="42" height="40" rx="8" transform="rotate(8 639 372)" fill="#6f8ca3" stroke="#587388" stroke-width="1" />
+              </g>
+
+              <!-- 10. Coffee Table & Vase (Bàn trà) -->
+              <g id="coffee-table">
+                <ellipse cx="512" cy="548" rx="102" ry="12" fill="#18181b" fill-opacity="0.14" />
+                <!-- Table legs -->
+                <line x1="454" y1="504" x2="444" y2="546" stroke="#7c5432" stroke-width="6" stroke-linecap="round" />
+                <line x1="570" y1="504" x2="580" y2="546" stroke="#7c5432" stroke-width="6" stroke-linecap="round" />
+                <line x1="512" y1="506" x2="512" y2="540" stroke="#5c3d22" stroke-width="5" stroke-linecap="round" />
+                <!-- Table top -->
+                <ellipse cx="512" cy="498" rx="96" ry="16" fill="#a67449" />
+                <ellipse cx="512" cy="494" rx="96" ry="15" fill="#c79767" stroke="#b08050" stroke-width="1" />
+                <!-- Art book -->
+                <polygon points="454,492 496,488 506,496 462,500" fill="#f5f3ee" stroke="#d4cfc4" stroke-width="1" />
+                <!-- Ceramic vase & leaves -->
+                <path d="M532 494 C526 482 530 468 536 464 L544 464 C550 468 554 482 548 494 Z" fill="#e7e2d8" stroke="#cfc8ba" stroke-width="1" />
+                <path d="M540 464 Q534 446 524 438" fill="none" stroke="#527358" stroke-width="2" stroke-linecap="round" />
+                <path d="M540 464 Q548 444 558 436" fill="none" stroke="#527358" stroke-width="2" stroke-linecap="round" />
+                <ellipse cx="523" cy="437" rx="7" ry="4" transform="rotate(-25 523 437)" fill="#6b8f71" />
+                <ellipse cx="559" cy="436" rx="7" ry="4" transform="rotate(25 559 436)" fill="#527358" />
+              </g>
+
+              <!-- 11. Indoor Plant (Cây xanh góc phải) -->
+              <g id="indoor-plant">
+                <ellipse cx="836" cy="466" rx="34" ry="8" fill="#18181b" fill-opacity="0.16" />
+                <!-- Ceramic planter -->
+                <polygon points="810,410 862,410 854,464 818,464" fill="#d9d2c5" stroke="#c2b9a9" stroke-width="1" />
+                <ellipse cx="836" cy="410" rx="26" ry="5" fill="#8c7a6b" />
+                <!-- Stems & leaves -->
+                <path d="M836 410 Q832 350 822 308" fill="none" stroke="#4f6d52" stroke-width="3" stroke-linecap="round" />
+                <path d="M836 410 Q842 358 858 320" fill="none" stroke="#4f6d52" stroke-width="3" stroke-linecap="round" />
+                <path d="M836 410 Q824 374 802 350" fill="none" stroke="#4f6d52" stroke-width="2.5" stroke-linecap="round" />
+                <ellipse cx="818" cy="306" rx="18" ry="11" transform="rotate(-30 818 306)" fill="#5c8262" />
+                <ellipse cx="862" cy="318" rx="19" ry="11" transform="rotate(25 862 318)" fill="#4b6e50" />
+                <ellipse cx="798" cy="346" rx="17" ry="10" transform="rotate(-40 798 346)" fill="#6a9170" />
+                <ellipse cx="844" cy="356" rx="16" ry="10" transform="rotate(15 844 356)" fill="#5c8262" />
+                <ellipse cx="826" cy="340" rx="16" ry="9" transform="rotate(-15 826 340)" fill="#759c7b" />
+              </g>
+
+              <!-- 12. Evening ambient tint overlay -->
+              <rect id="evening-tint" class="lighting-layer" x="0" y="0" width="960" height="600" fill="#1b2436" opacity="0" />
+            </svg>
+          </div>
+
+          <div class="stage-footer">
+            <div class="active-color-pill">
+              <span class="active-swatch-dot" id="activeSwatchDot" style="background-color: #C4D3C3;"></span>
+              <div class="active-color-meta">
+                <div class="active-color-name">
+                  <span id="activeColorName">Xanh Xô Thơm</span>
+                  <span class="active-color-code" id="activeColorCode">S-09</span>
+                </div>
+                <div class="active-color-hex" id="activeColorHex">#C4D3C3</div>
+              </div>
+            </div>
+            <span class="tone-badge" id="activeColorTone">Xanh dịu · Sáng thoáng</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Palette + Calculator + Order CTA -->
+      <section class="controls-column" aria-label="Bảng màu và dự toán sơn">
+        <!-- Color Palette Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Bảng 20 màu sơn nội thất</h2>
+            <span class="panel-subtitle" id="swatchCountLabel">20 màu</span>
+          </div>
+
+          <div class="filter-row" role="group" aria-label="Lọc nhóm màu">
+            <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">Tất cả (20)</button>
+            <button type="button" class="filter-chip" data-filter="neutral" aria-pressed="false">Trung tính</button>
+            <button type="button" class="filter-chip" data-filter="green" aria-pressed="false">Xanh lá</button>
+            <button type="button" class="filter-chip" data-filter="blue" aria-pressed="false">Xanh dương</button>
+            <button type="button" class="filter-chip" data-filter="warm" aria-pressed="false">Ấm áp</button>
+          </div>
+
+          <div class="swatch-grid" id="swatchGrid" role="radiogroup" aria-label="Chọn màu sơn tường"></div>
+        </div>
+
+        <!-- Calculator & Order Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Dự toán lượng sơn cần mua</h2>
+            <span class="panel-subtitle">10 m² / lít / lớp</span>
+          </div>
+
+          <div class="calc-grid">
+            <div>
+              <label class="field-label" for="wallAreaInput">
+                <span>Diện tích tường cần sơn</span>
+                <span class="field-hint">Nhập số m²</span>
+              </label>
+              <div class="input-wrap">
+                <input
+                  id="wallAreaInput"
+                  class="area-input"
+                  type="number"
+                  inputmode="decimal"
+                  min="1"
+                  max="5000"
+                  step="0.5"
+                  value="45"
+                  placeholder="Ví dụ: 45"
+                />
+                <span class="input-unit">m²</span>
+              </div>
+              <div class="preset-row" aria-label="Chọn nhanh diện tích">
+                <button type="button" class="preset-btn" data-area="25">25 m²</button>
+                <button type="button" class="preset-btn is-active" data-area="45">45 m²</button>
+                <button type="button" class="preset-btn" data-area="65">65 m²</button>
+                <button type="button" class="preset-btn" data-area="90">90 m²</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="field-label">
+                <span>Số lớp sơn</span>
+                <span class="field-hint">Khuyến nghị 2–3 lớp</span>
+              </span>
+              <div class="segmented" role="radiogroup" aria-label="Chọn số lớp sơn">
+                <button type="button" class="coat-btn" data-coats="2" role="radio" aria-checked="true">
+                  <span class="coat-title">2 lớp sơn</span>
+                  <span class="coat-desc">Tiêu chuẩn · Màu chuẩn</span>
+                </button>
+                <button type="button" class="coat-btn" data-coats="3" role="radio" aria-checked="false">
+                  <span class="coat-title">3 lớp sơn</span>
+                  <span class="coat-desc">Che phủ tối đa</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="estimate-box" aria-live="polite">
+              <div class="estimate-item">
+                <div class="estimate-label">Số lít sơn cần</div>
+                <div class="estimate-value" id="litersOutput">9.0 lít</div>
+                <div class="estimate-sub" id="litersFormula">45 m² × 2 lớp ÷ 10</div>
+              </div>
+              <div class="estimate-item">
+                <div class="estimate-label">Số thùng sơn (5L)</div>
+                <div class="estimate-value" id="bucketsOutput">2 thùng</div>
+                <div class="estimate-sub" id="bucketsRemainder">Tổng 10L · Dư 1.0L dặm vá</div>
+              </div>
+            </div>
+
+            <p class="formula-note">
+              Độ phủ thực tế trung bình 10 m²/lít/lớp (tường đã bả matit &amp; sơn lót).
+            </p>
+
+            <div class="inline-receipt" id="inlineReceipt" role="status" aria-live="polite">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <div id="inlineReceiptText"></div>
+            </div>
+
+            <button type="button" class="order-cta" id="openOrderBtn">
+              <span class="cta-swatch" id="ctaSwatch" style="background-color: #C4D3C3;"></span>
+              <span>Đặt sơn màu này</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- In-page Order Confirmation Modal (no alert()) -->
+  <div class="modal-backdrop" id="orderModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">Xác nhận đặt sơn</h3>
+        <button type="button" class="icon-close" id="closeModalBtn" aria-label="Đóng hộp thoại">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="modalFormView">
+        <div class="order-summary-card">
+          <div class="order-color-row">
+            <div class="order-color-preview" id="modalColorPreview"></div>
+            <div>
+              <div style="font-weight: 700; font-size: 15px;" id="modalColorName">Xanh Xô Thơm (S-09)</div>
+              <div style="font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--ink-subtle);" id="modalColorHex">#C4D3C3</div>
+            </div>
+          </div>
+          <div class="summary-rows">
+            <div class="summary-row">
+              <span>Diện tích tường</span>
+              <strong id="modalArea">45 m²</strong>
+            </div>
+            <div class="summary-row">
+              <span>Số lớp thi công</span>
+              <strong id="modalCoats">2 lớp</strong>
+            </div>
+            <div class="summary-row">
+              <span>Lượng sơn ước tính</span>
+              <strong id="modalLiters">9.0 lít</strong>
+            </div>
+            <div class="summary-row">
+              <span>Quy cách đóng gói</span>
+              <strong id="modalBuckets">2 thùng (loại 5 lít)</strong>
+            </div>
+          </div>
+        </div>
+
+        <form id="orderForm" class="modal-form" novalidate>
+          <div>
+            <label class="field-label" for="customerName">Tên người nhận (không bắt buộc)</label>
+            <input id="customerName" class="text-input" type="text" placeholder="Ví dụ: Anh Minh" autocomplete="name" />
+          </div>
+          <div>
+            <label class="field-label" for="customerPhone">Số điện thoại liên hệ (không bắt buộc)</label>
+            <input id="customerPhone" class="text-input" type="tel" inputmode="tel" placeholder="Ví dụ: 0912 345 678" autocomplete="tel" />
+          </div>
+          <div class="modal-actions" style="margin-top: 6px;">
+            <button type="button" class="btn-secondary" id="cancelOrderBtn">Chọn lại</button>
+            <button type="submit" class="btn-confirm">Xác nhận đặt sơn</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="modalSuccessView" class="success-state" hidden>
+        <div class="success-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"/>
+          </svg>
+        </div>
+        <h4 style="margin: 0 0 4px; font-size: 17px;">Đặt sơn thành công!</h4>
+        <div class="success-code" id="orderRefCode">#SON-2026-0912</div>
+        <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--ink-muted);" id="successMessage"></p>
+        <button type="button" class="btn-confirm" id="doneOrderBtn" style="width: 100%;">Hoàn tất</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const COVERAGE_M2_PER_LITER = 10;
+      const BUCKET_LITERS = 5;
+
+      const PAINT_COLORS = [
+        { code: "S-01", name: "Trắng Sứ", hex: "#F7F5F0", group: "neutral", tone: "Trung tính · Sáng rộng" },
+        { code: "S-02", name: "Kem Vani", hex: "#EFECE6", group: "neutral", tone: "Trung tính · Dịu mắt" },
+        { code: "S-03", name: "Cát Mịn", hex: "#E8DFD1", group: "neutral", tone: "Trung tính · Ấm nhẹ" },
+        { code: "S-04", name: "Be Hạnh Nhân", hex: "#DFD3C3", group: "neutral", tone: "Trung tính · Thanh lịch" },
+        { code: "S-05", name: "Xám Lụa", hex: "#D8CFC4", group: "neutral", tone: "Trung tính · Hiện đại" },
+        { code: "S-06", name: "Ghi Đá Nhạt", hex: "#C7C4BE", group: "neutral", tone: "Trung tính · Tinh giản" },
+        { code: "S-07", name: "Xám Bê Tông", hex: "#9EA3A8", group: "neutral", tone: "Trung tính · Chiều sâu" },
+        { code: "S-08", name: "Bạc Hà Nhạt", hex: "#DCE5DC", group: "green", tone: "Xanh lá · Tươi mát" },
+        { code: "S-09", name: "Xanh Xô Thơm", hex: "#C4D3C3", group: "green", tone: "Xanh lá · Sáng thoáng" },
+        { code: "S-10", name: "Rêu Nhẹ", hex: "#93A89A", group: "green", tone: "Xanh lá · Thư thái" },
+        { code: "S-11", name: "Xanh Rừng Sâu", hex: "#5E7367", group: "green", tone: "Xanh lá · Trầm sang" },
+        { code: "S-12", name: "Xanh Mây Trời", hex: "#DAE4EC", group: "blue", tone: "Xanh dương · Khoáng đạt" },
+        { code: "S-13", name: "Xanh Biển Nhạt", hex: "#B4C8D8", group: "blue", tone: "Xanh dương · Nhẹ nhàng" },
+        { code: "S-14", name: "Xanh Đá Phiến", hex: "#6F8CA3", group: "blue", tone: "Xanh dương · Cá tính" },
+        { code: "S-15", name: "Xanh Navy Trầm", hex: "#3A4E63", group: "blue", tone: "Xanh dương · Điểm nhấn" },
+        { code: "S-16", name: "Hồng Phấn Đất", hex: "#EED9D2", group: "warm", tone: "Ấm áp · Mềm mại" },
+        { code: "S-17", name: "Cam Đất Nhạt", hex: "#D8A898", group: "warm", tone: "Ấm áp · Gần gũi" },
+        { code: "S-18", name: "Đất Nung", hex: "#B86F58", group: "warm", tone: "Ấm áp · Nổi bật" },
+        { code: "S-19", name: "Vàng Bơ Nhạt", hex: "#EBD8A7", group: "warm", tone: "Ấm áp · Rạng rỡ" },
+        { code: "S-20", name: "Vàng Mật Ong", hex: "#C9A46C", group: "warm", tone: "Ấm áp · Cổ điển" }
+      ];
+
+      const state = {
+        selectedColor: PAINT_COLORS[8], // S-09 Xanh Xô Thơm
+        filter: "all",
+        area: 45,
+        coats: 2,
+        lighting: "day"
+      };
+
+      // DOM refs
+      const wallMain = document.getElementById("wall-main");
+      const wallLeft = document.getElementById("wall-left");
+      const wallRight = document.getElementById("wall-right");
+      const activeSwatchDot = document.getElementById("activeSwatchDot");
+      const activeColorName = document.getElementById("activeColorName");
+      const activeColorCode = document.getElementById("activeColorCode");
+      const activeColorHex = document.getElementById("activeColorHex");
+      const activeColorTone = document.getElementById("activeColorTone");
+      const ctaSwatch = document.getElementById("ctaSwatch");
+
+      const swatchGrid = document.getElementById("swatchGrid");
+      const swatchCountLabel = document.getElementById("swatchCountLabel");
+      const filterButtons = document.querySelectorAll(".filter-chip");
+      const lightingButtons = document.querySelectorAll(".lighting-btn");
+
+      const skyDay = document.getElementById("sky-day");
+      const skyNight = document.getElementById("sky-night");
+      const daySunbeam = document.getElementById("day-sunbeam");
+      const eveningLampGlow = document.getElementById("evening-lamp-glow");
+      const eveningTint = document.getElementById("evening-tint");
+
+      const wallAreaInput = document.getElementById("wallAreaInput");
+      const presetButtons = document.querySelectorAll(".preset-btn");
+      const coatButtons = document.querySelectorAll(".coat-btn");
+      const litersOutput = document.getElementById("litersOutput");
+      const litersFormula = document.getElementById("litersFormula");
+      const bucketsOutput = document.getElementById("bucketsOutput");
+      const bucketsRemainder = document.getElementById("bucketsRemainder");
+      const openOrderBtn = document.getElementById("openOrderBtn");
+      const inlineReceipt = document.getElementById("inlineReceipt");
+      const inlineReceiptText = document.getElementById("inlineReceiptText");
+
+      // Modal refs
+      const orderModal = document.getElementById("orderModal");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const cancelOrderBtn = document.getElementById("cancelOrderBtn");
+      const doneOrderBtn = document.getElementById("doneOrderBtn");
+      const orderForm = document.getElementById("orderForm");
+      const modalFormView = document.getElementById("modalFormView");
+      const modalSuccessView = document.getElementById("modalSuccessView");
+      const modalColorPreview = document.getElementById("modalColorPreview");
+      const modalColorName = document.getElementById("modalColorName");
+      const modalColorHex = document.getElementById("modalColorHex");
+      const modalArea = document.getElementById("modalArea");
+      const modalCoats = document.getElementById("modalCoats");
+      const modalLiters = document.getElementById("modalLiters");
+      const modalBuckets = document.getElementById("modalBuckets");
+      const orderRefCode = document.getElementById("orderRefCode");
+      const successMessage = document.getElementById("successMessage");
+      const customerNameInput = document.getElementById("customerName");
+
+      function isDarkHex(hex) {
+        const clean = hex.replace("#", "");
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return luminance < 0.56;
+      }
+
+      function applyWallColor(color) {
+        state.selectedColor = color;
+        wallMain.setAttribute("fill", color.hex);
+        wallLeft.setAttribute("fill", color.hex);
+        wallRight.setAttribute("fill", color.hex);
+
+        activeSwatchDot.style.backgroundColor = color.hex;
+        activeColorName.textContent = color.name;
+        activeColorCode.textContent = color.code;
+        activeColorHex.textContent = color.hex;
+        activeColorTone.textContent = color.tone;
+        ctaSwatch.style.backgroundColor = color.hex;
+
+        // Update checked states in grid
+        const buttons = swatchGrid.querySelectorAll(".swatch-btn");
+        buttons.forEach((btn) => {
+          btn.setAttribute("aria-checked", btn.dataset.code === color.code ? "true" : "false");
+        });
+      }
+
+      function renderSwatches() {
+        const list = state.filter === "all"
+          ? PAINT_COLORS
+          : PAINT_COLORS.filter((c) => c.group === state.filter);
+
+        swatchCountLabel.textContent = `${list.length} màu`;
+        swatchGrid.innerHTML = "";
+
+        list.forEach((color) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "swatch-btn";
+          btn.dataset.code = color.code;
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", color.code === state.selectedColor.code ? "true" : "false");
+
+          const checkStroke = isDarkHex(color.hex) ? "#ffffff" : "#18181b";
+          btn.innerHTML = `
+            <span class="swatch-chip" style="background-color: ${color.hex};">
+              <svg class="swatch-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${checkStroke}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+            </span>
+            <span class="swatch-info">
+              <span class="swatch-name">${color.name}</span>
+              <span class="swatch-hex">${color.code} · ${color.hex}</span>
+            </span>
+          `;
+
+          btn.addEventListener("click", () => applyWallColor(color));
+          swatchGrid.appendChild(btn);
+        });
+      }
+
+      function getEstimate() {
+        const validArea = Number.isFinite(state.area) && state.area > 0 ? state.area : 0;
+        const liters = (validArea * state.coats) / COVERAGE_M2_PER_LITER;
+        const buckets = validArea > 0 ? Math.ceil(liters / BUCKET_LITERS) : 0;
+        const totalBoughtLiters = buckets * BUCKET_LITERS;
+        const remainder = Math.max(0, totalBoughtLiters - liters);
+        return { validArea, liters, buckets, totalBoughtLiters, remainder };
+      }
+
+      function updateCalculation() {
+        const { validArea, liters, buckets, totalBoughtLiters, remainder } = getEstimate();
+
+        if (validArea <= 0) {
+          litersOutput.textContent = "0.0 lít";
+          litersFormula.textContent = "Nhập diện tích lớn hơn 0 m²";
+          bucketsOutput.textContent = "0 thùng";
+          bucketsRemainder.textContent = "Quy cách 5 lít / thùng";
+          openOrderBtn.disabled = true;
+          return;
+        }
+
+        openOrderBtn.disabled = false;
+        litersOutput.textContent = `${liters.toFixed(1)} lít`;
+        litersFormula.textContent = `${validArea} m² × ${state.coats} lớp ÷ ${COVERAGE_M2_PER_LITER}`;
+        bucketsOutput.textContent = `${buckets} thùng`;
+        bucketsRemainder.textContent = `Tổng ${totalBoughtLiters}L · Dư ${remainder.toFixed(1)}L dặm vá`;
+      }
+
+      function setLighting(mode) {
+        state.lighting = mode;
+        lightingButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.light === mode ? "true" : "false");
+        });
+
+        const isDay = mode === "day";
+        skyDay.setAttribute("opacity", isDay ? "1" : "0");
+        skyNight.setAttribute("opacity", isDay ? "0" : "1");
+        daySunbeam.setAttribute("opacity", isDay ? "1" : "0");
+        eveningLampGlow.setAttribute("opacity", isDay ? "0.22" : "0.95");
+        eveningTint.setAttribute("opacity", isDay ? "0" : "0.22");
+      }
+
+      function openOrderModal() {
+        const { validArea, liters, buckets } = getEstimate();
+        if (validArea <= 0) return;
+
+        const c = state.selectedColor;
+        modalColorPreview.style.backgroundColor = c.hex;
+        modalColorName.textContent = `${c.name} (${c.code})`;
+        modalColorHex.textContent = c.hex;
+        modalArea.textContent = `${validArea} m²`;
+        modalCoats.textContent = `${state.coats} lớp`;
+        modalLiters.textContent = `${liters.toFixed(1)} lít`;
+        modalBuckets.textContent = `${buckets} thùng (loại 5 lít)`;
+
+        modalFormView.hidden = false;
+        modalSuccessView.hidden = true;
+        orderModal.classList.add("is-open");
+        orderModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeOrderModal() {
+        orderModal.classList.remove("is-open");
+        orderModal.setAttribute("aria-hidden", "true");
+      }
+
+      // Event Listeners
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          filterButtons.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+          renderSwatches();
+        });
+      });
+
+      lightingButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setLighting(btn.dataset.light));
+      });
+
+      wallAreaInput.addEventListener("input", () => {
+        const parsed = parseFloat(wallAreaInput.value);
+        state.area = Number.isFinite(parsed) ? parsed : 0;
+        presetButtons.forEach((b) => {
+          b.classList.toggle("is-active", parseFloat(b.dataset.area) === state.area);
+        });
+        updateCalculation();
+      });
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = parseFloat(btn.dataset.area);
+          state.area = val;
+          wallAreaInput.value = val;
+          presetButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+          updateCalculation();
+        });
+      });
+
+      coatButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.coats = parseInt(btn.dataset.coats, 10);
+          coatButtons.forEach((b) => b.setAttribute("aria-checked", b === btn ? "true" : "false"));
+          updateCalculation();
+        });
+      });
+
+      openOrderBtn.addEventListener("click", openOrderModal);
+      closeModalBtn.addEventListener("click", closeOrderModal);
+      cancelOrderBtn.addEventListener("click", closeOrderModal);
+      doneOrderBtn.addEventListener("click", closeOrderModal);
+
+      orderModal.addEventListener("click", (e) => {
+        if (e.target === orderModal) closeOrderModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && orderModal.classList.contains("is-open")) {
+          closeOrderModal();
+        }
+      });
+
+      orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const { validArea, liters, buckets } = getEstimate();
+        const c = state.selectedColor;
+        const ref = `#SON-${String(Math.floor(1000 + Math.random() * 9000))}`;
+        const customer = customerNameInput.value.trim();
+
+        orderRefCode.textContent = ref;
+        successMessage.textContent = `${customer ? customer + " đã đặt " : "Đã ghi nhận đơn "}màu ${c.name} (${c.hex}) — ${buckets} thùng 5L (${liters.toFixed(1)} lít) cho ${validArea} m² (${state.coats} lớp).`;
+
+        modalFormView.hidden = true;
+        modalSuccessView.hidden = false;
+
+        inlineReceiptText.innerHTML = `
+          <strong>Đã đặt sơn ${ref}: ${c.name} (${c.hex})</strong>
+          <span>${buckets} thùng 5L (${liters.toFixed(1)} lít) · ${validArea} m² · ${state.coats} lớp</span>
+        `;
+        inlineReceipt.classList.add("is-visible");
+      });
+
+      // Init
+      renderSwatches();
+      applyWallColor(state.selectedColor);
+      updateCalculation();
+    })();
+  </script>
+</body>
+</html>

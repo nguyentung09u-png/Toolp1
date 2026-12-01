@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F5F0" />
+  <title>Checklist Dọn Nhà — Tiến Độ Thông Minh</title>
+  <style>
+    :root {
+      --bg: #F6F5F0;
+      --surface: #FFFFFF;
+      --surface-muted: #F0EFE8;
+      --border: #E5E3DA;
+      --text: #1B2420;
+      --text-muted: #5E6B64;
+      --accent: #1B7A58;
+      --accent-soft: #E5F4ED;
+      --accent-strong: #145C42;
+      --warm: #D97706;
+      --warm-soft: #FEF3C7;
+      --danger: #C2410C;
+      --danger-soft: #FFEDD5;
+      --shadow-sm: 0 1px 2px rgba(27, 36, 32, 0.05);
+      --shadow-md: 0 8px 24px rgba(27, 36, 32, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    input, select, textarea {
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(27, 122, 88, 0.22);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .reset-trigger {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s var(--ease-out), opacity 0.15s ease;
+    }
+
+    .reset-trigger:active {
+      transform: scale(0.96);
+    }
+
+    /* Inline Reset Confirm Bar */
+    .confirm-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warm-soft);
+      border: 1px solid #FCD34D;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      animation: fadeSlideIn 0.2s var(--ease-out);
+    }
+
+    .confirm-strip.is-open {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .confirm-strip-actions {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s ease;
+    }
+
+    .btn-sm:active {
+      transform: scale(0.96);
+    }
+
+    .btn-sm-ghost {
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text);
+    }
+
+    .btn-sm-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Card base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Overall Progress Card */
+    .progress-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .progress-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .status-pill.is-complete {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .progress-counts {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .progress-counts strong {
+      color: var(--text);
+    }
+
+    .progress-percent {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .progress-track {
+      position: relative;
+      height: 12px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1B7A58, #2BA377);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.38s var(--ease-out);
+      will-change: transform;
+    }
+
+    /* Room Tabs */
+    .room-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 460px) {
+      .room-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .room-tab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: left;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease;
+    }
+
+    .room-tab:active {
+      transform: scale(0.97);
+    }
+
+    .room-tab.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 2px 10px rgba(27, 122, 88, 0.12);
+    }
+
+    .room-tab-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .room-tab-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+
+    .room-tab.is-active .room-tab-icon {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .room-tab-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+
+    .room-tab.is-done .room-tab-badge {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .room-tab-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    /* Active Room Card */
+    .room-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .room-title-wrap h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .room-title-wrap p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .room-mini-track {
+      width: 84px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .room-mini-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.32s var(--ease-out);
+      will-change: transform;
+    }
+
+    .room-done-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      animation: fadeSlideIn 0.24s var(--ease-out);
+    }
+
+    .room-done-banner.is-visible {
+      display: flex;
+    }
+
+    /* Task List */
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #fff;
+      transition: transform 0.18s var(--ease-out), opacity 0.2s ease;
+    }
+
+    .task-item.is-checked {
+      background: var(--surface-muted);
+      opacity: 0.72;
+    }
+
+    .task-check-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+      min-height: 36px;
+      text-align: left;
+    }
+
+    .task-check-btn:active .check-box {
+      transform: scale(0.88);
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid #BAC4BE;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: #fff;
+      color: #fff;
+      transition: transform 0.18s var(--ease-out), opacity 0.18s ease;
+    }
+
+    .task-item.is-checked .check-box {
+      border-color: var(--accent);
+      background: var(--accent);
+      transform: scale(1.03);
+    }
+
+    .check-box svg {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: transform 0.18s var(--ease-out), opacity 0.16s ease;
+    }
+
+    .task-item.is-checked .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .task-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .task-item.is-checked .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .task-tag {
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      font-weight: 600;
+    }
+
+    .task-tag.is-custom {
+      background: var(--warm-soft);
+      color: #92400E;
+    }
+
+    .task-delete {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s ease;
+    }
+
+    .task-delete:active {
+      transform: scale(0.9);
+    }
+
+    /* Add Task Form */
+    .add-task-form {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .add-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: transform 0.16s var(--ease-out), opacity 0.16s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .duration-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .duration-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .pill-btn {
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: transform 0.15s var(--ease-out);
+    }
+
+    .pill-btn.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-strong);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Suggested Supplies Card */
+    .supplies-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .supplies-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .supplies-head span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .supply-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .supply-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .supply-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .supply-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .supply-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .supply-info h4 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .supply-info p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .supply-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .supply-price {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn-order {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--text);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: transform 0.15s var(--ease-out), opacity 0.15s ease;
+    }
+
+    .btn-order:active {
+      transform: scale(0.96);
+    }
+
+    /* Inline Quick-Order Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 24, 0.48);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease-out);
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      transform: translateY(24px) scale(0.98);
+      opacity: 0;
+      transition: transform 0.28s var(--ease-out), opacity 0.24s var(--ease-out);
+      will-change: transform, opacity;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      display: grid;
+      place-items: center;
+      color: var(--text);
+    }
+
+    .order-product-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--surface-muted);
+      font-weight: 700;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-error {
+      display: none;
+      font-size: 0.82rem;
+      color: var(--danger);
+      background: var(--danger-soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    .modal-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .total-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .total-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .order-success-view {
+      display: none;
+      text-align: center;
+      padding: 10px 4px 4px;
+    }
+
+    .order-success-view.is-visible {
+      display: block;
+      animation: fadeSlideIn 0.25s var(--ease-out);
+    }
+
+    .success-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .order-success-view h4 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .order-success-view p {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 18px);
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: transform 0.24s var(--ease-out), opacity 0.22s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Checklist Dọn Nhà</h1>
+          <p>Gọn từng góc, nhẹ đầu cả tuần</p>
+        </div>
+      </div>
+      <button type="button" class="reset-trigger" id="resetTriggerBtn" aria-expanded="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        Đặt lại
+      </button>
+    </header>
+
+    <div class="confirm-strip" id="resetConfirmBar" role="region" aria-label="Xác nhận đặt lại">
+      <span>Bỏ tick tất cả công việc để dọn lượt mới?</span>
+      <div class="confirm-strip-actions">
+        <button type="button" class="btn-sm btn-sm-ghost" id="cancelResetBtn">Huỷ</button>
+        <button type="button" class="btn-sm btn-sm-danger" id="confirmResetBtn">Đặt lại tiến độ</button>
+      </div>
+    </div>
+
+    <!-- Overall Progress -->
+    <section class="card" aria-label="Tiến độ tổng thể">
+      <div class="progress-header">
+        <div class="progress-label">
+          <span class="status-pill" id="overallStatusPill">Bắt đầu thôi</span>
+          <div class="progress-counts tabular">
+            Đã xong <strong id="doneCountEl">0</strong> / <strong id="totalCountEl">0</strong> đầu việc
+          </div>
+        </div>
+        <div class="progress-percent tabular" id="overallPercentEl">0%</div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
+        <div class="progress-fill" id="overallProgressFill"></div>
+      </div>
+    </section>
+
+    <!-- 4 Room Tabs -->
+    <nav class="room-tabs" id="roomTabs" aria-label="Khu vực dọn dẹp"></nav>
+
+    <!-- Active Room Checklist -->
+    <section class="card" aria-labelledby="activeRoomTitle">
+      <div class="room-header">
+        <div class="room-title-wrap">
+          <h2 id="activeRoomTitle">Phòng khách</h2>
+          <p id="activeRoomSubtitle" class="tabular">0/0 công việc hoàn thành</p>
+        </div>
+        <div class="room-mini-track" aria-hidden="true">
+          <div class="room-mini-fill" id="roomMiniFill"></div>
+        </div>
+      </div>
+
+      <div class="room-done-banner" id="roomDoneBanner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+        <span>Khu vực này đã sạch tinh tươm!</span>
+      </div>
+
+      <ul class="task-list" id="taskList"></ul>
+
+      <form class="add-task-form" id="addTaskForm">
+        <div class="add-input-row">
+          <input
+            type="text"
+            class="text-input"
+            id="newTaskInput"
+            placeholder="Thêm việc cần dọn cho phòng này..."
+            maxlength="90"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-primary">Thêm</button>
+        </div>
+        <div class="duration-pills" role="group" aria-label="Thời gian ước tính">
+          <span class="duration-label">Thời lượng:</span>
+          <button type="button" class="pill-btn is-selected" data-duration="5 phút">5 phút</button>
+          <button type="button" class="pill-btn" data-duration="10 phút">10 phút</button>
+          <button type="button" class="pill-btn" data-duration="15 phút">15 phút</button>
+          <button type="button" class="pill-btn" data-duration="30 phút">30 phút</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Suggested Cleaning Supplies Card -->
+    <section class="card" aria-label="Đồ dọn nhà gợi ý">
+      <div class="supplies-head">
+        <h3>Đồ dọn nhà gợi ý</h3>
+        <span>Giao nhanh 2h</span>
+      </div>
+      <div class="supply-grid" id="supplyGrid"></div>
+    </section>
+  </main>
+
+  <!-- Inline Quick-Order Modal -->
+  <div class="modal-backdrop" id="orderModalBackdrop" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+      <div class="modal-head">
+        <h3 id="orderModalTitle">Đặt nhanh đồ dọn nhà</h3>
+        <button type="button" class="modal-close" id="closeOrderModalBtn" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="quickOrderForm">
+        <div class="order-product-box">
+          <div>
+            <strong id="modalProductName" style="display:block;font-size:0.94rem;">Sản phẩm</strong>
+            <span id="modalProductUnitPrice" class="tabular" style="font-size:0.82rem;color:var(--text-muted);">0đ</span>
+          </div>
+          <div class="qty-stepper">
+            <button type="button" class="qty-btn" id="qtyMinusBtn" aria-label="Giảm số lượng">−</button>
+            <span class="qty-val tabular" id="qtyValEl">1</span>
+            <button type="button" class="qty-btn" id="qtyPlusBtn" aria-label="Tăng số lượng">+</button>
+          </div>
+        </div>
+
+        <div class="form-stack">
+          <div class="field">
+            <label for="orderNameInput">Họ và tên người nhận</label>
+            <input type="text" id="orderNameInput" class="text-input" placeholder="Ví dụ: Minh Anh" maxlength="60" />
+          </div>
+          <div class="field">
+            <label for="orderPhoneInput">Số điện thoại</label>
+            <input type="tel" id="orderPhoneInput" class="text-input" placeholder="09xx xxx xxx" maxlength="15" />
+          </div>
+          <div class="field">
+            <label for="orderAddressInput">Địa chỉ nhận hàng</label>
+            <input type="text" id="orderAddressInput" class="text-input" placeholder="Số nhà, tên đường, phường/xã..." maxlength="120" />
+          </div>
+          <div class="form-error" id="orderFormError" role="alert"></div>
+        </div>
+
+        <div class="modal-footer">
+          <div>
+            <div class="total-label">Tổng thanh toán</div>
+            <div class="total-value tabular" id="modalTotalEl">0đ</div>
+          </div>
+          <button type="submit" class="btn-primary">Xác nhận đặt</button>
+        </div>
+      </form>
+
+      <div class="order-success-view" id="orderSuccessView">
+        <div class="success-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <h4>Đã ghi nhận đơn đặt nhanh!</h4>
+        <p id="orderSuccessSummary"></p>
+        <button type="button" class="btn-primary" id="doneOrderModalBtn" style="width:100%;">Quay lại checklist</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'checklist_don_nha_v1';
+
+      const ROOMS = [
+        {
+          id: 'living',
+          name: 'Phòng khách',
+          icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4"/><path d="M2 11h20v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/><path d="M6 19v2M18 19v2"/></svg>',
+          defaults: [
+            { id: 'lv-1', title: 'Thu gọn điều khiển, sách báo và cốc chén trên bàn trà', duration: '5 phút', done: false, custom: false },
+            { id: 'lv-2', title: 'Giũ gối tựa, phủi bụi và xếp phẳng ghế sofa', duration: '5 phút', done: false, custom: false },
+            { id: 'lv-3', title: 'Lau bụi kệ tivi, khung tranh và mặt kính bàn trà', duration: '10 phút', done: false, custom: false },
+            { id: 'lv-4', title: 'Quét/hút bụi gầm ghế và lau sạch sàn phòng khách', duration: '15 phút', done: false, custom: false },
+            { id: 'lv-5', title: 'Đổ sọt rác và mở cửa sổ thông gió 10 phút', duration: '5 phút', done: false, custom: false }
+          ]
+        },
+        {
+          id: 'bedroom',
+          name: 'Phòng ngủ',
+          icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v11M21 18V11a3 3 0 0 0-3-3H7v10"/><path d="M3 15h18"/><circle cx="7" cy="11" r="2"/></svg>',
+          defaults: [
+            { id: 'bd-1', title: 'Giũ phẳng ga giường, xếp gọn chăn và vỗ phồng gối', duration: '5 phút', done: false, custom: false },
+            { id: 'bd-2', title: 'Phân loại quần áo đã mặc: treo gọn hoặc bỏ vào giỏ giặt', duration: '10 phút', done: false, custom: false },
+            { id: 'bd-3', title: 'Dọn mặt tủ đầu giường và cuộn gọn dây sạc điện thoại', duration: '5 phút', done: false, custom: false },
+            { id: 'bd-4', title: 'Lau gương tủ, tay nắm cửa và mặt bàn trang điểm', duration: '10 phút', done: false, custom: false },
+            { id: 'bd-5', title: 'Hút bụi gầm giường và thay vỏ gối nếu đến kỳ', duration: '15 phút', done: false, custom: false }
+          ]
+        },
+        {
+          id: 'kitchen',
+          name: 'Bếp',
+          icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M5 6v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6"/><path d="M9 10v8M15 10v8M9 3h6"/></svg>',
+          defaults: [
+            { id: 'kt-1', title: 'Rửa sạch chén bát, lau khô ráo và úp gọn lên giá', duration: '15 phút', done: false, custom: false },
+            { id: 'kt-2', title: 'Xịt tẩy dầu mỡ, lau mặt bếp gas/bếp từ và máy hút mùi', duration: '10 phút', done: false, custom: false },
+            { id: 'kt-3', title: 'Lau sạch mặt bàn sơ chế, bồn rửa và vòi nước', duration: '5 phút', done: false, custom: false },
+            { id: 'kt-4', title: 'Kiểm tra tủ lạnh, bỏ thực phẩm hết hạn hoặc héo úa', duration: '10 phút', done: false, custom: false },
+            { id: 'kt-5', title: 'Buộc túi rác bếp, thay túi mới và lau sàn khu vực nấu', duration: '10 phút', done: false, custom: false }
+          ]
+        },
+        {
+          id: 'desk',
+          name: 'Bàn làm việc',
+          icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+          defaults: [
+            { id: 'dk-1', title: 'Gom giấy tờ, hóa đơn và xếp lại sổ tay theo chồng', duration: '5 phút', done: false, custom: false },
+            { id: 'dk-2', title: 'Lau bụi màn hình, bàn phím, chuột và đế kê laptop', duration: '5 phút', done: false, custom: false },
+            { id: 'dk-3', title: 'Cố định dây nguồn, dây tai nghe bằng kẹp/dây rút gọn', duration: '10 phút', done: false, custom: false },
+            { id: 'dk-4', title: 'Rửa ly cà phê/bình nước và bỏ rác giấy vụn ở gầm bàn', duration: '5 phút', done: false, custom: false },
+            { id: 'dk-5', title: 'Sắp lại ống bút, đèn bàn và lau sạch mặt bàn làm việc', duration: '5 phút', done: false, custom: false }
+          ]
+        }
+      ];
+
+      const SUPPLIES = [
+        {
+          id: 'sup-microfiber',
+          name: 'Bộ 5 khăn Microfiber siêu thấm',
+          desc: 'Lau kính, màn hình & mặt gỗ không để lại vệt xơ',
+          price: 59000,
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/></svg>'
+        },
+        {
+          id: 'sup-degreaser',
+          name: 'Chai xịt tẩy dầu mỡ nhà bếp 500ml',
+          desc: 'Đánh bay vết dầu bám bếp từ, tường gạch & hút mùi',
+          price: 75000,
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l1 4H8l1-4z"/><path d="M7 7h10l1 13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L7 7z"/></svg>'
+        },
+        {
+          id: 'sup-floor',
+          name: 'Nước lau sàn tinh dầu sả chanh 1L',
+          desc: 'Khử mùi ẩm, sạch bóng nhanh khô & dịu nhẹ cho da',
+          price: 68000,
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v3l3 4v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l3-4V3z"/></svg>'
+        },
+        {
+          id: 'sup-roller',
+          name: 'Cây lăn bụi & lông thú kèm 2 lõi',
+          desc: 'Làm sạch nhanh sofa, ga giường và rèm cửa phòng ngủ',
+          price: 49000,
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="14" height="6" rx="2"/><path d="M18 7h2v5l-8 3v6"/></svg>'
+        }
+      ];
+
+      function buildInitialState() {
+        const tasksByRoom = {};
+        for (const room of ROOMS) {
+          tasksByRoom[room.id] = room.defaults.map(t => ({ ...t }));
+        }
+        return {
+          activeRoomId: ROOMS[0].id,
+          tasksByRoom,
+          customerProfile: { name: '', phone: '', address: '' }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildInitialState();
+          const parsed = JSON.parse(raw);
+          const fallback = buildInitialState();
+          const validRoomIds = new Set(ROOMS.map(r => r.id));
+          const activeRoomId = validRoomIds.has(parsed.activeRoomId) ? parsed.activeRoomId : ROOMS[0].id;
+          const tasksByRoom = {};
+          for (const room of ROOMS) {
+            const list = parsed.tasksByRoom && Array.isArray(parsed.tasksByRoom[room.id])
+              ? parsed.tasksByRoom[room.id].filter(item => item && typeof item.title === 'string')
+              : fallback.tasksByRoom[room.id];
+            tasksByRoom[room.id] = list.map(item => ({
+              id: String(item.id || ('task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6))),
+              title: item.title,
+              duration: typeof item.duration === 'string' ? item.duration : '5 phút',
+              done: Boolean(item.done),
+              custom: Boolean(item.custom)
+            }));
+          }
+          const profile = parsed.customerProfile || {};
+          return {
+            activeRoomId,
+            tasksByRoom,
+            customerProfile: {
+              name: typeof profile.name === 'string' ? profile.name : '',
+              phone: typeof profile.phone === 'string' ? profile.phone : '',
+              address: typeof profile.address === 'string' ? profile.address : ''
+            }
+          };
+        } catch {
+          return buildInitialState();
+        }
+      }
+
+      let state = loadState();
+      let selectedDuration = '5 phút';
+      let currentSupply = null;
+      let orderQty = 1;
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      function formatVND(amount) {
+        return amount.toLocaleString('vi-VN') + 'đ';
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toastEl');
+        toast.textContent = msg;
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderProgress() {
+        let total = 0;
+        let done = 0;
+        for (const room of ROOMS) {
+          const list = state.tasksByRoom[room.id] || [];
+          total += list.length;
+          done += list.filter(t => t.done).length;
+        }
+        const ratio = total === 0 ? 0 : done / total;
+        const percent = Math.round(ratio * 100);
+
+        document.getElementById('doneCountEl').textContent = String(done);
+        document.getElementById('totalCountEl').textContent = String(total);
+        document.getElementById('overallPercentEl').textContent = percent + '%';
+
+        const bar = document.getElementById('overallProgressBar');
+        bar.setAttribute('aria-valuenow', String(percent));
+        document.getElementById('overallProgressFill').style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+        const pill = document.getElementById('overallStatusPill');
+        pill.classList.toggle('is-complete', total > 0 && done === total);
+        if (total === 0) {
+          pill.textContent = 'Chưa có đầu việc';
+        } else if (done === 0) {
+          pill.textContent = 'Sẵn sàng bắt đầu';
+        } else if (percent < 50) {
+          pill.textContent = 'Đang vào guồng';
+        } else if (percent < 100) {
+          pill.textContent = 'Sắp xong rồi!';
+        } else {
+          pill.textContent = 'Nhà sạch tinh tươm!';
+        }
+      }
+
+      function renderRoomTabs() {
+        const container = document.getElementById('roomTabs');
+        container.innerHTML = ROOMS.map(room => {
+          const list = state.tasksByRoom[room.id] || [];
+          const done = list.filter(t => t.done).length;
+          const total = list.length;
+          const isActive = room.id === state.activeRoomId;
+          const isDone = total > 0 && done === total;
+          return `
+            <button
+              type="button"
+              class="room-tab ${isActive ? 'is-active' : ''} ${isDone ? 'is-done' : ''}"
+              data-room-id="${room.id}"
+              aria-pressed="${isActive}"
+            >
+              <div class="room-tab-top">
+                <span class="room-tab-icon" aria-hidden="true">${room.icon}</span>
+                <span class="room-tab-badge tabular">${done}/${total}</span>
+              </div>
+              <span class="room-tab-name">${escapeHtml(room.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderActiveRoom() {
+        const room = ROOMS.find(r => r.id === state.activeRoomId) || ROOMS[0];
+        const tasks = state.tasksByRoom[room.id] || [];
+        const done = tasks.filter(t => t.done).length;
+        const total = tasks.length;
+        const ratio = total === 0 ? 0 : done / total;
+
+        document.getElementById('activeRoomTitle').textContent = room.name;
+        document.getElementById('activeRoomSubtitle').textContent = `${done}/${total} công việc hoàn thành`;
+        document.getElementById('roomMiniFill').style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+        const banner = document.getElementById('roomDoneBanner');
+        banner.classList.toggle('is-visible', total > 0 && done === total);
+
+        const listEl = document.getElementById('taskList');
+        if (tasks.length === 0) {
+          listEl.innerHTML = '<li style="padding:14px;text-align:center;color:var(--text-muted);font-size:0.88rem;">Phòng này chưa có đầu việc nào. Thêm việc bên dưới nhé!</li>';
+          return;
+        }
+
+        listEl.innerHTML = tasks.map(task => `
+          <li class="task-item ${task.done ? 'is-checked' : ''}" data-task-id="${escapeHtml(task.id)}">
+            <button
+              type="button"
+              class="task-check-btn"
+              data-action="toggle"
+              aria-pressed="${task.done}"
+            >
+              <span class="check-box" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+              <span class="task-body">
+                <span class="task-title">${escapeHtml(task.title)}</span>
+                <span class="task-meta">
+                  <span class="task-tag">${escapeHtml(task.duration)}</span>
+                  ${task.custom ? '<span class="task-tag is-custom">Tự thêm</span>' : ''}
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              class="task-delete"
+              data-action="delete"
+              aria-label="Xóa công việc ${escapeHtml(task.title)}"
+              title="Xóa"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </li>
+        `).join('');
+      }
+
+      function renderSupplies() {
+        const grid = document.getElementById('supplyGrid');
+        grid.innerHTML = SUPPLIES.map(item => `
+          <article class="supply-item">
+            <div class="supply-top">
+              <div class="supply-thumb" aria-hidden="true">${item.icon}</div>
+              <div class="supply-info">
+                <h4>${escapeHtml(item.name)}</h4>
+                <p>${escapeHtml(item.desc)}</p>
+              </div>
+            </div>
+            <div class="supply-bottom">
+              <span class="supply-price tabular">${formatVND(item.price)}</span>
+              <button type="button" class="btn-order" data-supply-id="${escapeHtml(item.id)}">Đặt nhanh</button>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function renderAll() {
+        renderProgress();
+        renderRoomTabs();
+        renderActiveRoom();
+      }
+
+      // Room tab switching
+      document.getElementById('roomTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.room-tab');
+        if (!btn) return;
+        const roomId = btn.dataset.roomId;
+        if (!roomId || roomId === state.activeRoomId) return;
+        state.activeRoomId = roomId;
+        saveState();
+        renderRoomTabs();
+        renderActiveRoom();
+      });
+
+      // Toggle & Delete tasks
+      document.getElementById('taskList').addEventListener('click', (e) => {
+        const itemEl = e.target.closest('.task-item');
+        if (!itemEl) return;
+        const taskId = itemEl.dataset.taskId;
+        const list = state.tasksByRoom[state.activeRoomId] || [];
+
+        if (e.target.closest('[data-action="delete"]')) {
+          state.tasksByRoom[state.activeRoomId] = list.filter(t => t.id !== taskId);
+          saveState();
+          renderAll();
+          showToast('Đã xóa đầu việc');
+          return;
+        }
+
+        if (e.target.closest('[data-action="toggle"]')) {
+          const target = list.find(t => t.id === taskId);
+          if (!target) return;
+          target.done = !target.done;
+          saveState();
+          renderAll();
+        }
+      });
+
+      // Duration pill selection
+      document.querySelector('.duration-pills').addEventListener('click', (e) => {
+        const pill = e.target.closest('.pill-btn');
+        if (!pill) return;
+        selectedDuration = pill.dataset.duration || '5 phút';
+        document.querySelectorAll('.duration-pills .pill-btn').forEach(el => {
+          el.classList.toggle('is-selected', el === pill);
+        });
+      });
+
+      // Add custom task
+      document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newTaskInput');
+        const title = input.value.trim();
+        if (!title) {
+          input.focus();
+          showToast('Vui lòng nhập nội dung công việc');
+          return;
+        }
+        const newTask = {
+          id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title,
+          duration: selectedDuration,
+          done: false,
+          custom: true
+        };
+        if (!state.tasksByRoom[state.activeRoomId]) {
+          state.tasksByRoom[state.activeRoomId] = [];
+        }
+        state.tasksByRoom[state.activeRoomId].push(newTask);
+        saveState();
+        input.value = '';
+        renderAll();
+        showToast('Đã thêm việc mới');
+      });
+
+      // Inline Reset Confirmation
+      const resetTriggerBtn = document.getElementById('resetTriggerBtn');
+      const resetConfirmBar = document.getElementById('resetConfirmBar');
+
+      resetTriggerBtn.addEventListener('click', () => {
+        const isOpen = resetConfirmBar.classList.toggle('is-open');
+        resetTriggerBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetConfirmBar.classList.remove('is-open');
+        resetTriggerBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        for (const room of ROOMS) {
+          (state.tasksByRoom[room.id] || []).forEach(t => { t.done = false; });
+        }
+        saveState();
+        resetConfirmBar.classList.remove('is-open');
+        resetTriggerBtn.setAttribute('aria-expanded', 'false');
+        renderAll();
+        showToast('Đã đặt lại toàn bộ tiến độ');
+      });
+
+      // Quick-Order Modal
+      const modalBackdrop = document.getElementById('orderModalBackdrop');
+      const quickOrderForm = document.getElementById('quickOrderForm');
+      const orderSuccessView = document.getElementById('orderSuccessView');
+      const orderFormError = document.getElementById('orderFormError');
+
+      function updateOrderTotals() {
+        if (!currentSupply) return;
+        document.getElementById('qtyValEl').textContent = String(orderQty);
+        document.getElementById('modalTotalEl').textContent = formatVND(currentSupply.price * orderQty);
+      }
+
+      function openOrderModal(supplyId) {
+        currentSupply = SUPPLIES.find(s => s.id === supplyId);
+        if (!currentSupply) return;
+        orderQty = 1;
+        document.getElementById('modalProductName').textContent = currentSupply.name;
+        document.getElementById('modalProductUnitPrice').textContent = formatVND(currentSupply.price) + ' / sản phẩm';
+        document.getElementById('orderNameInput').value = state.customerProfile.name || '';
+        document.getElementById('orderPhoneInput').value = state.customerProfile.phone || '';
+        document.getElementById('orderAddressInput').value = state.customerProfile.address || '';
+
+        orderFormError.classList.remove('is-visible');
+        quickOrderForm.style.display = '';
+        orderSuccessView.classList.remove('is-visible');
+        updateOrderTotals();
+
+        modalBackdrop.classList.add('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeOrderModal() {
+        modalBackdrop.classList.remove('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('supplyGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-order');
+        if (!btn) return;
+        openOrderModal(btn.dataset.supplyId);
+      });
+
+      document.getElementById('qtyMinusBtn').addEventListener('click', () => {
+        if (orderQty > 1) {
+          orderQty -= 1;
+          updateOrderTotals();
+        }
+      });
+
+      document.getElementById('qtyPlusBtn').addEventListener('click', () => {
+        if (orderQty < 20) {
+          orderQty += 1;
+          updateOrderTotals();
+        }
+      });
+
+      document.getElementById('closeOrderModalBtn').addEventListener('click', closeOrderModal);
+      document.getElementById('doneOrderModalBtn').addEventListener('click', closeOrderModal);
+
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeOrderModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('is-open')) {
+          closeOrderModal();
+        }
+      });
+
+      quickOrderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!currentSupply) return;
+        const name = document.getElementById('orderNameInput').value.trim();
+        const phone = document.getElementById('orderPhoneInput').value.trim();
+        const address = document.getElementById('orderAddressInput').value.trim();
+
+        if (!name || !phone || !address) {
+          orderFormError.textContent = 'Vui lòng điền đủ tên, số điện thoại và địa chỉ giao hàng.';
+          orderFormError.classList.add('is-visible');
+          return;
+        }
+
+        if (phone.replace(/\D/g, '').length < 9) {
+          orderFormError.textContent = 'Số điện thoại chưa hợp lệ (cần ít nhất 9 chữ số).';
+          orderFormError.classList.add('is-visible');
+          return;
+        }
+
+        orderFormError.classList.remove('is-visible');
+        state.customerProfile = { name, phone, address };
+        saveState();
+
+        const orderCode = 'DN' + String(Math.floor(1000 + Math.random() * 9000));
+        const totalStr = formatVND(currentSupply.price * orderQty);
+        document.getElementById('orderSuccessSummary').textContent =
+          `Mã đơn #${orderCode}: ${orderQty}x ${currentSupply.name} (${totalStr}) sẽ được giao tới ${address} cho ${name}.`;
+
+        quickOrderForm.style.display = 'none';
+        orderSuccessView.classList.add('is-visible');
+        showToast(`Đã đặt nhanh đơn #${orderCode}`);
+      });
+
+      renderSupplies();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

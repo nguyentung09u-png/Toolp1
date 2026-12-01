@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>Tranh Bản Đồ Kỷ Niệm — Memory Map Poster Studio</title>
+  <style>
+    :root {
+      --bg: #f5f2eb;
+      --surface: #ffffff;
+      --surface-muted: #f0ece3;
+      --border: #e3ddd1;
+      --border-strong: #c8bfb0;
+      --text: #1c1917;
+      --text-muted: #6b645c;
+      --accent: #b83b48;
+      --accent-hover: #9e2f3b;
+      --accent-soft: rgba(184, 59, 72, 0.1);
+      --focus-ring: rgba(184, 59, 72, 0.25);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-poster: 0 24px 48px -18px rgba(28, 25, 23, 0.22), 0 4px 12px -2px rgba(28, 25, 23, 0.08);
+      --shadow-card: 0 2px 10px rgba(28, 25, 23, 0.04);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      touch-action: manipulation;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-top: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--text);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .hd-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .hd-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .poster-frame {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-poster);
+      transition: transform 360ms var(--ease-out), opacity 360ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .poster-frame.is-updating {
+      opacity: 0.92;
+      transform: scale(0.994);
+    }
+
+    .poster-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .preview-caption {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Controls Panel */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.86rem;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .field-action {
+      background: none;
+      border: none;
+      padding: 4px 8px;
+      margin: -4px -8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .field-action:active {
+      transform: scale(0.96);
+      opacity: 0.75;
+    }
+
+    /* Inputs MUST keep font-size >= 16px to prevent iOS zoom */
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--surface-muted);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      outline: none;
+      transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out), border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .text-input::placeholder,
+    .textarea-input::placeholder {
+      color: #9b9389;
+    }
+
+    .text-input:focus,
+    .textarea-input:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--focus-ring);
+    }
+
+    .textarea-input {
+      resize: vertical;
+      min-height: 76px;
+      max-height: 140px;
+    }
+
+    /* Quick location presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .preset-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .preset-chip:active {
+      transform: scale(0.95);
+    }
+
+    .preset-chip.is-active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    /* Theme selector */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .theme-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 8px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out), border-color 220ms var(--ease-out);
+    }
+
+    .theme-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.97);
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      border-color: var(--text);
+      background: var(--surface-muted);
+    }
+
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+
+    .swatch-dot + .swatch-dot {
+      margin-left: -6px;
+    }
+
+    .theme-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .theme-check {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .theme-btn[aria-pressed="true"] .theme-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Export CTA */
+    .export-wrap {
+      padding-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-export {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--text);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      padding: 14px 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out), background-color 200ms var(--ease-out);
+    }
+
+    .btn-export:hover {
+      background: #2f2a27;
+    }
+
+    .btn-export:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+
+    .btn-export:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .export-meta {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Toast feedback (never alert()) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: #1c1917;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 320ms var(--ease-out), opacity 260ms var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
+    }
+
+    .toast.is-error .toast-dot {
+      background: #f87171;
+    }
+
+    /* Desktop / Tablet layout */
+    @media (min-width: 880px) {
+      .app-shell {
+        padding: 24px 28px 40px;
+      }
+
+      .app-header {
+        margin-bottom: 24px;
+      }
+
+      .brand-title {
+        font-size: 1.3rem;
+      }
+
+      .workspace {
+        grid-template-columns: minmax(0, 1.05fr) minmax(360px, 430px);
+        gap: 32px;
+      }
+
+      .preview-stage {
+        position: sticky;
+        top: 24px;
+      }
+
+      .poster-frame {
+        max-width: 490px;
+        padding: 14px;
+      }
+
+      .controls-card {
+        padding: 24px;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-7-4.35-9.33-9.15C1.35 9.15 2.4 5.5 5.6 4.45A5.05 5.05 0 0 1 12 6.8a5.05 5.05 0 0 1 6.4-2.35c3.2 1.05 4.25 4.7 2.93 7.4C19 16.65 12 21 12 21z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Tranh Bản Đồ Kỷ Niệm</h1>
+          <p class="brand-sub">Lưu giữ tọa độ của một khoảnh khắc đáng nhớ</p>
+        </div>
+      </div>
+      <div class="hd-badge" aria-label="Độ phân giải xuất ảnh HD 1200 nhân 1600">
+        <span class="hd-dot" aria-hidden="true"></span>
+        <span>HD 1200×1600</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="preview-stage" aria-label="Xem trước tranh bản đồ">
+        <div class="poster-frame" id="posterFrame">
+          <canvas
+            id="posterCanvas"
+            class="poster-canvas"
+            width="1200"
+            height="1600"
+            role="img"
+            aria-label="Tranh bản đồ kỷ niệm"
+          ></canvas>
+        </div>
+        <div class="preview-caption">
+          <span>Bản đồ đường phố được tạo tự động theo tên địa điểm</span>
+        </div>
+      </section>
+
+      <section class="controls-card" aria-label="Tùy chỉnh nội dung tranh">
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="locationInput">Tên địa điểm</label>
+          </div>
+          <input
+            id="locationInput"
+            class="text-input"
+            type="text"
+            maxlength="70"
+            autocomplete="off"
+            value="Hồ Hoàn Kiếm, Hà Nội"
+            placeholder="Ví dụ: Hồ Hoàn Kiếm, Hà Nội"
+          >
+          <div class="preset-row" aria-label="Gợi ý địa điểm">
+            <button type="button" class="preset-chip is-active" data-location="Hồ Hoàn Kiếm, Hà Nội">Hồ Hoàn Kiếm</button>
+            <button type="button" class="preset-chip" data-location="Đà Lạt, Lâm Đồng">Đà Lạt</button>
+            <button type="button" class="preset-chip" data-location="Phố cổ Hội An">Hội An</button>
+            <button type="button" class="preset-chip" data-location="Bến Bạch Đằng, Sài Gòn">Sài Gòn</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="dateInput">Ngày kỷ niệm</label>
+            <button type="button" class="field-action" id="todayBtn">Dùng hôm nay</button>
+          </div>
+          <input
+            id="dateInput"
+            class="text-input"
+            type="text"
+            maxlength="40"
+            autocomplete="off"
+            value="14 . 02 . 2024"
+            placeholder="Ví dụ: 14 . 02 . 2024"
+          >
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="messageInput">Lời nhắn yêu thương</label>
+          </div>
+          <textarea
+            id="messageInput"
+            class="textarea-input"
+            rows="2"
+            maxlength="140"
+            placeholder="Viết một lời nhắn ngắn cho người thương..."
+          >Nơi hai đứa mình hẹn nhau lần đầu dưới tán cây mùa thu.</textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <span class="field-label" id="themeLabel">Chủ đề màu bản đồ</span>
+          </div>
+          <div class="theme-grid" role="group" aria-labelledby="themeLabel">
+            <button type="button" class="theme-btn" data-theme="bw" aria-pressed="true">
+              <span class="theme-check" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="2.5 6.5 5 9 9.5 3.5"/>
+                </svg>
+              </span>
+              <span class="theme-swatches" aria-hidden="true">
+                <span class="swatch-dot" style="background:#fafafa"></span>
+                <span class="swatch-dot" style="background:#cfd4da"></span>
+                <span class="swatch-dot" style="background:#1c1c1e"></span>
+              </span>
+              <span class="theme-name">Đen trắng</span>
+            </button>
+
+            <button type="button" class="theme-btn" data-theme="pastel" aria-pressed="false">
+              <span class="theme-check" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="2.5 6.5 5 9 9.5 3.5"/>
+                </svg>
+              </span>
+              <span class="theme-swatches" aria-hidden="true">
+                <span class="swatch-dot" style="background:#faf1ec"></span>
+                <span class="swatch-dot" style="background:#d9eadf"></span>
+                <span class="swatch-dot" style="background:#df7482"></span>
+              </span>
+              <span class="theme-name">Pastel</span>
+            </button>
+
+            <button type="button" class="theme-btn" data-theme="classic" aria-pressed="false">
+              <span class="theme-check" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="2.5 6.5 5 9 9.5 3.5"/>
+                </svg>
+              </span>
+              <span class="theme-swatches" aria-hidden="true">
+                <span class="swatch-dot" style="background:#f5ede0"></span>
+                <span class="swatch-dot" style="background:#b7ccd0"></span>
+                <span class="swatch-dot" style="background:#243b4e"></span>
+              </span>
+              <span class="theme-name">Cổ điển</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="export-wrap">
+          <button type="button" class="btn-export" id="exportBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Tải ảnh PNG HD</span>
+          </button>
+          <p class="export-meta">Xuất file PNG sắc nét kích thước 1200 × 1600 px (tỉ lệ in 3:4)</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText">Đã lưu tranh PNG HD</span>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const POSTER_W = 1200;
+      const POSTER_H = 1600;
+      const MAP_CX = 600;
+      const MAP_CY = 590;
+      const MAP_R = 428;
+
+      const THEMES = {
+        bw: {
+          name: 'Đen trắng',
+          paper: '#FFFFFF',
+          paperInner: '#FAFAF8',
+          outerBorder: '#1A1A1A',
+          land: '#F3F3F0',
+          parkFill: '#E3E4DF',
+          parkStroke: '#D0D2CB',
+          parkDot: '#C2C4BC',
+          waterBank: '#C2C7CC',
+          waterFill: '#D4D9DE',
+          waterRipple: '#E6EAEE',
+          minorCasing: '#D8D8D2',
+          minorRoad: '#FFFFFF',
+          secondaryCasing: '#B8B8B0',
+          secondaryRoad: '#59595E',
+          primaryCasing: '#FFFFFF',
+          primaryRoad: '#1B1B1D',
+          circleRim: '#1B1B1D',
+          circleTick: '#737378',
+          heartHalo: 'rgba(200, 52, 68, 0.14)',
+          heartRing: 'rgba(200, 52, 68, 0.34)',
+          heartFill: '#C83444',
+          heartStroke: '#FFFFFF',
+          titleColor: '#141414',
+          coordColor: '#6E6E73',
+          messageColor: '#3A3A3D',
+          dateColor: '#262629',
+          dividerColor: '#CFCFC9'
+        },
+        pastel: {
+          name: 'Pastel',
+          paper: '#FFFDFB',
+          paperInner: '#FFF8F4',
+          outerBorder: '#E5CFC8',
+          land: '#FAF0EB',
+          parkFill: '#DCEADD',
+          parkStroke: '#C5DBC8',
+          parkDot: '#A8C9AE',
+          waterBank: '#B6D3E0',
+          waterFill: '#CDE4EE',
+          waterRipple: '#E5F2F8',
+          minorCasing: '#EAD8D0',
+          minorRoad: '#FFFFFF',
+          secondaryCasing: '#DFB6AC',
+          secondaryRoad: '#F8DCD5',
+          primaryCasing: '#FFFFFF',
+          primaryRoad: '#DC8D83',
+          circleRim: '#D8978E',
+          circleTick: '#C59A93',
+          heartHalo: 'rgba(222, 95, 114, 0.16)',
+          heartRing: 'rgba(222, 95, 114, 0.36)',
+          heartFill: '#DE5F72',
+          heartStroke: '#FFFFFF',
+          titleColor: '#4A3135',
+          coordColor: '#997A7D',
+          messageColor: '#6D4F53',
+          dateColor: '#5B4044',
+          dividerColor: '#E5CEC7'
+        },
+        classic: {
+          name: 'Cổ điển',
+          paper: '#F6EFE1',
+          paperInner: '#F3EAD9',
+          outerBorder: '#B79C77',
+          land: '#EDE2CC',
+          parkFill: '#D4DEC2',
+          parkStroke: '#BDCBA6',
+          parkDot: '#A4B589',
+          waterBank: '#9DB7BC',
+          waterFill: '#B6CDD1',
+          waterRipple: '#CEE0E3',
+          minorCasing: '#D4C7AF',
+          minorRoad: '#FBF6EC',
+          secondaryCasing: '#9B876A',
+          secondaryRoad: '#495E70',
+          primaryCasing: '#FAF4E8',
+          primaryRoad: '#22394D',
+          circleRim: '#22394D',
+          circleTick: '#8E7554',
+          heartHalo: 'rgba(181, 56, 56, 0.16)',
+          heartRing: 'rgba(181, 56, 56, 0.36)',
+          heartFill: '#B53838',
+          heartStroke: '#FAF4E8',
+          titleColor: '#1E2F3F',
+          coordColor: '#75624B',
+          messageColor: '#3F352B',
+          dateColor: '#2B3A48',
+          dividerColor: '#C9B79B'
+        }
+      };
+
+      const KNOWN_COORDS = [
+        { keys: ['hoan kiem', 'ha noi', 'hanoi'], lat: 21.0285, lon: 105.8542 },
+        { keys: ['da lat', 'dalat', 'lam dong'], lat: 11.9404, lon: 108.4583 },
+        { keys: ['hoi an', 'hoian'], lat: 15.8801, lon: 108.3380 },
+        { keys: ['sai gon', 'saigon', 'ho chi minh', 'bach dang', 'tphcm'], lat: 10.7769, lon: 106.7069 },
+        { keys: ['hue', 'huong giang'], lat: 16.4637, lon: 107.5909 },
+        { keys: ['da nang', 'danang'], lat: 16.0544, lon: 108.2022 },
+        { keys: ['nha trang'], lat: 12.2388, lon: 109.1967 },
+        { keys: ['phu quoc'], lat: 10.2899, lon: 103.9840 },
+        { keys: ['paris'], lat: 48.8566, lon: 2.3522 },
+        { keys: ['tokyo'], lat: 35.6762, lon: 139.6503 },
+        { keys: ['seoul'], lat: 37.5665, lon: 126.9780 }
+      ];
+
+      const state = {
+        location: 'Hồ Hoàn Kiếm, Hà Nội',
+        date: '14 . 02 . 2024',
+        message: 'Nơi hai đứa mình hẹn nhau lần đầu dưới tán cây mùa thu.',
+        theme: 'bw'
+      };
+
+      const canvas = document.getElementById('posterCanvas');
+      const ctx = canvas.getContext('2d');
+      const posterFrame = document.getElementById('posterFrame');
+      const locationInput = document.getElementById('locationInput');
+      const dateInput = document.getElementById('dateInput');
+      const messageInput = document.getElementById('messageInput');
+      const todayBtn = document.getElementById('todayBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const presetChips = Array.from(document.querySelectorAll('.preset-chip'));
+      const themeButtons = Array.from(document.querySelectorAll('.theme-btn'));
+      const toastEl = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+
+      let rafId = 0;
+      let toastTimer = 0;
+      let frameAnimTimer = 0;
+
+      // Normalize Vietnamese text for stable seed & coordinate lookup
+      function stripDiacritics(str) {
+        return str
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D')
+          .toLowerCase()
+          .trim();
+      }
+
+      // FNV-1a 32-bit hash -> Mulberry32 deterministic PRNG
+      function hashString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function createRng(seedStr) {
+        let a = hashString(seedStr || 'memory-map') || 1337;
+        return function rand() {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function randRange(rand, min, max) {
+        return min + rand() * (max - min);
+      }
+
+      function getCoordsText(locationRaw, rand) {
+        const clean = stripDiacritics(locationRaw);
+        let lat = null;
+        let lon = null;
+
+        for (const item of KNOWN_COORDS) {
+          if (item.keys.some((k) => clean.includes(k))) {
+            lat = item.lat;
+            lon = item.lon;
+            break;
+          }
+        }
+
+        if (lat === null || lon === null) {
+          lat = 9 + rand() * 14;
+          lon = 103 + rand() * 7;
+        }
+
+        const formatDMS = (val, posLabel, negLabel) => {
+          const dir = val >= 0 ? posLabel : negLabel;
+          const abs = Math.abs(val);
+          const deg = Math.floor(abs);
+          const minFloat = (abs - deg) * 60;
+          const min = Math.floor(minFloat);
+          const sec = Math.round((minFloat - min) * 60) % 60;
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${deg}°${pad(min)}'${pad(sec)}" ${dir}`;
+        };
+
+        return `${formatDMS(lat, 'N', 'S')}  ·  ${formatDMS(lon, 'E', 'W')}`;
+      }
+
+      // Generate deterministic procedural map geometry from location seed
+      function buildMapModel(locationText) {
+        const seedKey = stripDiacritics(locationText) || 'default-place';
+        const rand = createRng(seedKey);
+
+        const baseAngle = randRange(rand, -Math.PI / 3, Math.PI / 3);
+        const cosA = Math.cos(baseAngle);
+        const sinA = Math.sin(baseAngle);
+        const toWorld = (u, v) => ({
+          x: MAP_CX + u * cosA - v * sinA,
+          y: MAP_CY + u * sinA + v * cosA
+        });
+
+        // 1. Parks: organic multi-vertex blobs
+        const parkCount = 5 + Math.floor(rand() * 4);
+        const parks = [];
+        for (let i = 0; i < parkCount; i++) {
+          const angle = randRange(rand, 0, Math.PI * 2);
+          const dist = randRange(rand, MAP_R * 0.16, MAP_R * 0.84);
+          const px = MAP_CX + Math.cos(angle) * dist;
+          const py = MAP_CY + Math.sin(angle) * dist;
+          const rx = randRange(rand, 48, 128);
+          const ry = randRange(rand, 40, 106);
+          const rot = randRange(rand, 0, Math.PI);
+          const vertexCount = 8 + Math.floor(rand() * 5);
+          const pts = [];
+          for (let v = 0; v < vertexCount; v++) {
+            const theta = (v / vertexCount) * Math.PI * 2;
+            const jitter = randRange(rand, 0.72, 1.18);
+            const lx = Math.cos(theta) * rx * jitter;
+            const ly = Math.sin(theta) * ry * jitter;
+            pts.push({
+              x: px + lx * Math.cos(rot) - ly * Math.sin(rot),
+              y: py + lx * Math.sin(rot) + ly * Math.cos(rot)
+            });
+          }
+          // Deterministic tree dots inside park
+          const dots = [];
+          const dotCount = 12 + Math.floor(rand() * 16);
+          for (let d = 0; d < dotCount; d++) {
+            const da = randRange(rand, 0, Math.PI * 2);
+            const dr = Math.sqrt(rand()) * 0.68;
+            const lx = Math.cos(da) * rx * dr;
+            const ly = Math.sin(da) * ry * dr;
+            dots.push({
+              x: px + lx * Math.cos(rot) - ly * Math.sin(rot),
+              y: py + lx * Math.sin(rot) + ly * Math.cos(rot),
+              r: randRange(rand, 1.8, 3.6)
+            });
+          }
+          parks.push({ pts, dots });
+        }
+
+        // 2. River: winding smooth curve avoiding direct overlap with center pin
+        const riverAngle = baseAngle + randRange(rand, -0.55, 0.55);
+        const riverOffsetSign = rand() > 0.5 ? 1 : -1;
+        const riverCenterOffset = riverOffsetSign * randRange(rand, 82, 195);
+        const riverWidth = randRange(rand, 42, 74);
+        const riverPts = [];
+        const steps = 11;
+        const span = MAP_R * 2.4;
+        const rCos = Math.cos(riverAngle);
+        const rSin = Math.sin(riverAngle);
+        const waveFreq = randRange(rand, 1.1, 2.2);
+        const waveAmp = randRange(rand, 28, 68);
+        const wavePhase = randRange(rand, 0, Math.PI * 2);
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const u = (t - 0.5) * span;
+          const v =
+            riverCenterOffset +
+            Math.sin(t * Math.PI * waveFreq + wavePhase) * waveAmp +
+            randRange(rand, -10, 10);
+          riverPts.push({
+            x: MAP_CX + u * rCos - v * rSin,
+            y: MAP_CY + u * rSin + v * rCos
+          });
+        }
+
+        // Optional scenic small lake / bay if seed favors it
+        let lake = null;
+        if (rand() > 0.45) {
+          const la = randRange(rand, 0, Math.PI * 2);
+          const ld = randRange(rand, MAP_R * 0.34, MAP_R * 0.72);
+          const lcx = MAP_CX + Math.cos(la) * ld;
+          const lcy = MAP_CY + Math.sin(la) * ld;
+          const lrx = randRange(rand, 55, 96);
+          const lry = randRange(rand, 40, 74);
+          const lPts = [];
+          for (let v = 0; v < 9; v++) {
+            const th = (v / 9) * Math.PI * 2;
+            const j = randRange(rand, 0.78, 1.18);
+            lPts.push({
+              x: lcx + Math.cos(th) * lrx * j,
+              y: lcy + Math.sin(th) * lry * j
+            });
+          }
+          lake = lPts;
+        }
+
+        // 3. Minor street grid with realistic block spacing & occasional breaks
+        const minorRoads = [];
+        const uCoords = [];
+        let u = -MAP_R * 1.25;
+        while (u < MAP_R * 1.25) {
+          uCoords.push(u);
+          u += randRange(rand, 30, 56);
+        }
+        const vCoords = [];
+        let v = -MAP_R * 1.25;
+        while (v < MAP_R * 1.25) {
+          vCoords.push(v);
+          v += randRange(rand, 30, 54);
+        }
+
+        // Horizontal-ish grid segments
+        for (let vi = 0; vi < vCoords.length; vi++) {
+          const curV = vCoords[vi];
+          const bend = randRange(rand, -6, 6);
+          for (let ui = 0; ui < uCoords.length - 1; ui++) {
+            if (rand() < 0.15) continue;
+            const u1 = uCoords[ui];
+            const u2 = uCoords[ui + 1];
+            const p1 = toWorld(u1, curV + randRange(rand, -2, 2));
+            const p2 = toWorld(u2, curV + randRange(rand, -2, 2));
+            const ctrl = toWorld((u1 + u2) * 0.5, curV + bend);
+            minorRoads.push({ p1, ctrl, p2, w: randRange(rand, 3.0, 4.4) });
+          }
+        }
+
+        // Vertical-ish grid segments
+        for (let ui = 0; ui < uCoords.length; ui++) {
+          const curU = uCoords[ui];
+          const bend = randRange(rand, -6, 6);
+          for (let vi = 0; vi < vCoords.length - 1; vi++) {
+            if (rand() < 0.16) continue;
+            const v1 = vCoords[vi];
+            const v2 = vCoords[vi + 1];
+            const p1 = toWorld(curU + randRange(rand, -2, 2), v1);
+            const p2 = toWorld(curU + randRange(rand, -2, 2), v2);
+            const ctrl = toWorld(curU + bend, (v1 + v2) * 0.5);
+            minorRoads.push({ p1, ctrl, p2, w: randRange(rand, 3.0, 4.4) });
+          }
+        }
+
+        // 4. Secondary avenues
+        const secondaryRoads = [];
+        const secCount = 7 + Math.floor(rand() * 4);
+        for (let i = 0; i < secCount; i++) {
+          const isVertical = i % 2 === 0;
+          const pos = randRange(rand, -MAP_R * 0.85, MAP_R * 0.85);
+          const curve = randRange(rand, -48, 48);
+          if (isVertical) {
+            secondaryRoads.push({
+              p1: toWorld(pos, -MAP_R * 1.25),
+              ctrl: toWorld(pos + curve, 0),
+              p2: toWorld(pos + randRange(rand, -30, 30), MAP_R * 1.25),
+              w: randRange(rand, 6.2, 8.2)
+            });
+          } else {
+            secondaryRoads.push({
+              p1: toWorld(-MAP_R * 1.25, pos),
+              ctrl: toWorld(0, pos + curve),
+              p2: toWorld(MAP_R * 1.25, pos + randRange(rand, -30, 30)),
+              w: randRange(rand, 6.2, 8.2)
+            });
+          }
+        }
+
+        // Diagonal connectors
+        const diagCount = 2 + Math.floor(rand() * 2);
+        for (let i = 0; i < diagCount; i++) {
+          const a = baseAngle + randRange(rand, 0.55, 1.15) * (i % 2 === 0 ? 1 : -1);
+          const off = randRange(rand, -MAP_R * 0.55, MAP_R * 0.55);
+          const ca = Math.cos(a);
+          const sa = Math.sin(a);
+          const len = MAP_R * 1.3;
+          secondaryRoads.push({
+            p1: { x: MAP_CX - len * ca - off * sa, y: MAP_CY - len * sa + off * ca },
+            ctrl: {
+              x: MAP_CX - off * sa + randRange(rand, -35, 35),
+              y: MAP_CY + off * ca + randRange(rand, -35, 35)
+            },
+            p2: { x: MAP_CX + len * ca - off * sa, y: MAP_CY + len * sa + off * ca },
+            w: 7.2
+          });
+        }
+
+        // 5. Primary boulevards + optional ring arc / roundabout
+        const primaryRoads = [];
+        const mainOff1 = randRange(rand, -60, 60);
+        primaryRoads.push({
+          p1: toWorld(-MAP_R * 1.25, mainOff1 - randRange(rand, 15, 50)),
+          ctrl: toWorld(randRange(rand, -60, 60), mainOff1 + randRange(rand, -40, 40)),
+          p2: toWorld(MAP_R * 1.25, mainOff1 + randRange(rand, -45, 45)),
+          w: 11.5
+        });
+
+        const mainOff2 = randRange(rand, -75, 75);
+        primaryRoads.push({
+          p1: toWorld(mainOff2 + randRange(rand, -40, 40), -MAP_R * 1.25),
+          ctrl: toWorld(mainOff2 + randRange(rand, -45, 45), randRange(rand, -60, 60)),
+          p2: toWorld(mainOff2 - randRange(rand, -40, 40), MAP_R * 1.25),
+          w: 11
+        });
+
+        // Gentle ring / avenue arc
+        const ringR = randRange(rand, MAP_R * 0.48, MAP_R * 0.72);
+        const ringOx = randRange(rand, -40, 40);
+        const ringOy = randRange(rand, -40, 40);
+        const ringStart = randRange(rand, 0, Math.PI * 2);
+        const ringSpan = randRange(rand, Math.PI * 0.85, Math.PI * 1.65);
+
+        let roundabout = null;
+        if (rand() > 0.3) {
+          const ra = randRange(rand, 0, Math.PI * 2);
+          const rd = randRange(rand, 110, 220);
+          roundabout = {
+            x: MAP_CX + Math.cos(ra) * rd,
+            y: MAP_CY + Math.sin(ra) * rd,
+            r: randRange(rand, 16, 23)
+          };
+        }
+
+        const coordsText = getCoordsText(locationText, rand);
+
+        return {
+          parks,
+          riverPts,
+          riverWidth,
+          lake,
+          minorRoads,
+          secondaryRoads,
+          primaryRoads,
+          ringArc: { x: MAP_CX + ringOx, y: MAP_CY + ringOy, r: ringR, start: ringStart, end: ringStart + ringSpan },
+          roundabout,
+          coordsText
+        };
+      }
+
+      // Draw smooth closed organic blob using midpoint quadratic curves
+      function traceSmoothClosedPolygon(pts) {
+        if (!pts || pts.length < 3) return;
+        const n = pts.length;
+        const firstMidX = (pts[n - 1].x + pts[0].x) * 0.5;
+        const firstMidY = (pts[n - 1].y + pts[0].y) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(firstMidX, firstMidY);
+        for (let i = 0; i < n; i++) {
+          const next = pts[(i + 1) % n];
+          const midX = (pts[i].x + next.x) * 0.5;
+          const midY = (pts[i].y + next.y) * 0.5;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        }
+        ctx.closePath();
+      }
+
+      function traceSmoothPolyline(pts) {
+        if (!pts || pts.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const midX = (pts[i].x + pts[i + 1].x) * 0.5;
+          const midY = (pts[i].y + pts[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x, last.y);
+      }
+
+      function drawRoadPass(roads, strokeStyle, widthDelta) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const r of roads) {
+          ctx.lineWidth = Math.max(1, r.w + widthDelta);
+          ctx.beginPath();
+          ctx.moveTo(r.p1.x, r.p1.y);
+          ctx.quadraticCurveTo(r.ctrl.x, r.ctrl.y, r.p2.x, r.p2.y);
+          ctx.stroke();
+        }
+      }
+
+      function drawHeartShape(cx, cy, size) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + size * 0.72);
+        ctx.bezierCurveTo(
+          cx - size * 1.15, cy + size * 0.05,
+          cx - size * 1.1, cy - size * 0.85,
+          cx, cy - size * 0.34
+        );
+        ctx.bezierCurveTo(
+          cx + size * 1.1, cy - size * 0.85,
+          cx + size * 1.15, cy + size * 0.05,
+          cx, cy + size * 0.72
+        );
+        ctx.closePath();
+      }
+
+      function wrapLines(text, maxWidth, font) {
+        const clean = text.trim();
+        if (!clean) return [];
+        ctx.font = font;
+        const words = clean.split(/\s+/);
+        const lines = [];
+        let current = '';
+
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            // Hard-break a very long single token if needed
+            if (ctx.measureText(word).width > maxWidth) {
+              let chunk = '';
+              for (const ch of word) {
+                if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+                  lines.push(chunk);
+                  chunk = ch;
+                } else {
+                  chunk += ch;
+                }
+              }
+              current = chunk;
+            } else {
+              current = word;
+            }
+          }
+        }
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      function drawTrackedText(text, cx, y, tracking) {
+        if (!text) return;
+        const chars = Array.from(text);
+        let totalW = 0;
+        const widths = chars.map((ch) => {
+          const w = ctx.measureText(ch).width;
+          totalW += w;
+          return w;
+        });
+        totalW += tracking * Math.max(0, chars.length - 1);
+
+        let x = cx - totalW / 2;
+        ctx.textAlign = 'left';
+        for (let i = 0; i < chars.length; i++) {
+          ctx.fillText(chars[i], x, y);
+          x += widths[i] + tracking;
+        }
+      }
+
+      function renderPoster() {
+        const theme = THEMES[state.theme] || THEMES.bw;
+        const locationDisplay = state.location.trim() || 'Địa điểm kỷ niệm';
+        const dateDisplay = state.date.trim() || '14 . 02 . 2024';
+        const messageDisplay = state.message.trim();
+
+        const model = buildMapModel(locationDisplay);
+
+        // 1. Poster paper background
+        ctx.clearRect(0, 0, POSTER_W, POSTER_H);
+        ctx.fillStyle = theme.paper;
+        ctx.fillRect(0, 0, POSTER_W, POSTER_H);
+
+        // Subtle inner archival mat & hairline border
+        const pad = 42;
+        ctx.fillStyle = theme.paperInner;
+        ctx.fillRect(pad, pad, POSTER_W - pad * 2, POSTER_H - pad * 2);
+
+        ctx.strokeStyle = theme.outerBorder;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pad, pad, POSTER_W - pad * 2, POSTER_H - pad * 2);
+
+        ctx.strokeStyle = theme.dividerColor;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pad + 10, pad + 10, POSTER_W - (pad + 10) * 2, POSTER_H - (pad + 10) * 2);
+
+        // 2. Circular Map Area
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(MAP_CX, MAP_CY, MAP_R, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Land fill
+        ctx.fillStyle = theme.land;
+        ctx.fillRect(MAP_CX - MAP_R, MAP_CY - MAP_R, MAP_R * 2, MAP_R * 2);
+
+        // Parks
+        for (const park of model.parks) {
+          traceSmoothClosedPolygon(park.pts);
+          ctx.fillStyle = theme.parkFill;
+          ctx.fill();
+          ctx.strokeStyle = theme.parkStroke;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = theme.parkDot;
+          for (const dot of park.dots) {
+            ctx.beginPath();
+            ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Minor streets (under water)
+        drawRoadPass(model.minorRoads, theme.minorCasing, 2.2);
+        drawRoadPass(model.minorRoads, theme.minorRoad, 0);
+
+        // Optional Lake
+        if (model.lake) {
+          traceSmoothClosedPolygon(model.lake);
+          ctx.fillStyle = theme.waterFill;
+          ctx.fill();
+          ctx.strokeStyle = theme.waterBank;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        }
+
+        // River (bank -> fill -> shimmer)
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        traceSmoothPolyline(model.riverPts);
+        ctx.strokeStyle = theme.waterBank;
+        ctx.lineWidth = model.riverWidth + 8;
+        ctx.stroke();
+
+        traceSmoothPolyline(model.riverPts);
+        ctx.strokeStyle = theme.waterFill;
+        ctx.lineWidth = model.riverWidth;
+        ctx.stroke();
+
+        ctx.save();
+        traceSmoothPolyline(model.riverPts);
+        ctx.strokeStyle = theme.waterRipple;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([28, 22]);
+        ctx.stroke();
+        ctx.restore();
+
+        // Secondary avenues (bridge over river)
+        drawRoadPass(model.secondaryRoads, theme.secondaryCasing, 3.2);
+        drawRoadPass(model.secondaryRoads, theme.secondaryRoad, 0);
+
+        // Ring boulevard arc
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(model.ringArc.x, model.ringArc.y, model.ringArc.r, model.ringArc.start, model.ringArc.end);
+        ctx.strokeStyle = theme.primaryCasing;
+        ctx.lineWidth = 12;
+        ctx.stroke();
+        ctx.strokeStyle = theme.secondaryRoad;
+        ctx.lineWidth = 7.5;
+        ctx.stroke();
+
+        // Primary boulevards
+        drawRoadPass(model.primaryRoads, theme.primaryCasing, 4.4);
+        drawRoadPass(model.primaryRoads, theme.primaryRoad, 0);
+
+        // Roundabout
+        if (model.roundabout) {
+          const rb = model.roundabout;
+          ctx.beginPath();
+          ctx.arc(rb.x, rb.y, rb.r, 0, Math.PI * 2);
+          ctx.strokeStyle = theme.primaryCasing;
+          ctx.lineWidth = 12;
+          ctx.stroke();
+          ctx.strokeStyle = theme.primaryRoad;
+          ctx.lineWidth = 8;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(rb.x, rb.y, Math.max(5, rb.r - 8), 0, Math.PI * 2);
+          ctx.fillStyle = theme.parkFill;
+          ctx.fill();
+        }
+
+        // Subtle inner rim vignette inside circle
+        const rimGrad = ctx.createRadialGradient(MAP_CX, MAP_CY, MAP_R * 0.82, MAP_CX, MAP_CY, MAP_R);
+        rimGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        rimGrad.addColorStop(1, 'rgba(0,0,0,0.065)');
+        ctx.fillStyle = rimGrad;
+        ctx.fillRect(MAP_CX - MAP_R, MAP_CY - MAP_R, MAP_R * 2, MAP_R * 2);
+
+        // Center Heart Marker inside map
+        ctx.beginPath();
+        ctx.arc(MAP_CX, MAP_CY, 54, 0, Math.PI * 2);
+        ctx.fillStyle = theme.heartHalo;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(MAP_CX, MAP_CY, 37, 0, Math.PI * 2);
+        ctx.strokeStyle = theme.heartRing;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 5;
+        drawHeartShape(MAP_CX, MAP_CY + 2, 27);
+        ctx.fillStyle = theme.heartFill;
+        ctx.fill();
+        ctx.restore();
+
+        drawHeartShape(MAP_CX, MAP_CY + 2, 27);
+        ctx.strokeStyle = theme.heartStroke;
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        ctx.restore(); // End circular clip
+
+        // 3. Cartographic Circular Frame & Degree Ticks
+        ctx.beginPath();
+        ctx.arc(MAP_CX, MAP_CY, MAP_R, 0, Math.PI * 2);
+        ctx.strokeStyle = theme.circleRim;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(MAP_CX, MAP_CY, MAP_R + 12, 0, Math.PI * 2);
+        ctx.strokeStyle = theme.dividerColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.strokeStyle = theme.circleTick;
+        for (let deg = 0; deg < 360; deg += 5) {
+          const rad = (deg * Math.PI) / 180;
+          const isMajor = deg % 30 === 0;
+          const r1 = MAP_R + 4;
+          const r2 = MAP_R + (isMajor ? 12 : 8);
+          ctx.lineWidth = isMajor ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(MAP_CX + Math.cos(rad) * r1, MAP_CY + Math.sin(rad) * r1);
+          ctx.lineTo(MAP_CX + Math.cos(rad) * r2, MAP_CY + Math.sin(rad) * r2);
+          ctx.stroke();
+        }
+
+        // 4. Typography Below Map
+        ctx.textBaseline = 'middle';
+
+        // Coordinates subtitle
+        ctx.fillStyle = theme.coordColor;
+        ctx.font = '600 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        drawTrackedText(model.coordsText, POSTER_W / 2, 1078, 3.2);
+
+        // Location Title (auto-fit & wrap up to 2 lines cleanly)
+        const titleMaxW = 940;
+        let titleFontSize = 64;
+        const upperTitle = locationDisplay.toLocaleUpperCase('vi-VN');
+        let titleLines = [];
+
+        while (titleFontSize >= 38) {
+          const font = `700 ${titleFontSize}px Georgia, "Times New Roman", serif`;
+          titleLines = wrapLines(upperTitle, titleMaxW, font);
+          if (titleLines.length <= 2) break;
+          titleFontSize -= 4;
+        }
+
+        if (titleLines.length > 2) {
+          titleLines = [titleLines[0], `${titleLines[1].slice(0, -1)}…`];
+        }
+
+        ctx.fillStyle = theme.titleColor;
+        ctx.font = `700 ${titleFontSize}px Georgia, "Times New Roman", serif`;
+        const titleStartY = titleLines.length === 1 ? 1158 : 1140;
+        const titleLineH = titleFontSize * 1.18;
+        titleLines.forEach((line, idx) => {
+          const tracking = titleFontSize > 48 ? 3.5 : 2;
+          drawTrackedText(line, POSTER_W / 2, titleStartY + idx * titleLineH, tracking);
+        });
+
+        // Decorative divider below title
+        const dividerY = titleLines.length === 1 ? 1226 : 1248;
+        ctx.strokeStyle = theme.dividerColor;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(POSTER_W / 2 - 140, dividerY);
+        ctx.lineTo(POSTER_W / 2 - 20, dividerY);
+        ctx.moveTo(POSTER_W / 2 + 20, dividerY);
+        ctx.lineTo(POSTER_W / 2 + 140, dividerY);
+        ctx.stroke();
+
+        // Tiny center heart ornament on divider
+        drawHeartShape(POSTER_W / 2, dividerY + 1, 8.5);
+        ctx.fillStyle = theme.heartFill;
+        ctx.fill();
+
+        // Love message
+        if (messageDisplay) {
+          const msgFont = 'italic 400 32px Georgia, "Times New Roman", serif';
+          const msgLines = wrapLines(`“${messageDisplay}”`, 860, msgFont).slice(0, 3);
+          ctx.fillStyle = theme.messageColor;
+          ctx.font = msgFont;
+          ctx.textAlign = 'center';
+          const msgStartY = dividerY + 56;
+          const msgLineH = 46;
+          msgLines.forEach((line, idx) => {
+            ctx.fillText(line, POSTER_W / 2, msgStartY + idx * msgLineH);
+          });
+        }
+
+        // Date at the bottom
+        ctx.fillStyle = theme.dateColor;
+        ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        drawTrackedText(`—  ${dateDisplay.toLocaleUpperCase('vi-VN')}  —`, POSTER_W / 2, 1488, 3.6);
+      }
+
+      function scheduleRender(pulseFrame = false) {
+        if (pulseFrame) {
+          posterFrame.classList.add('is-updating');
+          clearTimeout(frameAnimTimer);
+          frameAnimTimer = setTimeout(() => {
+            posterFrame.classList.remove('is-updating');
+          }, 140);
+        }
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          renderPoster();
+        });
+      }
+
+      function showToast(message, isError = false) {
+        toastText.textContent = message;
+        toastEl.classList.toggle('is-error', isError);
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function syncPresetHighlight() {
+        const current = stripDiacritics(state.location);
+        for (const chip of presetChips) {
+          const target = stripDiacritics(chip.dataset.location || '');
+          chip.classList.toggle('is-active', current === target);
+        }
+      }
+
+      function toSafeFilename(location) {
+        const slug = stripDiacritics(location)
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        return `tranh-ban-do-${slug || 'ky-niem'}.png`;
+      }
+
+      // Event wiring
+      locationInput.addEventListener('input', (e) => {
+        state.location = e.target.value;
+        syncPresetHighlight();
+        scheduleRender(false);
+      });
+
+      dateInput.addEventListener('input', (e) => {
+        state.date = e.target.value;
+        scheduleRender(false);
+      });
+
+      messageInput.addEventListener('input', (e) => {
+        state.message = e.target.value;
+        scheduleRender(false);
+      });
+
+      todayBtn.addEventListener('click', () => {
+        const now = new Date();
+        const d = String(now.getDate()).padStart(2, '0');
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const y = now.getFullYear();
+        const formatted = `${d} . ${m} . ${y}`;
+        dateInput.value = formatted;
+        state.date = formatted;
+        scheduleRender(true);
+        showToast('Đã cập nhật ngày hôm nay');
+      });
+
+      for (const chip of presetChips) {
+        chip.addEventListener('click', () => {
+          const loc = chip.dataset.location || '';
+          locationInput.value = loc;
+          state.location = loc;
+          syncPresetHighlight();
+          scheduleRender(true);
+        });
+      }
+
+      for (const btn of themeButtons) {
+        btn.addEventListener('click', () => {
+          const nextTheme = btn.dataset.theme;
+          if (!nextTheme || nextTheme === state.theme) return;
+          state.theme = nextTheme;
+          for (const b of themeButtons) {
+            b.setAttribute('aria-pressed', String(b.dataset.theme === nextTheme));
+          }
+          scheduleRender(true);
+        });
+      }
+
+      exportBtn.addEventListener('click', () => {
+        exportBtn.disabled = true;
+        renderPoster();
+        const filename = toSafeFilename(state.location);
+
+        const triggerDownload = (url, revokeAfter) => {
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          if (revokeAfter) {
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+          }
+          exportBtn.disabled = false;
+          showToast('Đã tải xuống tranh PNG HD (1200×1600)');
+        };
+
+        try {
+          if (typeof canvas.toBlob === 'function') {
+            canvas.toBlob(
+              (blob) => {
+                if (!blob) {
+                  const dataUrl = canvas.toDataURL('image/png');
+                  triggerDownload(dataUrl, false);
+                  return;
+                }
+                const blobUrl = URL.createObjectURL(blob);
+                triggerDownload(blobUrl, true);
+              },
+              'image/png',
+              1.0
+            );
+          } else {
+            const dataUrl = canvas.toDataURL('image/png');
+            triggerDownload(dataUrl, false);
+          }
+        } catch (err) {
+          exportBtn.disabled = false;
+          showToast('Không thể xuất ảnh, vui lòng thử lại', true);
+        }
+      });
+
+      // Initial render
+      renderPoster();
+    })();
+  </script>
+</body>
+</html>

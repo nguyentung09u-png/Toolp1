@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khuôn UI — Design System Showcase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Be Vietnam Pro', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 60fps transform + opacity only (< 300ms) */
+    .ui-press {
+      transition: transform 120ms var(--ease-out), opacity 150ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .ui-press:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .ui-hover-fade:hover:not(:disabled) {
+        opacity: 0.86;
+      }
+    }
+
+    .billing-thumb {
+      transition: transform 220ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .price-swap {
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .price-swap.is-updating {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+      will-change: opacity;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 280ms var(--ease-drawer);
+      will-change: transform;
+    }
+
+    .drawer-panel.is-open {
+      transform: translateX(0);
+    }
+
+    @keyframes spin60 {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner-60fps {
+      animation: spin60 650ms linear infinite;
+      will-change: transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 font-sans min-h-screen">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-zinc-50/90 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="w-7 h-7 rounded-lg bg-teal-700 text-white text-xs font-bold inline-flex items-center justify-center">UI</span>
+        <div>
+          <span class="font-semibold text-sm tracking-tight block leading-none">Khuôn UI</span>
+          <span class="text-xs text-zinc-500">Tailwind CSS · 60fps Showcase</span>
+        </div>
+      </div>
+      <nav class="hidden sm:flex items-center gap-5 text-xs font-medium text-zinc-600">
+        <a href="#sec-buttons" class="hover:text-zinc-900">Nút thanh toán</a>
+        <a href="#sec-pricing" class="hover:text-zinc-900">Bảng giá</a>
+        <a href="#sec-drawer" class="hover:text-zinc-900">Giỏ hàng trượt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+    <!-- Intro -->
+    <section class="space-y-2 border-b border-zinc-200 pb-7">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
+        Thành Phần Giao Diện Tương Tác
+      </h1>
+      <p class="text-sm text-zinc-600 max-w-2xl">
+        Thử nghiệm trực tiếp từng thành phần bên dưới, chuyển nhanh sang tab <strong>Code</strong> để xem và sao chép mã HTML + Tailwind CSS.
+      </p>
+    </section>
+
+    <!-- 1. Payment Buttons Showcase -->
+    <section id="sec-buttons" class="bg-white border border-zinc-200 rounded-2xl overflow-hidden" data-showcase="buttons">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3 bg-zinc-50/60">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-900">1. Nút Bấm Thanh Toán</h2>
+          <p class="text-xs text-zinc-500">Mặc định, hover, loading spinner và trạng thái thành công</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex p-0.5 rounded-lg bg-zinc-200/70 text-xs font-medium" role="tablist">
+            <button type="button" data-tab="preview" aria-selected="true" class="tab-switch px-3 py-1.5 rounded-md bg-white text-zinc-900 shadow-sm ui-press">Preview</button>
+            <button type="button" data-tab="code" aria-selected="false" class="tab-switch px-3 py-1.5 rounded-md text-zinc-600 ui-press">Code</button>
+          </div>
+          <button type="button" data-copy-target="buttons" class="copy-code-btn px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 ui-press ui-hover-fade">
+            Copy Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div data-panel="preview" class="p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Interactive Pay Button -->
+          <button type="button" id="demoPayBtn" class="h-11 px-5 rounded-xl bg-teal-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 ui-press ui-hover-fade">
+            <span id="demoPayLabel">Thanh toán 490.000 ₫</span>
+          </button>
+
+          <!-- Static Reference States -->
+          <button type="button" class="h-11 px-5 rounded-xl border border-zinc-300 bg-white text-zinc-900 text-sm font-medium ui-press ui-hover-fade">
+            Mặc định phụ
+          </button>
+
+          <button type="button" disabled class="h-11 px-5 rounded-xl bg-teal-700/80 text-white text-sm font-medium inline-flex items-center gap-2 cursor-wait">
+            <svg class="w-4 h-4 spinner-60fps" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="3"/>
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <span>Đang xử lý...</span>
+          </button>
+
+          <span class="h-11 px-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.5 7.56a1 1 0 0 1-1.42 0l-3.5-3.53a1 1 0 1 1 1.42-1.408l2.79 2.814 6.79-6.844a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/>
+            </svg>
+            <span>Đã thanh toán</span>
+          </span>
+        </div>
+        <p class="text-xs text-zinc-500">Bấm vào nút <strong>Thanh toán 490.000 ₫</strong> để xem chu kỳ chuyển đổi: Mặc định → Loading → Thành công.</p>
+      </div>
+
+      <!-- Code Panel -->
+      <div data-panel="code" class="hidden bg-zinc-950 text-zinc-100 p-4 sm:p-5 overflow-x-auto">
+        <pre class="font-mono text-xs leading-relaxed"><code id="code-buttons"></code></pre>
+      </div>
+    </section>
+
+    <!-- 2. Pricing Cards Showcase -->
+    <section id="sec-pricing" class="bg-white border border-zinc-200 rounded-2xl overflow-hidden" data-showcase="pricing">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3 bg-zinc-50/60">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-900">2. Thẻ Bảng Giá (Pricing Cards)</h2>
+          <p class="text-xs text-zinc-500">3 gói dịch vụ kèm nút gạt Tháng / Năm và gói nổi bật</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex p-0.5 rounded-lg bg-zinc-200/70 text-xs font-medium" role="tablist">
+            <button type="button" data-tab="preview" aria-selected="true" class="tab-switch px-3 py-1.5 rounded-md bg-white text-zinc-900 shadow-sm ui-press">Preview</button>
+            <button type="button" data-tab="code" aria-selected="false" class="tab-switch px-3 py-1.5 rounded-md text-zinc-600 ui-press">Code</button>
+          </div>
+          <button type="button" data-copy-target="pricing" class="copy-code-btn px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 ui-press ui-hover-fade">
+            Copy Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div data-panel="preview" class="p-6 sm:p-8 space-y-6">
+        <div class="flex items-center justify-center">
+          <div class="relative inline-grid grid-cols-2 p-1 rounded-xl bg-zinc-100 border border-zinc-200" role="group" aria-label="Chu kỳ thanh toán">
+            <span id="billingThumb" class="billing-thumb absolute top-1 left-1 bottom-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm border border-zinc-200/60 pointer-events-none"></span>
+            <button type="button" data-billing="monthly" aria-pressed="true" class="relative z-10 px-4 py-1.5 text-xs font-semibold text-zinc-900 ui-press">Theo Tháng</button>
+            <button type="button" data-billing="yearly" aria-pressed="false" class="relative z-10 px-4 py-1.5 text-xs font-semibold text-zinc-600 ui-press flex items-center gap-1.5">
+              <span>Theo Năm</span>
+              <span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">-20%</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="pricingGrid"></div>
+      </div>
+
+      <!-- Code Panel -->
+      <div data-panel="code" class="hidden bg-zinc-950 text-zinc-100 p-4 sm:p-5 overflow-x-auto">
+        <pre class="font-mono text-xs leading-relaxed"><code id="code-pricing"></code></pre>
+      </div>
+    </section>
+
+    <!-- 3. Slide-over Cart Drawer Showcase -->
+    <section id="sec-drawer" class="bg-white border border-zinc-200 rounded-2xl overflow-hidden" data-showcase="drawer">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3 bg-zinc-50/60">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-900">3. Giỏ Hàng Trượt (Slide-over Cart Drawer)</h2>
+          <p class="text-xs text-zinc-500">Mở ngăn kéo bên phải, tăng/giảm số lượng, xóa món và tính tổng</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex p-0.5 rounded-lg bg-zinc-200/70 text-xs font-medium" role="tablist">
+            <button type="button" data-tab="preview" aria-selected="true" class="tab-switch px-3 py-1.5 rounded-md bg-white text-zinc-900 shadow-sm ui-press">Preview</button>
+            <button type="button" data-tab="code" aria-selected="false" class="tab-switch px-3 py-1.5 rounded-md text-zinc-600 ui-press">Code</button>
+          </div>
+          <button type="button" data-copy-target="drawer" class="copy-code-btn px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 ui-press ui-hover-fade">
+            Copy Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div data-panel="preview" class="p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <p class="text-sm font-medium text-zinc-900">Xem thử ngăn kéo giỏ hàng trượt từ cạnh phải</p>
+          <p class="text-xs text-zinc-500">Hiện đang có <strong id="previewCartCount" class="tabular-nums">3</strong> sản phẩm · Tạm tính <strong id="previewCartTotal" class="tabular-nums">1.240.000 ₫</strong></p>
+        </div>
+        <button type="button" id="openDrawerBtn" class="h-11 px-5 rounded-xl bg-zinc-900 text-white text-sm font-semibold inline-flex items-center gap-2 ui-press ui-hover-fade">
+          <span>Mở giỏ hàng</span>
+          <span id="triggerBadge" class="px-2 py-0.5 rounded-full bg-teal-600 text-xs font-bold tabular-nums">3</span>
+        </button>
+      </div>
+
+      <!-- Code Panel -->
+      <div data-panel="code" class="hidden bg-zinc-950 text-zinc-100 p-4 sm:p-5 overflow-x-auto">
+        <pre class="font-mono text-xs leading-relaxed"><code id="code-drawer"></code></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-over Cart Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop fixed inset-0 z-40 bg-zinc-950/40" aria-hidden="true"></div>
+  <aside id="cartDrawer" class="drawer-panel fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white border-l border-zinc-200 flex flex-col" role="dialog" aria-modal="true" aria-labelledby="drawerHeading" aria-hidden="true">
+    <div class="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+      <h2 id="drawerHeading" class="text-base font-bold text-zinc-900">Giỏ hàng của bạn</h2>
+      <button type="button" id="closeDrawerBtn" class="w-8 h-8 rounded-lg border border-zinc-200 text-zinc-600 inline-flex items-center justify-center ui-press ui-hover-fade" aria-label="Đóng giỏ hàng">✕</button>
+    </div>
+
+    <div id="drawerItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+    <div class="p-5 border-t border-zinc-200 space-y-3 bg-zinc-50">
+      <div class="flex items-baseline justify-between">
+        <span class="text-sm text-zinc-600">Tổng cộng</span>
+        <span id="drawerTotal" class="text-lg font-bold text-zinc-900 tabular-nums">0 ₫</span>
+      </div>
+      <button type="button" id="drawerCheckoutBtn" class="w-full h-11 rounded-xl bg-teal-700 text-white text-sm font-semibold ui-press ui-hover-fade disabled:opacity-40">
+        Tiến hành thanh toán
+      </button>
+      <p id="drawerNote" class="hidden text-xs text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2"></p>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const SNIPPETS = {
+        buttons: `<div class="flex flex-wrap items-center gap-3">
+  <!-- Nút chính -->
+  <button class="h-11 px-5 rounded-xl bg-teal-700 text-white text-sm font-semibold transition-transform duration-150 active:scale-[0.97] hover:opacity-90">
+    Thanh toán 490.000 ₫
+  </button>
+
+  <!-- Trạng thái Loading -->
+  <button disabled class="h-11 px-5 rounded-xl bg-teal-700/80 text-white text-sm font-medium inline-flex items-center gap-2 cursor-wait">
+    <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="3"/>
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <span>Đang xử lý...</span>
+  </button>
+
+  <!-- Trạng thái Thành công -->
+  <span class="h-11 px-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold inline-flex items-center gap-1.5">
+    ✓ Đã thanh toán
+  </span>
+</div>`,
+
+        pricing: `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+  <!-- Gói Cơ Bản -->
+  <div class="rounded-2xl border border-zinc-200 bg-white p-5 flex flex-col gap-4">
+    <div>
+      <h3 class="text-sm font-semibold text-zinc-900">Starter</h3>
+      <p class="mt-2 text-2xl font-bold tabular-nums">199.000 ₫<span class="text-xs font-normal text-zinc-500">/tháng</span></p>
+    </div>
+    <ul class="text-xs text-zinc-600 space-y-2 flex-1">
+      <li>• 3 dự án hoạt động</li>
+      <li>• Xuất mã HTML/Tailwind</li>
+    </ul>
+    <button class="h-10 rounded-xl border border-zinc-300 text-xs font-semibold transition-transform active:scale-[0.97]">Chọn gói</button>
+  </div>
+
+  <!-- Gói Phổ Biến -->
+  <div class="rounded-2xl border-2 border-teal-700 bg-white p-5 flex flex-col gap-4 relative">
+    <span class="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[11px] font-semibold">Phổ biến</span>
+    <div>
+      <h3 class="text-sm font-semibold text-zinc-900">Pro</h3>
+      <p class="mt-2 text-2xl font-bold tabular-nums">499.000 ₫<span class="text-xs font-normal text-zinc-500">/tháng</span></p>
+    </div>
+    <ul class="text-xs text-zinc-600 space-y-2 flex-1">
+      <li>• Không giới hạn dự án</li>
+      <li>• Bộ Component 60fps đầy đủ</li>
+    </ul>
+    <button class="h-10 rounded-xl bg-teal-700 text-white text-xs font-semibold transition-transform active:scale-[0.97]">Bắt đầu ngay</button>
+  </div>
+
+  <!-- Gói Doanh Nghiệp -->
+  <div class="rounded-2xl border border-zinc-200 bg-white p-5 flex flex-col gap-4">
+    <div>
+      <h3 class="text-sm font-semibold text-zinc-900">Enterprise</h3>
+      <p class="mt-2 text-2xl font-bold tabular-nums">1.290.000 ₫<span class="text-xs font-normal text-zinc-500">/tháng</span></p>
+    </div>
+    <ul class="text-xs text-zinc-600 space-y-2 flex-1">
+      <li>• Design tokens tùy chỉnh</li>
+      <li>• Hỗ trợ ưu tiên 24/7</li>
+    </ul>
+    <button class="h-10 rounded-xl border border-zinc-300 text-xs font-semibold transition-transform active:scale-[0.97]">Liên hệ</button>
+  </div>
+</div>`,
+
+        drawer: `<aside class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white border-l border-zinc-200 flex flex-col transition-transform duration-300 translate-x-0">
+  <div class="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+    <h2 class="text-base font-bold text-zinc-900">Giỏ hàng của bạn</h2>
+    <button class="w-8 h-8 rounded-lg border border-zinc-200 text-zinc-600">✕</button>
+  </div>
+  <div class="flex-1 overflow-y-auto p-5 space-y-4">
+    <div class="flex items-center justify-between gap-3 pb-3 border-b border-zinc-200">
+      <div>
+        <p class="text-sm font-medium text-zinc-900">Áo Khoác Linen</p>
+        <p class="text-xs text-zinc-500 tabular-nums">620.000 ₫</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="w-7 h-7 rounded border border-zinc-200">−</button>
+        <span class="text-xs font-semibold tabular-nums">1</span>
+        <button class="w-7 h-7 rounded border border-zinc-200">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="p-5 border-t border-zinc-200 bg-zinc-50 space-y-3">
+    <div class="flex justify-between">
+      <span class="text-sm text-zinc-600">Tổng cộng</span>
+      <span class="text-lg font-bold tabular-nums">620.000 ₫</span>
+    </div>
+    <button class="w-full h-11 rounded-xl bg-teal-700 text-white text-sm font-semibold">Tiến hành thanh toán</button>
+  </div>
+</aside>`
+      };
+
+      Object.entries(SNIPPETS).forEach(([key, code]) => {
+        document.getElementById(`code-${key}`).textContent = code;
+      });
+
+      function formatVND(val) {
+        return val.toLocaleString('vi-VN') + ' ₫';
+      }
+
+      // 1. Preview / Code Tabs + Copy Code
+      document.querySelectorAll('[data-showcase]').forEach((card) => {
+        const previewPanel = card.querySelector('[data-panel="preview"]');
+        const codePanel = card.querySelector('[data-panel="code"]');
+        const tabs = card.querySelectorAll('[data-tab]');
+
+        tabs.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            tabs.forEach((t) => {
+              const active = t.dataset.tab === target;
+              t.setAttribute('aria-selected', String(active));
+              t.classList.toggle('bg-white', active);
+              t.classList.toggle('text-zinc-900', active);
+              t.classList.toggle('shadow-sm', active);
+              t.classList.toggle('text-zinc-600', !active);
+            });
+            previewPanel.classList.toggle('hidden', target !== 'preview');
+            codePanel.classList.toggle('hidden', target !== 'code');
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = SNIPPETS[btn.dataset.copyTarget];
+          if (!code) return;
+          const finish = () => {
+            btn.textContent = 'Đã chép ✓';
+            btn.classList.add('text-teal-700', 'border-teal-300');
+            setTimeout(() => {
+              btn.textContent = 'Copy Code';
+              btn.classList.remove('text-teal-700', 'border-teal-300');
+            }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(finish).catch(finish);
+          } else {
+            finish();
+          }
+        });
+      });
+
+      // 2. Interactive Payment Button
+      const demoPayBtn = document.getElementById('demoPayBtn');
+      let payBusy = false;
+      demoPayBtn.addEventListener('click', () => {
+        if (payBusy) return;
+        payBusy = true;
+        demoPayBtn.disabled = true;
+        demoPayBtn.innerHTML = `
+          <svg class="w-4 h-4 spinner-60fps" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="3"/>
+            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span>Đang xử lý...</span>
+        `;
+
+        setTimeout(() => {
+          demoPayBtn.classList.remove('bg-teal-700');
+          demoPayBtn.classList.add('bg-emerald-600');
+          demoPayBtn.innerHTML = `<span>Đã thanh toán ✓</span>`;
+          setTimeout(() => {
+            demoPayBtn.classList.remove('bg-emerald-600');
+            demoPayBtn.classList.add('bg-teal-700');
+            demoPayBtn.innerHTML = `<span>Thanh toán 490.000 ₫</span>`;
+            demoPayBtn.disabled = false;
+            payBusy = false;
+          }, 1600);
+        }, 1000);
+      });
+
+      // 3. Pricing Cards
+      const PLANS = [
+        {
+          name: 'Starter',
+          monthly: 199000,
+          yearly: 159000,
+          popular: false,
+          cta: 'Chọn gói Starter',
+          features: ['3 dự án hoạt động', 'Xuất mã HTML + Tailwind', 'Hỗ trợ email tiêu chuẩn']
+        },
+        {
+          name: 'Pro',
+          monthly: 499000,
+          yearly: 399000,
+          popular: true,
+          cta: 'Bắt đầu với Pro',
+          features: ['Không giới hạn dự án', 'Bộ Component 60fps đầy đủ', 'Token đồng bộ Figma & CSS']
+        },
+        {
+          name: 'Enterprise',
+          monthly: 1290000,
+          yearly: 1030000,
+          popular: false,
+          cta: 'Liên hệ tư vấn',
+          features: ['Design system riêng theo brand', 'Audit hiệu năng & A11y', 'Hỗ trợ kỹ thuật 24/7']
+        }
+      ];
+
+      let billing = 'monthly';
+      const pricingGrid = document.getElementById('pricingGrid');
+      const billingThumb = document.getElementById('billingThumb');
+
+      function renderPricing(animateSwap) {
+        if (!pricingGrid.children.length) {
+          pricingGrid.innerHTML = PLANS.map((p, idx) => `
+            <div class="rounded-2xl ${p.popular ? 'border-2 border-teal-700 shadow-sm' : 'border border-zinc-200'} bg-white p-5 flex flex-col gap-4 relative">
+              ${p.popular ? '<span class="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[11px] font-semibold">Phổ biến</span>' : ''}
+              <div>
+                <h3 class="text-sm font-semibold text-zinc-900">${p.name}</h3>
+                <div class="mt-2 flex items-baseline gap-1 price-swap" data-price-idx="${idx}">
+                  <span class="text-2xl font-bold tabular-nums text-zinc-900">${formatVND(p[billing])}</span>
+                  <span class="text-xs text-zinc-500">/tháng</span>
+                </div>
+              </div>
+              <ul class="text-xs text-zinc-600 space-y-2 flex-1">
+                ${p.features.map((f) => `<li>• ${f}</li>`).join('')}
+              </ul>
+              <button type="button" class="h-10 rounded-xl text-xs font-semibold ui-press ui-hover-fade ${p.popular ? 'bg-teal-700 text-white' : 'border border-zinc-300 bg-white text-zinc-900'}">
+                ${p.cta}
+              </button>
+            </div>
+          `).join('');
+          return;
+        }
+
+        const priceEls = pricingGrid.querySelectorAll('[data-price-idx]');
+        if (animateSwap) {
+          priceEls.forEach((el) => el.classList.add('is-updating'));
+          setTimeout(() => {
+            priceEls.forEach((el) => {
+              const p = PLANS[Number(el.dataset.priceIdx)];
+              el.querySelector('span:first-child').textContent = formatVND(p[billing]);
+              el.classList.remove('is-updating');
+            });
+          }, 130);
+        }
+      }
+
+      document.querySelectorAll('[data-billing]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.billing;
+          if (next === billing) return;
+          billing = next;
+          billingThumb.style.transform = billing === 'yearly' ? 'translateX(100%)' : 'translateX(0)';
+          document.querySelectorAll('[data-billing]').forEach((b) => {
+            const active = b.dataset.billing === billing;
+            b.setAttribute('aria-pressed', String(active));
+            b.classList.toggle('text-zinc-900', active);
+            b.classList.toggle('text-zinc-600', !active);
+          });
+          renderPricing(true);
+        });
+      });
+
+      // 4. Slide-over Cart Drawer
+      const DEFAULT_CART = [
+        { id: 'c1', name: 'Áo Sơ Mi Linen Trắng', meta: 'Size M', price: 420000, qty: 1 },
+        { id: 'c2', name: 'Quần Tây Xếp Ly', meta: 'Size L', price: 410000, qty: 2 }
+      ];
+      let cart = DEFAULT_CART.map((item) => ({ ...item }));
+
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const cartDrawer = document.getElementById('cartDrawer');
+      const openDrawerBtn = document.getElementById('openDrawerBtn');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      const drawerItems = document.getElementById('drawerItems');
+      const drawerTotal = document.getElementById('drawerTotal');
+      const drawerCheckoutBtn = document.getElementById('drawerCheckoutBtn');
+      const drawerNote = document.getElementById('drawerNote');
+      const previewCartCount = document.getElementById('previewCartCount');
+      const previewCartTotal = document.getElementById('previewCartTotal');
+      const triggerBadge = document.getElementById('triggerBadge');
+
+      function renderDrawer() {
+        const count = cart.reduce((s, i) => s + i.qty, 0);
+        const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+        previewCartCount.textContent = count;
+        triggerBadge.textContent = count;
+        previewCartTotal.textContent = formatVND(total);
+        drawerTotal.textContent = formatVND(total);
+        drawerCheckoutBtn.disabled = cart.length === 0;
+
+        if (cart.length === 0) {
+          drawerItems.innerHTML = `
+            <div class="py-12 text-center space-y-3">
+              <p class="text-sm text-zinc-500">Giỏ hàng đang trống.</p>
+              <button type="button" id="resetCartBtn" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold text-zinc-700 ui-press ui-hover-fade">
+                Khôi phục dữ liệu mẫu
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        drawerItems.innerHTML = cart.map((item) => `
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-zinc-200 last:border-none">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-zinc-900 truncate">${item.name}</p>
+              <p class="text-xs text-zinc-500 tabular-nums">${item.meta} · ${formatVND(item.price)}</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="inline-flex items-center border border-zinc-200 rounded-lg bg-white">
+                <button type="button" data-cart-op="dec" data-id="${item.id}" class="w-7 h-7 text-sm ui-press" aria-label="Giảm">−</button>
+                <span class="w-6 text-center text-xs font-semibold tabular-nums">${item.qty}</span>
+                <button type="button" data-cart-op="inc" data-id="${item.id}" class="w-7 h-7 text-sm ui-press" aria-label="Tăng">+</button>
+              </div>
+              <button type="button" data-cart-op="rm" data-id="${item.id}" class="text-xs text-red-600 font-medium ui-press">Xóa</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function openDrawer() {
+        drawerNote.classList.add('hidden');
+        drawerBackdrop.classList.add('is-open');
+        cartDrawer.classList.add('is-open');
+        drawerBackdrop.setAttribute('aria-hidden', 'false');
+        cartDrawer.setAttribute('aria-hidden', 'false');
+        closeDrawerBtn.focus();
+      }
+
+      function closeDrawer() {
+        drawerBackdrop.classList.remove('is-open');
+        cartDrawer.classList.remove('is-open');
+        drawerBackdrop.setAttribute('aria-hidden', 'true');
+        cartDrawer.setAttribute('aria-hidden', 'true');
+        openDrawerBtn.focus();
+      }
+
+      openDrawerBtn.addEventListener('click', openDrawer);
+      closeDrawerBtn.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+
+      drawerItems.addEventListener('click', (e) => {
+        if (e.target.id === 'resetCartBtn') {
+          cart = DEFAULT_CART.map((item) => ({ ...item }));
+          renderDrawer();
+          return;
+        }
+        const btn = e.target.closest('[data-cart-op]');
+        if (!btn) return;
+        const { cartOp, id } = btn.dataset;
+        const idx = cart.findIndex((i) => i.id === id);
+        if (idx === -1) return;
+        if (cartOp === 'inc') cart[idx].qty += 1;
+        else if (cartOp === 'dec') {
+          cart[idx].qty -= 1;
+          if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        } else if (cartOp === 'rm') {
+          cart.splice(idx, 1);
+        }
+        drawerNote.classList.add('hidden');
+        renderDrawer();
+      });
+
+      drawerCheckoutBtn.addEventListener('click', () => {
+        if (cart.length === 0) return;
+        drawerNote.textContent = `Đã tạo đơn thử nghiệm với tổng ${drawerTotal.textContent}.`;
+        drawerNote.classList.remove('hidden');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && cartDrawer.classList.contains('is-open')) {
+          closeDrawer();
+        }
+      });
+
+      renderPricing(false);
+      renderDrawer();
+    })();
+  </script>
+</body>
+</html>

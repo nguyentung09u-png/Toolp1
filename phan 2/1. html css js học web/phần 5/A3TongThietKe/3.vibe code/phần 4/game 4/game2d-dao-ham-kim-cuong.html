@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Đào Hầm Tránh Đá Rơi — Boulder Dash</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --panel: rgba(18, 22, 32, 0.92);
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #38f9ff;
+      --gold: #fbbf24;
+      --danger: #ef4444;
+      --emerald: #10b981;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: manipulation;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      background: radial-gradient(circle at 50% 20%, #171c28 0%, #0b0d13 75%);
+    }
+
+    /* Compact HUD */
+    #hud {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(13, 16, 24, 0.95);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 5;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-pill.diamonds {
+      color: var(--accent);
+      border-color: rgba(56, 249, 255, 0.25);
+    }
+
+    .hud-pill.diamonds.unlocked {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.45);
+      animation: pulseGlow 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(52, 211, 153, 0); }
+      50% { box-shadow: 0 0 10px rgba(52, 211, 153, 0.45); }
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Game Stage */
+    #stage-wrap {
+      flex: 1 1 auto;
+      position: relative;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Mobile D-Pad Area */
+    #controls-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px 10px;
+      background: rgba(11, 13, 19, 0.92);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+      #controls-bar {
+        padding: 6px 14px;
+      }
+    }
+
+    #dpad {
+      position: relative;
+      width: 162px;
+      height: 162px;
+      touch-action: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dpad-btn {
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--text);
+      pointer-events: none;
+      transition: background 0.06s ease, transform 0.06s ease, border-color 0.06s ease;
+    }
+
+    .dpad-btn.active {
+      background: rgba(56, 249, 255, 0.28);
+      border-color: var(--accent);
+      color: #fff;
+      transform: scale(0.95);
+      box-shadow: 0 0 14px rgba(56, 249, 255, 0.35);
+    }
+
+    .dpad-center {
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .dpad-center::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .dpad-empty {
+      pointer-events: none;
+    }
+
+    .controls-hint {
+      position: absolute;
+      right: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      display: none;
+    }
+
+    @media (min-width: 720px) {
+      .controls-hint {
+        display: block;
+      }
+    }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 10, 16, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .card h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #ffffff 10%, #38f9ff 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .legend-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--gold);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #061218;
+      background: linear-gradient(135deg, #38f9ff, #0ea5e9);
+      box-shadow: 0 8px 24px rgba(56, 249, 255, 0.3);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.92);
+      color: #042419;
+      font-weight: 700;
+      font-size: 13px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 15;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(4px);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="hud-group">
+        <div class="hud-pill diamonds" id="hud-diamonds">💎 <span id="val-diamonds">0/8</span></div>
+        <div class="hud-pill">⛏️ Cấp <span id="val-level">1</span></div>
+        <div class="hud-pill" id="hud-lives">❤️❤️❤️</div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-pill">⭐ <span id="val-score">0</span></div>
+        <div class="hud-pill">🏆 <span id="val-best">0</span></div>
+        <button class="hud-btn" id="btn-restart" title="Chơi lại màn (R)">↻</button>
+        <button class="hud-btn" id="btn-mute" title="Bật/Tắt âm thanh (M)">🔊</button>
+      </div>
+    </header>
+
+    <main id="stage-wrap">
+      <canvas id="game-canvas"></canvas>
+      <div class="toast" id="toast">🚪 Cửa thoát đã mở!</div>
+
+      <!-- Start Screen -->
+      <div class="overlay" id="screen-start">
+        <div class="card">
+          <h1>Đào Hầm Tránh Đá Rơi</h1>
+          <p class="subtitle">Thu thập đủ kim cương để mở cửa thoát hiểm</p>
+          <div class="legend">
+            <div class="legend-item">
+              <span class="legend-icon">💎</span>
+              <span>Đào &amp; nhặt đủ kim cương</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-icon">🪨</span>
+              <span>Tránh đá rơi trúng đầu!</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-icon">🚪</span>
+              <span>Vào cửa khi mở khóa</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-icon">👉</span>
+              <span>Đẩy đá ngang nếu trống</span>
+            </div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-label">Kỷ lục</div>
+              <div class="stat-val" id="start-best">0</div>
+            </div>
+          </div>
+          <button class="primary-btn" id="btn-start">Bắt Đầu Đào</button>
+        </div>
+      </div>
+
+      <!-- Level Clear / Game Over Screen -->
+      <div class="overlay hidden" id="screen-end">
+        <div class="card">
+          <h1 id="end-title">Thua Cuộc!</h1>
+          <p class="subtitle" id="end-sub">Bạn đã bị đá đè trong hầm.</p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-label">Điểm số</div>
+              <div class="stat-val" id="end-score">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Kỷ lục</div>
+              <div class="stat-val" id="end-best">0</div>
+            </div>
+          </div>
+          <button class="primary-btn" id="btn-play-again">Chơi Lại</button>
+        </div>
+      </div>
+    </main>
+
+    <footer id="controls-bar">
+      <div id="dpad" aria-label="Phím điều hướng">
+        <div class="dpad-empty"></div>
+        <div class="dpad-btn" data-dir="up">▲</div>
+        <div class="dpad-empty"></div>
+        <div class="dpad-btn" data-dir="left">◀</div>
+        <div class="dpad-center"></div>
+        <div class="dpad-btn" data-dir="right">▶</div>
+        <div class="dpad-empty"></div>
+        <div class="dpad-btn" data-dir="down">▼</div>
+        <div class="dpad-empty"></div>
+      </div>
+      <div class="controls-hint">
+        <strong>Bàn phím:</strong> WASD / Phím mũi tên<br />
+        <strong>R:</strong> Chơi lại màn &nbsp;|&nbsp; <strong>M:</strong> Tắt tiếng
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Tile constants
+      const EMPTY = 0;
+      const DIRT = 1;
+      const WALL = 2;
+      const BORDER = 3;
+      const BOULDER = 4;
+      const DIAMOND = 5;
+      const EXIT_CLOSED = 6;
+      const EXIT_OPEN = 7;
+
+      const STORAGE_KEY = "boulder_dash_best_score";
+      const TICK_DURATION = 0.135; // seconds per deterministic physics tick
+
+      // DOM elements
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+      const stageWrap = document.getElementById("stage-wrap");
+
+      const valDiamonds = document.getElementById("val-diamonds");
+      const hudDiamonds = document.getElementById("hud-diamonds");
+      const valLevel = document.getElementById("val-level");
+      const hudLives = document.getElementById("hud-lives");
+      const valScore = document.getElementById("val-score");
+      const valBest = document.getElementById("val-best");
+      const btnRestart = document.getElementById("btn-restart");
+      const btnMute = document.getElementById("btn-mute");
+
+      const screenStart = document.getElementById("screen-start");
+      const screenEnd = document.getElementById("screen-end");
+      const startBest = document.getElementById("start-best");
+      const endTitle = document.getElementById("end-title");
+      const endSub = document.getElementById("end-sub");
+      const endScore = document.getElementById("end-score");
+      const endBest = document.getElementById("end-best");
+      const btnStart = document.getElementById("btn-start");
+      const btnPlayAgain = document.getElementById("btn-play-again");
+      const toastEl = document.getElementById("toast");
+
+      const dpadEl = document.getElementById("dpad");
+      const dpadBtns = {
+        up: dpadEl.querySelector('[data-dir="up"]'),
+        down: dpadEl.querySelector('[data-dir="down"]'),
+        left: dpadEl.querySelector('[data-dir="left"]'),
+        right: dpadEl.querySelector('[data-dir="right"]')
+      };
+
+      // Audio Synth (Web Audio API)
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        toggleMute() {
+          this.muted = !this.muted;
+          btnMute.textContent = this.muted ? "🔇" : "🔊";
+        }
+        playDig() {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const dur = 0.055;
+          const bufSize = Math.floor(this.ctx.sampleRate * dur);
+          const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(520 + Math.random() * 180, t);
+          filter.Q.value = 1.4;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + dur);
+          src.connect(filter).connect(gain).connect(this.ctx.destination);
+          src.start(t);
+        }
+        playStep() {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(140, t);
+          osc.frequency.exponentialRampToValueAtTime(75, t + 0.04);
+          gain.gain.setValueAtTime(0.06, t);
+          gain.gain.exponentialRampToValueAtTime(0.005, t + 0.04);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.045);
+        }
+        playDiamond() {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const notes = [880, 1174.66, 1567.98];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, t + idx * 0.04);
+            gain.gain.setValueAtTime(0.001, t + idx * 0.04);
+            gain.gain.linearRampToValueAtTime(0.15, t + idx * 0.04 + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.04 + 0.18);
+            osc.connect(gain).connect(this.ctx.destination);
+            osc.start(t + idx * 0.04);
+            osc.stop(t + idx * 0.04 + 0.2);
+          });
+        }
+        playThud(intensity = 1) {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(115, t);
+          osc.frequency.exponentialRampToValueAtTime(34, t + 0.14);
+          gain.gain.setValueAtTime(Math.min(0.32, 0.16 * intensity), t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        }
+        playDoorOpen() {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const freqs = [392, 493.88, 587.33, 783.99];
+          freqs.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, t + i * 0.06);
+            gain.gain.setValueAtTime(0.14, t + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.35);
+            osc.connect(gain).connect(this.ctx.destination);
+            osc.start(t + i * 0.06);
+            osc.stop(t + i * 0.06 + 0.36);
+          });
+        }
+        playWin() {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const freqs = [523.25, 659.25, 783.99, 1046.5];
+          freqs.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, t + i * 0.075);
+            gain.gain.setValueAtTime(0.16, t + i * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.075 + 0.32);
+            osc.connect(gain).connect(this.ctx.destination);
+            osc.start(t + i * 0.075);
+            osc.stop(t + i * 0.075 + 0.34);
+          });
+        }
+        playCrush() {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          // Heavy bass impact
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(140, t);
+          osc.frequency.exponentialRampToValueAtTime(28, t + 0.35);
+          gain.gain.setValueAtTime(0.28, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.38);
+          // Noise crunch
+          const dur = 0.28;
+          const bufSize = Math.floor(this.ctx.sampleRate * dur);
+          const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.5);
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(0.24, t);
+          ng.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(ng).connect(this.ctx.destination);
+          src.start(t);
+        }
+      }
+
+      const sfx = new SoundFX();
+
+      // Deterministic PRNG for procedural caverns & dirt speckles
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Game State
+      let state = {
+        mode: "start", // "start" | "playing" | "dying" | "levelClear" | "gameover"
+        level: 1,
+        score: 0,
+        bestScore: Number(localStorage.getItem(STORAGE_KEY) || 0),
+        lives: 3,
+        cols: 20,
+        rows: 14,
+        grid: [], // 2D array of { type, prevX, prevY, falling, fallDist, seed }
+        player: { x: 1, y: 1, prevX: 1, prevY: 1, facing: 1, moving: false, dead: false },
+        exit: { x: 18, y: 12 },
+        diamondsCollected: 0,
+        diamondsNeeded: 8,
+        doorOpen: false,
+        tickAcc: 0,
+        stateTimer: 0,
+        shakeTime: 0,
+        shakeMag: 0,
+        particles: [],
+        popups: [],
+        camX: 0,
+        camY: 0,
+        time: 0
+      };
+
+      // Input state
+      const heldKeys = new Set();
+      let activeDir = null; // "up" | "down" | "left" | "right" | null
+      let bufferedDir = null;
+
+      function dirToDelta(dir) {
+        if (dir === "up") return { dx: 0, dy: -1 };
+        if (dir === "down") return { dx: 0, dy: 1 };
+        if (dir === "left") return { dx: -1, dy: 0 };
+        if (dir === "right") return { dx: 1, dy: 0 };
+        return { dx: 0, dy: 0 };
+      }
+
+      function setActiveDir(dir) {
+        activeDir = dir;
+        if (dir) bufferedDir = dir;
+        Object.keys(dpadBtns).forEach((k) => {
+          dpadBtns[k].classList.toggle("active", k === dir);
+        });
+      }
+
+      // Pointer/Touch D-Pad with slide-across support
+      function updateDpadFromPoint(clientX, clientY) {
+        const rect = dpadEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 14) {
+          setActiveDir(null);
+          return;
+        }
+        if (Math.abs(dx) > Math.abs(dy)) {
+          setActiveDir(dx > 0 ? "right" : "left");
+        } else {
+          setActiveDir(dy > 0 ? "down" : "up");
+        }
+      }
+
+      let dpadPointerId = null;
+      dpadEl.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        sfx.init();
+        dpadPointerId = e.pointerId;
+        dpadEl.setPointerCapture(e.pointerId);
+        updateDpadFromPoint(e.clientX, e.clientY);
+      });
+
+      dpadEl.addEventListener("pointermove", (e) => {
+        if (dpadPointerId !== e.pointerId) return;
+        e.preventDefault();
+        updateDpadFromPoint(e.clientX, e.clientY);
+      });
+
+      const releaseDpad = (e) => {
+        if (dpadPointerId !== e.pointerId) return;
+        dpadPointerId = null;
+        setActiveDir(null);
+      };
+      dpadEl.addEventListener("pointerup", releaseDpad);
+      dpadEl.addEventListener("pointercancel", releaseDpad);
+
+      // Keyboard controls
+      function keyToDir(key) {
+        const k = key.toLowerCase();
+        if (k === "arrowup" || k === "w") return "up";
+        if (k === "arrowdown" || k === "s") return "down";
+        if (k === "arrowleft" || k === "a") return "left";
+        if (k === "arrowright" || k === "d") return "right";
+        return null;
+      }
+
+      window.addEventListener("keydown", (e) => {
+        const dir = keyToDir(e.key);
+        if (dir) {
+          e.preventDefault();
+          sfx.init();
+          heldKeys.add(dir);
+          setActiveDir(dir);
+          return;
+        }
+        if (e.key.toLowerCase() === "r" && state.mode === "playing") {
+          restartCurrentLevel();
+        } else if (e.key.toLowerCase() === "m") {
+          sfx.toggleMute();
+        } else if (e.key === "Enter" || e.key === " ") {
+          if (state.mode === "start") startNewGame();
+          else if (state.mode === "gameover") startNewGame();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        const dir = keyToDir(e.key);
+        if (dir) {
+          heldKeys.delete(dir);
+          if (heldKeys.size > 0) {
+            const last = Array.from(heldKeys).pop();
+            setActiveDir(last);
+          } else {
+            setActiveDir(null);
+          }
+        }
+      });
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      // Level Generator (progressive & deterministic per level)
+      function buildLevel(levelNum) {
+        const cols = Math.min(28, 20 + Math.floor((levelNum - 1) / 2) * 2);
+        const rows = Math.min(18, 14 + Math.floor((levelNum - 1) / 3));
+        const rng = mulberry32(104729 + levelNum * 7919);
+
+        const needed = Math.min(24, 6 + levelNum * 2);
+        const totalDiamonds = needed + 3 + Math.floor(levelNum * 0.6);
+
+        const grid = [];
+        for (let y = 0; y < rows; y++) {
+          const row = [];
+          for (let x = 0; x < cols; x++) {
+            const isBorder = x === 0 || y === 0 || x === cols - 1 || y === rows - 1;
+            row.push({
+              type: isBorder ? BORDER : DIRT,
+              prevX: x,
+              prevY: y,
+              falling: false,
+              fallDist: 0,
+              seed: rng()
+            });
+          }
+          grid.push(row);
+        }
+
+        // Player start & Exit position
+        const px = 2;
+        const py = 2;
+        const ex = cols - 3;
+        const ey = rows - 3;
+
+        // Carve a few natural pockets & rock walls
+        const wallClusters = 3 + Math.min(7, levelNum);
+        for (let i = 0; i < wallClusters; i++) {
+          const wx = 3 + Math.floor(rng() * (cols - 6));
+          const wy = 2 + Math.floor(rng() * (rows - 4));
+          const len = 2 + Math.floor(rng() * 4);
+          const horiz = rng() > 0.4;
+          for (let k = 0; k < len; k++) {
+            const nx = horiz ? wx + k : wx;
+            const ny = horiz ? wy : wy + k;
+            if (nx > 1 && nx < cols - 2 && ny > 1 && ny < rows - 2) {
+              if (Math.hypot(nx - px, ny - py) > 2.2 && Math.hypot(nx - ex, ny - ey) > 1.8) {
+                grid[ny][nx].type = WALL;
+              }
+            }
+          }
+        }
+
+        // Place boulders (more boulders on higher levels)
+        const boulderRatio = Math.min(0.22, 0.11 + levelNum * 0.015);
+        const targetBoulders = Math.floor((cols - 2) * (rows - 2) * boulderRatio);
+        let placedBoulders = 0;
+        let attempts = 0;
+        while (placedBoulders < targetBoulders && attempts < 1000) {
+          attempts++;
+          const bx = 1 + Math.floor(rng() * (cols - 2));
+          const by = 1 + Math.floor(rng() * (rows - 3)); // avoid bottom row clutter
+          // Keep safe zone around player & exit
+          if (Math.abs(bx - px) <= 1 && Math.abs(by - py) <= 2) continue;
+          if (Math.abs(bx - ex) <= 1 && Math.abs(by - ey) <= 1) continue;
+          if (grid[by][bx].type === DIRT) {
+            grid[by][bx].type = BOULDER;
+            placedBoulders++;
+          }
+        }
+
+        // Place diamonds (ensure none are trapped in inaccessible corners)
+        let placedDiamonds = 0;
+        attempts = 0;
+        while (placedDiamonds < totalDiamonds && attempts < 1000) {
+          attempts++;
+          const dx = 1 + Math.floor(rng() * (cols - 2));
+          const dy = 1 + Math.floor(rng() * (rows - 2));
+          if (dx === px && dy === py) continue;
+          if (dx === ex && dy === ey) continue;
+          if (grid[dy][dx].type === DIRT) {
+            grid[dy][dx].type = DIAMOND;
+            placedDiamonds++;
+          }
+        }
+
+        // Carve small starting cavern around player so no instant boulder trap
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = px + dx;
+            const ny = py + dy;
+            if (nx > 0 && nx < cols - 1 && ny > 0 && ny < rows - 1) {
+              if (grid[ny][nx].type === BOULDER || grid[ny][nx].type === WALL) {
+                grid[ny][nx].type = DIRT;
+              }
+            }
+          }
+        }
+        grid[py][px].type = EMPTY;
+        grid[ey][ex].type = EXIT_CLOSED;
+
+        // Carve a couple of small empty caves under boulders to create dynamic tension
+        const caves = 2 + Math.min(5, levelNum);
+        for (let c = 0; c < caves; c++) {
+          const cx = 2 + Math.floor(rng() * (cols - 4));
+          const cy = 2 + Math.floor(rng() * (rows - 4));
+          if (Math.hypot(cx - px, cy - py) > 3 && grid[cy][cx].type === DIRT) {
+            grid[cy][cx].type = EMPTY;
+          }
+        }
+
+        state.cols = cols;
+        state.rows = rows;
+        state.grid = grid;
+        state.player = { x: px, y: py, prevX: px, prevY: py, facing: 1, moving: false, dead: false };
+        state.exit = { x: ex, y: ey };
+        state.diamondsCollected = 0;
+        state.diamondsNeeded = needed;
+        state.doorOpen = false;
+        state.tickAcc = 0;
+        state.particles = [];
+        state.popups = [];
+        state.mode = "playing";
+        updateHUD();
+      }
+
+      function updateHUD() {
+        valDiamonds.textContent = `${state.diamondsCollected}/${state.diamondsNeeded}`;
+        hudDiamonds.classList.toggle("unlocked", state.doorOpen);
+        valLevel.textContent = state.level;
+        valScore.textContent = state.score;
+        valBest.textContent = state.bestScore;
+        startBest.textContent = state.bestScore;
+        hudLives.textContent = "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, 3 - state.lives));
+      }
+
+      function addScore(pts, gx, gy) {
+        state.score += pts;
+        if (state.score > state.bestScore) {
+          state.bestScore = state.score;
+          localStorage.setItem(STORAGE_KEY, String(state.bestScore));
+        }
+        if (gx !== undefined && gy !== undefined) {
+          state.popups.push({
+            x: gx + 0.5,
+            y: gy + 0.3,
+            text: `+${pts}`,
+            life: 0.75,
+            maxLife: 0.75
+          });
+        }
+        updateHUD();
+      }
+
+      function spawnParticles(gx, gy, color, count = 8, speed = 2.6) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = (0.4 + Math.random() * 0.8) * speed;
+          state.particles.push({
+            x: gx + 0.5,
+            y: gy + 0.5,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd - 0.6,
+            size: 2.5 + Math.random() * 3.5,
+            color,
+            life: 0.35 + Math.random() * 0.25,
+            maxLife: 0.6
+          });
+        }
+      }
+
+      function triggerShake(mag, duration = 0.22) {
+        state.shakeMag = Math.max(state.shakeMag, mag);
+        state.shakeTime = Math.max(state.shakeTime, duration);
+      }
+
+      function startNewGame() {
+        sfx.init();
+        state.level = 1;
+        state.score = 0;
+        state.lives = 3;
+        screenStart.classList.add("hidden");
+        screenEnd.classList.add("hidden");
+        buildLevel(1);
+      }
+
+      function restartCurrentLevel() {
+        sfx.init();
+        if (state.mode !== "playing") return;
+        buildLevel(state.level);
+      }
+
+      function killPlayer() {
+        if (state.player.dead) return;
+        state.player.dead = true;
+        state.lives -= 1;
+        state.mode = "dying";
+        state.stateTimer = 0.95;
+        sfx.playCrush();
+        triggerShake(11, 0.38);
+        spawnParticles(state.player.x, state.player.y, "#ef4444", 18, 4.0);
+        spawnParticles(state.player.x, state.player.y, "#fbbf24", 10, 3.2);
+        updateHUD();
+      }
+
+      // Deterministic Physics Tick
+      function stepPhysics() {
+        const { cols, rows, grid, player } = state;
+
+        // Reset prev positions for smooth visual interpolation
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            grid[y][x].prevX = x;
+            grid[y][x].prevY = y;
+          }
+        }
+        player.prevX = player.x;
+        player.prevY = player.y;
+        player.moving = false;
+
+        // 1. Player movement
+        const moveDir = bufferedDir || activeDir;
+        bufferedDir = activeDir; // keep held direction, clear one-tap buffer
+        if (moveDir && !player.dead) {
+          const { dx, dy } = dirToDelta(moveDir);
+          if (dx !== 0) player.facing = dx;
+          const nx = player.x + dx;
+          const ny = player.y + dy;
+
+          if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) {
+            const target = grid[ny][nx];
+            if (target.type === EMPTY) {
+              player.x = nx;
+              player.y = ny;
+              player.moving = true;
+              sfx.playStep();
+            } else if (target.type === DIRT) {
+              target.type = EMPTY;
+              player.x = nx;
+              player.y = ny;
+              player.moving = true;
+              sfx.playDig();
+              spawnParticles(nx, ny, "#8c5a32", 7, 2.2);
+              addScore(10);
+            } else if (target.type === DIAMOND) {
+              target.type = EMPTY;
+              target.falling = false;
+              player.x = nx;
+              player.y = ny;
+              player.moving = true;
+              sfx.playDiamond();
+              spawnParticles(nx, ny, "#38f9ff", 12, 3.0);
+              state.diamondsCollected += 1;
+              addScore(100, nx, ny);
+              if (!state.doorOpen && state.diamondsCollected >= state.diamondsNeeded) {
+                state.doorOpen = true;
+                grid[state.exit.y][state.exit.x].type = EXIT_OPEN;
+                sfx.playDoorOpen();
+                showToast("🚪 Cửa thoát đã mở!");
+                updateHUD();
+              }
+            } else if (target.type === BOULDER && dy === 0 && !target.falling) {
+              // Push boulder horizontally if space behind it is EMPTY
+              const bx = nx + dx;
+              if (bx >= 0 && bx < cols && grid[ny][bx].type === EMPTY) {
+                grid[ny][bx] = {
+                  type: BOULDER,
+                  prevX: nx,
+                  prevY: ny,
+                  falling: false,
+                  fallDist: 0,
+                  seed: target.seed
+                };
+                grid[ny][nx] = { type: EMPTY, prevX: nx, prevY: ny, falling: false, fallDist: 0, seed: 0 };
+                player.x = nx;
+                player.y = ny;
+                player.moving = true;
+                sfx.playThud(0.6);
+              }
+            } else if (target.type === EXIT_OPEN) {
+              player.x = nx;
+              player.y = ny;
+              player.moving = true;
+              sfx.playWin();
+              addScore(500 + state.level * 100, nx, ny);
+              state.mode = "levelClear";
+              state.stateTimer = 1.05;
+              spawnParticles(nx, ny, "#34d399", 20, 3.8);
+              showToast(`🎉 Qua màn ${state.level}!`);
+              return;
+            }
+          }
+        }
+
+        // 2. Falling Boulders & Diamonds (scan bottom-to-top)
+        const moved = Array.from({ length: rows }, () => Array(cols).fill(false));
+
+        for (let y = rows - 2; y >= 1; y--) {
+          for (let x = 1; x < cols - 1; x++) {
+            if (moved[y][x]) continue;
+            const cell = grid[y][x];
+            if (cell.type !== BOULDER && cell.type !== DIAMOND) continue;
+
+            const below = grid[y + 1][x];
+            const playerAtBelow = player.x === x && player.y === y + 1;
+
+            if (below.type === EMPTY && !playerAtBelow) {
+              // Fall straight down
+              grid[y + 1][x] = {
+                type: cell.type,
+                prevX: x,
+                prevY: y,
+                falling: true,
+                fallDist: cell.fallDist + 1,
+                seed: cell.seed
+              };
+              grid[y][x] = { type: EMPTY, prevX: x, prevY: y, falling: false, fallDist: 0, seed: 0 };
+              moved[y + 1][x] = true;
+            } else if (playerAtBelow && cell.falling) {
+              if (cell.type === BOULDER) {
+                // Boulder crushes player!
+                grid[y + 1][x] = {
+                  type: BOULDER,
+                  prevX: x,
+                  prevY: y,
+                  falling: false,
+                  fallDist: 0,
+                  seed: cell.seed
+                };
+                grid[y][x] = { type: EMPTY, prevX: x, prevY: y, falling: false, fallDist: 0, seed: 0 };
+                killPlayer();
+                return;
+              } else if (cell.type === DIAMOND) {
+                // Falling diamond is caught by player
+                grid[y][x] = { type: EMPTY, prevX: x, prevY: y, falling: false, fallDist: 0, seed: 0 };
+                sfx.playDiamond();
+                spawnParticles(x, y + 1, "#38f9ff", 10, 2.8);
+                state.diamondsCollected += 1;
+                addScore(100, x, y + 1);
+                if (!state.doorOpen && state.diamondsCollected >= state.diamondsNeeded) {
+                  state.doorOpen = true;
+                  grid[state.exit.y][state.exit.x].type = EXIT_OPEN;
+                  sfx.playDoorOpen();
+                  showToast("🚪 Cửa thoát đã mở!");
+                  updateHUD();
+                }
+              }
+            } else {
+              // Check rolling off rounded surfaces (BOULDER, DIAMOND, WALL)
+              const isRounded =
+                !playerAtBelow &&
+                (below.type === BOULDER || below.type === DIAMOND || below.type === WALL);
+
+              let rolled = false;
+              if (isRounded) {
+                const canLeft =
+                  x > 1 &&
+                  grid[y][x - 1].type === EMPTY &&
+                  grid[y + 1][x - 1].type === EMPTY &&
+                  !(player.x === x - 1 && player.y === y) &&
+                  !(player.x === x - 1 && player.y === y + 1);
+
+                const canRight =
+                  x < cols - 2 &&
+                  grid[y][x + 1].type === EMPTY &&
+                  grid[y + 1][x + 1].type === EMPTY &&
+                  !(player.x === x + 1 && player.y === y) &&
+                  !(player.x === x + 1 && player.y === y + 1);
+
+                if (canLeft) {
+                  grid[y][x - 1] = {
+                    type: cell.type,
+                    prevX: x,
+                    prevY: y,
+                    falling: true,
+                    fallDist: cell.fallDist + 1,
+                    seed: cell.seed
+                  };
+                  grid[y][x] = { type: EMPTY, prevX: x, prevY: y, falling: false, fallDist: 0, seed: 0 };
+                  moved[y][x - 1] = true;
+                  rolled = true;
+                } else if (canRight) {
+                  grid[y][x + 1] = {
+                    type: cell.type,
+                    prevX: x,
+                    prevY: y,
+                    falling: true,
+                    fallDist: cell.fallDist + 1,
+                    seed: cell.seed
+                  };
+                  grid[y][x] = { type: EMPTY, prevX: x, prevY: y, falling: false, fallDist: 0, seed: 0 };
+                  moved[y][x + 1] = true;
+                  rolled = true;
+                }
+              }
+
+              if (!rolled && cell.falling) {
+                // Landed!
+                if (cell.type === BOULDER) {
+                  const impact = Math.min(2.0, 0.7 + cell.fallDist * 0.25);
+                  sfx.playThud(impact);
+                  triggerShake(Math.min(7, 2.2 + cell.fallDist * 1.1), 0.16);
+                  spawnParticles(x, y + 0.4, "#94a3b8", 5, 1.5);
+                }
+                cell.falling = false;
+                cell.fallDist = 0;
+              }
+            }
+          }
+        }
+      }
+
+      // Canvas Sizing (DPR-aware)
+      let canvasW = 0;
+      let canvasH = 0;
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvasW = Math.max(1, Math.floor(rect.width));
+        canvasH = Math.max(1, Math.floor(rect.height));
+        canvas.width = Math.floor(canvasW * dpr);
+        canvas.height = Math.floor(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // Rendering Helpers
+      function drawTile(type, px, py, ts, cell) {
+        const x = px * ts;
+        const y = py * ts;
+
+        if (type === BORDER) {
+          ctx.fillStyle = "#1e2433";
+          ctx.fillRect(x, y, ts + 0.5, ts + 0.5);
+          ctx.strokeStyle = "#2d3548";
+          ctx.lineWidth = Math.max(1, ts * 0.06);
+          ctx.strokeRect(x + 1, y + 1, ts - 2, ts - 2);
+          ctx.fillStyle = "#3b465e";
+          ctx.fillRect(x + ts * 0.2, y + ts * 0.2, ts * 0.14, ts * 0.14);
+          ctx.fillRect(x + ts * 0.66, y + ts * 0.66, ts * 0.14, ts * 0.14);
+          return;
+        }
+
+        if (type === WALL) {
+          ctx.fillStyle = "#333c4d";
+          ctx.fillRect(x, y, ts + 0.5, ts + 0.5);
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(x + 1, y + 1, ts - 2, ts * 0.44);
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(x, y + ts * 0.48, ts, ts * 0.08);
+          ctx.fillRect(x + ts * 0.48, y, ts * 0.08, ts * 0.48);
+          return;
+        }
+
+        if (type === DIRT) {
+          ctx.fillStyle = "#6b4226";
+          ctx.fillRect(x, y, ts + 0.5, ts + 0.5);
+          // Procedural earthy speckles
+          const s = cell.seed;
+          ctx.fillStyle = "#52311a";
+          ctx.fillRect(x + s * ts * 0.65, y + ((s * 7) % 1) * ts * 0.65, ts * 0.18, ts * 0.14);
+          ctx.fillStyle = "#8a5836";
+          ctx.fillRect(x + ((s * 13) % 1) * ts * 0.7, y + ((s * 19) % 1) * ts * 0.7, ts * 0.14, ts * 0.12);
+          ctx.fillStyle = "#452814";
+          ctx.fillRect(x + ((s * 23) % 1) * ts * 0.75, y + ((s * 31) % 1) * ts * 0.75, ts * 0.1, ts * 0.1);
+          return;
+        }
+
+        if (type === BOULDER) {
+          const cx = x + ts * 0.5;
+          const cy = y + ts * 0.5;
+          const r = ts * 0.44;
+          const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+          grad.addColorStop(0, "#cbd5e1");
+          grad.addColorStop(0.55, "#64748b");
+          grad.addColorStop(1, "#334155");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+          // Crack detail
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.45)";
+          ctx.lineWidth = Math.max(1, ts * 0.04);
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.3, cy + r * 0.1);
+          ctx.lineTo(cx + r * 0.05, cy - r * 0.05);
+          ctx.lineTo(cx + r * 0.25, cy + r * 0.28);
+          ctx.stroke();
+          return;
+        }
+
+        if (type === DIAMOND) {
+          const cx = x + ts * 0.5;
+          const cy = y + ts * 0.5;
+          const pulse = 1 + Math.sin(state.time * 5 + cell.seed * 10) * 0.07;
+          const r = ts * 0.36 * pulse;
+
+          // Subtle cyan aura
+          ctx.save();
+          ctx.fillStyle = "rgba(56, 249, 255, 0.18)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, ts * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Diamond polygon
+          ctx.fillStyle = "#22d3ee";
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - r);
+          ctx.lineTo(cx + r * 0.85, cy);
+          ctx.lineTo(cx, cy + r);
+          ctx.lineTo(cx - r * 0.85, cy);
+          ctx.closePath();
+          ctx.fill();
+
+          // Inner facet
+          ctx.fillStyle = "#a5f3fc";
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - r * 0.72);
+          ctx.lineTo(cx + r * 0.42, cy - r * 0.05);
+          ctx.lineTo(cx, cy + r * 0.2);
+          ctx.lineTo(cx - r * 0.42, cy - r * 0.05);
+          ctx.closePath();
+          ctx.fill();
+
+          // Sparkle glint
+          const glint = Math.max(0, Math.sin(state.time * 4 + cell.seed * 20));
+          if (glint > 0.65) {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(cx - r * 0.25, cy - r * 0.45, ts * 0.08, ts * 0.08);
+          }
+          ctx.restore();
+          return;
+        }
+
+        if (type === EXIT_CLOSED || type === EXIT_OPEN) {
+          const isOpen = type === EXIT_OPEN;
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(x + ts * 0.08, y + ts * 0.06, ts * 0.84, ts * 0.88);
+          ctx.strokeStyle = isOpen ? "#34d399" : "#64748b";
+          ctx.lineWidth = Math.max(1.5, ts * 0.07);
+          ctx.strokeRect(x + ts * 0.1, y + ts * 0.08, ts * 0.8, ts * 0.84);
+
+          if (isOpen) {
+            const glow = 0.55 + Math.sin(state.time * 6) * 0.25;
+            ctx.fillStyle = `rgba(16, 185, 129, ${glow})`;
+            ctx.fillRect(x + ts * 0.18, y + ts * 0.16, ts * 0.64, ts * 0.72);
+            ctx.fillStyle = "#ecfdf5";
+            ctx.beginPath();
+            ctx.arc(x + ts * 0.5, y + ts * 0.52, ts * 0.16, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Locked bars
+            ctx.fillStyle = "#475569";
+            ctx.fillRect(x + ts * 0.26, y + ts * 0.14, ts * 0.09, ts * 0.72);
+            ctx.fillRect(x + ts * 0.65, y + ts * 0.14, ts * 0.09, ts * 0.72);
+            ctx.fillStyle = "#ef4444";
+            ctx.beginPath();
+            ctx.arc(x + ts * 0.5, y + ts * 0.5, ts * 0.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawPlayer(px, py, ts) {
+        if (state.player.dead) return;
+        const cx = (px + 0.5) * ts;
+        const bob = state.player.moving ? Math.abs(Math.sin(state.time * 18)) * ts * 0.08 : 0;
+        const cy = (py + 0.52) * ts - bob;
+
+        // Headlamp glow
+        const glowGrad = ctx.createRadialGradient(cx, cy - ts * 0.15, ts * 0.1, cx, cy, ts * 1.45);
+        glowGrad.addColorStop(0, "rgba(253, 224, 71, 0.22)");
+        glowGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ts * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Body (blue overalls)
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath();
+        ctx.roundRect(cx - ts * 0.22, cy - ts * 0.05, ts * 0.44, ts * 0.34, ts * 0.1);
+        ctx.fill();
+
+        // Head
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath();
+        ctx.arc(cx, cy - ts * 0.14, ts * 0.21, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eyes
+        const eyeOff = state.player.facing * ts * 0.06;
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(cx + eyeOff - ts * 0.05, cy - ts * 0.14, ts * 0.032, 0, Math.PI * 2);
+        ctx.arc(cx + eyeOff + ts * 0.06, cy - ts * 0.14, ts * 0.032, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hard Hat
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(cx, cy - ts * 0.2, ts * 0.23, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(cx - ts * 0.27, cy - ts * 0.21, ts * 0.54, ts * 0.06);
+
+        // Headlamp
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(cx + state.player.facing * ts * 0.12, cy - ts * 0.28, ts * 0.055, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function render(alpha) {
+        ctx.clearRect(0, 0, canvasW, canvasH);
+        if (!state.grid.length) return;
+
+        // Compute responsive tile size
+        const minDim = Math.min(canvasW, canvasH);
+        const fitW = canvasW / state.cols;
+        const fitH = canvasH / state.rows;
+        const ts = Math.max(26, Math.min(46, Math.min(fitW, fitH)));
+
+        const worldW = state.cols * ts;
+        const worldH = state.rows * ts;
+
+        // Smooth camera follow
+        const interpPX = state.player.prevX + (state.player.x - state.player.prevX) * alpha;
+        const interpPY = state.player.prevY + (state.player.y - state.player.prevY) * alpha;
+
+        let targetCamX = worldW <= canvasW ? (canvasW - worldW) / 2 : canvasW / 2 - (interpPX + 0.5) * ts;
+        let targetCamY = worldH <= canvasH ? (canvasH - worldH) / 2 : canvasH / 2 - (interpPY + 0.5) * ts;
+
+        if (worldW > canvasW) {
+          targetCamX = Math.min(0, Math.max(canvasW - worldW, targetCamX));
+        }
+        if (worldH > canvasH) {
+          targetCamY = Math.min(0, Math.max(canvasH - worldH, targetCamY));
+        }
+
+        state.camX += (targetCamX - state.camX) * 0.22;
+        state.camY += (targetCamY - state.camY) * 0.22;
+
+        // Screen shake offset
+        let sx = 0;
+        let sy = 0;
+        if (state.shakeTime > 0) {
+          sx = (Math.random() * 2 - 1) * state.shakeMag;
+          sy = (Math.random() * 2 - 1) * state.shakeMag;
+        }
+
+        ctx.save();
+        ctx.translate(Math.round(state.camX + sx), Math.round(state.camY + sy));
+
+        // Cavern background
+        ctx.fillStyle = "#0f131c";
+        ctx.fillRect(0, 0, worldW, worldH);
+
+        // Draw static/non-moving tiles first, then moving/interpolated tiles
+        for (let y = 0; y < state.rows; y++) {
+          for (let x = 0; x < state.cols; x++) {
+            const cell = state.grid[y][x];
+            if (cell.type === EMPTY) continue;
+            const ix = cell.prevX + (x - cell.prevX) * alpha;
+            const iy = cell.prevY + (y - cell.prevY) * alpha;
+            drawTile(cell.type, ix, iy, ts, cell);
+          }
+        }
+
+        // Draw player
+        drawPlayer(interpPX, interpPY, ts);
+
+        // Particles
+        for (const p of state.particles) {
+          const t = Math.max(0, p.life / p.maxLife);
+          ctx.globalAlpha = t;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x * ts - p.size * 0.5, p.y * ts - p.size * 0.5, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating score popups
+        ctx.font = `700 ${Math.max(12, Math.round(ts * 0.38))}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        for (const pop of state.popups) {
+          const t = Math.max(0, pop.life / pop.maxLife);
+          ctx.globalAlpha = t;
+          ctx.fillStyle = "#fef08a";
+          ctx.fillText(pop.text, pop.x * ts, pop.y * ts);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+      }
+
+      // Main Game Loop (clamped dt)
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+        lastTime = now;
+        state.time += dt;
+
+        // Update screen shake
+        if (state.shakeTime > 0) {
+          state.shakeTime -= dt;
+          if (state.shakeTime <= 0) state.shakeMag = 0;
+        }
+
+        // Update particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 6.5 * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // Update popups
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.y -= 0.9 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) state.popups.splice(i, 1);
+        }
+
+        if (state.mode === "playing") {
+          state.tickAcc += dt;
+          while (state.tickAcc >= TICK_DURATION && state.mode === "playing") {
+            state.tickAcc -= TICK_DURATION;
+            stepPhysics();
+          }
+        } else if (state.mode === "dying") {
+          state.stateTimer -= dt;
+          if (state.stateTimer <= 0) {
+            if (state.lives > 0) {
+              buildLevel(state.level);
+            } else {
+              state.mode = "gameover";
+              endTitle.textContent = "Hết Mạng!";
+              endSub.textContent = `Bạn dừng bước ở cấp ${state.level}.`;
+              endScore.textContent = state.score;
+              endBest.textContent = state.bestScore;
+              screenEnd.classList.remove("hidden");
+            }
+          }
+        } else if (state.mode === "levelClear") {
+          state.stateTimer -= dt;
+          if (state.stateTimer <= 0) {
+            state.level += 1;
+            buildLevel(state.level);
+          }
+        }
+
+        const alpha = state.mode === "playing" ? Math.min(1, state.tickAcc / TICK_DURATION) : 1;
+        render(alpha);
+        requestAnimationFrame(loop);
+      }
+
+      // Wire UI Buttons
+      btnStart.addEventListener("click", startNewGame);
+      btnPlayAgain.addEventListener("click", startNewGame);
+      btnRestart.addEventListener("click", restartCurrentLevel);
+      btnMute.addEventListener("click", () => {
+        sfx.init();
+        sfx.toggleMute();
+      });
+
+      // Initialize start screen state & preview level
+      updateHUD();
+      buildLevel(1);
+      state.mode = "start";
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

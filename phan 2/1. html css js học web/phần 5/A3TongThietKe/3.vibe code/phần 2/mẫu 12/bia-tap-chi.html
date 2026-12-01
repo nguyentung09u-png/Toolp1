@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0f" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0c0c0f" />
+  <meta name="color-scheme" content="dark" />
+  <title>Atelier Cover — Tạo Bìa Tạp Chí Cá Nhân Hóa</title>
+  <style>
+    :root {
+      --bg: #0c0c0f;
+      --surface: #15151a;
+      --surface-elevated: #1c1c23;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f5f2eb;
+      --text-muted: #9e9a92;
+      --accent: #d9b86c;
+      --accent-ink: #11100c;
+      --danger: #e56b6f;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Didot", "Bodoni MT", "Playfair Display", Georgia, "Times New Roman", serif;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(217, 184, 108, 0.08), transparent 60%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input, textarea, select {
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    button, a, [role="button"], .chip, .template-card {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      background: rgba(12, 12, 15, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(217, 184, 108, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .workspace {
+        grid-template-columns: minmax(340px, 440px) 1fr;
+        padding: 28px 24px 48px;
+        gap: 32px;
+      }
+    }
+
+    /* Preview Column */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (min-width: 860px) {
+      .preview-stage {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    .cover-frame {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 3 / 4;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #141418;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 2px 10px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .cover-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transition: filter 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .cover-canvas.is-transitioning {
+      filter: blur(2px);
+      opacity: 0.78;
+    }
+
+    .cover-meta {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    /* Controls Column */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Template Selector */
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .template-card {
+      appearance: none;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 140ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .template-card:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .template-card:hover {
+        border-color: var(--border-strong);
+        background: #23232c;
+      }
+    }
+
+    .template-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(217, 184, 108, 0.1);
+      box-shadow: 0 0 0 1px rgba(217, 184, 108, 0.35);
+    }
+
+    .template-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .template-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Photo Upload & Framing */
+    .photo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover {
+        background: #262630;
+        border-color: rgba(255, 255, 255, 0.28);
+      }
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        background: #e4c67e;
+        border-color: transparent;
+      }
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .field input[type="text"],
+    .field textarea {
+      width: 100%;
+      background: #101014;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 16px;
+      line-height: 1.4;
+      outline: none;
+      transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .field input[type="text"]:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 184, 108, 0.16);
+    }
+
+    .field input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 28px;
+      margin: 0;
+    }
+
+    /* Export Bar */
+    .export-desktop {
+      display: none;
+    }
+
+    .export-mobile-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: rgba(12, 12, 15, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+    }
+
+    .export-mobile-bar .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 15px;
+    }
+
+    @media (min-width: 860px) {
+      .export-mobile-bar {
+        display: none;
+      }
+      .export-desktop {
+        display: flex;
+      }
+      .export-desktop .btn-primary {
+        width: 100%;
+        padding: 14px 20px;
+        font-size: 15px;
+      }
+    }
+
+    /* Toast Notification (Sonner-inspired) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      background: #1f1f27;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      transition: transform 350ms ease, opacity 350ms ease;
+    }
+
+    @media (min-width: 860px) {
+      .toast {
+        bottom: 28px;
+      }
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cover-canvas,
+      .template-card,
+      .btn,
+      .toast {
+        transition: opacity 150ms ease;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1 class="brand-title">Atelier Cover</h1>
+        <span class="brand-badge">Studio 3:4</span>
+      </div>
+      <span style="font-size: 12px; color: var(--text-muted);">1200 × 1600 PNG</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Live Preview -->
+    <section class="preview-stage" aria-label="Xem trước bìa tạp chí">
+      <div class="cover-frame">
+        <canvas id="coverCanvas" class="cover-canvas" width="1200" height="1600"></canvas>
+      </div>
+      <div class="cover-meta">
+        <span id="metaTemplateLabel">Mẫu: Thời trang</span>
+        <span id="metaPhotoLabel">Ảnh: Minh họa mặc định</span>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls-panel" aria-label="Tùy chỉnh bìa tạp chí">
+      <!-- 1. Template Selection -->
+      <div class="card">
+        <h2 class="section-label">1. Chọn mẫu tạp chí</h2>
+        <div class="template-grid" role="group" aria-label="Mẫu tiêu đề tạp chí">
+          <button type="button" class="template-card" data-template="fashion" aria-pressed="true">
+            <span class="template-name">Thời trang</span>
+            <span class="template-sub">ÉLAN • Haute Couture</span>
+          </button>
+          <button type="button" class="template-card" data-template="business" aria-pressed="false">
+            <span class="template-name">Doanh nhân</span>
+            <span class="template-sub">APEX • Lãnh đạo</span>
+          </button>
+          <button type="button" class="template-card" data-template="art" aria-pressed="false">
+            <span class="template-name">Nghệ thuật</span>
+            <span class="template-sub">ATELIER • Triển lãm</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Portrait Upload -->
+      <div class="card">
+        <h2 class="section-label">2. Ảnh chân dung</h2>
+        <div class="photo-actions">
+          <input id="photoInput" class="file-input-hidden" type="file" accept="image/*" />
+          <button type="button" id="uploadBtn" class="btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            Tải ảnh chân dung lên
+          </button>
+          <button type="button" id="resetPhotoBtn" class="btn btn-ghost">Dùng ảnh mặc định</button>
+        </div>
+        <div class="slider-row">
+          <div class="field">
+            <label for="zoomRange">Thu phóng <span id="zoomVal">100%</span></label>
+            <input id="zoomRange" type="range" min="100" max="180" value="100" />
+          </div>
+          <div class="field">
+            <label for="offsetYRange">Vị trí dọc <span id="offsetYVal">0%</span></label>
+            <input id="offsetYRange" type="range" min="-25" max="25" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Typography & Cover Copy -->
+      <div class="card">
+        <h2 class="section-label">3. Nội dung trang bìa</h2>
+        <div class="field">
+          <label for="headlineInput">Tiêu đề bài nổi bật</label>
+          <input id="headlineInput" type="text" maxlength="44" value="Vẻ Đẹp Vượt Thời Gian" enterkeyhint="next" />
+        </div>
+        <div class="field">
+          <label for="subtitleInput">Phụ đề nổi bật</label>
+          <textarea id="subtitleInput" maxlength="110" enterkeyhint="done">Câu chuyện phong cách tối giản, khí chất riêng và dấu ấn cá nhân trong kỷ nguyên mới.</textarea>
+        </div>
+        <div class="field">
+          <label for="issueInput">Nhãn số phát hành</label>
+          <input id="issueInput" type="text" maxlength="36" value="SỐ ĐẶC BIỆT • THÁNG 12" enterkeyhint="done" />
+        </div>
+      </div>
+
+      <!-- Desktop Export -->
+      <div class="export-desktop">
+        <button type="button" id="exportBtnDesktop" class="btn btn-primary">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Xuất ảnh bìa tạp chí (PNG)
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Sticky Export -->
+  <div class="export-mobile-bar">
+    <button type="button" id="exportBtnMobile" class="btn btn-primary">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </svg>
+      Xuất ảnh bìa tạp chí
+    </button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const CANVAS_W = 1200;
+      const CANVAS_H = 1600;
+
+      const TEMPLATES = {
+        fashion: {
+          label: "Thời trang",
+          masthead: "ÉLAN",
+          kicker: "THỜI TRANG & PHONG CÁCH",
+          bgTop: "#1c1518",
+          bgBottom: "#0a0809",
+          glow: "rgba(218, 178, 112, 0.24)",
+          mastheadColor: "#f7f0e2",
+          accentColor: "#e0be79",
+          textColor: "#ffffff",
+          mutedColor: "rgba(255, 255, 255, 0.82)",
+          sideLines: ["Haute Couture", "Mùa Đông 2026", "50+ Thiết Kế Độc Bản"],
+          defaultHeadline: "Vẻ Đẹp Vượt Thời Gian",
+          defaultSubtitle: "Câu chuyện phong cách tối giản, khí chất riêng và dấu ấn cá nhân trong kỷ nguyên mới.",
+          mastheadFont: '700 228px "Didot", "Bodoni MT", Georgia, serif',
+          headlineFont: 'italic 700 66px Georgia, "Times New Roman", serif',
+          frameBorder: "rgba(224, 190, 121, 0.35)"
+        },
+        business: {
+          label: "Doanh nhân",
+          masthead: "APEX",
+          kicker: "DOANH NHÂN & LÃNH ĐẠO",
+          bgTop: "#0f1722",
+          bgBottom: "#070a0f",
+          glow: "rgba(186, 152, 92, 0.2)",
+          mastheadColor: "#f2efe9",
+          accentColor: "#d4af37",
+          textColor: "#f8fafc",
+          mutedColor: "rgba(241, 245, 249, 0.82)",
+          sideLines: ["Tư Duy Chiến Lược", "Top 100 Nhà Sáng Lập", "Kinh Tế Sáng Tạo"],
+          defaultHeadline: "Bản Lĩnh Người Dẫn Đường",
+          defaultSubtitle: "Hành trình kiến tạo giá trị bền vững và nghệ thuật ra quyết định giữa biến động toàn cầu.",
+          mastheadFont: '800 218px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          headlineFont: '700 60px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          frameBorder: "rgba(212, 175, 55, 0.45)"
+        },
+        art: {
+          label: "Nghệ thuật",
+          masthead: "ATELIER",
+          kicker: "NGHỆ THUẬT & VĂN HÓA",
+          bgTop: "#231c18",
+          bgBottom: "#110d0b",
+          glow: "rgba(214, 122, 86, 0.25)",
+          mastheadColor: "#f5ebd9",
+          accentColor: "#e68a63",
+          textColor: "#faf4ea",
+          mutedColor: "rgba(250, 244, 234, 0.84)",
+          sideLines: ["Triển Lãm Đương Đại", "Ánh Sáng & Hình Khối", "Góc Nhìn Giám Tuyển"],
+          defaultHeadline: "Đối Thoại Với Ánh Sáng",
+          defaultSubtitle: "Khi cảm xúc thị giác chạm đến ranh giới tinh tế giữa hội họa, nhiếp ảnh và kiến trúc.",
+          mastheadFont: '600 176px Georgia, "Times New Roman", serif',
+          headlineFont: '600 62px Georgia, "Times New Roman", serif',
+          frameBorder: "rgba(230, 138, 99, 0.4)"
+        }
+      };
+
+      const state = {
+        template: "fashion",
+        image: null,
+        imageName: "Minh họa mặc định",
+        zoom: 1,
+        offsetY: 0,
+        headline: TEMPLATES.fashion.defaultHeadline,
+        subtitle: TEMPLATES.fashion.defaultSubtitle,
+        issue: "SỐ ĐẶC BIỆT • THÁNG 12"
+      };
+
+      const canvas = document.getElementById("coverCanvas");
+      const ctx = canvas.getContext("2d");
+      const photoInput = document.getElementById("photoInput");
+      const uploadBtn = document.getElementById("uploadBtn");
+      const resetPhotoBtn = document.getElementById("resetPhotoBtn");
+      const zoomRange = document.getElementById("zoomRange");
+      const offsetYRange = document.getElementById("offsetYRange");
+      const zoomVal = document.getElementById("zoomVal");
+      const offsetYVal = document.getElementById("offsetYVal");
+      const headlineInput = document.getElementById("headlineInput");
+      const subtitleInput = document.getElementById("subtitleInput");
+      const issueInput = document.getElementById("issueInput");
+      const metaTemplateLabel = document.getElementById("metaTemplateLabel");
+      const metaPhotoLabel = document.getElementById("metaPhotoLabel");
+      const templateButtons = Array.from(document.querySelectorAll(".template-card"));
+      const exportBtnDesktop = document.getElementById("exportBtnDesktop");
+      const exportBtnMobile = document.getElementById("exportBtnMobile");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      // Draw high-fashion editorial portrait illustration on Canvas 2D
+      function drawDefaultPortrait(targetCtx, w, h, tpl) {
+        const bgGrad = targetCtx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, tpl.bgTop);
+        bgGrad.addColorStop(1, tpl.bgBottom);
+        targetCtx.fillStyle = bgGrad;
+        targetCtx.fillRect(0, 0, w, h);
+
+        // Studio spotlight halo behind subject
+        const halo = targetCtx.createRadialGradient(w * 0.5, h * 0.44, 40, w * 0.5, h * 0.46, w * 0.62);
+        halo.addColorStop(0, tpl.glow);
+        halo.addColorStop(0.55, "rgba(255, 255, 255, 0.04)");
+        halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+        targetCtx.fillStyle = halo;
+        targetCtx.fillRect(0, 0, w, h);
+
+        targetCtx.save();
+        // Apply user zoom & offset to illustration too for tactile consistency
+        const cx = w * 0.5;
+        const cy = h * 0.54 + (state.offsetY / 100) * h;
+        targetCtx.translate(cx, cy);
+        targetCtx.scale(state.zoom, state.zoom);
+        targetCtx.translate(-cx, -h * 0.54);
+
+        // Editorial silhouette: Coat & Shoulders
+        const coatGrad = targetCtx.createLinearGradient(w * 0.22, h * 0.65, w * 0.78, h);
+        coatGrad.addColorStop(0, "#201e24");
+        coatGrad.addColorStop(0.5, "#111015");
+        coatGrad.addColorStop(1, "#070709");
+
+        targetCtx.fillStyle = coatGrad;
+        targetCtx.beginPath();
+        targetCtx.moveTo(w * 0.11, h * 1.02);
+        targetCtx.quadraticCurveTo(w * 0.16, h * 0.72, w * 0.36, h * 0.66);
+        targetCtx.lineTo(w * 0.64, h * 0.66);
+        targetCtx.quadraticCurveTo(w * 0.84, h * 0.72, w * 0.89, h * 1.02);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        // Crisp couture lapel highlights
+        targetCtx.strokeStyle = tpl.accentColor;
+        targetCtx.globalAlpha = 0.55;
+        targetCtx.lineWidth = 3;
+        targetCtx.beginPath();
+        targetCtx.moveTo(w * 0.38, h * 0.67);
+        targetCtx.lineTo(w * 0.49, h * 0.96);
+        targetCtx.moveTo(w * 0.62, h * 0.67);
+        targetCtx.lineTo(w * 0.51, h * 0.96);
+        targetCtx.stroke();
+        targetCtx.globalAlpha = 1;
+
+        // Neck
+        const skinGrad = targetCtx.createLinearGradient(w * 0.42, h * 0.34, w * 0.58, h * 0.68);
+        skinGrad.addColorStop(0, "#e5bfa6");
+        skinGrad.addColorStop(0.65, "#c59478");
+        skinGrad.addColorStop(1, "#8c5d46");
+        targetCtx.fillStyle = skinGrad;
+        targetCtx.beginPath();
+        targetCtx.moveTo(w * 0.44, h * 0.54);
+        targetCtx.lineTo(w * 0.43, h * 0.68);
+        targetCtx.quadraticCurveTo(w * 0.5, h * 0.72, w * 0.57, h * 0.68);
+        targetCtx.lineTo(w * 0.56, h * 0.54);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        // Hair back volume
+        targetCtx.fillStyle = "#141114";
+        targetCtx.beginPath();
+        targetCtx.ellipse(w * 0.5, h * 0.41, w * 0.155, h * 0.16, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Sculpted Face
+        const faceGrad = targetCtx.createRadialGradient(w * 0.46, h * 0.41, 20, w * 0.5, h * 0.43, w * 0.18);
+        faceGrad.addColorStop(0, "#f2d2bc");
+        faceGrad.addColorStop(0.65, "#cfa083");
+        faceGrad.addColorStop(1, "#9a6a52");
+        targetCtx.fillStyle = faceGrad;
+        targetCtx.beginPath();
+        targetCtx.moveTo(w * 0.38, h * 0.38);
+        targetCtx.quadraticCurveTo(w * 0.38, h * 0.54, w * 0.5, h * 0.58);
+        targetCtx.quadraticCurveTo(w * 0.62, h * 0.54, w * 0.62, h * 0.38);
+        targetCtx.quadraticCurveTo(w * 0.62, h * 0.27, w * 0.5, h * 0.27);
+        targetCtx.quadraticCurveTo(w * 0.38, h * 0.27, w * 0.38, h * 0.38);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        // Sleek swept hair front
+        targetCtx.fillStyle = "#120f13";
+        targetCtx.beginPath();
+        targetCtx.moveTo(w * 0.37, h * 0.4);
+        targetCtx.quadraticCurveTo(w * 0.37, h * 0.25, w * 0.5, h * 0.25);
+        targetCtx.quadraticCurveTo(w * 0.63, h * 0.25, w * 0.63, h * 0.4);
+        targetCtx.quadraticCurveTo(w * 0.57, h * 0.31, w * 0.5, h * 0.32);
+        targetCtx.quadraticCurveTo(w * 0.43, h * 0.31, w * 0.37, h * 0.4);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        // Editorial sunglasses
+        targetCtx.fillStyle = "#09090c";
+        targetCtx.strokeStyle = tpl.accentColor;
+        targetCtx.lineWidth = 3;
+        // Left lens
+        targetCtx.beginPath();
+        targetCtx.roundRect(w * 0.395, h * 0.395, w * 0.092, h * 0.044, 10);
+        targetCtx.fill();
+        targetCtx.stroke();
+        // Right lens
+        targetCtx.beginPath();
+        targetCtx.roundRect(w * 0.513, h * 0.395, w * 0.092, h * 0.044, 10);
+        targetCtx.fill();
+        targetCtx.stroke();
+        // Bridge
+        targetCtx.beginPath();
+        targetCtx.moveTo(w * 0.487, h * 0.412);
+        targetCtx.lineTo(w * 0.513, h * 0.412);
+        targetCtx.stroke();
+
+        // Minimalist lips
+        targetCtx.fillStyle = "#9d4447";
+        targetCtx.beginPath();
+        targetCtx.ellipse(w * 0.5, h * 0.515, 22, 7, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Pearl / gold drop earrings
+        targetCtx.fillStyle = tpl.accentColor;
+        targetCtx.beginPath();
+        targetCtx.arc(w * 0.372, h * 0.47, 7, 0, Math.PI * 2);
+        targetCtx.arc(w * 0.628, h * 0.47, 7, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.restore();
+      }
+
+      // Draw uploaded image with aspect-fill + zoom + vertical offset
+      function drawUploadedPortrait(targetCtx, img, w, h) {
+        targetCtx.fillStyle = "#0d0d10";
+        targetCtx.fillRect(0, 0, w, h);
+
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const canvasRatio = w / h;
+        let drawW, drawH;
+
+        if (imgRatio > canvasRatio) {
+          drawH = h * state.zoom;
+          drawW = drawH * imgRatio;
+        } else {
+          drawW = w * state.zoom;
+          drawH = drawW / imgRatio;
+        }
+
+        const dx = (w - drawW) / 2;
+        const dy = (h - drawH) / 2 + (state.offsetY / 100) * h;
+        targetCtx.drawImage(img, dx, dy, drawW, drawH);
+      }
+
+      // Word-wrap helper for Canvas 2D
+      function wrapText(targetCtx, text, x, y, maxWidth, lineHeight, maxLines) {
+        const words = text.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return y;
+        let line = "";
+        const lines = [];
+
+        for (let i = 0; i < words.length; i++) {
+          const testLine = line ? line + " " + words[i] : words[i];
+          if (targetCtx.measureText(testLine).width > maxWidth && line) {
+            lines.push(line);
+            line = words[i];
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) lines.push(line);
+
+        const clipped = maxLines ? lines.slice(0, maxLines) : lines;
+        clipped.forEach((l, idx) => {
+          targetCtx.fillText(l, x, y + idx * lineHeight);
+        });
+        return y + clipped.length * lineHeight;
+      }
+
+      // Draw decorative editorial barcode
+      function drawBarcode(targetCtx, x, y, w, h, color) {
+        targetCtx.save();
+        targetCtx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        targetCtx.fillRect(x, y, w, h);
+        targetCtx.fillStyle = "#111111";
+        const bars = [3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 3, 1, 2, 1, 4];
+        let cx = x + 10;
+        const maxW = x + w - 10;
+        for (let i = 0; i < bars.length && cx < maxW; i++) {
+          const bw = bars[i] * 2.2;
+          if (i % 2 === 0) {
+            targetCtx.fillRect(cx, y + 8, bw, h - 22);
+          }
+          cx += bw + 2.5;
+        }
+        targetCtx.font = '600 13px monospace';
+        targetCtx.textAlign = "center";
+        targetCtx.fillText("9 772588 120004", x + w / 2, y + h - 4);
+        targetCtx.restore();
+      }
+
+      function renderCover() {
+        const tpl = TEMPLATES[state.template];
+
+        // 1. Portrait Layer
+        if (state.image) {
+          drawUploadedPortrait(ctx, state.image, CANVAS_W, CANVAS_H);
+        } else {
+          drawDefaultPortrait(ctx, CANVAS_W, CANVAS_H, tpl);
+        }
+
+        // 2. Editorial Scrims for typography legibility
+        const topScrim = ctx.createLinearGradient(0, 0, 0, 420);
+        topScrim.addColorStop(0, "rgba(0, 0, 0, 0.68)");
+        topScrim.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = topScrim;
+        ctx.fillRect(0, 0, CANVAS_W, 420);
+
+        const bottomScrim = ctx.createLinearGradient(0, CANVAS_H - 640, 0, CANVAS_H);
+        bottomScrim.addColorStop(0, "rgba(0, 0, 0, 0)");
+        bottomScrim.addColorStop(0.45, "rgba(0, 0, 0, 0.56)");
+        bottomScrim.addColorStop(1, "rgba(0, 0, 0, 0.88)");
+        ctx.fillStyle = bottomScrim;
+        ctx.fillRect(0, CANVAS_H - 640, CANVAS_W, 640);
+
+        // 3. Subtle inner editorial border
+        ctx.strokeStyle = tpl.frameBorder;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(28, 28, CANVAS_W - 56, CANVAS_H - 56);
+
+        // 4. Issue & Kicker top bar
+        ctx.fillStyle = tpl.accentColor;
+        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = "left";
+        ctx.fillText(tpl.kicker, 64, 78);
+
+        ctx.fillStyle = tpl.mutedColor;
+        ctx.textAlign = "right";
+        ctx.fillText((state.issue || "SỐ ĐẶC BIỆT").toUpperCase(), CANVAS_W - 64, 78);
+
+        // Thin divider under top bar
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(64, 98);
+        ctx.lineTo(CANVAS_W - 64, 98);
+        ctx.stroke();
+
+        // 5. Masthead
+        ctx.save();
+        ctx.fillStyle = tpl.mastheadColor;
+        ctx.font = tpl.mastheadFont;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        ctx.shadowBlur = 24;
+        ctx.fillText(tpl.masthead, CANVAS_W / 2, 114);
+        ctx.restore();
+
+        // 6. Side Cover Lines (left editorial teasers)
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        let sideY = 580;
+        tpl.sideLines.forEach((item, index) => {
+          ctx.fillStyle = index === 0 ? tpl.accentColor : "rgba(255, 255, 255, 0.88)";
+          ctx.font = index === 0
+            ? '700 24px -apple-system, BlinkMacSystemFont, sans-serif'
+            : '500 21px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText(item.toUpperCase(), 64, sideY);
+          sideY += 42;
+        });
+        ctx.restore();
+
+        // 7. Bottom Feature Headline & Subtitle
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+
+        // Accent pill / tag
+        ctx.fillStyle = tpl.accentColor;
+        ctx.fillRect(64, 1164, 72, 4);
+
+        // Main Headline
+        ctx.fillStyle = tpl.textColor;
+        ctx.font = tpl.headlineFont;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+        ctx.shadowBlur = 18;
+        const nextY = wrapText(
+          ctx,
+          state.headline || tpl.defaultHeadline,
+          64,
+          1186,
+          CANVAS_W - 300,
+          74,
+          2
+        );
+
+        // Subtitle
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = tpl.mutedColor;
+        ctx.font = '400 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        wrapText(
+          ctx,
+          state.subtitle || tpl.defaultSubtitle,
+          64,
+          Math.max(nextY + 14, 1345),
+          CANVAS_W - 300,
+          38,
+          3
+        );
+        ctx.restore();
+
+        // 8. Barcode bottom-right
+        drawBarcode(ctx, CANVAS_W - 224, CANVAS_H - 134, 160, 74);
+      }
+
+      // Smooth blur transition on template switch
+      function switchTemplate(newKey) {
+        if (state.template === newKey) return;
+        const prevDefaultHeadline = TEMPLATES[state.template].defaultHeadline;
+        const prevDefaultSubtitle = TEMPLATES[state.template].defaultSubtitle;
+
+        state.template = newKey;
+        const nextTpl = TEMPLATES[newKey];
+
+        if (headlineInput.value === prevDefaultHeadline) {
+          headlineInput.value = nextTpl.defaultHeadline;
+          state.headline = nextTpl.defaultHeadline;
+        }
+        if (subtitleInput.value === prevDefaultSubtitle) {
+          subtitleInput.value = nextTpl.defaultSubtitle;
+          state.subtitle = nextTpl.defaultSubtitle;
+        }
+
+        templateButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.template === newKey));
+        });
+        metaTemplateLabel.textContent = `Mẫu: ${nextTpl.label}`;
+
+        canvas.classList.add("is-transitioning");
+        requestAnimationFrame(() => {
+          renderCover();
+          setTimeout(() => {
+            canvas.classList.remove("is-transitioning");
+          }, 120);
+        });
+      }
+
+      templateButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchTemplate(btn.dataset.template));
+      });
+
+      uploadBtn.addEventListener("click", () => photoInput.click());
+
+      photoInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.image = img;
+            state.imageName = file.name;
+            metaPhotoLabel.textContent = "Ảnh: Đã tải lên";
+            renderCover();
+            showToast("Đã cập nhật ảnh chân dung");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        photoInput.value = "";
+      });
+
+      resetPhotoBtn.addEventListener("click", () => {
+        state.image = null;
+        state.imageName = "Minh họa mặc định";
+        state.zoom = 1;
+        state.offsetY = 0;
+        zoomRange.value = "100";
+        offsetYRange.value = "0";
+        zoomVal.textContent = "100%";
+        offsetYVal.textContent = "0%";
+        metaPhotoLabel.textContent = "Ảnh: Minh họa mặc định";
+        renderCover();
+        showToast("Đã khôi phục ảnh minh họa mặc định");
+      });
+
+      zoomRange.addEventListener("input", () => {
+        state.zoom = Number(zoomRange.value) / 100;
+        zoomVal.textContent = `${zoomRange.value}%`;
+        renderCover();
+      });
+
+      offsetYRange.addEventListener("input", () => {
+        state.offsetY = Number(offsetYRange.value);
+        offsetYVal.textContent = `${offsetYRange.value}%`;
+        renderCover();
+      });
+
+      headlineInput.addEventListener("input", () => {
+        state.headline = headlineInput.value;
+        renderCover();
+      });
+
+      subtitleInput.addEventListener("input", () => {
+        state.subtitle = subtitleInput.value;
+        renderCover();
+      });
+
+      issueInput.addEventListener("input", () => {
+        state.issue = issueInput.value;
+        renderCover();
+      });
+
+      function exportPNG() {
+        renderCover();
+        const filename = `bia-tap-chi-${state.template}.png`;
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`Đã xuất ${filename} (1200×1600)`);
+          }, "image/png");
+        } else {
+          const a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`Đã xuất ${filename}`);
+        }
+      }
+
+      exportBtnDesktop.addEventListener("click", exportPNG);
+      exportBtnMobile.addEventListener("click", exportPNG);
+
+      // Initial render
+      renderCover();
+    })();
+  </script>
+</body>
+</html>

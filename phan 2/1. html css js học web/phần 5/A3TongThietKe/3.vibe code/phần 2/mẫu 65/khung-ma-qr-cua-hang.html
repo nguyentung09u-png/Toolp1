@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Tạo Bảng Mã QR Cửa Hàng Để In</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #059669;
+      --danger: #dc2626;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      padding-top: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 88px);
+      padding-left: env(safe-area-inset-left);
+      line-height: 1.45;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    /* Enforce 16px on all form controls to prevent mobile browser auto-zoom */
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    textarea,
+    select {
+      font-size: 16px;
+      line-height: 1.4;
+      width: 100%;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      outline: none;
+      appearance: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus,
+    input[type="password"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    .app-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .res-badge {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .main-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+    }
+
+    .section-block + .section-block {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .section-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Template Cards */
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .tpl-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .tpl-card:active {
+      transform: scale(0.97);
+    }
+
+    .tpl-card.active {
+      background: #ffffff;
+      border-color: var(--tpl-color, #0284c7);
+      box-shadow: 0 0 0 3px var(--tpl-ring, rgba(2, 132, 199, 0.16)), var(--shadow-sm);
+    }
+
+    .tpl-card-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tpl-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .tpl-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      display: grid;
+      place-items: center;
+      opacity: 0.5;
+      transform: scale(0.9);
+      transition: transform 0.18s ease, opacity 0.18s ease, background-color 0.18s ease;
+    }
+
+    .tpl-card.active .tpl-check {
+      opacity: 1;
+      transform: scale(1);
+      border-color: transparent;
+      background: var(--tpl-color, #0284c7);
+      color: #ffffff;
+    }
+
+    .tpl-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .tpl-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Fields */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .input-wrap.has-value .input-clear {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .input-wrap.has-value input {
+      padding-right: 42px;
+    }
+
+    .input-clear:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 650;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.97);
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .mode-pane {
+      display: none;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .mode-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Wifi helper box */
+    .wifi-helper {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+    }
+
+    .wifi-helper-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wifi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .wifi-grid input {
+      background: #ffffff;
+      padding: 10px 12px;
+    }
+
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.95);
+      background: #e2e8f0;
+    }
+
+    /* Upload Dropzone */
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upload-box:active {
+      transform: scale(0.985);
+    }
+
+    .upload-box.dragover {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .upload-box input[type="file"] {
+      display: none;
+    }
+
+    .upload-preview {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      margin-top: 10px;
+    }
+
+    .upload-preview.show {
+      display: flex;
+    }
+
+    .upload-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .upload-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .upload-name {
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-remove {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+
+    .btn-remove:active {
+      transform: scale(0.95);
+    }
+
+    /* Preview Panel */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-toolbar h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 750;
+    }
+
+    .preview-actions-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 650;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.14s ease;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.96);
+    }
+
+    .canvas-stage {
+      background: radial-gradient(circle at 50% 35%, #eef2f7 0%, #dfe5ee 100%);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1200 / 1680;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      background: #ffffff;
+      position: relative;
+    }
+
+    #standeeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .preview-note {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Primary Export CTA */
+    .desktop-export {
+      display: none;
+    }
+
+    .btn-export {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 750;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+    }
+
+    .btn-export:active {
+      transform: scale(0.975);
+    }
+
+    .btn-export:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .mobile-sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+    }
+
+    /* Fullscreen Modal Preview */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: scale(0.94);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: scale(1);
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+    }
+
+    .modal-top span {
+      font-size: 13px;
+      font-weight: 650;
+      opacity: 0.9;
+    }
+
+    .modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-img-wrap {
+      overflow: auto;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      background: #ffffff;
+    }
+
+    .modal-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom) + 84px);
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast.error {
+      background: #b91c1c;
+    }
+
+    .toast.success {
+      background: #065f46;
+    }
+
+    /* Responsive Desktop Layout */
+    @media (min-width: 600px) {
+      .wifi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .panel {
+        padding: 20px;
+      }
+    }
+
+    @media (min-width: 920px) {
+      body {
+        padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
+      }
+      .main-container {
+        padding: 22px 20px;
+        grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+        gap: 22px;
+      }
+      .preview-sticky {
+        position: sticky;
+        top: 84px;
+      }
+      .mobile-sticky-bar {
+        display: none;
+      }
+      .desktop-export {
+        display: block;
+      }
+      .toast {
+        bottom: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14v7h-6"></path>
+            <path d="M20 20h.01"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Bảng Mã QR Cửa Hàng</h1>
+          <p>Thiết kế standee để bàn &amp; xuất file in sắc nét</p>
+        </div>
+      </div>
+      <span class="res-badge">1200 × 1680 PNG</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Left Column: Editor Controls -->
+    <section class="panel" aria-label="Thiết lập bảng QR">
+      <!-- Step 1: Choose Template -->
+      <div class="section-block">
+        <h2 class="section-title">
+          <span class="section-step"><span class="step-num">1</span> Chọn mẫu bảng QR</span>
+        </h2>
+        <div class="template-grid" id="templateGrid" role="radiogroup" aria-label="Mẫu standee">
+          <button type="button" class="tpl-card active" data-template="wifi" role="radio" aria-checked="true" style="--tpl-color:#0284c7; --tpl-ring:rgba(2,132,199,0.16);">
+            <div class="tpl-card-head">
+              <span class="tpl-icon" style="background:linear-gradient(135deg,#0284c7,#0ea5e9);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                  <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                  <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                </svg>
+              </span>
+              <span class="tpl-check">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+            </div>
+            <div>
+              <div class="tpl-name">Wifi</div>
+              <div class="tpl-desc">Kết nối Wi-Fi nhanh cho khách</div>
+            </div>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="transfer" role="radio" aria-checked="false" style="--tpl-color:#059669; --tpl-ring:rgba(5,150,105,0.16);">
+            <div class="tpl-card-head">
+              <span class="tpl-icon" style="background:linear-gradient(135deg,#047857,#10b981);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+              </span>
+              <span class="tpl-check">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+            </div>
+            <div>
+              <div class="tpl-name">Chuyển khoản</div>
+              <div class="tpl-desc">Quét thanh toán quầy thu ngân</div>
+            </div>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="menu" role="radio" aria-checked="false" style="--tpl-color:#c2410c; --tpl-ring:rgba(194,65,12,0.16);">
+            <div class="tpl-card-head">
+              <span class="tpl-icon" style="background:linear-gradient(135deg,#9a3412,#ea580c);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                  <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                  <line x1="6" y1="1" x2="6" y2="4"></line>
+                  <line x1="10" y1="1" x2="10" y2="4"></line>
+                  <line x1="14" y1="1" x2="14" y2="4"></line>
+                </svg>
+              </span>
+              <span class="tpl-check">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+            </div>
+            <div>
+              <div class="tpl-name">Menu</div>
+              <div class="tpl-desc">Thực đơn điện tử tại bàn</div>
+            </div>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="review" role="radio" aria-checked="false" style="--tpl-color:#d97706; --tpl-ring:rgba(217,119,6,0.16);">
+            <div class="tpl-card-head">
+              <span class="tpl-icon" style="background:linear-gradient(135deg,#b45309,#f59e0b);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                  <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z"></path>
+                </svg>
+              </span>
+              <span class="tpl-check">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+            </div>
+            <div>
+              <div class="tpl-name">Đánh giá 5 sao</div>
+              <div class="tpl-desc">Mời khách góp ý Google Maps</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Shop & QR Info -->
+      <div class="section-block">
+        <h2 class="section-title">
+          <span class="section-step"><span class="step-num">2</span> Thông tin cửa hàng &amp; Mã QR</span>
+        </h2>
+
+        <div class="field">
+          <label class="field-label" for="shopNameInput">
+            <span>Tên cửa hàng</span>
+            <span class="field-hint">Hiển thị nổi bật trên bảng</span>
+          </label>
+          <div class="input-wrap has-value" id="shopNameWrap">
+            <input type="text" id="shopNameInput" maxlength="48" value="Tiệm Cà Phê Nắng Mai" placeholder="VD: Quán Cà Phê Phố Cổ" autocomplete="organization" />
+            <button type="button" class="input-clear" id="clearShopName" aria-label="Xóa tên cửa hàng">×</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>Nguồn mã QR</span>
+            <span class="field-hint" id="qrStatusText">Mã QR tự tạo chuẩn quét</span>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Nguồn mã QR">
+            <button type="button" class="seg-btn active" id="tabAutoQr" role="tab" aria-selected="true">Tạo từ Link / Nội dung</button>
+            <button type="button" class="seg-btn" id="tabUploadQr" role="tab" aria-selected="false">Tải ảnh QR có sẵn</button>
+          </div>
+
+          <div class="mode-pane active" id="paneAutoQr">
+            <textarea id="qrContentInput" maxlength="260" placeholder="Nhập link website, link menu, link Google Maps hoặc chuỗi Wi-Fi...">WIFI:T:WPA;S:NangMai_Coffee;P:nangmai2026;;</textarea>
+            <div class="sample-row" id="sampleChips"></div>
+
+            <div class="wifi-helper" id="wifiHelper">
+              <div class="wifi-helper-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+                Tạo nhanh mã Wi-Fi tự động kết nối (tuỳ chọn)
+              </div>
+              <div class="wifi-grid">
+                <input type="text" id="wifiSsid" maxlength="32" value="NangMai_Coffee" placeholder="Tên Wi-Fi (SSID)" />
+                <input type="text" id="wifiPass" maxlength="32" value="nangmai2026" placeholder="Mật khẩu Wi-Fi" />
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-pane" id="paneUploadQr">
+            <label class="upload-box" id="uploadDropzone" for="qrFileInput">
+              <input type="file" id="qrFileInput" accept="image/*" />
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <strong style="font-size:14px;color:#0f172a;">Chọn ảnh QR từ thiết bị</strong>
+              <span style="font-size:12px;color:#64748b;">Hỗ trợ PNG, JPG, WebP (VD: ảnh VietQR, MoMo, ZaloPay)</span>
+            </label>
+            <div class="upload-preview" id="uploadPreview">
+              <img class="upload-thumb" id="uploadThumb" alt="Ảnh QR đã tải lên" />
+              <div class="upload-meta">
+                <div class="upload-name" id="uploadFileName">qr-custom.png</div>
+                <div class="upload-sub" id="uploadFileDim">Đã sẵn sàng chèn vào bảng</div>
+              </div>
+              <button type="button" class="btn-remove" id="removeUploadBtn">Xóa ảnh</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Extra Copy -->
+      <div class="section-block">
+        <h2 class="section-title">
+          <span class="section-step"><span class="step-num">3</span> Lời nhắn trên bảng (tuỳ chỉnh)</span>
+        </h2>
+
+        <div class="field">
+          <label class="field-label" for="subtitleInput">
+            <span>Hướng dẫn quét mã</span>
+            <span class="field-hint">Tự động theo mẫu nếu để mặc định</span>
+          </label>
+          <input type="text" id="subtitleInput" maxlength="72" placeholder="VD: Mở camera điện thoại để quét mã" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="footerNoteInput">
+            <span>Dòng ghi chú chân bảng</span>
+            <span class="field-hint">Hotline / Wi-Fi / Lời cảm ơn</span>
+          </label>
+          <input type="text" id="footerNoteInput" maxlength="70" value="Cảm ơn quý khách đã ghé thăm!" placeholder="VD: Wifi: NangMai_Coffee • Pass: nangmai2026" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Canvas Preview -->
+    <aside class="preview-sticky" aria-label="Xem trước bảng QR">
+      <div class="panel preview-panel">
+        <div class="preview-toolbar">
+          <h2>Xem trước bản in (1200×1680)</h2>
+          <div class="preview-actions-mini">
+            <button type="button" class="btn-ghost" id="zoomPreviewBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="11" y1="8" x2="11" y2="14"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+              Phóng to
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <div class="canvas-frame">
+            <canvas id="standeeCanvas" width="1200" height="1680"></canvas>
+          </div>
+        </div>
+
+        <p class="preview-note">Tỉ lệ chuẩn 5:7 (in A5 / standee mica 10×15cm hoặc 15×21cm rất sắc nét).</p>
+
+        <div class="desktop-export">
+          <button type="button" class="btn-export" id="exportBtnDesktop">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Xuất ảnh PNG chất lượng cao
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Sticky Export Bar -->
+  <div class="mobile-sticky-bar">
+    <button type="button" class="btn-export" id="exportBtnMobile">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      Xuất ảnh PNG chất lượng cao
+    </button>
+  </div>
+
+  <!-- Fullscreen Preview Modal -->
+  <div class="modal-backdrop" id="zoomModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Xem trước kích thước lớn">
+      <div class="modal-top">
+        <span>Xem trước bản in 1200 × 1680 px</span>
+        <button type="button" class="modal-close" id="closeZoomBtn" aria-label="Đóng xem trước">×</button>
+      </div>
+      <div class="modal-img-wrap">
+        <img id="zoomPreviewImg" alt="Bản xem trước bảng mã QR" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. PURE-JS ISO/IEC 18004 QR CODE ENCODER (EC LEVEL M)
+         Supports UTF-8 Byte Mode, Versions 1..12 (21x21 to 65x65)
+         ========================================================= */
+      const QR = (function () {
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) {
+          EXP[i] = EXP[i - 255];
+        }
+
+        function gfMul(a, b) {
+          if (a === 0 || b === 0) return 0;
+          return EXP[LOG[a] + LOG[b]];
+        }
+
+        function rsGeneratorPoly(degree) {
+          let poly = new Uint8Array([1]);
+          for (let i = 0; i < degree; i++) {
+            const next = new Uint8Array(poly.length + 1);
+            const factor = EXP[i];
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], factor);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsComputeEC(data, ecCount) {
+          const gen = rsGeneratorPoly(ecCount);
+          const msg = new Uint8Array(data.length + ecCount);
+          msg.set(data);
+          for (let i = 0; i < data.length; i++) {
+            const coef = msg[i];
+            if (coef !== 0) {
+              for (let j = 0; j < gen.length; j++) {
+                msg[i + j] ^= gfMul(gen[j], coef);
+              }
+            }
+          }
+          return msg.slice(data.length);
+        }
+
+        // EC Level M table: [version, totalDataCodewords, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data]
+        const VERSION_M = [
+          null,
+          [1, 16, 10, 1, 16, 0, 0],
+          [2, 28, 16, 1, 28, 0, 0],
+          [3, 44, 26, 1, 44, 0, 0],
+          [4, 64, 18, 2, 32, 0, 0],
+          [5, 86, 24, 2, 43, 0, 0],
+          [6, 108, 16, 4, 27, 0, 0],
+          [7, 124, 18, 4, 31, 0, 0],
+          [8, 154, 22, 2, 38, 2, 39],
+          [9, 182, 22, 3, 36, 2, 37],
+          [10, 216, 26, 4, 43, 1, 44],
+          [11, 254, 30, 1, 50, 4, 51],
+          [12, 290, 22, 6, 36, 2, 37]
+        ];
+
+        const ALIGN_POS = [
+          [],
+          [],
+          [6, 18],
+          [6, 22],
+          [6, 26],
+          [6, 30],
+          [6, 34],
+          [6, 22, 38],
+          [6, 24, 42],
+          [6, 26, 46],
+          [6, 28, 50],
+          [6, 30, 54],
+          [6, 32, 58]
+        ];
+
+        function utf8Bytes(str) {
+          if (typeof TextEncoder !== 'undefined') {
+            return new TextEncoder().encode(str);
+          }
+          const enc = unescape(encodeURIComponent(str));
+          const arr = new Uint8Array(enc.length);
+          for (let i = 0; i < enc.length; i++) arr[i] = enc.charCodeAt(i);
+          return arr;
+        }
+
+        function pickVersion(byteLen) {
+          for (let v = 1; v < VERSION_M.length; v++) {
+            const countBits = v <= 9 ? 8 : 16;
+            const totalDataBits = VERSION_M[v][1] * 8;
+            const neededBits = 4 + countBits + byteLen * 8;
+            if (neededBits <= totalDataBits) return v;
+          }
+          return -1;
+        }
+
+        function buildCodewords(bytes, version) {
+          const spec = VERSION_M[version];
+          const totalDataCW = spec[1];
+          const ecPerBlock = spec[2];
+          const g1Blocks = spec[3];
+          const g1Data = spec[4];
+          const g2Blocks = spec[5];
+          const g2Data = spec[6];
+
+          const bits = [];
+          function pushBits(val, len) {
+            for (let i = len - 1; i >= 0; i--) {
+              bits.push((val >>> i) & 1);
+            }
+          }
+
+          // Mode 0100 (Byte)
+          pushBits(0b0100, 4);
+          pushBits(bytes.length, version <= 9 ? 8 : 16);
+          for (let i = 0; i < bytes.length; i++) {
+            pushBits(bytes[i], 8);
+          }
+
+          const capBits = totalDataCW * 8;
+          const termLen = Math.min(4, capBits - bits.length);
+          pushBits(0, termLen);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataCW = new Uint8Array(totalDataCW);
+          let idx = 0;
+          for (let i = 0; i < bits.length; i += 8) {
+            let b = 0;
+            for (let k = 0; k < 8; k++) b = (b << 1) | bits[i + k];
+            dataCW[idx++] = b;
+          }
+
+          const pads = [0xec, 0x11];
+          let padIdx = 0;
+          while (idx < totalDataCW) {
+            dataCW[idx++] = pads[padIdx];
+            padIdx ^= 1;
+          }
+
+          // Split into RS blocks
+          const dataBlocks = [];
+          const ecBlocks = [];
+          let offset = 0;
+          for (let i = 0; i < g1Blocks; i++) {
+            const block = dataCW.slice(offset, offset + g1Data);
+            dataBlocks.push(block);
+            ecBlocks.push(rsComputeEC(block, ecPerBlock));
+            offset += g1Data;
+          }
+          for (let i = 0; i < g2Blocks; i++) {
+            const block = dataCW.slice(offset, offset + g2Data);
+            dataBlocks.push(block);
+            ecBlocks.push(rsComputeEC(block, ecPerBlock));
+            offset += g2Data;
+          }
+
+          const finalCW = [];
+          const maxDataLen = Math.max(g1Data, g2Data);
+          for (let i = 0; i < maxDataLen; i++) {
+            for (let b = 0; b < dataBlocks.length; b++) {
+              if (i < dataBlocks[b].length) finalCW.push(dataBlocks[b][i]);
+            }
+          }
+          for (let i = 0; i < ecPerBlock; i++) {
+            for (let b = 0; b < ecBlocks.length; b++) {
+              finalCW.push(ecBlocks[b][i]);
+            }
+          }
+          return finalCW;
+        }
+
+        function createMatrix(version) {
+          const size = version * 4 + 17;
+          const mod = Array.from({ length: size }, () => new Uint8Array(size));
+          const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+          function setFunc(r, c, val) {
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+              mod[r][c] = val ? 1 : 0;
+              isFunc[r][c] = 1;
+            }
+          }
+
+          function drawFinder(top, left) {
+            for (let dr = -1; dr <= 7; dr++) {
+              for (let dc = -1; dc <= 7; dc++) {
+                const r = top + dr;
+                const c = left + dc;
+                if (r < 0 || r >= size || c < 0 || c >= size) continue;
+                const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+                const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+                setFunc(r, c, inOuter && (onBorder || inCenter) ? 1 : 0);
+              }
+            }
+          }
+
+          drawFinder(0, 0);
+          drawFinder(0, size - 7);
+          drawFinder(size - 7, 0);
+
+          // Alignment patterns
+          const pos = ALIGN_POS[version];
+          for (let i = 0; i < pos.length; i++) {
+            for (let j = 0; j < pos.length; j++) {
+              const r0 = pos[i];
+              const c0 = pos[j];
+              if (isFunc[r0][c0]) continue;
+              for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                  const isDark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                  setFunc(r0 + dr, c0 + dc, isDark ? 1 : 0);
+                }
+              }
+            }
+          }
+
+          // Timing patterns
+          for (let i = 8; i < size - 8; i++) {
+            const v = i % 2 === 0 ? 1 : 0;
+            if (!isFunc[6][i]) setFunc(6, i, v);
+            if (!isFunc[i][6]) setFunc(i, 6, v);
+          }
+
+          // Dark module
+          setFunc(size - 8, 8, 1);
+
+          // Reserve format info areas
+          for (let i = 0; i < 9; i++) {
+            if (!isFunc[8][i]) isFunc[8][i] = 1;
+            if (!isFunc[i][8]) isFunc[i][8] = 1;
+          }
+          for (let i = 0; i < 8; i++) {
+            if (!isFunc[8][size - 1 - i]) isFunc[8][size - 1 - i] = 1;
+            if (!isFunc[size - 1 - i][8]) isFunc[size - 1 - i][8] = 1;
+          }
+
+          // Version info for >= 7
+          if (version >= 7) {
+            let rem = version;
+            for (let i = 0; i < 12; i++) {
+              rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+            }
+            const verBits = (version << 12) | rem;
+            for (let i = 0; i < 18; i++) {
+              const bit = (verBits >>> i) & 1;
+              const a = Math.floor(i / 3);
+              const b = (i % 3) + size - 11;
+              setFunc(a, b, bit);
+              setFunc(b, a, bit);
+            }
+          }
+
+          return { size, mod, isFunc };
+        }
+
+        function placeData(matrix, codewords) {
+          const { size, mod, isFunc } = matrix;
+          const totalBits = codewords.length * 8;
+          let bitIdx = 0;
+          let upward = true;
+
+          for (let right = size - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            for (let step = 0; step < size; step++) {
+              const r = upward ? size - 1 - step : step;
+              for (let dx = 0; dx < 2; dx++) {
+                const c = right - dx;
+                if (!isFunc[r][c]) {
+                  let bit = 0;
+                  if (bitIdx < totalBits) {
+                    const byte = codewords[bitIdx >>> 3];
+                    bit = (byte >>> (7 - (bitIdx & 7))) & 1;
+                    bitIdx++;
+                  }
+                  mod[r][c] = bit;
+                }
+              }
+            }
+            upward = !upward;
+          }
+        }
+
+        function drawFormatInfo(mod, size, maskId) {
+          // EC Level M = 00
+          const data = (0b00 << 3) | maskId;
+          let rem = data;
+          for (let i = 0; i < 10; i++) {
+            rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+          }
+          const bits = ((data << 10) | rem) ^ 0x5412;
+
+          for (let i = 0; i <= 5; i++) mod[8][i] = (bits >>> i) & 1;
+          mod[8][7] = (bits >>> 6) & 1;
+          mod[8][8] = (bits >>> 7) & 1;
+          mod[7][8] = (bits >>> 8) & 1;
+          for (let i = 9; i < 15; i++) mod[14 - i][8] = (bits >>> i) & 1;
+
+          for (let i = 0; i < 7; i++) mod[size - 1 - i][8] = (bits >>> i) & 1;
+          mod[size - 8][8] = 1;
+          for (let i = 7; i < 15; i++) mod[8][size - 15 + i] = (bits >>> i) & 1;
+        }
+
+        function maskCondition(maskId, r, c) {
+          switch (maskId) {
+            case 0: return (r + c) % 2 === 0;
+            case 1: return r % 2 === 0;
+            case 2: return c % 3 === 0;
+            case 3: return (r + c) % 3 === 0;
+            case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+            case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+            case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          }
+          return false;
+        }
+
+        function penaltyScore(mod, size) {
+          let score = 0;
+          // N1: runs in rows & cols
+          for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+              if (mod[r][c] === mod[r][c - 1]) {
+                run++;
+              } else {
+                if (run >= 5) score += 3 + (run - 5);
+                run = 1;
+              }
+            }
+            if (run >= 5) score += 3 + (run - 5);
+          }
+          for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+              if (mod[r][c] === mod[r - 1][c]) {
+                run++;
+              } else {
+                if (run >= 5) score += 3 + (run - 5);
+                run = 1;
+              }
+            }
+            if (run >= 5) score += 3 + (run - 5);
+          }
+          // N2: 2x2 blocks
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = mod[r][c];
+              if (v === mod[r][c + 1] && v === mod[r + 1][c] && v === mod[r + 1][c + 1]) {
+                score += 3;
+              }
+            }
+          }
+          // N3: finder-like patterns 1:1:3:1:1
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c <= size - 11; c++) {
+              if (
+                (mod[r][c] === 1 && mod[r][c + 1] === 0 && mod[r][c + 2] === 1 && mod[r][c + 3] === 1 && mod[r][c + 4] === 1 && mod[r][c + 5] === 0 && mod[r][c + 6] === 1 && mod[r][c + 7] === 0 && mod[r][c + 8] === 0 && mod[r][c + 9] === 0 && mod[r][c + 10] === 0) ||
+                (mod[r][c] === 0 && mod[r][c + 1] === 0 && mod[r][c + 2] === 0 && mod[r][c + 3] === 0 && mod[r][c + 4] === 1 && mod[r][c + 5] === 0 && mod[r][c + 6] === 1 && mod[r][c + 7] === 1 && mod[r][c + 8] === 1 && mod[r][c + 9] === 0 && mod[r][c + 10] === 1)
+              ) score += 40;
+            }
+          }
+          for (let c = 0; c < size; c++) {
+            for (let r = 0; r <= size - 11; r++) {
+              if (
+                (mod[r][c] === 1 && mod[r + 1][c] === 0 && mod[r + 2][c] === 1 && mod[r + 3][c] === 1 && mod[r + 4][c] === 1 && mod[r + 5][c] === 0 && mod[r + 6][c] === 1 && mod[r + 7][c] === 0 && mod[r + 8][c] === 0 && mod[r + 9][c] === 0 && mod[r + 10][c] === 0) ||
+                (mod[r][c] === 0 && mod[r + 1][c] === 0 && mod[r + 2][c] === 0 && mod[r + 3][c] === 0 && mod[r + 4][c] === 1 && mod[r + 5][c] === 0 && mod[r + 6][c] === 1 && mod[r + 7][c] === 1 && mod[r + 8][c] === 1 && mod[r + 9][c] === 0 && mod[r + 10][c] === 1)
+              ) score += 40;
+            }
+          }
+          // N4: dark ratio
+          let dark = 0;
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) dark += mod[r][c];
+          }
+          const pct = (dark * 100) / (size * size);
+          const k = Math.abs(Math.floor(pct / 5) * 5 - 50) / 5;
+          score += k * 10;
+          return score;
+        }
+
+        function encode(text) {
+          const input = (text || '').trim() || 'https://example.com';
+          let bytes = utf8Bytes(input);
+          if (bytes.length > 287) {
+            bytes = bytes.slice(0, 287);
+          }
+          const version = pickVersion(bytes.length);
+          const codewords = buildCodewords(bytes, version);
+          const base = createMatrix(version);
+          placeData(base, codewords);
+
+          let bestMask = 0;
+          let bestScore = Infinity;
+          let bestMod = null;
+
+          for (let mask = 0; mask < 8; mask++) {
+            const candidate = base.mod.map((row) => new Uint8Array(row));
+            for (let r = 0; r < base.size; r++) {
+              for (let c = 0; c < base.size; c++) {
+                if (!base.isFunc[r][c] && maskCondition(mask, r, c)) {
+                  candidate[r][c] ^= 1;
+                }
+              }
+            }
+            drawFormatInfo(candidate, base.size, mask);
+            const s = penaltyScore(candidate, base.size);
+            if (s < bestScore) {
+              bestScore = s;
+              bestMask = mask;
+              bestMod = candidate;
+            }
+          }
+
+          return { size: base.size, modules: bestMod, version, mask: bestMask };
+        }
+
+        return { encode };
+      })();
+
+      /* =========================================================
+         2. TEMPLATES & STATE
+         ========================================================= */
+      const TEMPLATES = {
+        wifi: {
+          id: 'wifi',
+          label: 'Wifi',
+          headline: 'WIFI MIỄN PHÍ',
+          badge: 'KẾT NỐI NHANH',
+          defaultSub: 'Quét mã để tự động kết nối mạng Wi-Fi',
+          defaultSample: 'WIFI:T:WPA;S:NangMai_Coffee;P:nangmai2026;;',
+          samples: [
+            { label: 'Wifi quán mẫu', value: 'WIFI:T:WPA;S:NangMai_Coffee;P:nangmai2026;;' },
+            { label: 'Wifi không mật khẩu', value: 'WIFI:T:nopass;S:Free_Guest_Wifi;;' }
+          ],
+          palette: {
+            bgTop: '#082f49',
+            bgBottom: '#0284c7',
+            cardBg: '#ffffff',
+            accent: '#0284c7',
+            accentDark: '#0c4a6e',
+            accentSoft: '#e0f2fe',
+            pillBg: '#0ea5e9',
+            pillText: '#ffffff',
+            qrColor: '#0c4a6e',
+            borderFrame: '#bae6fd',
+            footerBg: '#f0f9ff'
+          }
+        },
+        transfer: {
+          id: 'transfer',
+          label: 'Chuyển khoản',
+          headline: 'CHUYỂN KHOẢN',
+          badge: 'THANH TOÁN QR',
+          defaultSub: 'Quét mã bằng ứng dụng ngân hàng hoặc ví điện tử',
+          defaultSample: 'https://vietqr.net/pay/NangMaiCoffee',
+          samples: [
+            { label: 'Link thanh toán', value: 'https://vietqr.net/pay/NangMaiCoffee' },
+            { label: 'STK mẫu', value: 'MBBank - 0987654321 - NGUYEN VAN A' }
+          ],
+          palette: {
+            bgTop: '#064e3b',
+            bgBottom: '#059669',
+            cardBg: '#ffffff',
+            accent: '#059669',
+            accentDark: '#064e3b',
+            accentSoft: '#d1fae5',
+            pillBg: '#d97706',
+            pillText: '#ffffff',
+            qrColor: '#022c22',
+            borderFrame: '#a7f3d0',
+            footerBg: '#ecfdf5'
+          }
+        },
+        menu: {
+          id: 'menu',
+          label: 'Menu',
+          headline: 'THỰC ĐƠN',
+          badge: 'MENU ĐIỆN TỬ',
+          defaultSub: 'Quét mã để xem món ngon & gọi món tại bàn',
+          defaultSample: 'https://menu.tiemnangmai.vn',
+          samples: [
+            { label: 'Link Menu web', value: 'https://menu.tiemnangmai.vn' },
+            { label: 'Menu Zalo / Drive', value: 'https://drive.google.com/menu-nang-mai' }
+          ],
+          palette: {
+            bgTop: '#431407',
+            bgBottom: '#c2410c',
+            cardBg: '#fffdf9',
+            accent: '#c2410c',
+            accentDark: '#7c2d12',
+            accentSoft: '#ffedd5',
+            pillBg: '#ea580c',
+            pillText: '#ffffff',
+            qrColor: '#2c1810',
+            borderFrame: '#fed7aa',
+            footerBg: '#fff7ed'
+          }
+        },
+        review: {
+          id: 'review',
+          label: 'Đánh giá 5 sao',
+          headline: 'ĐÁNH GIÁ 5 SAO',
+          badge: 'GÓP Ý DỊCH VỤ',
+          defaultSub: 'Quét mã tặng chúng tôi 5 sao trên Google Maps nhé!',
+          defaultSample: 'https://g.page/r/tiem-ca-phe-nang-mai/review',
+          samples: [
+            { label: 'Link Google Review', value: 'https://g.page/r/tiem-ca-phe-nang-mai/review' },
+            { label: 'Link Fanpage', value: 'https://facebook.com/tiemnangmai' }
+          ],
+          palette: {
+            bgTop: '#1e1b4b',
+            bgBottom: '#312e81',
+            cardBg: '#ffffff',
+            accent: '#d97706',
+            accentDark: '#1e1b4b',
+            accentSoft: '#fef3c7',
+            pillBg: '#f59e0b',
+            pillText: '#1e1b4b',
+            qrColor: '#1e1b4b',
+            borderFrame: '#fde68a',
+            footerBg: '#fffbeb'
+          }
+        }
+      };
+
+      const state = {
+        template: 'wifi',
+        shopName: 'Tiệm Cà Phê Nắng Mai',
+        qrMode: 'auto', // 'auto' | 'upload'
+        qrContent: TEMPLATES.wifi.defaultSample,
+        wifiSsid: 'NangMai_Coffee',
+        wifiPass: 'nangmai2026',
+        subtitleCustom: false,
+        subtitle: '',
+        footerNote: 'Cảm ơn quý khách đã ghé thăm!',
+        uploadedImage: null,
+        uploadedFileName: ''
+      };
+
+      /* =========================================================
+         3. DOM REFERENCES
+         ========================================================= */
+      const canvas = document.getElementById('standeeCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const templateCards = Array.from(document.querySelectorAll('.tpl-card'));
+      const shopNameInput = document.getElementById('shopNameInput');
+      const shopNameWrap = document.getElementById('shopNameWrap');
+      const clearShopNameBtn = document.getElementById('clearShopName');
+
+      const tabAutoQr = document.getElementById('tabAutoQr');
+      const tabUploadQr = document.getElementById('tabUploadQr');
+      const paneAutoQr = document.getElementById('paneAutoQr');
+      const paneUploadQr = document.getElementById('paneUploadQr');
+      const qrStatusText = document.getElementById('qrStatusText');
+
+      const qrContentInput = document.getElementById('qrContentInput');
+      const sampleChips = document.getElementById('sampleChips');
+      const wifiHelper = document.getElementById('wifiHelper');
+      const wifiSsidInput = document.getElementById('wifiSsid');
+      const wifiPassInput = document.getElementById('wifiPass');
+
+      const qrFileInput = document.getElementById('qrFileInput');
+      const uploadDropzone = document.getElementById('uploadDropzone');
+      const uploadPreview = document.getElementById('uploadPreview');
+      const uploadThumb = document.getElementById('uploadThumb');
+      const uploadFileName = document.getElementById('uploadFileName');
+      const uploadFileDim = document.getElementById('uploadFileDim');
+      const removeUploadBtn = document.getElementById('removeUploadBtn');
+
+      const subtitleInput = document.getElementById('subtitleInput');
+      const footerNoteInput = document.getElementById('footerNoteInput');
+
+      const exportBtnDesktop = document.getElementById('exportBtnDesktop');
+      const exportBtnMobile = document.getElementById('exportBtnMobile');
+      const zoomPreviewBtn = document.getElementById('zoomPreviewBtn');
+      const zoomModal = document.getElementById('zoomModal');
+      const closeZoomBtn = document.getElementById('closeZoomBtn');
+      const zoomPreviewImg = document.getElementById('zoomPreviewImg');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(message, type = 'default') {
+        clearTimeout(toastTimer);
+        toastEl.textContent = message;
+        toastEl.className = 'toast show' + (type !== 'default' ? ' ' + type : '');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      /* =========================================================
+         4. CANVAS DRAWING HELPERS (1200 x 1680)
+         ========================================================= */
+      function roundRectPath(c, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.arcTo(x + w, y, x + w, y + h, radius);
+        c.arcTo(x + w, y + h, x, y + h, radius);
+        c.arcTo(x, y + h, x, y, radius);
+        c.arcTo(x, y, x + w, y, radius);
+        c.closePath();
+      }
+
+      function wrapLines(c, text, maxWidth) {
+        const words = (text || '').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return [];
+        const lines = [];
+        let current = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = current + ' ' + words[i];
+          if (c.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            lines.push(current);
+            current = words[i];
+          }
+        }
+        lines.push(current);
+        return lines;
+      }
+
+      function drawWrappedCentered(c, text, cx, startY, maxWidth, lineHeight, maxLines) {
+        const lines = wrapLines(c, text, maxWidth).slice(0, maxLines);
+        lines.forEach((line, idx) => {
+          c.fillText(line, cx, startY + idx * lineHeight);
+        });
+        return lines.length;
+      }
+
+      function drawStar(c, cx, cy, outerR, innerR, color) {
+        c.save();
+        c.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+          const r = i % 2 === 0 ? outerR : innerR;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) c.moveTo(x, y);
+          else c.lineTo(x, y);
+        }
+        c.closePath();
+        c.fillStyle = color;
+        c.fill();
+        c.restore();
+      }
+
+      function drawTemplateMotif(c, tplId, cx, cy, pal) {
+        c.save();
+        if (tplId === 'wifi') {
+          // Circular emblem
+          c.fillStyle = pal.accentSoft;
+          c.beginPath();
+          c.arc(cx, cy, 74, 0, Math.PI * 2);
+          c.fill();
+
+          c.strokeStyle = pal.accent;
+          c.lineCap = 'round';
+          c.lineWidth = 10;
+
+          [52, 34, 17].forEach((r) => {
+            c.beginPath();
+            c.arc(cx, cy + 22, r, -Math.PI * 0.78, -Math.PI * 0.22);
+            c.stroke();
+          });
+
+          c.fillStyle = pal.accent;
+          c.beginPath();
+          c.arc(cx, cy + 28, 7.5, 0, Math.PI * 2);
+          c.fill();
+        } else if (tplId === 'transfer') {
+          c.fillStyle = pal.accentSoft;
+          c.beginPath();
+          c.arc(cx, cy, 74, 0, Math.PI * 2);
+          c.fill();
+
+          // Card + Shield check
+          c.strokeStyle = pal.accentDark;
+          c.lineWidth = 8;
+          roundRectPath(c, cx - 44, cy - 28, 88, 56, 12);
+          c.fillStyle = '#ffffff';
+          c.fill();
+          c.stroke();
+
+          c.fillStyle = pal.accent;
+          c.fillRect(cx - 40, cy - 12, 80, 14);
+
+          c.fillStyle = '#d97706';
+          roundRectPath(c, cx + 10, cy + 8, 22, 12, 4);
+          c.fill();
+        } else if (tplId === 'menu') {
+          c.fillStyle = pal.accentSoft;
+          c.beginPath();
+          c.arc(cx, cy, 74, 0, Math.PI * 2);
+          c.fill();
+
+          // Serving cloche
+          c.strokeStyle = pal.accentDark;
+          c.lineWidth = 8;
+          c.lineCap = 'round';
+          c.beginPath();
+          c.arc(cx, cy + 16, 44, Math.PI, 0);
+          c.stroke();
+
+          c.beginPath();
+          c.moveTo(cx - 52, cy + 16);
+          c.lineTo(cx + 52, cy + 16);
+          c.stroke();
+
+          c.fillStyle = pal.accent;
+          c.beginPath();
+          c.arc(cx, cy - 34, 8, 0, Math.PI * 2);
+          c.fill();
+
+          // Steam lines
+          c.strokeStyle = pal.accent;
+          c.lineWidth = 5;
+          [-16, 0, 16].forEach((dx) => {
+            c.beginPath();
+            c.moveTo(cx + dx, cy - 48);
+            c.quadraticCurveTo(cx + dx - 5, cy - 58, cx + dx + 3, cy - 66);
+            c.stroke();
+          });
+        } else if (tplId === 'review') {
+          // 5 gleaming stars in gentle arc
+          const offsets = [
+            { x: -136, y: 18, r: 24 },
+            { x: -70, y: 4, r: 28 },
+            { x: 0, y: -4, r: 34 },
+            { x: 70, y: 4, r: 28 },
+            { x: 136, y: 18, r: 24 }
+          ];
+          offsets.forEach((s) => {
+            drawStar(c, cx + s.x, cy + s.y, s.r, s.r * 0.44, '#f59e0b');
+          });
+        }
+        c.restore();
+      }
+
+      function drawQRToCanvas(c, x, y, boxSize, text, qrColor) {
+        const qr = QR.encode(text);
+        const count = qr.size;
+        const quietModules = 4;
+        const totalModules = count + quietModules * 2;
+        const cell = boxSize / totalModules;
+
+        // Crisp pure white background
+        c.fillStyle = '#ffffff';
+        c.fillRect(x, y, boxSize, boxSize);
+
+        c.fillStyle = qrColor || '#0f172a';
+        const ox = x + quietModules * cell;
+        const oy = y + quietModules * cell;
+
+        for (let r = 0; r < count; r++) {
+          for (let col = 0; col < count; col++) {
+            if (qr.modules[r][col]) {
+              // Slight 0.35px bleed eliminates sub-pixel hairline gaps on scaled Canvas
+              c.fillRect(
+                ox + col * cell,
+                oy + r * cell,
+                Math.ceil(cell * 100) / 100 + 0.35,
+                Math.ceil(cell * 100) / 100 + 0.35
+              );
+            }
+          }
+        }
+      }
+
+      function drawUploadedQR(c, x, y, boxSize, img) {
+        c.fillStyle = '#ffffff';
+        c.fillRect(x, y, boxSize, boxSize);
+
+        const pad = 26;
+        const avail = boxSize - pad * 2;
+        const scale = Math.min(avail / img.naturalWidth, avail / img.naturalHeight);
+        const w = img.naturalWidth * scale;
+        const h = img.naturalHeight * scale;
+        const dx = x + (boxSize - w) / 2;
+        const dy = y + (boxSize - h) / 2;
+        c.drawImage(img, dx, dy, w, h);
+      }
+
+      function drawCornerBrackets(c, x, y, size, color) {
+        const len = 46;
+        const offset = 16;
+        c.save();
+        c.strokeStyle = color;
+        c.lineWidth = 8;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+
+        const left = x - offset;
+        const top = y - offset;
+        const right = x + size + offset;
+        const bottom = y + size + offset;
+
+        // Top-left
+        c.beginPath();
+        c.moveTo(left, top + len);
+        c.lineTo(left, top);
+        c.lineTo(left + len, top);
+        c.stroke();
+
+        // Top-right
+        c.beginPath();
+        c.moveTo(right - len, top);
+        c.lineTo(right, top);
+        c.lineTo(right, top + len);
+        c.stroke();
+
+        // Bottom-left
+        c.beginPath();
+        c.moveTo(left, bottom - len);
+        c.lineTo(left, bottom);
+        c.lineTo(left + len, bottom);
+        c.stroke();
+
+        // Bottom-right
+        c.beginPath();
+        c.moveTo(right - len, bottom);
+        c.lineTo(right, bottom);
+        c.lineTo(right, bottom - len);
+        c.stroke();
+
+        c.restore();
+      }
+
+      function renderStandee() {
+        const W = 1200;
+        const H = 1680;
+        const tpl = TEMPLATES[state.template];
+        const pal = tpl.palette;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Rich Background Gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, pal.bgTop);
+        bgGrad.addColorStop(1, pal.bgBottom);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle geometric decorative circles in background
+        ctx.save();
+        ctx.globalAlpha = 0.09;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(140, 150, 260, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(1090, 1540, 320, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.05;
+        ctx.beginPath();
+        ctx.arc(1050, 220, 160, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Main Standee Inner Card
+        const cardX = 76;
+        const cardY = 84;
+        const cardW = W - cardX * 2;
+        const cardH = H - cardY * 2;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+        ctx.shadowBlur = 46;
+        ctx.shadowOffsetY = 18;
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 48);
+        ctx.fillStyle = pal.cardBg;
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp inner decorative border
+        ctx.save();
+        roundRectPath(ctx, cardX + 24, cardY + 24, cardW - 48, cardH - 48, 34);
+        ctx.strokeStyle = pal.borderFrame;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        const cx = W / 2;
+
+        // 3. Top Badge Pill
+        ctx.save();
+        ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const badgeText = tpl.badge;
+        const pillW = Math.max(270, ctx.measureText(badgeText).width + 76);
+        const pillH = 58;
+        const pillX = cx - pillW / 2;
+        const pillY = cardY + 62;
+        roundRectPath(ctx, pillX, pillY, pillW, pillH, 999);
+        ctx.fillStyle = pal.pillBg;
+        ctx.fill();
+
+        ctx.fillStyle = pal.pillText;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, cx, pillY + pillH / 2 + 1);
+        ctx.restore();
+
+        // 4. Motif Icon
+        drawTemplateMotif(ctx, tpl.id, cx, cardY + 225, pal);
+
+        // 5. Main Headline
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = pal.accentDark;
+        ctx.font = '800 72px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(tpl.headline, cx, cardY + 382);
+
+        // Shop Name
+        const shopName = (state.shopName || '').trim() || 'CỬA HÀNG CỦA BẠN';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 42px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const shopLines = wrapLines(ctx, shopName, cardW - 140).slice(0, 2);
+        const shopStartY = cardY + 452;
+        shopLines.forEach((line, i) => {
+          ctx.fillText(line, cx, shopStartY + i * 52);
+        });
+        ctx.restore();
+
+        // 6. QR Code Frame
+        const qrBoxSize = 600;
+        const qrX = cx - qrBoxSize / 2;
+        const qrY = cardY + (shopLines.length > 1 ? 560 : 532);
+
+        // Soft elevation behind QR card
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.10)';
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 10;
+        roundRectPath(ctx, qrX - 24, qrY - 24, qrBoxSize + 48, qrBoxSize + 48, 32);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle border around QR white card
+        ctx.save();
+        roundRectPath(ctx, qrX - 24, qrY - 24, qrBoxSize + 48, qrBoxSize + 48, 32);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        if (state.qrMode === 'upload' && state.uploadedImage) {
+          drawUploadedQR(ctx, qrX, qrY, qrBoxSize, state.uploadedImage);
+        } else {
+          drawQRToCanvas(ctx, qrX, qrY, qrBoxSize, state.qrContent, pal.qrColor);
+        }
+
+        // Corner scan brackets
+        drawCornerBrackets(ctx, qrX - 6, qrY - 6, qrBoxSize + 12, pal.accent);
+
+        // 7. Subtitle / Scan Instruction
+        const subText = (state.subtitleCustom && state.subtitle.trim())
+          ? state.subtitle.trim()
+          : tpl.defaultSub;
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const subY = qrY + qrBoxSize + 88;
+        drawWrappedCentered(ctx, subText, cx, subY, cardW - 150, 44, 2);
+        ctx.restore();
+
+        // 8. Footer Strip
+        const footerH = 128;
+        const footerX = cardX + 26;
+        const footerY = cardY + cardH - footerH - 26;
+        const footerW = cardW - 52;
+
+        ctx.save();
+        roundRectPath(ctx, footerX, footerY, footerW, footerH, 26);
+        ctx.fillStyle = pal.footerBg;
+        ctx.fill();
+
+        let footerText = (state.footerNote || '').trim();
+        if (state.template === 'wifi' && state.qrMode === 'auto' && state.wifiSsid.trim()) {
+          const passDisplay = state.wifiPass.trim() ? `Mật khẩu: ${state.wifiPass.trim()}` : 'Không mật khẩu';
+          footerText = `Wi-Fi: ${state.wifiSsid.trim()}   •   ${passDisplay}`;
+        }
+        if (!footerText) {
+          footerText = 'Cảm ơn quý khách đã ghé thăm!';
+        }
+
+        ctx.fillStyle = pal.accentDark;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const fLines = wrapLines(ctx, footerText, footerW - 70).slice(0, 2);
+        if (fLines.length === 1) {
+          ctx.fillText(fLines[0], cx, footerY + footerH / 2);
+        } else {
+          ctx.fillText(fLines[0], cx, footerY + footerH / 2 - 20);
+          ctx.fillText(fLines[1], cx, footerY + footerH / 2 + 20);
+        }
+        ctx.restore();
+      }
+
+      /* =========================================================
+         5. UI INTERACTIONS & STATE SYNC
+         ========================================================= */
+      function renderSampleChips() {
+        const tpl = TEMPLATES[state.template];
+        sampleChips.innerHTML = '';
+        tpl.samples.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          btn.textContent = 'Mẫu: ' + item.label;
+          btn.addEventListener('click', () => {
+            state.qrContent = item.value;
+            qrContentInput.value = item.value;
+            if (state.template === 'wifi' && item.value.startsWith('WIFI:')) {
+              const sMatch = item.value.match(/S:([^;]*)/);
+              const pMatch = item.value.match(/P:([^;]*)/);
+              wifiSsidInput.value = sMatch ? sMatch[1] : '';
+              wifiPassInput.value = pMatch ? pMatch[1] : '';
+              state.wifiSsid = wifiSsidInput.value;
+              state.wifiPass = wifiPassInput.value;
+            }
+            renderStandee();
+            showToast('Đã điền nội dung mẫu');
+          });
+          sampleChips.appendChild(btn);
+        });
+      }
+
+      function syncWifiString() {
+        const ssid = wifiSsidInput.value.trim();
+        const pass = wifiPassInput.value;
+        state.wifiSsid = ssid;
+        state.wifiPass = pass;
+        if (!ssid) return;
+        const esc = (s) => s.replace(/([\\;,:"])/g, '\\$1');
+        const wifiStr = pass
+          ? `WIFI:T:WPA;S:${esc(ssid)};P:${esc(pass)};;`
+          : `WIFI:T:nopass;S:${esc(ssid)};;`;
+        state.qrContent = wifiStr;
+        qrContentInput.value = wifiStr;
+        renderStandee();
+      }
+
+      function updateTemplateUI(tplId) {
+        const prevTpl = TEMPLATES[state.template];
+        state.template = tplId;
+        const nextTpl = TEMPLATES[tplId];
+
+        templateCards.forEach((card) => {
+          const isActive = card.dataset.template === tplId;
+          card.classList.toggle('active', isActive);
+          card.setAttribute('aria-checked', String(isActive));
+        });
+
+        wifiHelper.style.display = tplId === 'wifi' ? 'block' : 'none';
+
+        // If user hasn't customized QR content away from previous template's default, switch smoothly
+        const curVal = qrContentInput.value.trim();
+        if (!curVal || curVal === prevTpl.defaultSample) {
+          state.qrContent = nextTpl.defaultSample;
+          qrContentInput.value = nextTpl.defaultSample;
+        }
+
+        if (!state.subtitleCustom) {
+          subtitleInput.placeholder = nextTpl.defaultSub;
+        }
+
+        renderSampleChips();
+        renderStandee();
+      }
+
+      templateCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          updateTemplateUI(card.dataset.template);
+        });
+      });
+
+      function updateShopNameClearState() {
+        shopNameWrap.classList.toggle('has-value', shopNameInput.value.length > 0);
+      }
+
+      shopNameInput.addEventListener('input', () => {
+        state.shopName = shopNameInput.value;
+        updateShopNameClearState();
+        renderStandee();
+      });
+
+      clearShopNameBtn.addEventListener('click', () => {
+        shopNameInput.value = '';
+        state.shopName = '';
+        updateShopNameClearState();
+        shopNameInput.focus();
+        renderStandee();
+      });
+
+      qrContentInput.addEventListener('input', () => {
+        state.qrContent = qrContentInput.value;
+        renderStandee();
+      });
+
+      wifiSsidInput.addEventListener('input', syncWifiString);
+      wifiPassInput.addEventListener('input', syncWifiString);
+
+      subtitleInput.addEventListener('input', () => {
+        state.subtitle = subtitleInput.value;
+        state.subtitleCustom = subtitleInput.value.trim().length > 0;
+        renderStandee();
+      });
+
+      footerNoteInput.addEventListener('input', () => {
+        state.footerNote = footerNoteInput.value;
+        renderStandee();
+      });
+
+      // QR Mode Tabs
+      function setQrMode(mode) {
+        state.qrMode = mode;
+        const isAuto = mode === 'auto';
+        tabAutoQr.classList.toggle('active', isAuto);
+        tabUploadQr.classList.toggle('active', !isAuto);
+        tabAutoQr.setAttribute('aria-selected', String(isAuto));
+        tabUploadQr.setAttribute('aria-selected', String(!isAuto));
+        paneAutoQr.classList.toggle('active', isAuto);
+        paneUploadQr.classList.toggle('active', !isAuto);
+
+        qrStatusText.textContent = isAuto
+          ? 'Mã QR tự tạo chuẩn quét'
+          : (state.uploadedImage ? 'Đang dùng ảnh QR tải lên' : 'Chưa có ảnh — đang tạm hiển thị mã tự tạo');
+        renderStandee();
+      }
+
+      tabAutoQr.addEventListener('click', () => setQrMode('auto'));
+      tabUploadQr.addEventListener('click', () => setQrMode('upload'));
+
+      function handleUploadedFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP)', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.uploadedImage = img;
+            state.uploadedFileName = file.name;
+            uploadThumb.src = ev.target.result;
+            uploadFileName.textContent = file.name;
+            uploadFileDim.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+            uploadPreview.classList.add('show');
+            setQrMode('upload');
+            showToast('Đã chèn ảnh QR vào bảng!', 'success');
+          };
+          img.onerror = function () {
+            showToast('Không thể đọc ảnh này, vui lòng thử ảnh khác', 'error');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      qrFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleUploadedFile(file);
+      });
+
+      uploadDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.add('dragover');
+      });
+
+      uploadDropzone.addEventListener('dragleave', () => {
+        uploadDropzone.classList.remove('dragover');
+      });
+
+      uploadDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.remove('dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleUploadedFile(file);
+      });
+
+      removeUploadBtn.addEventListener('click', () => {
+        state.uploadedImage = null;
+        state.uploadedFileName = '';
+        qrFileInput.value = '';
+        uploadPreview.classList.remove('show');
+        setQrMode('auto');
+        showToast('Đã xóa ảnh QR tải lên');
+      });
+
+      // Fullscreen Zoom Modal
+      zoomPreviewBtn.addEventListener('click', () => {
+        zoomPreviewImg.src = canvas.toDataURL('image/png');
+        zoomModal.classList.add('open');
+        zoomModal.setAttribute('aria-hidden', 'false');
+      });
+
+      function closeZoomModal() {
+        zoomModal.classList.remove('open');
+        zoomModal.setAttribute('aria-hidden', 'true');
+      }
+
+      closeZoomBtn.addEventListener('click', closeZoomModal);
+      zoomModal.addEventListener('click', (e) => {
+        if (e.target === zoomModal) closeZoomModal();
+      });
+
+      // High-res PNG Export (1200 x 1680)
+      function slugify(str) {
+        return (str || 'cua-hang')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'cua-hang';
+      }
+
+      function exportHighResPng() {
+        renderStandee();
+        const filename = `bang-qr-${state.template}-${slugify(state.shopName)}.png`;
+
+        const triggerDownload = (url, revoke) => {
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          if (revoke) {
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+          }
+          showToast('Đã xuất ảnh PNG 1200×1680 chất lượng cao!', 'success');
+        };
+
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              const url = URL.createObjectURL(blob);
+              triggerDownload(url, true);
+            } else {
+              triggerDownload(canvas.toDataURL('image/png'), false);
+            }
+          }, 'image/png', 1.0);
+        } else {
+          triggerDownload(canvas.toDataURL('image/png'), false);
+        }
+      }
+
+      exportBtnDesktop.addEventListener('click', exportHighResPng);
+      exportBtnMobile.addEventListener('click', exportHighResPng);
+
+      // Initial render
+      updateShopNameClearState();
+      updateTemplateUI('wifi');
+    })();
+  </script>
+</body>
+</html>

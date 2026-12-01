@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Săn Deal Chớp Nhoáng — Đấu Giá Ngược Theo Giây</title>
+  <style>
+    :root {
+      --bg: #F6F6F3;
+      --surface: #FFFFFF;
+      --surface-subtle: #F0EFEA;
+      --ink: #141413;
+      --ink-secondary: #5C5B57;
+      --ink-muted: #8A8983;
+      --border: #E4E3DD;
+      --accent: #E11D48;
+      --accent-dark: #BE123C;
+      --accent-soft: rgba(225, 29, 72, 0.08);
+      --success: #0F766E;
+      --success-soft: rgba(15, 118, 110, 0.1);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 40px;
+      line-height: 1.5;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Status Bar */
+    .topbar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .live-dot-wrap {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .live-dot-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.5;
+      animation: pulseRing 1.8s var(--ease-out) infinite;
+    }
+
+    @keyframes pulseRing {
+      0% {
+        transform: scale(1);
+        opacity: 0.55;
+      }
+      100% {
+        transform: scale(2.4);
+        opacity: 0;
+      }
+    }
+
+    .reset-link {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), opacity 150ms ease, background-color 150ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .reset-link:hover {
+        background-color: var(--surface);
+        color: var(--ink);
+      }
+    }
+
+    .reset-link:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Stage */
+    .stage {
+      width: 100%;
+      max-width: 920px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      box-shadow: 0 12px 40px -16px rgba(20, 20, 19, 0.08);
+    }
+
+    /* Left: Product Showcase */
+    .product-pane {
+      background: var(--surface-subtle);
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+
+    .product-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .category-tag {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .slots-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: transform 180ms var(--ease-out), opacity 180ms ease;
+    }
+
+    .product-visual {
+      margin: 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .product-visual svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      filter: drop-shadow(0 18px 24px rgba(20, 20, 19, 0.14));
+    }
+
+    .product-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .product-desc {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+      max-width: 38ch;
+    }
+
+    /* Right: Auction Console */
+    .auction-pane {
+      padding: 36px 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .price-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .price-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .original-price {
+      font-size: 14px;
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .price-display-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .price-value {
+      font-size: clamp(40px, 6vw, 56px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: var(--ink);
+      will-change: transform, opacity;
+    }
+
+    .discount-chip {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 6px;
+      transform: translateY(-4px);
+    }
+
+    /* Progress Bar (GPU scaleX only) */
+    .progress-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transform-origin: left center;
+      transform: scaleX(1);
+      transition: transform 920ms linear;
+      will-change: transform;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* Slot Indicators */
+    .slots-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .slots-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .slots-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slot-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: transform 200ms var(--ease-out), opacity 200ms ease;
+    }
+
+    .slot-dot.used {
+      background: var(--ink-muted);
+      opacity: 0.25;
+      transform: scale(0.8);
+    }
+
+    /* CTA Button (60fps transform/opacity only) */
+    .cta-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 17px 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 150ms var(--ease-out), opacity 150ms ease, background-color 150ms ease;
+      will-change: transform, opacity;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .cta-btn:hover:not(:disabled) {
+        background: var(--accent-dark);
+        transform: translateY(-1px);
+      }
+    }
+
+    .cta-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .cta-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .cta-btn:focus-visible,
+    .reset-link:focus-visible,
+    .modal-close:focus-visible,
+    .confirm-btn:focus-visible,
+    .secondary-btn:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .cta-hint {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Modal Backdrop & Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 19, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.25);
+      transform: scale(0.95) translateY(8px);
+      opacity: 0;
+      transition: transform 250ms var(--ease-out), opacity 220ms var(--ease-out);
+      will-change: transform, opacity;
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      transition: transform 150ms var(--ease-out), background-color 150ms ease;
+    }
+
+    .modal-close:active {
+      transform: scale(0.94);
+    }
+
+    /* Hold Timer Strip */
+    .hold-timer-box {
+      background: var(--accent-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .hold-timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .hold-countdown {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .hold-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(225, 29, 72, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hold-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(1);
+      transition: transform 950ms linear;
+      will-change: transform;
+    }
+
+    /* QR Section */
+    .qr-container {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .qr-frame {
+      width: 200px;
+      height: 200px;
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .qr-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .qr-canvas {
+      width: 184px;
+      height: 184px;
+      display: none;
+    }
+
+    .qr-frame.fallback .qr-img {
+      display: none;
+    }
+
+    .qr-frame.fallback .qr-canvas {
+      display: block;
+    }
+
+    .locked-price-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 14px;
+    }
+
+    .locked-price-amount {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .bank-details {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-bottom: 18px;
+    }
+
+    .bank-details strong {
+      color: var(--ink);
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .confirm-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 15px 20px;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), opacity 150ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .confirm-btn:hover {
+        opacity: 0.92;
+      }
+    }
+
+    .confirm-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Success & Expired States inside Modal */
+    .state-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 4px 4px;
+    }
+
+    .state-view.active {
+      display: flex;
+      animation: stateEnter 260ms var(--ease-out) forwards;
+    }
+
+    @keyframes stateEnter {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .status-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .status-icon.success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-icon.expired {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .state-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .state-desc {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-bottom: 20px;
+      max-width: 34ch;
+    }
+
+    .receipt-box {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-secondary);
+    }
+
+    .receipt-row strong {
+      color: var(--ink);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), background-color 150ms ease;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .product-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 24px 20px;
+      }
+
+      .product-visual {
+        margin: 18px 0;
+        min-height: 160px;
+      }
+
+      .auction-pane {
+        padding: 24px 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="live-badge" id="auctionStatusBadge">
+      <span class="live-dot-wrap">
+        <span class="live-dot-pulse" id="livePulse"></span>
+        <span class="live-dot" id="liveDot"></span>
+      </span>
+      <span id="auctionStatusText">Đấu giá ngược trực tiếp</span>
+    </div>
+    <button type="button" class="reset-link" id="resetAuctionBtn">Đặt lại phiên</button>
+  </header>
+
+  <main class="stage">
+    <!-- Left: Product -->
+    <section class="product-pane" aria-label="Thông tin sản phẩm">
+      <div class="product-meta-top">
+        <span class="category-tag">Phiên giới hạn</span>
+        <span class="slots-pill tabular" id="slotsPill">Còn 3 suất</span>
+      </div>
+
+      <div class="product-visual" aria-hidden="true">
+        <!-- Crisp inline vector illustration of a compact studio audio DAC / mechanical knob -->
+        <svg viewBox="0 0 280 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="28" y="34" width="224" height="132" rx="18" fill="#1C1C1A" />
+          <rect x="34" y="40" width="212" height="120" rx="14" fill="#262623" stroke="#3A3A36" stroke-width="1.5" />
+          <!-- Speaker / Grill Texture -->
+          <circle cx="96" cy="100" r="40" fill="#181816" stroke="#3A3A36" stroke-width="1.5" />
+          <circle cx="96" cy="100" r="28" fill="#1F1F1D" stroke="#454540" stroke-width="1" />
+          <circle cx="96" cy="100" r="10" fill="#E11D48" />
+          <!-- Rotary Dial -->
+          <circle cx="192" cy="86" r="24" fill="#141413" stroke="#454540" stroke-width="2" />
+          <circle cx="192" cy="86" r="17" fill="#2E2E2B" />
+          <line x1="192" y1="72" x2="192" y2="82" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round" />
+          <!-- Status LEDs -->
+          <rect x="168" y="128" width="48" height="12" rx="6" fill="#141413" />
+          <circle cx="180" cy="134" r="2.5" fill="#10B981" />
+          <circle cx="192" cy="134" r="2.5" fill="#E11D48" />
+          <circle cx="204" cy="134" r="2.5" fill="#5C5B57" />
+        </svg>
+      </div>
+
+      <div>
+        <h1 class="product-title">Bộ giải mã âm thanh Mini DAC Studio</h1>
+        <p class="product-desc">
+          Vỏ nhôm CNC nguyên khối, núm xoay âm lượng vô cực, hỗ trợ Hi-Res 32-bit qua USB-C. Giá giảm mỗi giây đến khi hết suất.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right: Live Reverse Auction -->
+    <section class="auction-pane" aria-label="Bảng giá đấu giá ngược">
+      <div>
+        <div class="price-header">
+          <span class="price-label" id="priceStateLabel">Giá hiện tại (giảm mỗi giây)</span>
+          <span class="original-price tabular">500.000đ</span>
+        </div>
+
+        <div class="price-display-wrap">
+          <div class="price-value tabular" id="currentPrice">500.000đ</div>
+          <span class="discount-chip tabular" id="discountChip">-0%</span>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-track" role="progressbar" aria-valuemin="99000" aria-valuemax="500000" aria-valuenow="500000" id="priceProgressBar">
+          <div class="progress-fill" id="priceProgressFill"></div>
+        </div>
+        <div class="progress-labels tabular">
+          <span>Giá sàn: 99.000đ</span>
+          <span id="dropRateLabel">Giảm 5.000đ / giây</span>
+        </div>
+      </div>
+
+      <div class="slots-box">
+        <span class="slots-text tabular" id="slotsDetailText">Còn lại <strong>3 / 3</strong> suất ưu đãi</span>
+        <div class="slots-dots" id="slotsDots" aria-hidden="true">
+          <span class="slot-dot"></span>
+          <span class="slot-dot"></span>
+          <span class="slot-dot"></span>
+        </div>
+      </div>
+
+      <div class="cta-wrap">
+        <button type="button" class="cta-btn" id="lockDealBtn">
+          <span>Chốt giá này</span>
+          <span class="tabular" id="ctaPriceTag">500.000đ</span>
+        </button>
+        <p class="cta-hint" id="ctaHint">Bấm để khóa ngay mức giá hiện tại và giữ đơn trong 2 phút.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- VietQR Payment Modal -->
+  <div class="modal-backdrop" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Thanh toán VietQR</h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Đóng">&times;</button>
+      </div>
+
+      <!-- View 1: Active Checkout -->
+      <div id="checkoutView">
+        <div class="hold-timer-box">
+          <div class="hold-timer-row">
+            <span>Thời gian giữ đơn</span>
+            <span class="hold-countdown tabular" id="holdCountdown">02:00</span>
+          </div>
+          <div class="hold-track">
+            <div class="hold-fill" id="holdProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="qr-container">
+          <div class="qr-frame" id="qrFrame">
+            <img class="qr-img" id="vietqrImg" alt="Mã QR thanh toán VietQR" />
+            <canvas class="qr-canvas" id="qrFallbackCanvas" width="184" height="184" aria-label="Mã QR dự phòng"></canvas>
+          </div>
+          <div class="locked-price-row">
+            <span>Số tiền đã khóa</span>
+            <span class="locked-price-amount tabular" id="lockedPriceText">500.000đ</span>
+          </div>
+        </div>
+
+        <div class="bank-details">
+          <span>Ngân hàng</span><strong>MB Bank</strong>
+          <span>Số tài khoản</span><strong class="tabular">0987 654 321</strong>
+          <span>Chủ tài khoản</span><strong>SAN DEAL CHOP NHOANG</strong>
+          <span>Nội dung CK</span><strong class="tabular" id="transferMemo">DEAL8492</strong>
+        </div>
+
+        <button type="button" class="confirm-btn" id="confirmTransferBtn">
+          Xác nhận đã chuyển khoản
+        </button>
+      </div>
+
+      <!-- View 2: Success -->
+      <div class="state-view" id="successView">
+        <div class="status-icon success" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h3 class="state-title">Chốt đơn thành công</h3>
+        <p class="state-desc">
+          Hệ thống đã ghi nhận thanh toán của bạn với mức giá đã khóa. Đơn hàng đang được chuẩn bị.
+        </p>
+        <div class="receipt-box tabular">
+          <div class="receipt-row">
+            <span>Mã đơn hàng</span>
+            <strong id="receiptCode">DEAL8492</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Giá thanh toán</span>
+            <strong id="receiptPrice">500.000đ</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Trạng thái</span>
+            <strong style="color: var(--success);">Đã thanh toán</strong>
+          </div>
+        </div>
+        <button type="button" class="secondary-btn" id="doneSuccessBtn">Quay lại trang săn deal</button>
+      </div>
+
+      <!-- View 3: Expired -->
+      <div class="state-view" id="expiredView">
+        <div class="status-icon expired" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <h3 class="state-title">Hết thời gian giữ đơn</h3>
+        <p class="state-desc">
+          Thời hạn giữ giá 2 phút đã kết thúc. Bạn có thể quay lại phiên để chốt mức giá hiện tại nếu còn suất.
+        </p>
+        <button type="button" class="secondary-btn" id="doneExpiredBtn">Quay lại phiên đấu giá</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const START_PRICE = 500000;
+      const MIN_PRICE = 99000;
+      const STEP_DROP = 5000;
+      const TOTAL_SLOTS = 3;
+      const HOLD_DURATION_SEC = 120;
+
+      let currentPrice = START_PRICE;
+      let remainingSlots = TOTAL_SLOTS;
+      let isLocked = false;
+      let auctionTimer = null;
+      let holdTimer = null;
+      let holdRemaining = HOLD_DURATION_SEC;
+      let currentOrderCode = '';
+
+      // DOM elements
+      const currentPriceEl = document.getElementById('currentPrice');
+      const ctaPriceTagEl = document.getElementById('ctaPriceTag');
+      const discountChipEl = document.getElementById('discountChip');
+      const priceProgressFillEl = document.getElementById('priceProgressFill');
+      const priceProgressBarEl = document.getElementById('priceProgressBar');
+      const priceStateLabelEl = document.getElementById('priceStateLabel');
+      const dropRateLabelEl = document.getElementById('dropRateLabel');
+      const slotsPillEl = document.getElementById('slotsPill');
+      const slotsDetailTextEl = document.getElementById('slotsDetailText');
+      const slotsDotsEl = document.getElementById('slotsDots');
+      const lockDealBtn = document.getElementById('lockDealBtn');
+      const ctaHintEl = document.getElementById('ctaHint');
+      const resetAuctionBtn = document.getElementById('resetAuctionBtn');
+      const auctionStatusTextEl = document.getElementById('auctionStatusText');
+      const livePulseEl = document.getElementById('livePulse');
+
+      // Modal elements
+      const paymentModal = document.getElementById('paymentModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const checkoutView = document.getElementById('checkoutView');
+      const successView = document.getElementById('successView');
+      const expiredView = document.getElementById('expiredView');
+      const holdCountdownEl = document.getElementById('holdCountdown');
+      const holdProgressFillEl = document.getElementById('holdProgressFill');
+      const qrFrameEl = document.getElementById('qrFrame');
+      const vietqrImgEl = document.getElementById('vietqrImg');
+      const qrFallbackCanvas = document.getElementById('qrFallbackCanvas');
+      const lockedPriceTextEl = document.getElementById('lockedPriceText');
+      const transferMemoEl = document.getElementById('transferMemo');
+      const confirmTransferBtn = document.getElementById('confirmTransferBtn');
+      const receiptCodeEl = document.getElementById('receiptCode');
+      const receiptPriceEl = document.getElementById('receiptPrice');
+      const doneSuccessBtn = document.getElementById('doneSuccessBtn');
+      const doneExpiredBtn = document.getElementById('doneExpiredBtn');
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function formatVND(amount) {
+        return amount.toLocaleString('vi-VN') + 'đ';
+      }
+
+      function animatePriceTick() {
+        if (prefersReducedMotion || !currentPriceEl.animate) return;
+        currentPriceEl.animate(
+          [
+            { opacity: 0.55, transform: 'translateY(-4px)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ],
+          {
+            duration: 180,
+            easing: 'cubic-bezier(0.23, 1, 0.32, 1)'
+          }
+        );
+      }
+
+      function updatePriceUI(shouldAnimate) {
+        const formatted = formatVND(currentPrice);
+        currentPriceEl.textContent = formatted;
+        ctaPriceTagEl.textContent = formatted;
+
+        if (shouldAnimate) {
+          animatePriceTick();
+        }
+
+        const discountPct = Math.round(((START_PRICE - currentPrice) / START_PRICE) * 100);
+        discountChipEl.textContent = `-${discountPct}%`;
+
+        const ratio = Math.max(0, Math.min(1, (currentPrice - MIN_PRICE) / (START_PRICE - MIN_PRICE)));
+        priceProgressFillEl.style.transform = `scaleX(${ratio})`;
+        priceProgressBarEl.setAttribute('aria-valuenow', String(currentPrice));
+
+        if (currentPrice <= MIN_PRICE) {
+          dropRateLabelEl.textContent = 'Đã chạm giá sàn';
+        } else {
+          dropRateLabelEl.textContent = `Giảm ${formatVND(STEP_DROP)} / giây`;
+        }
+      }
+
+      function updateSlotsUI() {
+        slotsPillEl.textContent = remainingSlots > 0 ? `Còn ${remainingSlots} suất` : 'Đã hết suất';
+        slotsDetailTextEl.innerHTML = remainingSlots > 0
+          ? `Còn lại <strong>${remainingSlots} / ${TOTAL_SLOTS}</strong> suất ưu đãi`
+          : 'Đã bán hết <strong>3 / 3</strong> suất ưu đãi';
+
+        const dots = slotsDotsEl.querySelectorAll('.slot-dot');
+        dots.forEach((dot, idx) => {
+          if (idx >= remainingSlots) {
+            dot.classList.add('used');
+          } else {
+            dot.classList.remove('used');
+          }
+        });
+
+        if (remainingSlots <= 0) {
+          stopAuction();
+          lockDealBtn.disabled = true;
+          ctaPriceTagEl.textContent = 'Hết suất';
+          ctaHintEl.textContent = 'Phiên săn deal đã kết thúc. Bấm "Đặt lại phiên" để thử lại.';
+          auctionStatusTextEl.textContent = 'Phiên đã kết thúc';
+          livePulseEl.style.display = 'none';
+        } else if (!isLocked) {
+          lockDealBtn.disabled = false;
+          ctaHintEl.textContent = 'Bấm để khóa ngay mức giá hiện tại và giữ đơn trong 2 phút.';
+          auctionStatusTextEl.textContent = 'Đấu giá ngược trực tiếp';
+          livePulseEl.style.display = 'block';
+        }
+      }
+
+      function startAuction() {
+        stopAuction();
+        if (remainingSlots <= 0 || isLocked) return;
+
+        auctionTimer = setInterval(() => {
+          if (isLocked || remainingSlots <= 0) {
+            stopAuction();
+            return;
+          }
+          if (currentPrice > MIN_PRICE) {
+            currentPrice = Math.max(MIN_PRICE, currentPrice - STEP_DROP);
+            updatePriceUI(true);
+          } else {
+            stopAuction();
+          }
+        }, 1000);
+      }
+
+      function stopAuction() {
+        if (auctionTimer) {
+          clearInterval(auctionTimer);
+          auctionTimer = null;
+        }
+      }
+
+      // Deterministic QR Matrix Fallback on <canvas>
+      function drawFallbackQR(canvas, seedText) {
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        const modules = 25;
+        const pad = 12;
+        const cell = (size - pad * 2) / modules;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#141413';
+
+        function drawFinder(r0, c0) {
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+              const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              if (isBorder || isInner) {
+                ctx.fillRect(
+                  Math.round(pad + (c0 + c) * cell),
+                  Math.round(pad + (r0 + r) * cell),
+                  Math.ceil(cell),
+                  Math.ceil(cell)
+                );
+              }
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, modules - 7);
+        drawFinder(modules - 7, 0);
+
+        let hash = 2166136261;
+        for (let i = 0; i < seedText.length; i++) {
+          hash ^= seedText.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        for (let r = 0; r < modules; r++) {
+          for (let c = 0; c < modules; c++) {
+            const inTopLeft = r < 8 && c < 8;
+            const inTopRight = r < 8 && c >= modules - 8;
+            const inBottomLeft = r >= modules - 8 && c < 8;
+            if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+            hash ^= (r * 31 + c * 17);
+            hash = Math.imul(hash, 16777619);
+            if ((hash >>> 0) % 2 === 0) {
+              ctx.fillRect(
+                Math.round(pad + c * cell),
+                Math.round(pad + r * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+      }
+
+      function setupVietQR(amount, orderCode) {
+        qrFrameEl.classList.remove('fallback');
+        drawFallbackQR(qrFallbackCanvas, `${orderCode}-${amount}`);
+
+        const qrUrl = `https://img.vietqr.io/image/MB-0987654321-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent('SAN DEAL CHOP NHOANG')}`;
+
+        let settled = false;
+        const fallbackTimer = setTimeout(() => {
+          if (!settled) {
+            qrFrameEl.classList.add('fallback');
+          }
+        }, 3500);
+
+        vietqrImgEl.onload = () => {
+          settled = true;
+          clearTimeout(fallbackTimer);
+          qrFrameEl.classList.remove('fallback');
+        };
+
+        vietqrImgEl.onerror = () => {
+          settled = true;
+          clearTimeout(fallbackTimer);
+          qrFrameEl.classList.add('fallback');
+        };
+
+        vietqrImgEl.src = qrUrl;
+      }
+
+      function formatHoldTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function startHoldTimer() {
+        stopHoldTimer();
+        holdRemaining = HOLD_DURATION_SEC;
+        holdCountdownEl.textContent = formatHoldTime(holdRemaining);
+        holdProgressFillEl.style.transform = 'scaleX(1)';
+
+        holdTimer = setInterval(() => {
+          holdRemaining -= 1;
+          if (holdRemaining <= 0) {
+            holdRemaining = 0;
+            holdCountdownEl.textContent = '00:00';
+            holdProgressFillEl.style.transform = 'scaleX(0)';
+            stopHoldTimer();
+            showModalView('expired');
+            return;
+          }
+          holdCountdownEl.textContent = formatHoldTime(holdRemaining);
+          holdProgressFillEl.style.transform = `scaleX(${holdRemaining / HOLD_DURATION_SEC})`;
+        }, 1000);
+      }
+
+      function stopHoldTimer() {
+        if (holdTimer) {
+          clearInterval(holdTimer);
+          holdTimer = null;
+        }
+      }
+
+      function showModalView(viewName) {
+        checkoutView.style.display = viewName === 'checkout' ? 'block' : 'none';
+        successView.classList.toggle('active', viewName === 'success');
+        expiredView.classList.toggle('active', viewName === 'expired');
+      }
+
+      function openCheckoutModal() {
+        if (remainingSlots <= 0) return;
+        isLocked = true;
+        stopAuction();
+
+        priceStateLabelEl.textContent = 'Đã khóa giá tại thời điểm bấm';
+        currentOrderCode = 'DEAL' + String(Math.floor(1000 + Math.random() * 9000));
+
+        lockedPriceTextEl.textContent = formatVND(currentPrice);
+        transferMemoEl.textContent = currentOrderCode;
+        receiptCodeEl.textContent = currentOrderCode;
+        receiptPriceEl.textContent = formatVND(currentPrice);
+
+        setupVietQR(currentPrice, currentOrderCode);
+        showModalView('checkout');
+        startHoldTimer();
+        paymentModal.classList.add('open');
+      }
+
+      function closeCheckoutModal(resumeAuction) {
+        stopHoldTimer();
+        paymentModal.classList.remove('open');
+        isLocked = false;
+        priceStateLabelEl.textContent = 'Giá hiện tại (giảm mỗi giây)';
+        if (resumeAuction && remainingSlots > 0) {
+          startAuction();
+        }
+        updateSlotsUI();
+      }
+
+      // Event Listeners
+      lockDealBtn.addEventListener('click', openCheckoutModal);
+
+      closeModalBtn.addEventListener('click', () => {
+        const isSuccessVisible = successView.classList.contains('active');
+        closeCheckoutModal(!isSuccessVisible || remainingSlots > 0);
+      });
+
+      paymentModal.addEventListener('click', (e) => {
+        if (e.target === paymentModal) {
+          closeCheckoutModal(remainingSlots > 0);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && paymentModal.classList.contains('open')) {
+          closeCheckoutModal(remainingSlots > 0);
+        }
+      });
+
+      confirmTransferBtn.addEventListener('click', () => {
+        stopHoldTimer();
+        remainingSlots = Math.max(0, remainingSlots - 1);
+        updateSlotsUI();
+        showModalView('success');
+      });
+
+      doneSuccessBtn.addEventListener('click', () => {
+        closeCheckoutModal(remainingSlots > 0);
+      });
+
+      doneExpiredBtn.addEventListener('click', () => {
+        closeCheckoutModal(remainingSlots > 0);
+      });
+
+      resetAuctionBtn.addEventListener('click', () => {
+        stopHoldTimer();
+        paymentModal.classList.remove('open');
+        isLocked = false;
+        currentPrice = START_PRICE;
+        remainingSlots = TOTAL_SLOTS;
+        priceStateLabelEl.textContent = 'Giá hiện tại (giảm mỗi giây)';
+        updatePriceUI(false);
+        updateSlotsUI();
+        startAuction();
+      });
+
+      // Initialize
+      updatePriceUI(false);
+      updateSlotsUI();
+      startAuction();
+    })();
+  </script>
+</body>
+</html>

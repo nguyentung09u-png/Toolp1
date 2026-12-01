@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Nối Ống Trà Sữa 4×4</title>
+  <style>
+    :root {
+      --bg-top: #fdf6ec;
+      --bg-bottom: #f3e1c8;
+      --card-bg: #fffaf3;
+      --tile-bg: #fffdfb;
+      --tile-border: #e7d3ba;
+      --tile-shadow: rgba(111, 78, 55, 0.12);
+      --brown-dark: #2c1810;
+      --brown-mid: #6f4e37;
+      --caramel: #c68b59;
+      --tea-empty: #e9dccb;
+      --tea-wall: #b78d6a;
+      --tea-liquid: #e29552;
+      --tea-liquid-light: #f3ba83;
+      --accent-green: #2e8b57;
+      --accent-red: #d9483b;
+      --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--brown-dark);
+      touch-action: manipulation;
+    }
+
+    .app {
+      height: 100dvh;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Header & HUD */
+    .header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d98a4e, #9c5a2b);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 10px rgba(156, 90, 43, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--brown-dark);
+      line-height: 1.15;
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      color: var(--brown-mid);
+      font-weight: 500;
+    }
+
+    .btn-icon {
+      border: 1.5px solid var(--tile-border);
+      background: var(--card-bg);
+      color: var(--brown-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px var(--tile-shadow);
+      transition: transform 0.2s var(--ease-out-expo), opacity 0.2s var(--ease-out-expo);
+    }
+
+    .btn-icon:active {
+      transform: scale(0.94);
+    }
+
+    .hud {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1.5px solid var(--tile-border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 4px 14px var(--tile-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #f5e6d3;
+      color: var(--brown-dark);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.25s var(--ease-out-expo), background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .timer-pill.urgent {
+      background: #fde4e1;
+      color: var(--accent-red);
+      animation: pulseUrgent 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #efe2d1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #d98a4e, #c06c33);
+      border-radius: 999px;
+      transform-origin: left center;
+      transition: transform 0.1s linear;
+    }
+
+    .progress-fill.urgent {
+      background: linear-gradient(90deg, #e05a47, #d9483b);
+    }
+
+    /* Board Stage */
+    .stage {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-shell {
+      width: min(100%, 356px);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    /* Top Dispenser Row aligned with 4 columns */
+    .endpoint-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 0 10px;
+      height: 52px;
+      align-items: end;
+    }
+
+    .dispenser-wrap {
+      grid-column: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .endpoint-row.bottom {
+      height: 58px;
+      align-items: start;
+    }
+
+    .cup-wrap {
+      grid-column: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+    }
+
+    .grid-frame {
+      background: var(--card-bg);
+      border: 2px solid var(--tile-border);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow:
+        0 12px 28px rgba(111, 78, 55, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: var(--tile-bg);
+      border: 1.5px solid var(--tile-border);
+      border-radius: 14px;
+      box-shadow: 0 3px 0 #e5cfb4, 0 4px 10px rgba(111, 78, 55, 0.08);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition:
+        transform 0.18s var(--ease-out-expo),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .tile:active {
+      transform: scale(0.95);
+    }
+
+    .tile.connected {
+      border-color: #d99b66;
+      box-shadow: 0 3px 0 #d9a77a, 0 4px 14px rgba(217, 138, 78, 0.24);
+      background: #fff9f0;
+    }
+
+    .tile.entry-tile::before,
+    .tile.exit-tile::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--tea-liquid);
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .tile.entry-tile::before {
+      top: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .tile.exit-tile::after {
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .pipe-rotor {
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+      transition: transform 0.26s var(--ease-out-expo);
+    }
+
+    .pipe-rotor svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pipe-wall {
+      fill: none;
+      stroke: var(--tea-wall);
+      stroke-width: 28;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+
+    .pipe-hollow {
+      fill: none;
+      stroke: var(--tea-empty);
+      stroke-width: 20;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+
+    .pipe-liquid {
+      fill: none;
+      stroke: var(--tea-liquid);
+      stroke-width: 18;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: opacity 0.24s var(--ease-out-expo);
+    }
+
+    .pipe-liquid-flow {
+      fill: none;
+      stroke: var(--tea-liquid-light);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 8 14;
+      opacity: 0;
+      transition: opacity 0.24s var(--ease-out-expo);
+    }
+
+    .tile.connected .pipe-liquid {
+      opacity: 1;
+    }
+
+    .tile.connected .pipe-liquid-flow {
+      opacity: 0.75;
+      animation: flowDash 0.9s linear infinite;
+    }
+
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -22;
+      }
+    }
+
+    /* Footer hint */
+    .footer-hint {
+      font-size: 0.76rem;
+      color: var(--brown-mid);
+      text-align: center;
+      font-weight: 500;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Cup liquid animation */
+    #cup-liquid {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      transform: scaleY(0.18);
+      transition: transform 0.5s var(--ease-out-expo);
+    }
+
+    .cup-wrap.filled #cup-liquid {
+      transform: scaleY(1);
+    }
+
+    .cup-wrap.filled {
+      animation: cupBounce 0.45s var(--ease-out-expo);
+    }
+
+    @keyframes cupBounce {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 24, 16, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-out-expo);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card-bg);
+      border: 2px solid var(--tile-border);
+      border-radius: 24px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(44, 24, 16, 0.28);
+      transform: translateY(18px) scale(0.95);
+      opacity: 0;
+      transition:
+        transform 0.34s var(--ease-out-expo),
+        opacity 0.28s var(--ease-out-expo);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-emoji {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: #f7e4cd;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--brown-dark);
+    }
+
+    .modal-sub {
+      font-size: 0.85rem;
+      color: var(--brown-mid);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .voucher-box {
+      background: #fff7ec;
+      border: 2px dashed #c68b59;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .voucher-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brown-mid);
+      margin-bottom: 4px;
+    }
+
+    .voucher-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--tile-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--brown-dark);
+    }
+
+    .btn-copy {
+      border: none;
+      background: var(--brown-dark);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-out-expo), background-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-copy.copied {
+      background: var(--accent-green);
+    }
+
+    .btn-copy:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #d98a4e, #b5652d);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(181, 101, 45, 0.3);
+      transition: transform 0.2s var(--ease-out-expo);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-row">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M7 8h10l-1.2 11.2A2 2 0 0 1 13.8 21h-3.6a2 2 0 0 1-2-1.8L7 8Z" fill="#FFF7EC"/>
+              <path d="M6 8h12" stroke="#2C1810" stroke-width="2" stroke-linecap="round"/>
+              <path d="M13 3l-1 5" stroke="#2C1810" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="10.5" cy="17" r="1.2" fill="#2C1810"/>
+              <circle cx="13.5" cy="17.5" r="1.2" fill="#2C1810"/>
+              <circle cx="12" cy="15" r="1.1" fill="#2C1810"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Nối Ống Trà Sữa</h1>
+            <p>Chạm để xoay ống 90° dẫn trà về ly</p>
+          </div>
+        </div>
+        <button id="btn-reset" class="btn-icon" type="button" aria-label="Chơi lại">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          Đổi bàn
+        </button>
+      </div>
+
+      <div class="hud">
+        <div class="hud-top">
+          <span>Số bước: <strong id="moves-count">0</strong></span>
+          <span id="timer-pill" class="timer-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"/>
+              <path d="M12 9v4l2.5 1.5"/>
+              <path d="M9 3h6"/>
+            </svg>
+            <span id="timer-text">20.0s</span>
+          </span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="Bàn chơi nối ống">
+      <div class="board-shell">
+        <!-- Dispenser aligned over column 1 -->
+        <div class="endpoint-row" aria-hidden="true">
+          <div class="dispenser-wrap">
+            <svg width="56" height="50" viewBox="0 0 64 56" fill="none">
+              <!-- Tank -->
+              <rect x="10" y="2" width="44" height="34" rx="10" fill="#FFFDFB" stroke="#6F4E37" stroke-width="3"/>
+              <path d="M13 14h38v18a7 7 0 0 1-7 7H20a7 7 0 0 1-7-7V14Z" fill="#E29552"/>
+              <path d="M13 14c6-3 12 3 19 0s13-3 19 0" stroke="#F6C89F" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Pearls -->
+              <circle cx="22" cy="30" r="2.8" fill="#2C1810"/>
+              <circle cx="31" cy="31" r="2.8" fill="#2C1810"/>
+              <circle cx="40" cy="29.5" r="2.8" fill="#2C1810"/>
+              <!-- Spout -->
+              <rect x="26" y="36" width="12" height="10" rx="2" fill="#B78D6A" stroke="#6F4E37" stroke-width="2.5"/>
+              <path d="M32 45v10" stroke="#E29552" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="grid-frame">
+          <div id="grid" class="grid" role="grid" aria-label="Lưới ống dẫn 4 nhân 4"></div>
+        </div>
+
+        <!-- Cup aligned under column 4 -->
+        <div class="endpoint-row bottom" aria-hidden="true">
+          <div id="cup-wrap" class="cup-wrap">
+            <svg width="56" height="54" viewBox="0 0 64 60" fill="none">
+              <!-- Straw -->
+              <path d="M32 0v14" stroke="#E29552" stroke-width="6" stroke-linecap="round"/>
+              <!-- Cup body -->
+              <path d="M15 14h34l-4 38a5 5 0 0 1-5 4H24a5 5 0 0 1-5-4L15 14Z" fill="#FFFDFB" stroke="#6F4E37" stroke-width="3"/>
+              <!-- Liquid clipped -->
+              <clipPath id="cupClip">
+                <path d="M17.5 16h29l-3.5 34a3.5 3.5 0 0 1-3.5 3.2h-15A3.5 3.5 0 0 1 21 50L17.5 16Z"/>
+              </clipPath>
+              <g clip-path="url(#cupClip)">
+                <rect id="cup-liquid" x="15" y="18" width="34" height="38" fill="#E29552"/>
+              </g>
+              <!-- Pearls -->
+              <circle cx="25" cy="48" r="2.6" fill="#2C1810"/>
+              <circle cx="32" cy="49" r="2.6" fill="#2C1810"/>
+              <circle cx="39" cy="47.5" r="2.6" fill="#2C1810"/>
+              <!-- Lid -->
+              <rect x="12" y="10" width="40" height="6" rx="3" fill="#C68B59" stroke="#6F4E37" stroke-width="2.5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-hint">Hoàn thành trước 20 giây để nhận voucher giảm 20K!</p>
+  </main>
+
+  <!-- Result Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div id="modal-icon" class="modal-emoji" aria-hidden="true"></div>
+      <h2 id="modal-title">Tuyệt vời!</h2>
+      <p id="modal-sub" class="modal-sub"></p>
+
+      <div id="voucher-box" class="voucher-box">
+        <div class="voucher-label">Mã ưu đãi 20.000đ của bạn</div>
+        <div class="voucher-code-row">
+          <span class="voucher-code">TRASUA20K</span>
+          <button id="btn-copy" class="btn-copy" type="button">Sao chép</button>
+        </div>
+      </div>
+
+      <button id="btn-play-again" class="btn-primary" type="button">Chơi lại</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SIZE = 4;
+      const TIME_LIMIT = 20.0;
+      const VOUCHER_CODE = "TRASUA20K";
+
+      // Directions: 0 = N (Top), 1 = E (Right), 2 = S (Bottom), 3 = W (Left)
+      const DR = [-1, 0, 1, 0];
+      const DC = [0, 1, 0, -1];
+      const OPP = [2, 3, 0, 1];
+
+      // Base connections at rotation = 0
+      const BASE_CONNS = {
+        straight: [0, 2],      // N - S
+        elbow: [0, 1],         // N - E
+        tee: [0, 1, 2]         // N - E - S
+      };
+
+      const SVG_PATHS = {
+        straight: "M 50 0 L 50 100",
+        elbow: "M 50 0 L 50 40 Q 50 50 60 50 L 100 50",
+        tee: "M 50 0 L 50 100 M 50 50 L 100 50"
+      };
+
+      const gridEl = document.getElementById("grid");
+      const movesEl = document.getElementById("moves-count");
+      const timerTextEl = document.getElementById("timer-text");
+      const timerPillEl = document.getElementById("timer-pill");
+      const progressFillEl = document.getElementById("progress-fill");
+      const cupWrapEl = document.getElementById("cup-wrap");
+      const btnResetEl = document.getElementById("btn-reset");
+
+      const modalBackdropEl = document.getElementById("modal-backdrop");
+      const modalIconEl = document.getElementById("modal-icon");
+      const modalTitleEl = document.getElementById("modal-title");
+      const modalSubEl = document.getElementById("modal-sub");
+      const voucherBoxEl = document.getElementById("voucher-box");
+      const btnCopyEl = document.getElementById("btn-copy");
+      const btnPlayAgainEl = document.getElementById("btn-play-again");
+
+      let board = [];
+      let moves = 0;
+      let timeLeft = TIME_LIMIT;
+      let timerId = null;
+      let lastTick = 0;
+      let gameState = "playing"; // 'playing' | 'won' | 'lost'
+
+      function randInt(max) {
+        return Math.floor(Math.random() * max);
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = randInt(i + 1);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function getConnections(type, rot) {
+        const r = ((rot % 4) + 4) % 4;
+        return BASE_CONNS[type].map((d) => (d + r) % 4);
+      }
+
+      // Generate a guaranteed simple path from (0,0) to (3,3)
+      function generatePath() {
+        const visited = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
+        const path = [];
+
+        function dfs(r, c) {
+          visited[r][c] = true;
+          path.push([r, c]);
+
+          if (r === SIZE - 1 && c === SIZE - 1) {
+            // Prefer paths that aren't overly short (< 7) when possible
+            if (path.length >= 7) return true;
+          }
+
+          const dirs = shuffle([0, 1, 2, 3]);
+          for (const d of dirs) {
+            const nr = r + DR[d];
+            const nc = c + DC[d];
+            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && !visited[nr][nc]) {
+              if (dfs(nr, nc)) return true;
+            }
+          }
+
+          // Fallback: if stuck on length requirement at (3,3), allow shorter path
+          if (r === SIZE - 1 && c === SIZE - 1) return true;
+
+          path.pop();
+          visited[r][c] = false;
+          return false;
+        }
+
+        dfs(0, 0);
+        return path;
+      }
+
+      function dirBetween(r1, c1, r2, c2) {
+        for (let d = 0; d < 4; d++) {
+          if (r1 + DR[d] === r2 && c1 + DC[d] === c2) return d;
+        }
+        return -1;
+      }
+
+      function findValidRotation(type, d1, d2) {
+        const valid = [];
+        for (let rot = 0; rot < 4; rot++) {
+          const conns = getConnections(type, rot);
+          if (conns.includes(d1) && conns.includes(d2)) {
+            valid.push(rot);
+          }
+        }
+        return valid;
+      }
+
+      function createSolvableBoard() {
+        const path = generatePath();
+        const pathSet = new Map();
+        path.forEach(([r, c], idx) => pathSet.set(`${r},${c}`, idx));
+
+        const newBoard = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+
+        // Assign path tiles with a known valid solved rotation
+        for (let i = 0; i < path.length; i++) {
+          const [r, c] = path[i];
+          const inDir = i === 0 ? 0 : dirBetween(r, c, path[i - 1][0], path[i - 1][1]);
+          const outDir = i === path.length - 1 ? 2 : dirBetween(r, c, path[i + 1][0], path[i + 1][1]);
+
+          const isOpposite = OPP[inDir] === outDir;
+          let type;
+          if (isOpposite) {
+            type = Math.random() < 0.78 ? "straight" : "tee";
+          } else {
+            type = Math.random() < 0.82 ? "elbow" : "tee";
+          }
+
+          const validRots = findValidRotation(type, inDir, outDir);
+          const solvedRot = validRots[randInt(validRots.length)];
+
+          // Scramble: pick a rotation that is NOT in validRots (for most path tiles)
+          let rot = solvedRot;
+          const invalidRots = [0, 1, 2, 3].filter((x) => !validRots.includes(x));
+          if (invalidRots.length > 0 && Math.random() < 0.8) {
+            rot = invalidRots[randInt(invalidRots.length)];
+          } else {
+            rot = randInt(4);
+          }
+
+          newBoard[r][c] = {
+            r,
+            c,
+            type,
+            rot,
+            visualDeg: rot * 90,
+            connected: false,
+            onPath: true
+          };
+        }
+
+        // Fill non-path tiles
+        const allTypes = ["straight", "elbow", "tee"];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (!newBoard[r][c]) {
+              const type = allTypes[randInt(allTypes.length)];
+              const rot = randInt(4);
+              newBoard[r][c] = {
+                r,
+                c,
+                type,
+                rot,
+                visualDeg: rot * 90,
+                connected: false,
+                onPath: false
+              };
+            }
+          }
+        }
+
+        return newBoard;
+      }
+
+      // BFS from (0,0) entering from Top (0)
+      function evaluateFlow(currentBoard) {
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            currentBoard[r][c].connected = false;
+          }
+        }
+
+        const start = currentBoard[0][0];
+        if (!getConnections(start.type, start.rot).includes(0)) {
+          return false;
+        }
+
+        const queue = [[0, 0]];
+        start.connected = true;
+
+        while (queue.length > 0) {
+          const [r, c] = queue.shift();
+          const tile = currentBoard[r][c];
+          const conns = getConnections(tile.type, tile.rot);
+
+          for (const d of conns) {
+            const nr = r + DR[d];
+            const nc = c + DC[d];
+            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+              const next = currentBoard[nr][nc];
+              if (!next.connected && getConnections(next.type, next.rot).includes(OPP[d])) {
+                next.connected = true;
+                queue.push([nr, nc]);
+              }
+            }
+          }
+        }
+
+        const endTile = currentBoard[SIZE - 1][SIZE - 1];
+        return endTile.connected && getConnections(endTile.type, endTile.rot).includes(2);
+      }
+
+      function createTileElement(tile) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile";
+        if (tile.r === 0 && tile.c === 0) btn.classList.add("entry-tile");
+        if (tile.r === SIZE - 1 && tile.c === SIZE - 1) btn.classList.add("exit-tile");
+        btn.setAttribute("aria-label", `Ô hàng ${tile.r + 1} cột ${tile.c + 1}`);
+
+        const rotor = document.createElement("div");
+        rotor.className = "pipe-rotor";
+        rotor.style.transform = `rotate(${tile.visualDeg}deg)`;
+
+        const d = SVG_PATHS[tile.type];
+        rotor.innerHTML = `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path class="pipe-wall" d="${d}" />
+            <path class="pipe-hollow" d="${d}" />
+            <path class="pipe-liquid" d="${d}" />
+            <path class="pipe-liquid-flow" d="${d}" />
+          </svg>
+        `;
+
+        btn.appendChild(rotor);
+        btn.addEventListener("click", () => handleTileTap(tile.r, tile.c));
+        tile.el = btn;
+        tile.rotorEl = rotor;
+        return btn;
+      }
+
+      function renderBoard() {
+        gridEl.innerHTML = "";
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            gridEl.appendChild(createTileElement(board[r][c]));
+          }
+        }
+        syncVisualFlow();
+      }
+
+      function syncVisualFlow() {
+        const solved = evaluateFlow(board);
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const t = board[r][c];
+            t.el.classList.toggle("connected", t.connected);
+          }
+        }
+        cupWrapEl.classList.toggle("filled", solved);
+        return solved;
+      }
+
+      function handleTileTap(r, c) {
+        if (gameState !== "playing") return;
+
+        const tile = board[r][c];
+        tile.rot = (tile.rot + 1) % 4;
+        tile.visualDeg += 90;
+        tile.rotorEl.style.transform = `rotate(${tile.visualDeg}deg)`;
+
+        moves += 1;
+        movesEl.textContent = String(moves);
+
+        const solved = syncVisualFlow();
+        if (solved) {
+          winGame();
+        }
+      }
+
+      function updateTimerUI() {
+        const clamped = Math.max(0, timeLeft);
+        timerTextEl.textContent = `${clamped.toFixed(1)}s`;
+        const ratio = clamped / TIME_LIMIT;
+        progressFillEl.style.transform = `scaleX(${ratio})`;
+
+        const isUrgent = clamped <= 5 && gameState === "playing";
+        timerPillEl.classList.toggle("urgent", isUrgent);
+        progressFillEl.classList.toggle("urgent", isUrgent);
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          cancelAnimationFrame(timerId);
+          timerId = null;
+        }
+      }
+
+      function tick(now) {
+        if (gameState !== "playing") return;
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+        timeLeft -= dt;
+
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateTimerUI();
+          loseGame();
+          return;
+        }
+
+        updateTimerUI();
+        timerId = requestAnimationFrame(tick);
+      }
+
+      function startTimer() {
+        stopTimer();
+        timeLeft = TIME_LIMIT;
+        updateTimerUI();
+        lastTick = performance.now();
+        timerId = requestAnimationFrame(tick);
+      }
+
+      function winGame() {
+        gameState = "won";
+        stopTimer();
+        const usedTime = (TIME_LIMIT - timeLeft).toFixed(1);
+
+        setTimeout(() => {
+          modalIconEl.innerHTML = `
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C68B59" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/>
+              <path d="M17 5h2a2 2 0 0 1 0 4h-2M7 5H5a2 2 0 0 0 0 4h2"/>
+            </svg>
+          `;
+          modalTitleEl.textContent = "Trà sữa đã đầy ly!";
+          modalSubEl.textContent = `Bạn hoàn thành trong ${usedTime}s với ${moves} bước xoay.`;
+          voucherBoxEl.classList.remove("hidden");
+          btnCopyEl.textContent = "Sao chép";
+          btnCopyEl.classList.remove("copied");
+          modalBackdropEl.classList.add("open");
+        }, 380);
+      }
+
+      function loseGame() {
+        gameState = "lost";
+        stopTimer();
+        modalIconEl.innerHTML = `
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#D9483B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 1.5M9 3h6"/>
+          </svg>
+        `;
+        modalTitleEl.textContent = "Hết giờ mất rồi!";
+        modalSubEl.textContent = "Đường ống trà sữa vẫn chưa nối tới ly. Thử lại một bàn mới nhé!";
+        voucherBoxEl.classList.add("hidden");
+        modalBackdropEl.classList.add("open");
+      }
+
+      function initGame() {
+        modalBackdropEl.classList.remove("open");
+        gameState = "playing";
+        moves = 0;
+        movesEl.textContent = "0";
+        cupWrapEl.classList.remove("filled");
+
+        // Ensure the generated scrambled board is NOT already solved at start
+        let candidate;
+        let attempts = 0;
+        do {
+          candidate = createSolvableBoard();
+          attempts++;
+        } while (evaluateFlow(candidate) && attempts < 15);
+
+        board = candidate;
+        renderBoard();
+        startTimer();
+      }
+
+      async function copyVoucher() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(VOUCHER_CODE);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = VOUCHER_CODE;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          btnCopyEl.textContent = "Đã sao chép!";
+          btnCopyEl.classList.add("copied");
+        } catch {
+          btnCopyEl.textContent = VOUCHER_CODE;
+        }
+      }
+
+      btnResetEl.addEventListener("click", initGame);
+      btnPlayAgainEl.addEventListener("click", initGame);
+      btnCopyEl.addEventListener("click", copyVoucher);
+
+      initGame();
+    })();
+  </script>
+</body>
+</html>

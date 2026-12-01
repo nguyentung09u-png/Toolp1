@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>DriveVN — Đặt thuê xe ô tô tự lái</title>
+  <style>
+    :root {
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --surface-muted: #F8FAFC;
+      --ink: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --primary: #0F766E;
+      --primary-hover: #0D9488;
+      --primary-soft: #CCFBF1;
+      --primary-ink: #115E59;
+      --weekend: #B45309;
+      --weekend-soft: #FEF3C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --navy: #0F172A;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      min-height: 100dvh;
+      touch-action: manipulation;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    input, select {
+      font-size: 16px;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #14B8A6 0%, #0F766E 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #94A3B8;
+      margin: 0;
+    }
+
+    .support-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #E2E8F0;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .support-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2DD4BF;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 860px) {
+      .container {
+        grid-template-columns: 1.2fr 0.88fr;
+        align-items: start;
+        padding: 22px 20px;
+      }
+      body {
+        padding-bottom: calc(36px + env(safe-area-inset-bottom));
+      }
+    }
+
+    /* Section Head */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+    }
+
+    /* Filter Tabs */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    .filter-btn:active {
+      transform: scale(0.96);
+    }
+
+    .filter-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    /* Fleet Cards */
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) and (max-width: 859px) {
+      .fleet-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .car-card {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease;
+      will-change: transform;
+    }
+
+    .car-card:active {
+      transform: scale(0.985);
+    }
+
+    .car-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14), var(--shadow-md);
+    }
+
+    .car-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .car-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .tag-seat-4 {
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    .tag-seat-7 {
+      background: #EDE9FE;
+      color: #6D28D9;
+    }
+
+    .tag-spec {
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .selected-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      opacity: 0.55;
+      transform: scale(0.92);
+      transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out), background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .car-card.selected .selected-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .car-visual {
+      background: linear-gradient(135deg, #F8FAFC 0%, #EEF2F6 100%);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .car-svg {
+      width: 118px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+
+    .car-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .car-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .car-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+    }
+
+    .car-rates {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .rate-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+    }
+
+    .rate-box.weekend {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+    }
+
+    .rate-label {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .rate-box.weekend .rate-label {
+      color: var(--weekend);
+    }
+
+    .rate-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Booking Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 860px) {
+      .booking-sticky {
+        position: sticky;
+        top: 82px;
+      }
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .selected-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      border-radius: var(--radius-md);
+      margin: 12px 0 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .selected-banner strong {
+      font-weight: 700;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 390px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid .field {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 16px;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23475569' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 34px;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    /* Date Error */
+    .inline-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      margin: 10px 0 0;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .inline-alert.visible {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Day split chips */
+    .day-split-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .day-split-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    .day-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .day-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .day-chip.is-weekend {
+      background: var(--weekend-soft);
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    /* Pricing Breakdown */
+    .breakdown {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      color: var(--ink-secondary);
+    }
+
+    .row-val {
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .row.total-rental {
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .row.deposit-row {
+      color: var(--ink-secondary);
+    }
+
+    .row.grand-total {
+      margin-top: 2px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--navy);
+      color: #FFFFFF;
+      align-items: center;
+    }
+
+    .grand-label {
+      font-size: 13px;
+      color: #CBD5E1;
+      display: block;
+    }
+
+    .grand-sub {
+      font-size: 11.5px;
+      color: #94A3B8;
+      display: block;
+    }
+
+    .grand-amount {
+      font-size: 19px;
+      font-weight: 800;
+      color: #5EEAD4;
+      white-space: nowrap;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 160ms var(--ease-out), opacity 160ms ease, background-color 160ms ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 44px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), background-color 160ms ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Inline Confirmation Card */
+    .confirm-card {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+      transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+    }
+
+    .confirm-card.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .confirm-hero {
+      text-align: center;
+      padding: 12px 8px 16px;
+    }
+
+    .confirm-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .confirm-code {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .receipt-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .receipt-row span:first-child {
+      color: var(--ink-muted);
+    }
+
+    .receipt-row span:last-child {
+      font-weight: 600;
+      text-align: right;
+      color: var(--ink);
+    }
+
+    /* Sticky Mobile Bottom Bar */
+    .mobile-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    .mobile-bar.hidden {
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (min-width: 860px) {
+      .mobile-bar {
+        display: none;
+      }
+    }
+
+    .mobile-bar-info {
+      min-width: 0;
+    }
+
+    .mobile-bar-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .mobile-bar-price {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .mobile-bar-cta {
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 160ms var(--ease-out);
+    }
+
+    .mobile-bar-cta:active {
+      transform: scale(0.96);
+    }
+
+    .note-muted {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 8px 0 0;
+      line-height: 1.4;
+    }
+
+    .hidden-view {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17h14v-5l-2.5-5.5A2 2 0 0 0 14.68 5H9.32a2 2 0 0 0-1.82 1.5L5 12v5Z"/>
+            <circle cx="7.5" cy="17" r="2"/>
+            <circle cx="16.5" cy="17" r="2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">DriveVN Tự Lái</h1>
+          <p class="brand-sub">Giao xe tận nơi • Minh bạch ngày thường &amp; cuối tuần</p>
+        </div>
+      </div>
+      <div class="support-pill">
+        <span class="support-dot"></span>
+        <span>Hỗ trợ 24/7</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Car Fleet -->
+    <section aria-labelledby="fleet-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="fleet-heading" class="section-title">Chọn xe tự lái</h2>
+          <p class="section-sub">Giá tách riêng ngày thường (T2–T6) và cuối tuần (T7–CN)</p>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Lọc theo số chỗ">
+        <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (8 xe)</button>
+        <button type="button" class="filter-btn" data-filter="4" role="tab" aria-selected="false">Xe 4 chỗ (4)</button>
+        <button type="button" class="filter-btn" data-filter="7" role="tab" aria-selected="false">Xe 7 chỗ (4)</button>
+      </div>
+
+      <div id="fleet-grid" class="fleet-grid"></div>
+    </section>
+
+    <!-- Right Column: Date Picker, Calculator & Inline Confirmation -->
+    <aside class="booking-sticky" id="booking-section" aria-labelledby="booking-heading">
+      <!-- Booking Form View -->
+      <div class="panel" id="booking-form-panel">
+        <h2 id="booking-heading" class="panel-title">Lịch thuê &amp; Tạm tính chi phí</h2>
+        <p class="section-sub">Chọn ngày nhận và trả xe để hệ thống tự tách ngày</p>
+
+        <div class="selected-banner" id="selected-car-banner">
+          <span id="banner-car-name">Đang chọn: ...</span>
+          <span id="banner-car-seats" class="tabular-nums"></span>
+        </div>
+
+        <form id="booking-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pickup-date">Ngày nhận xe</label>
+              <input type="date" id="pickup-date" required />
+            </div>
+            <div class="field">
+              <label for="return-date">Ngày trả xe</label>
+              <input type="date" id="return-date" required />
+            </div>
+          </div>
+
+          <div id="date-error" class="inline-alert" role="alert" aria-live="polite">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;margin-top:1px;">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span id="date-error-text">Ngày trả xe phải sau ngày nhận xe ít nhất 1 ngày.</span>
+          </div>
+
+          <div class="day-split-box" id="day-split-box">
+            <div class="day-split-header">
+              <span>Phân bổ ngày thuê</span>
+              <span id="total-days-badge" class="tabular-nums">0 ngày</span>
+            </div>
+            <div id="day-chips" class="day-chips"></div>
+          </div>
+
+          <div class="breakdown" id="price-breakdown">
+            <div class="row">
+              <span>Ngày thường (T2–T6): <strong id="weekday-count" class="tabular-nums">0</strong> ngày × <span id="weekday-rate-text" class="tabular-nums">0đ</span></span>
+              <span id="weekday-subtotal" class="row-val tabular-nums">0đ</span>
+            </div>
+            <div class="row">
+              <span>Cuối tuần (T7–CN): <strong id="weekend-count" class="tabular-nums">0</strong> ngày × <span id="weekend-rate-text" class="tabular-nums">0đ</span></span>
+              <span id="weekend-subtotal" class="row-val tabular-nums">0đ</span>
+            </div>
+            <div class="row total-rental">
+              <span>Tổng tiền thuê xe</span>
+              <span id="rental-subtotal" class="row-val tabular-nums">0đ</span>
+            </div>
+            <div class="row deposit-row">
+              <span>Tiền đặt cọc giữ xe (hoàn lại khi trả xe)</span>
+              <span id="deposit-amount" class="row-val tabular-nums">0đ</span>
+            </div>
+            <div class="row grand-total">
+              <div>
+                <span class="grand-label">Tổng thanh toán (Thuê + Cọc)</span>
+                <span class="grand-sub">Đã gồm bảo hiểm thân vỏ cơ bản</span>
+              </div>
+              <span id="grand-total" class="grand-amount tabular-nums">0đ</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label for="customer-name">Họ và tên người thuê</label>
+            <input type="text" id="customer-name" placeholder="Ví dụ: Nguyễn Minh Tuấn" autocomplete="name" required />
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="customer-phone">Số điện thoại</label>
+              <input type="tel" id="customer-phone" placeholder="0901 234 567" autocomplete="tel" inputmode="tel" required />
+            </div>
+            <div class="field">
+              <label for="pickup-location">Điểm nhận xe</label>
+              <select id="pickup-location">
+                <option value="Bãi xe Quận 1 (Miễn phí)">Bãi xe Quận 1 (Miễn phí)</option>
+                <option value="Sân bay Tân Sơn Nhất">Sân bay Tân Sơn Nhất</option>
+                <option value="Giao tận nơi nội thành">Giao tận nơi nội thành</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="form-error" class="inline-alert" role="alert" aria-live="polite" style="margin-bottom: 12px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;margin-top:1px;">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span id="form-error-text">Vui lòng nhập đầy đủ họ tên và số điện thoại hợp lệ.</span>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-primary">
+            <span>Xác nhận đặt xe ngay</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+          <p class="note-muted">Yêu cầu GPLX hạng B1/B2 còn hạn và CCCD gắn chip khi nhận xe. Không phát sinh phí ẩn.</p>
+        </form>
+      </div>
+
+      <!-- Inline Confirmation View -->
+      <div class="panel confirm-card" id="confirm-panel" aria-live="polite">
+        <div class="confirm-hero">
+          <div class="confirm-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <h2 class="panel-title" style="font-size: 20px;">Đặt xe thành công!</h2>
+          <p class="section-sub">Chủ xe đã giữ lịch cho bạn. Vui lòng giữ mã đơn bên dưới.</p>
+          <span class="confirm-code tabular-nums" id="confirm-code">#TX-000000</span>
+        </div>
+
+        <div class="receipt-box" id="confirm-receipt"></div>
+
+        <button type="button" id="new-booking-btn" class="btn-secondary">Đặt thêm chuyến khác / Thay đổi lịch</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Sticky Mobile Bottom Summary -->
+  <div class="mobile-bar" id="mobile-bar">
+    <div class="mobile-bar-info">
+      <span class="mobile-bar-label" id="mobile-bar-sub">Tổng thuê + cọc (0 ngày)</span>
+      <span class="mobile-bar-price tabular-nums" id="mobile-bar-price">0đ</span>
+    </div>
+    <button type="button" class="mobile-bar-cta" id="mobile-scroll-btn">Đặt xe này</button>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const FLEET = [
+        {
+          id: "vf5-plus",
+          name: "VinFast VF 5 Plus",
+          seats: 4,
+          type: "hatchback",
+          transmission: "Số tự động",
+          fuel: "Thuần điện • 326 km",
+          year: 2024,
+          weekdayRate: 650000,
+          weekendRate: 800000,
+          deposit: 5000000,
+          color: "#0EA5E9"
+        },
+        {
+          id: "vios-g",
+          name: "Toyota Vios 1.5G",
+          seats: 4,
+          type: "sedan",
+          transmission: "Số tự động CVT",
+          fuel: "Xăng • 5.8L/100km",
+          year: 2024,
+          weekdayRate: 700000,
+          weekendRate: 850000,
+          deposit: 5000000,
+          color: "#64748B"
+        },
+        {
+          id: "accent-ath",
+          name: "Hyundai Accent Đặc Biệt",
+          seats: 4,
+          type: "sedan",
+          transmission: "Số tự động 6 cấp",
+          fuel: "Xăng • 6.0L/100km",
+          year: 2024,
+          weekdayRate: 720000,
+          weekendRate: 900000,
+          deposit: 5000000,
+          color: "#334155"
+        },
+        {
+          id: "mazda3-lux",
+          name: "Mazda 3 Luxury",
+          seats: 4,
+          type: "sedan",
+          transmission: "Số tự động 6 cấp",
+          fuel: "Xăng • 6.2L/100km",
+          year: 2024,
+          weekdayRate: 900000,
+          weekendRate: 1100000,
+          deposit: 7000000,
+          color: "#B91C1C"
+        },
+        {
+          id: "xpander-cross",
+          name: "Mitsubishi Xpander Cross",
+          seats: 7,
+          type: "mpv",
+          transmission: "Số tự động",
+          fuel: "Xăng • 6.9L/100km",
+          year: 2024,
+          weekdayRate: 950000,
+          weekendRate: 1150000,
+          deposit: 8000000,
+          color: "#EA580C"
+        },
+        {
+          id: "veloz-cross",
+          name: "Toyota Veloz Cross Top",
+          seats: 7,
+          type: "mpv",
+          transmission: "Số tự động CVT",
+          fuel: "Xăng • 6.5L/100km",
+          year: 2024,
+          weekdayRate: 980000,
+          weekendRate: 1200000,
+          deposit: 8000000,
+          color: "#1E293B"
+        },
+        {
+          id: "santafe-pre",
+          name: "Hyundai Santa Fe Premium",
+          seats: 7,
+          type: "suv",
+          transmission: "Số tự động 8 cấp",
+          fuel: "Dầu • 6.4L/100km",
+          year: 2024,
+          weekdayRate: 1350000,
+          weekendRate: 1650000,
+          deposit: 12000000,
+          color: "#0F766E"
+        },
+        {
+          id: "carnival-sig",
+          name: "Kia Carnival Signature",
+          seats: 7,
+          type: "mpv",
+          transmission: "Số tự động 8 cấp",
+          fuel: "Dầu • 7.0L/100km",
+          year: 2024,
+          weekdayRate: 1750000,
+          weekendRate: 2100000,
+          deposit: 15000000,
+          color: "#1D4ED8"
+        }
+      ];
+
+      const DAY_NAMES = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+
+      let activeFilter = "all";
+      let selectedCarId = FLEET[0].id;
+
+      // DOM elements
+      const fleetGrid = document.getElementById("fleet-grid");
+      const filterBtns = document.querySelectorAll(".filter-btn");
+      const bannerCarName = document.getElementById("banner-car-name");
+      const bannerCarSeats = document.getElementById("banner-car-seats");
+
+      const pickupInput = document.getElementById("pickup-date");
+      const returnInput = document.getElementById("return-date");
+      const dateErrorEl = document.getElementById("date-error");
+      const dateErrorText = document.getElementById("date-error-text");
+
+      const daySplitBox = document.getElementById("day-split-box");
+      const totalDaysBadge = document.getElementById("total-days-badge");
+      const dayChipsEl = document.getElementById("day-chips");
+
+      const weekdayCountEl = document.getElementById("weekday-count");
+      const weekdayRateText = document.getElementById("weekday-rate-text");
+      const weekdaySubtotalEl = document.getElementById("weekday-subtotal");
+
+      const weekendCountEl = document.getElementById("weekend-count");
+      const weekendRateText = document.getElementById("weekend-rate-text");
+      const weekendSubtotalEl = document.getElementById("weekend-subtotal");
+
+      const rentalSubtotalEl = document.getElementById("rental-subtotal");
+      const depositAmountEl = document.getElementById("deposit-amount");
+      const grandTotalEl = document.getElementById("grand-total");
+
+      const bookingFormPanel = document.getElementById("booking-form-panel");
+      const bookingForm = document.getElementById("booking-form");
+      const customerNameInput = document.getElementById("customer-name");
+      const customerPhoneInput = document.getElementById("customer-phone");
+      const pickupLocationSelect = document.getElementById("pickup-location");
+      const formErrorEl = document.getElementById("form-error");
+      const formErrorText = document.getElementById("form-error-text");
+      const submitBtn = document.getElementById("submit-btn");
+
+      const confirmPanel = document.getElementById("confirm-panel");
+      const confirmCodeEl = document.getElementById("confirm-code");
+      const confirmReceiptEl = document.getElementById("confirm-receipt");
+      const newBookingBtn = document.getElementById("new-booking-btn");
+
+      const mobileBar = document.getElementById("mobile-bar");
+      const mobileBarSub = document.getElementById("mobile-bar-sub");
+      const mobileBarPrice = document.getElementById("mobile-bar-price");
+      const mobileScrollBtn = document.getElementById("mobile-scroll-btn");
+
+      function formatVND(amount) {
+        return amount.toLocaleString("vi-VN") + "đ";
+      }
+
+      function toISODateLocal(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseLocalDate(isoStr) {
+        if (!isoStr) return null;
+        const parts = isoStr.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function formatShortDate(date) {
+        const d = String(date.getDate()).padStart(2, "0");
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        return `${d}/${m}`;
+      }
+
+      function formatFullDate(date) {
+        const d = String(date.getDate()).padStart(2, "0");
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const y = date.getFullYear();
+        return `${DAY_NAMES[date.getDay()]}, ${d}/${m}/${y}`;
+      }
+
+      function renderCarSVG(type, accentColor) {
+        if (type === "mpv" || type === "suv") {
+          return `
+            <svg class="car-svg" viewBox="0 0 140 60" fill="none" aria-hidden="true">
+              <ellipse cx="70" cy="54" rx="56" ry="4" fill="#CBD5E1"/>
+              <path d="M16 38 L22 20 C24 15 29 12 36 12 L88 12 C96 12 103 16 108 23 L123 26 C127 27 129 31 129 36 L129 42 C129 44 127 45 124 45 L18 45 C15 45 14 43 16 38 Z" fill="${accentColor}"/>
+              <path d="M32 23 L37 16 L63 16 L63 23 Z" fill="#E0F2FE"/>
+              <path d="M68 16 L88 16 C93 16 98 19 101 23 L68 23 Z" fill="#E0F2FE"/>
+              <rect x="119" y="29" width="7" height="4" rx="1.5" fill="#FEF08A"/>
+              <circle cx="36" cy="45" r="9" fill="#0F172A"/>
+              <circle cx="36" cy="45" r="4" fill="#94A3B8"/>
+              <circle cx="104" cy="45" r="9" fill="#0F172A"/>
+              <circle cx="104" cy="45" r="4" fill="#94A3B8"/>
+            </svg>
+          `;
+        }
+        return `
+          <svg class="car-svg" viewBox="0 0 140 60" fill="none" aria-hidden="true">
+            <ellipse cx="70" cy="54" rx="55" ry="4" fill="#CBD5E1"/>
+            <path d="M14 40 L19 29 L38 17 C43 14 50 13 59 13 L84 13 C92 13 98 17 104 24 L123 28 C127 29 129 33 129 38 L129 42 C129 44 127 45 124 45 L18 45 C15 45 13 43 14 40 Z" fill="${accentColor}"/>
+            <path d="M38 25 L47 17 L68 17 L68 25 Z" fill="#E0F2FE"/>
+            <path d="M73 17 L85 17 C91 17 95 20 99 25 L73 25 Z" fill="#E0F2FE"/>
+            <rect x="119" y="31" width="7" height="4" rx="1.5" fill="#FEF08A"/>
+            <circle cx="36" cy="45" r="9" fill="#0F172A"/>
+            <circle cx="36" cy="45" r="4" fill="#94A3B8"/>
+            <circle cx="104" cy="45" r="9" fill="#0F172A"/>
+            <circle cx="104" cy="45" r="4" fill="#94A3B8"/>
+          </svg>
+        `;
+      }
+
+      function getSelectedCar() {
+        return FLEET.find((c) => c.id === selectedCarId) || FLEET[0];
+      }
+
+      function renderFleet() {
+        const list = activeFilter === "all"
+          ? FLEET
+          : FLEET.filter((car) => String(car.seats) === activeFilter);
+
+        fleetGrid.innerHTML = list.map((car) => {
+          const isSelected = car.id === selectedCarId;
+          const seatTagClass = car.seats === 4 ? "tag-seat-4" : "tag-seat-7";
+          return `
+            <article class="car-card ${isSelected ? "selected" : ""}" data-car-id="${car.id}" tabindex="0" role="button" aria-pressed="${isSelected}">
+              <div class="car-top">
+                <div class="car-tags">
+                  <span class="tag ${seatTagClass}">${car.seats} chỗ</span>
+                  <span class="tag tag-spec">${car.transmission}</span>
+                  <span class="tag tag-spec">${car.year}</span>
+                </div>
+                <div class="selected-check" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="car-visual">
+                <div class="car-meta">
+                  <h3 class="car-name">${car.name}</h3>
+                  <p class="car-sub">${car.fuel}</p>
+                </div>
+                ${renderCarSVG(car.type, car.color)}
+              </div>
+              <div class="car-rates">
+                <div class="rate-box">
+                  <span class="rate-label">T2 – T6</span>
+                  <span class="rate-val tabular-nums">${formatVND(car.weekdayRate)}</span>
+                </div>
+                <div class="rate-box weekend">
+                  <span class="rate-label">T7 – CN</span>
+                  <span class="rate-val tabular-nums">${formatVND(car.weekendRate)}</span>
+                </div>
+                <div class="rate-box">
+                  <span class="rate-label">Đặt cọc</span>
+                  <span class="rate-val tabular-nums">${(car.deposit / 1000000).toLocaleString("vi-VN")} tr</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function computeDayBreakdown(startDate, endDate) {
+        const days = [];
+        let weekdays = 0;
+        let weekends = 0;
+
+        // Rental spans from pickup day up to day before return date (24h per rental day)
+        const cursor = new Date(startDate.getTime());
+        while (cursor < endDate) {
+          const dayOfWeek = cursor.getDay(); // 0 = Sun, 6 = Sat
+          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+          if (isWeekend) {
+            weekends += 1;
+          } else {
+            weekdays += 1;
+          }
+          days.push({
+            label: `${DAY_NAMES[dayOfWeek]} ${formatShortDate(cursor)}`,
+            isWeekend
+          });
+          cursor.setDate(cursor.getDate() + 1);
+        }
+
+        return { days, weekdays, weekends, totalDays: days.length };
+      }
+
+      function updateCalculation() {
+        const car = getSelectedCar();
+        bannerCarName.textContent = car.name;
+        bannerCarSeats.textContent = `${car.seats} chỗ • Cọc ${(car.deposit / 1000000).toLocaleString("vi-VN")} triệu`;
+
+        const startDate = parseLocalDate(pickupInput.value);
+        const endDate = parseLocalDate(returnInput.value);
+
+        let validRange = true;
+        let errorMsg = "";
+
+        if (!startDate || !endDate) {
+          validRange = false;
+          errorMsg = "Vui lòng chọn đầy đủ ngày nhận xe và ngày trả xe.";
+        } else if (endDate <= startDate) {
+          validRange = false;
+          errorMsg = "Ngày trả xe phải sau ngày nhận xe ít nhất 1 ngày.";
+        } else {
+          const diffDays = Math.round((endDate - startDate) / 86400000);
+          if (diffDays > 30) {
+            validRange = false;
+            errorMsg = "Đặt trực tuyến hỗ trợ tối đa 30 ngày/lượt. Vui lòng chọn khoảng ngắn hơn.";
+          }
+        }
+
+        if (!validRange) {
+          dateErrorText.textContent = errorMsg;
+          dateErrorEl.classList.add("visible");
+          daySplitBox.style.display = "none";
+          submitBtn.disabled = true;
+
+          weekdayCountEl.textContent = "0";
+          weekendCountEl.textContent = "0";
+          weekdayRateText.textContent = formatVND(car.weekdayRate);
+          weekendRateText.textContent = formatVND(car.weekendRate);
+          weekdaySubtotalEl.textContent = "0đ";
+          weekendSubtotalEl.textContent = "0đ";
+          rentalSubtotalEl.textContent = "0đ";
+          depositAmountEl.textContent = formatVND(car.deposit);
+          grandTotalEl.textContent = "—";
+          mobileBarSub.textContent = "Chọn ngày hợp lệ";
+          mobileBarPrice.textContent = "—";
+          return null;
+        }
+
+        dateErrorEl.classList.remove("visible");
+        daySplitBox.style.display = "block";
+        submitBtn.disabled = false;
+
+        const split = computeDayBreakdown(startDate, endDate);
+        const weekdaySubtotal = split.weekdays * car.weekdayRate;
+        const weekendSubtotal = split.weekends * car.weekendRate;
+        const rentalTotal = weekdaySubtotal + weekendSubtotal;
+        const grandTotal = rentalTotal + car.deposit;
+
+        totalDaysBadge.textContent = `${split.totalDays} ngày`;
+        dayChipsEl.innerHTML = split.days.map((d) =>
+          `<span class="day-chip ${d.isWeekend ? "is-weekend" : ""}">${d.label}${d.isWeekend ? " • Cuối tuần" : ""}</span>`
+        ).join("");
+
+        weekdayCountEl.textContent = String(split.weekdays);
+        weekdayRateText.textContent = formatVND(car.weekdayRate);
+        weekdaySubtotalEl.textContent = formatVND(weekdaySubtotal);
+
+        weekendCountEl.textContent = String(split.weekends);
+        weekendRateText.textContent = formatVND(car.weekendRate);
+        weekendSubtotalEl.textContent = formatVND(weekendSubtotal);
+
+        rentalSubtotalEl.textContent = formatVND(rentalTotal);
+        depositAmountEl.textContent = formatVND(car.deposit);
+        grandTotalEl.textContent = formatVND(grandTotal);
+
+        mobileBarSub.textContent = `${car.name} • ${split.totalDays} ngày (gồm cọc)`;
+        mobileBarPrice.textContent = formatVND(grandTotal);
+
+        return {
+          car,
+          startDate,
+          endDate,
+          split,
+          weekdaySubtotal,
+          weekendSubtotal,
+          rentalTotal,
+          grandTotal
+        };
+      }
+
+      // Event: Filter buttons
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderFleet();
+        });
+      });
+
+      // Event: Car card selection
+      function selectCar(carId) {
+        selectedCarId = carId;
+        renderFleet();
+        updateCalculation();
+        // If confirmation panel is open, return to form so user sees updated car price
+        if (confirmPanel.classList.contains("visible")) {
+          showBookingForm();
+        }
+      }
+
+      fleetGrid.addEventListener("click", (e) => {
+        const card = e.target.closest(".car-card");
+        if (!card) return;
+        selectCar(card.dataset.carId);
+      });
+
+      fleetGrid.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const card = e.target.closest(".car-card");
+          if (!card) return;
+          e.preventDefault();
+          selectCar(card.dataset.carId);
+        }
+      });
+
+      // Event: Dates change
+      pickupInput.addEventListener("change", () => {
+        const start = parseLocalDate(pickupInput.value);
+        const end = parseLocalDate(returnInput.value);
+        if (start) {
+          const nextDay = new Date(start.getTime());
+          nextDay.setDate(nextDay.getDate() + 1);
+          returnInput.min = toISODateLocal(nextDay);
+          if (!end || end <= start) {
+            returnInput.value = toISODateLocal(nextDay);
+          }
+        }
+        updateCalculation();
+      });
+
+      returnInput.addEventListener("change", updateCalculation);
+
+      // Mobile sticky CTA scroll
+      mobileScrollBtn.addEventListener("click", () => {
+        bookingFormPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      function showConfirmation(summary, customerName, customerPhone, location) {
+        const code = "#TX-" + String(Math.floor(100000 + Math.random() * 900000));
+        confirmCodeEl.textContent = code;
+
+        confirmReceiptEl.innerHTML = `
+          <div class="receipt-row"><span>Khách hàng</span><span>${escapeHTML(customerName)}</span></div>
+          <div class="receipt-row"><span>Số điện thoại</span><span class="tabular-nums">${escapeHTML(customerPhone)}</span></div>
+          <div class="receipt-row"><span>Mẫu xe</span><span>${summary.car.name} (${summary.car.seats} chỗ)</span></div>
+          <div class="receipt-row"><span>Điểm nhận xe</span><span>${escapeHTML(location)}</span></div>
+          <div class="receipt-row"><span>Nhận xe</span><span>${formatFullDate(summary.startDate)}</span></div>
+          <div class="receipt-row"><span>Trả xe</span><span>${formatFullDate(summary.endDate)}</span></div>
+          <div class="receipt-row"><span>Phân bổ ngày</span><span class="tabular-nums">${summary.split.weekdays} ngày thường + ${summary.split.weekends} cuối tuần</span></div>
+          <div class="receipt-row"><span>Tiền thuê xe</span><span class="tabular-nums">${formatVND(summary.rentalTotal)}</span></div>
+          <div class="receipt-row"><span>Tiền đặt cọc</span><span class="tabular-nums">${formatVND(summary.car.deposit)}</span></div>
+          <div class="receipt-row" style="padding-top:8px;border-top:1px dashed #CBD5E1;font-size:15px;">
+            <span style="color:#0F172A;font-weight:700;">Tổng cộng</span>
+            <span class="tabular-nums" style="color:#0F766E;font-weight:800;">${formatVND(summary.grandTotal)}</span>
+          </div>
+        `;
+
+        bookingFormPanel.classList.add("hidden-view");
+        confirmPanel.style.display = "block";
+        requestAnimationFrame(() => {
+          confirmPanel.classList.add("visible");
+        });
+        mobileBar.classList.add("hidden");
+        confirmPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function showBookingForm() {
+        confirmPanel.classList.remove("visible");
+        confirmPanel.style.display = "none";
+        bookingFormPanel.classList.remove("hidden-view");
+        mobileBar.classList.remove("hidden");
+      }
+
+      function escapeHTML(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Form Submit -> Inline confirmation
+      bookingForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const summary = updateCalculation();
+        if (!summary) return;
+
+        const name = customerNameInput.value.trim();
+        const rawPhone = customerPhoneInput.value.trim();
+        const digits = rawPhone.replace(/\D/g, "");
+
+        if (name.length < 2) {
+          formErrorText.textContent = "Vui lòng nhập họ và tên người thuê (tối thiểu 2 ký tự).";
+          formErrorEl.classList.add("visible");
+          customerNameInput.focus();
+          return;
+        }
+
+        if (digits.length < 9 || digits.length > 11) {
+          formErrorText.textContent = "Vui lòng nhập số điện thoại Việt Nam hợp lệ (9–11 chữ số).";
+          formErrorEl.classList.add("visible");
+          customerPhoneInput.focus();
+          return;
+        }
+
+        formErrorEl.classList.remove("visible");
+        showConfirmation(summary, name, rawPhone, pickupLocationSelect.value);
+      });
+
+      newBookingBtn.addEventListener("click", showBookingForm);
+
+      // Initialize default dates: upcoming Friday -> Monday (covers weekday + weekend immediately)
+      function initDates() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const minStr = toISODateLocal(today);
+        pickupInput.min = minStr;
+
+        // Pick next Friday (or today if Friday) + 3 days so both weekday & weekend show clearly
+        const day = today.getDay();
+        const offsetToFri = (5 - day + 7) % 7;
+        const start = new Date(today.getTime());
+        start.setDate(start.getDate() + offsetToFri);
+
+        const end = new Date(start.getTime());
+        end.setDate(end.getDate() + 3); // Fri (weekday), Sat (weekend), Sun (weekend) -> return Mon
+
+        const minEnd = new Date(start.getTime());
+        minEnd.setDate(minEnd.getDate() + 1);
+
+        pickupInput.value = toISODateLocal(start);
+        returnInput.min = toISODateLocal(minEnd);
+        returnInput.value = toISODateLocal(end);
+      }
+
+      initDates();
+      renderFleet();
+      updateCalculation();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#191016" />
+  <title>Hộp nhạc dây cót kỷ niệm</title>
+  <style>
+    :root {
+      --bg-deep: #170e14;
+      --bg-mid: #281620;
+      --bg-glow: #472332;
+      --brass-light: #f6dca8;
+      --brass-mid: #d7a663;
+      --brass-dark: #8e5e2b;
+      --wood-light: #6e3b2e;
+      --wood-mid: #4c251d;
+      --wood-dark: #2c130e;
+      --velvet: #5b1d31;
+      --rose-soft: #f4b6c2;
+      --ivory: #fbf3e6;
+      --ivory-muted: rgba(251, 243, 230, 0.72);
+      --glass: rgba(255, 244, 230, 0.07);
+      --glass-border: rgba(246, 220, 168, 0.22);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, var(--bg-glow) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--ivory);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) calc(16px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      z-index: 1;
+    }
+
+    /* Ambient dust motes */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .mote {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(246, 220, 168, 0.8) 0%, rgba(246, 220, 168, 0) 70%);
+      opacity: 0;
+      animation: floatMote 9s ease-in-out infinite;
+    }
+
+    @keyframes floatMote {
+      0%, 100% {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.7);
+      }
+      50% {
+        opacity: 0.55;
+        transform: translate3d(8px, -24px, 0) scale(1.2);
+      }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass-light);
+      opacity: 0.85;
+      margin: 0 0 2px;
+    }
+
+    .app-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(18px, 4.8vw, 22px);
+      font-weight: 600;
+      margin: 0;
+      color: var(--ivory);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--ivory);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: rgba(246, 220, 168, 0.14);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Stage: Music Box + Floating Notes */
+    .stage {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      margin: 4px 0;
+    }
+
+    .box-wrapper {
+      position: relative;
+      width: min(100%, 360px);
+      aspect-ratio: 360 / 285;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .music-box-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Ballerina 60fps rotation */
+    #dancer-rotor {
+      transform-origin: 156px 132px;
+      will-change: transform;
+    }
+
+    #cylinder-gear {
+      transform-origin: 112px 168px;
+      will-change: transform;
+    }
+
+    #crank-rotor {
+      transform-origin: 294px 190px;
+      will-change: transform;
+    }
+
+    /* Interactive crank hit target */
+    .crank-hit {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .crank-hit:active {
+      cursor: grabbing;
+    }
+
+    .crank-pulse {
+      transform-origin: 294px 190px;
+      opacity: 0.45;
+      animation: crankPulse 2.2s ease-in-out infinite;
+    }
+
+    .crank-pulse.is-hidden {
+      opacity: 0;
+      animation: none;
+    }
+
+    @keyframes crankPulse {
+      0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.25;
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 0.65;
+      }
+    }
+
+    /* Floating musical notes */
+    .notes-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .floating-note {
+      position: absolute;
+      left: 43%;
+      top: 32%;
+      font-size: 18px;
+      color: var(--brass-light);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: noteRise 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    @keyframes noteRise {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.6) rotate(-8deg);
+      }
+      18% {
+        opacity: 0.92;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--dx, 24px), var(--dy, -78px), 0) scale(1.15) rotate(var(--rot, 14deg));
+      }
+    }
+
+    /* Winding hint & tension bar */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: min(100%, 320px);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .tension-track {
+      position: relative;
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .tension-fill {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brass-dark), var(--brass-light));
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .status-label {
+      font-size: 12px;
+      color: var(--ivory-muted);
+      white-space: nowrap;
+      min-width: 118px;
+      text-align: right;
+    }
+
+    /* Romantic Message Card */
+    .message-card {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, rgba(255, 245, 232, 0.08) 0%, rgba(255, 245, 232, 0.04) 100%);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      flex-shrink: 0;
+      margin-bottom: 10px;
+    }
+
+    .message-recipient {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--rose-soft);
+      margin: 0 0 6px;
+      text-align: center;
+    }
+
+    .message-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 82px;
+      max-height: 118px;
+      overflow-y: auto;
+      justify-content: center;
+      scrollbar-width: none;
+    }
+
+    .message-lines::-webkit-scrollbar {
+      display: none;
+    }
+
+    .msg-line {
+      margin: 0;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(13.5px, 3.7vw, 15.5px);
+      line-height: 1.42;
+      color: var(--ivory);
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+
+    .msg-line.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .msg-line.is-placeholder {
+      opacity: 0.65;
+      transform: translate3d(0, 0, 0);
+      font-style: italic;
+      color: var(--ivory-muted);
+    }
+
+    /* Bottom Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .melody-select-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .melody-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 32px 0 12px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--ivory);
+      font-size: 16px;
+      font-weight: 500;
+      appearance: none;
+      -webkit-appearance: none;
+      touch-action: manipulation;
+      outline: none;
+    }
+
+    .melody-select option {
+      background: #281620;
+      color: var(--ivory);
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--brass-light);
+    }
+
+    .auto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--ivory);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .auto-toggle:active {
+      transform: scale(0.97);
+    }
+
+    .auto-toggle[aria-pressed="true"] {
+      background: rgba(215, 166, 99, 0.2);
+      border-color: var(--brass-mid);
+    }
+
+    .switch-pill {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      transition: background-color 0.25s ease;
+    }
+
+    .auto-toggle[aria-pressed="true"] .switch-pill {
+      background: var(--brass-mid);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ivory);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .auto-toggle[aria-pressed="true"] .switch-thumb {
+      transform: translate3d(16px, 0, 0);
+    }
+
+    /* Customize Modal / Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      background: rgba(12, 6, 10, 0.72);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      background: linear-gradient(180deg, #2d1824 0%, #1c0f17 100%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+      transform: translate3d(0, 24px, 0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      color: var(--brass-light);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--ivory-muted);
+      margin: 10px 0 6px;
+    }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 16px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .text-input:focus,
+    .textarea-input:focus {
+      border-color: var(--brass-mid);
+    }
+
+    .textarea-input {
+      min-height: 124px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary,
+    .btn-primary {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--glass-border);
+      color: var(--ivory);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brass-light), var(--brass-mid));
+      color: #24130c;
+      flex: 1;
+    }
+
+    .btn-secondary:active,
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Toast feedback (no alert()) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(72px + var(--safe-bottom));
+      transform: translate3d(-50%, 16px, 0);
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(34, 18, 28, 0.94);
+      border: 1px solid var(--brass-mid);
+      color: var(--brass-light);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mote,
+      .crank-pulse,
+      .floating-note {
+        animation: none !important;
+      }
+      .msg-line,
+      .modal-backdrop,
+      .modal-sheet,
+      .switch-thumb,
+      .toast {
+        transition: opacity 0.15s linear !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" aria-hidden="true">
+    <span class="mote" style="left: 14%; top: 22%; animation-delay: 0s;"></span>
+    <span class="mote" style="left: 82%; top: 18%; animation-delay: 2.1s;"></span>
+    <span class="mote" style="left: 24%; top: 68%; animation-delay: 4.2s;"></span>
+    <span class="mote" style="left: 76%; top: 64%; animation-delay: 1.4s;"></span>
+    <span class="mote" style="left: 52%; top: 14%; animation-delay: 3.3s;"></span>
+  </div>
+
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <p class="eyebrow">Keepsake Music Box</p>
+        <h1 class="app-title">Hộp nhạc dây cót kỷ niệm</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="open-customize-btn" aria-label="Tùy chỉnh lời nhắn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          <span>Lời nhắn</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="Hộp nhạc tương tác">
+      <div class="box-wrapper">
+        <div class="notes-layer" id="notes-layer" aria-hidden="true"></div>
+
+        <svg class="music-box-svg" viewBox="0 0 360 285" role="img" aria-label="Hộp nhạc dây cót với vũ công ba lê và tay quay">
+          <defs>
+            <linearGradient id="woodTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7c4435" />
+              <stop offset="100%" stop-color="#482119" />
+            </linearGradient>
+            <linearGradient id="woodFront" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#5d2d23" />
+              <stop offset="100%" stop-color="#2a110d" />
+            </linearGradient>
+            <linearGradient id="woodSide" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#452018" />
+              <stop offset="100%" stop-color="#210d09" />
+            </linearGradient>
+            <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fae5b8" />
+              <stop offset="50%" stop-color="#d7a45d" />
+              <stop offset="100%" stop-color="#8b5a27" />
+            </linearGradient>
+            <radialGradient id="velvetGrad" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#7c2743" />
+              <stop offset="100%" stop-color="#3a101e" />
+            </radialGradient>
+            <radialGradient id="mirrorGrad" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#4e3946" />
+              <stop offset="55%" stop-color="#291a24" />
+              <stop offset="100%" stop-color="#190e15" />
+            </radialGradient>
+            <radialGradient id="dancerGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(246, 220, 168, 0.35)" />
+              <stop offset="100%" stop-color="rgba(246, 220, 168, 0)" />
+            </radialGradient>
+          </defs>
+
+          <!-- Soft shadow under box -->
+          <ellipse cx="164" cy="258" rx="126" ry="16" fill="rgba(0,0,0,0.45)" />
+
+          <!-- Open Hinged Lid -->
+          <g id="box-lid">
+            <path d="M 64 130 L 82 32 Q 84 22 95 22 L 245 22 Q 256 22 254 32 L 236 130 Z" fill="url(#woodTop)" stroke="#9a6445" stroke-width="1.5" />
+            <!-- Lid inner brass frame -->
+            <path d="M 76 122 L 91 36 Q 92 31 98 31 L 239 31 Q 245 31 244 36 L 228 122 Z" fill="url(#mirrorGrad)" stroke="url(#brassGrad)" stroke-width="2" />
+            <!-- Mirror reflection sheen -->
+            <path d="M 96 40 L 124 40 L 95 114 L 83 114 Z" fill="rgba(255,255,255,0.06)" />
+            <path d="M 134 40 L 146 40 L 117 114 L 105 114 Z" fill="rgba(255,255,255,0.04)" />
+            <!-- Brass hinges -->
+            <rect x="88" y="124" width="22" height="8" rx="2" fill="url(#brassGrad)" />
+            <rect x="206" y="124" width="22" height="8" rx="2" fill="url(#brassGrad)" />
+          </g>
+
+          <!-- Box Interior Deck -->
+          <polygon points="64,130 236,130 278,176 46,176" fill="url(#woodTop)" stroke="#8e583f" stroke-width="1.2" />
+          <polygon points="75,136 226,136 260,170 60,170" fill="url(#velvetGrad)" stroke="url(#brassGrad)" stroke-width="1.4" />
+
+          <!-- Mechanical Cylinder & Comb (left side of interior) -->
+          <g transform="translate(0, -10)">
+            <rect x="76" y="156" width="54" height="16" rx="3" fill="#2d171c" stroke="rgba(246,220,168,0.35)" stroke-width="1" />
+            <g id="cylinder-gear">
+              <circle cx="112" cy="168" r="10" fill="url(#brassGrad)" />
+              <circle cx="112" cy="168" r="4" fill="#3a1914" />
+              <line x1="112" y1="158" x2="112" y2="178" stroke="#5b3413" stroke-width="1.5" />
+              <line x1="102" y1="168" x2="122" y2="168" stroke="#5b3413" stroke-width="1.5" />
+            </g>
+            <!-- Comb teeth -->
+            <g stroke="url(#brassGrad)" stroke-width="1.5" stroke-linecap="round">
+              <line x1="82" y1="158" x2="82" y2="169" />
+              <line x1="87" y1="158" x2="87" y2="169" />
+              <line x1="92" y1="158" x2="92" y2="169" />
+              <line x1="97" y1="158" x2="97" y2="169" />
+            </g>
+          </g>
+
+          <!-- Ballerina Pedestal & Glow -->
+          <ellipse cx="156" cy="154" rx="44" ry="15" fill="url(#dancerGlow)" />
+          <ellipse cx="156" cy="153" rx="31" ry="10" fill="url(#brassGrad)" stroke="#6f4419" stroke-width="1.2" />
+          <ellipse cx="156" cy="150" rx="26" ry="7.5" fill="#fff0d1" opacity="0.5" />
+
+          <!-- Rotating Ballerina (60fps transform: rotate) -->
+          <g id="dancer-rotor">
+            <!-- Turntable filigree spokes -->
+            <circle cx="156" cy="132" r="24" fill="rgba(246, 220, 168, 0.08)" stroke="rgba(246, 220, 168, 0.35)" stroke-width="1" stroke-dasharray="3 4" />
+            <!-- Ballerina silhouette in graceful arabesque / pirouette -->
+            <g transform="translate(156, 132)">
+              <!-- Tutu skirt -->
+              <ellipse cx="0" cy="-6" rx="18" ry="8" fill="#fce8ec" stroke="#e4a9b6" stroke-width="1" />
+              <ellipse cx="0" cy="-8" rx="13" ry="5" fill="#fff8fa" />
+              <!-- Supporting leg -->
+              <path d="M -2 -2 L -1 16" stroke="#f7d3be" stroke-width="2.6" stroke-linecap="round" />
+              <!-- Raised leg -->
+              <path d="M 3 -5 Q 12 -3 17 -10" fill="none" stroke="#f7d3be" stroke-width="2.4" stroke-linecap="round" />
+              <!-- Torso -->
+              <path d="M -3 -8 L -2 -22 Q 0 -24 3 -22 L 3 -8 Z" fill="#f3b2c0" />
+              <!-- Arms raised in crown -->
+              <path d="M -2 -20 Q -12 -28 -5 -36" fill="none" stroke="#f7d3be" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M 3 -20 Q 12 -28 5 -36" fill="none" stroke="#f7d3be" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Head & bun -->
+              <circle cx="0" cy="-27" r="4.2" fill="#f7d3be" />
+              <circle cx="0" cy="-32" r="2.2" fill="#5e3229" />
+            </g>
+          </g>
+
+          <!-- Box Front & Right Side -->
+          <polygon points="46,176 238,176 238,248 46,248" fill="url(#woodFront)" stroke="#7c4635" stroke-width="1.2" />
+          <polygon points="238,176 278,154 278,224 238,248" fill="url(#woodSide)" stroke="#623426" stroke-width="1.2" />
+
+          <!-- Front Brass Inlay & Keyhole Clasp -->
+          <rect x="58" y="188" width="168" height="48" rx="6" fill="none" stroke="url(#brassGrad)" stroke-width="1.4" opacity="0.72" />
+          <path d="M 134 176 L 150 176 L 150 194 Q 142 200 134 194 Z" fill="url(#brassGrad)" />
+          <circle cx="142" cy="186" r="2.4" fill="#2c130e" />
+
+          <!-- Interactive Wind-Up Crank on Right Side -->
+          <g id="crank-group">
+            <!-- Brass axle socket on side of box -->
+            <ellipse cx="262" cy="194" rx="7" ry="10" fill="url(#brassGrad)" stroke="#5b3413" stroke-width="1.2" />
+            <line x1="262" y1="194" x2="294" y2="190" stroke="url(#brassGrad)" stroke-width="6" stroke-linecap="round" />
+
+            <!-- Subtle pulse ring around crank handle -->
+            <circle cx="294" cy="190" r="28" fill="none" stroke="#f6dca8" stroke-width="1.5" stroke-dasharray="5 5" class="crank-pulse" id="crank-pulse" />
+
+            <!-- Rotating Crank Arm & Knob -->
+            <g id="crank-rotor">
+              <circle cx="294" cy="190" r="7" fill="url(#brassGrad)" stroke="#6f4419" stroke-width="1.2" />
+              <rect x="291" y="148" width="6" height="42" rx="3" fill="url(#brassGrad)" stroke="#6f4419" stroke-width="1" />
+              <!-- Wooden/brass grip knob -->
+              <circle cx="294" cy="146" r="10" fill="url(#woodTop)" stroke="url(#brassGrad)" stroke-width="2.2" />
+              <circle cx="294" cy="146" r="3.5" fill="url(#brassGrad)" />
+            </g>
+
+            <!-- Generous invisible touch target (touch-action: none) -->
+            <circle cx="294" cy="190" r="56" fill="transparent" class="crank-hit" id="crank-hit" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="status-strip">
+        <div class="tension-track" aria-label="Năng lượng dây cót">
+          <div class="tension-fill" id="tension-fill"></div>
+        </div>
+        <span class="status-label" id="status-label">Xoay tay quay để phát</span>
+      </div>
+    </section>
+
+    <section class="message-card" aria-live="polite">
+      <p class="message-recipient" id="message-recipient">Gửi người thương</p>
+      <div class="message-lines" id="message-lines"></div>
+    </section>
+
+    <footer class="controls">
+      <div class="melody-select-wrap">
+        <select id="melody-select" class="melody-select" aria-label="Chọn giai điệu">
+          <option value="waltz">Khúc Luân Vũ Kỷ Niệm</option>
+          <option value="lullaby">Dạ Khúc Ánh Trăng</option>
+          <option value="starlight">Ước Nguyện Dưới Sao</option>
+        </select>
+        <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+
+      <button type="button" class="auto-toggle" id="auto-toggle" aria-pressed="false">
+        <span>Tự động phát</span>
+        <span class="switch-pill" aria-hidden="true"><span class="switch-thumb"></span></span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- Customize Message Modal -->
+  <div class="modal-backdrop" id="customize-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modal-title">Tùy chỉnh lời nhắn kỷ niệm</h2>
+        <button type="button" class="icon-btn" id="close-modal-btn" aria-label="Đóng">Đóng</button>
+      </div>
+
+      <label class="field-label" for="recipient-input">Tiêu đề / Người nhận</label>
+      <input type="text" id="recipient-input" class="text-input" maxlength="48" placeholder="Ví dụ: Gửi người thương" />
+
+      <label class="field-label" for="lines-input">Mỗi dòng là một câu nhắn sẽ hiện dần khi nhạc vang lên</label>
+      <textarea id="lines-input" class="textarea-input" placeholder="Nhập các dòng lời nhắn..."></textarea>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="reset-msg-btn">Mặc định</button>
+        <button type="button" class="btn-primary" id="save-msg-btn">Lưu lời nhắn</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "hop_nhac_day_cot_v1";
+      const DEFAULT_RECIPIENT = "Gửi người thương";
+      const DEFAULT_LINES = [
+        "Mỗi vòng dây cót quay là một nhịp nhớ dịu dàng,",
+        "Lưu giữ tiếng cười và những chiều hoàng hôn ta từng qua.",
+        "Dẫu thời gian có trôi qua bao mùa thay lá,",
+        "Giai điệu này vẫn vang lên như lời hẹn ước ban đầu.",
+        "Cảm ơn vì đã là kỷ niệm đẹp nhất trong tim."
+      ];
+
+      // Note frequencies (Hz)
+      const N = {
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, Gs4: 415.30, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Gs5: 830.61, A5: 880.00, B5: 987.77,
+        C6: 1046.50, D6: 1174.66, E6: 1318.51
+      };
+
+      // Curated gentle music-box melodies: [freq | null, durationInBeats]
+      const MELODIES = {
+        waltz: {
+          bpm: 116,
+          notes: [
+            [N.E5, 1], [N.G5, 1], [N.C6, 1],
+            [N.B5, 1.5], [N.A5, 0.5], [N.G5, 1],
+            [N.F5, 1], [N.A5, 1], [N.D6, 1],
+            [N.C6, 2], [N.G5, 1],
+            [N.E5, 1], [N.G5, 1], [N.C6, 1],
+            [N.E6, 1.5], [N.D6, 0.5], [N.C6, 1],
+            [N.B5, 1], [N.A5, 1], [N.G5, 1],
+            [N.A5, 2], [null, 1],
+            [N.F5, 1], [N.A5, 1], [N.C6, 1],
+            [N.B5, 1.5], [N.G5, 0.5], [N.E5, 1],
+            [N.D5, 1], [N.F5, 1], [N.B5, 1],
+            [N.C6, 2.5], [null, 0.5]
+          ]
+        },
+        lullaby: {
+          bpm: 96,
+          notes: [
+            [N.E5, 0.75], [N.G5, 0.25], [N.E5, 1], [N.C5, 1],
+            [N.D5, 0.75], [N.F5, 0.25], [N.D5, 1], [N.B4, 1],
+            [N.C5, 1], [N.E5, 1], [N.G5, 1.5], [N.E5, 0.5],
+            [N.F5, 1], [N.D5, 1], [N.C5, 2],
+            [N.G5, 1], [N.E5, 0.75], [N.C5, 0.25], [N.A5, 1],
+            [N.G5, 1.5], [N.F5, 0.5], [N.E5, 1],
+            [N.D5, 1], [N.E5, 0.5], [N.F5, 0.5], [N.G5, 1],
+            [N.C5, 2.5], [null, 0.5]
+          ]
+        },
+        starlight: {
+          bpm: 108,
+          notes: [
+            [N.G5, 1], [N.C6, 1], [N.E6, 1], [N.D6, 1],
+            [N.C6, 1.5], [N.B5, 0.5], [N.A5, 2],
+            [N.F5, 1], [N.A5, 1], [N.D6, 1], [N.C6, 1],
+            [N.B5, 1.5], [N.A5, 0.5], [N.G5, 2],
+            [N.E5, 1], [N.G5, 1], [N.C6, 1], [N.G5, 1],
+            [N.A5, 1], [N.B5, 1], [N.C6, 2],
+            [N.D6, 1], [N.B5, 1], [N.G5, 1], [N.A5, 1],
+            [N.C6, 3], [null, 1]
+          ]
+        }
+      };
+
+      // Offline Web Audio API Music Box Engine
+      class MusicBoxAudio {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+        }
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = 0.42;
+            this.master.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        playNote(freq) {
+          if (!this.ctx || !freq) return;
+          const now = this.ctx.currentTime;
+
+          // Fundamental sine tine
+          const osc1 = this.ctx.createOscillator();
+          const gain1 = this.ctx.createGain();
+          osc1.type = "sine";
+          osc1.frequency.setValueAtTime(freq, now);
+
+          gain1.gain.setValueAtTime(0.0001, now);
+          gain1.gain.exponentialRampToValueAtTime(0.55, now + 0.008);
+          gain1.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
+
+          osc1.connect(gain1);
+          gain1.connect(this.master);
+          osc1.start(now);
+          osc1.stop(now + 1.9);
+
+          // Metallic music-box overtone (2x & 3x shimmer)
+          const osc2 = this.ctx.createOscillator();
+          const gain2 = this.ctx.createGain();
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          gain2.gain.setValueAtTime(0.0001, now);
+          gain2.gain.exponentialRampToValueAtTime(0.16, now + 0.004);
+          gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+          osc2.connect(gain2);
+          gain2.connect(this.master);
+          osc2.start(now);
+          osc2.stop(now + 0.45);
+        }
+
+        playRatchetClick() {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(1150, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.025);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + 0.003);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+          osc.connect(gain);
+          gain.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 0.035);
+        }
+      }
+
+      const audio = new MusicBoxAudio();
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      // DOM elements
+      const crankHit = document.getElementById("crank-hit");
+      const crankRotor = document.getElementById("crank-rotor");
+      const crankPulse = document.getElementById("crank-pulse");
+      const dancerRotor = document.getElementById("dancer-rotor");
+      const cylinderGear = document.getElementById("cylinder-gear");
+      const tensionFill = document.getElementById("tension-fill");
+      const statusLabel = document.getElementById("status-label");
+      const notesLayer = document.getElementById("notes-layer");
+      const melodySelect = document.getElementById("melody-select");
+      const autoToggle = document.getElementById("auto-toggle");
+
+      const recipientEl = document.getElementById("message-recipient");
+      const messageLinesEl = document.getElementById("message-lines");
+
+      const openCustomizeBtn = document.getElementById("open-customize-btn");
+      const customizeModal = document.getElementById("customize-modal");
+      const closeModalBtn = document.getElementById("close-modal-btn");
+      const recipientInput = document.getElementById("recipient-input");
+      const linesInput = document.getElementById("lines-input");
+      const resetMsgBtn = document.getElementById("reset-msg-btn");
+      const saveMsgBtn = document.getElementById("save-msg-btn");
+      const toastEl = document.getElementById("toast");
+
+      // State
+      const state = {
+        tension: 0,           // 0..1
+        autoPlay: false,
+        isWinding: false,
+        activePointerId: null,
+        lastPointerAngle: 0,
+        lastClickAngle: 0,
+        crankAngle: 0,
+        dancerAngle: 0,
+        gearAngle: 0,
+        melodyKey: "waltz",
+        noteIndex: 0,
+        noteTimer: 0,
+        notesPlayed: 0,
+        revealedCount: 0,
+        recipient: DEFAULT_RECIPIENT,
+        lines: [...DEFAULT_LINES],
+        lastFrameTime: performance.now(),
+        toastTimer: null
+      };
+
+      // Load saved message
+      function loadSavedMessage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.recipient === "string" && parsed.recipient.trim()) {
+            state.recipient = parsed.recipient.trim();
+          }
+          if (Array.isArray(parsed.lines) && parsed.lines.length > 0) {
+            state.lines = parsed.lines.map((l) => String(l).trim()).filter(Boolean);
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function saveMessage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            recipient: state.recipient,
+            lines: state.lines
+          }));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 2200);
+      }
+
+      function renderMessageLines() {
+        recipientEl.textContent = state.recipient || DEFAULT_RECIPIENT;
+        messageLinesEl.innerHTML = "";
+
+        if (state.revealedCount === 0) {
+          const hint = document.createElement("p");
+          hint.className = "msg-line is-placeholder";
+          hint.textContent = "Hãy lên dây cót hoặc bật Tự động phát để lắng nghe...";
+          messageLinesEl.appendChild(hint);
+          return;
+        }
+
+        state.lines.forEach((line, idx) => {
+          const p = document.createElement("p");
+          p.className = "msg-line";
+          p.textContent = line;
+          if (idx < state.revealedCount) {
+            // Double rAF ensures transition runs cleanly on newly inserted nodes
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => p.classList.add("is-visible"));
+            });
+          }
+          messageLinesEl.appendChild(p);
+        });
+      }
+
+      function revealNextLineIfNeeded() {
+        if (state.revealedCount >= state.lines.length) return;
+        // Reveal lines progressively every 3 notes played
+        const targetCount = Math.min(state.lines.length, Math.floor(state.notesPlayed / 3) + 1);
+        if (targetCount > state.revealedCount) {
+          if (state.revealedCount === 0) {
+            state.revealedCount = targetCount;
+            renderMessageLines();
+          } else {
+            state.revealedCount = targetCount;
+            const nodes = messageLinesEl.querySelectorAll(".msg-line");
+            nodes.forEach((node, idx) => {
+              if (idx < state.revealedCount) {
+                node.classList.add("is-visible");
+              }
+            });
+            const lastVisible = nodes[state.revealedCount - 1];
+            if (lastVisible) {
+              lastVisible.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }
+        }
+      }
+
+      function spawnFloatingNote() {
+        if (reducedMotionQuery.matches) return;
+        const symbols = ["♪", "♫", "♩"];
+        const el = document.createElement("span");
+        el.className = "floating-note";
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.setProperty("--dx", `${(Math.random() * 54 - 27).toFixed(1)}px`);
+        el.style.setProperty("--dy", `${(-62 - Math.random() * 36).toFixed(1)}px`);
+        el.style.setProperty("--rot", `${(Math.random() * 34 - 17).toFixed(1)}deg`);
+        notesLayer.appendChild(el);
+        setTimeout(() => el.remove(), 2450);
+      }
+
+      // Crank Geometry Helper
+      function getPointerAngle(clientX, clientY) {
+        const rect = crankHit.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI);
+      }
+
+      function addWindingEnergy(deltaDeg) {
+        const prevTension = state.tension;
+        state.tension = Math.min(1, state.tension + Math.abs(deltaDeg) / 520);
+        state.crankAngle = (state.crankAngle + deltaDeg) % 360;
+        if (Math.abs(state.crankAngle - state.lastClickAngle) >= 34) {
+          state.lastClickAngle = state.crankAngle;
+          audio.playRatchetClick();
+        }
+        if (prevTension === 0 && state.tension > 0) {
+          crankPulse.classList.add("is-hidden");
+        }
+      }
+
+      // Pointer Events for Interactive Crank (supports circular swipe AND press-and-hold)
+      crankHit.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        audio.unlock();
+        state.isWinding = true;
+        state.activePointerId = e.pointerId;
+        state.lastPointerAngle = getPointerAngle(e.clientX, e.clientY);
+        crankHit.setPointerCapture(e.pointerId);
+        crankPulse.classList.add("is-hidden");
+      });
+
+      crankHit.addEventListener("pointermove", (e) => {
+        if (!state.isWinding || e.pointerId !== state.activePointerId) return;
+        const angle = getPointerAngle(e.clientX, e.clientY);
+        let delta = angle - state.lastPointerAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        state.lastPointerAngle = angle;
+        if (Math.abs(delta) > 0.5) {
+          addWindingEnergy(delta);
+        }
+      });
+
+      function stopWinding(e) {
+        if (e.pointerId !== state.activePointerId) return;
+        state.isWinding = false;
+        state.activePointerId = null;
+      }
+
+      crankHit.addEventListener("pointerup", stopWinding);
+      crankHit.addEventListener("pointercancel", stopWinding);
+
+      // Controls
+      autoToggle.addEventListener("click", () => {
+        audio.unlock();
+        state.autoPlay = !state.autoPlay;
+        autoToggle.setAttribute("aria-pressed", String(state.autoPlay));
+        if (state.autoPlay) {
+          state.tension = Math.max(state.tension, 0.75);
+          crankPulse.classList.add("is-hidden");
+        }
+      });
+
+      melodySelect.addEventListener("change", () => {
+        audio.unlock();
+        state.melodyKey = melodySelect.value;
+        state.noteIndex = 0;
+        state.noteTimer = 0;
+      });
+
+      // Customize Modal
+      function openModal() {
+        recipientInput.value = state.recipient;
+        linesInput.value = state.lines.join("\n");
+        customizeModal.classList.add("is-open");
+      }
+
+      function closeModal() {
+        customizeModal.classList.remove("is-open");
+      }
+
+      openCustomizeBtn.addEventListener("click", openModal);
+      closeModalBtn.addEventListener("click", closeModal);
+      customizeModal.addEventListener("click", (e) => {
+        if (e.target === customizeModal) closeModal();
+      });
+
+      resetMsgBtn.addEventListener("click", () => {
+        recipientInput.value = DEFAULT_RECIPIENT;
+        linesInput.value = DEFAULT_LINES.join("\n");
+        showToast("Đã khôi phục lời nhắn mặc định");
+      });
+
+      saveMsgBtn.addEventListener("click", () => {
+        const nextRecipient = recipientInput.value.trim() || DEFAULT_RECIPIENT;
+        const nextLines = linesInput.value
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        if (nextLines.length === 0) {
+          showToast("Vui lòng nhập ít nhất 1 dòng lời nhắn");
+          return;
+        }
+
+        state.recipient = nextRecipient;
+        state.lines = nextLines;
+        state.revealedCount = state.notesPlayed > 0 ? Math.min(nextLines.length, state.revealedCount || 1) : 0;
+        saveMessage();
+        renderMessageLines();
+        closeModal();
+        showToast("Đã lưu lời nhắn kỷ niệm");
+      });
+
+      // Main 60fps Animation & Playback Loop
+      function tick(now) {
+        const dt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+        state.lastFrameTime = now;
+
+        // Holding the crank also winds smoothly even without circular motion
+        if (state.isWinding) {
+          addWindingEnergy(170 * dt);
+        }
+
+        const isPlaying = state.autoPlay || state.tension > 0.005;
+
+        if (isPlaying) {
+          // Gentle natural unwinding when not in autoPlay
+          if (state.autoPlay) {
+            state.tension = Math.min(1, state.tension + dt * 0.25);
+          } else if (!state.isWinding) {
+            state.tension = Math.max(0, state.tension - dt * 0.068);
+          }
+
+          // Tempo subtly eases down only when almost out of tension
+          const speedFactor = state.autoPlay ? 1 : (0.72 + 0.28 * Math.min(1, state.tension * 3));
+
+          if (!reducedMotionQuery.matches) {
+            state.dancerAngle = (state.dancerAngle + 86 * speedFactor * dt) % 360;
+            state.gearAngle = (state.gearAngle + 110 * speedFactor * dt) % 360;
+            if (state.autoPlay) {
+              state.crankAngle = (state.crankAngle + 120 * dt) % 360;
+            }
+          }
+
+          // Music scheduler
+          const melody = MELODIES[state.melodyKey] || MELODIES.waltz;
+          const beatSec = 60 / (melody.bpm * speedFactor);
+          state.noteTimer -= dt;
+
+          if (state.noteTimer <= 0) {
+            const [freq, beats] = melody.notes[state.noteIndex];
+            if (freq) {
+              audio.playNote(freq);
+              spawnFloatingNote();
+              state.notesPlayed += 1;
+              revealNextLineIfNeeded();
+            }
+            state.noteTimer = beats * beatSec;
+            state.noteIndex = (state.noteIndex + 1) % melody.notes.length;
+          }
+        } else {
+          state.noteTimer = 0;
+          if (!state.isWinding) {
+            crankPulse.classList.remove("is-hidden");
+          }
+        }
+
+        // Apply GPU-composited transforms only
+        dancerRotor.style.transform = `rotate(${state.dancerAngle.toFixed(2)}deg)`;
+        cylinderGear.style.transform = `rotate(${state.gearAngle.toFixed(2)}deg)`;
+        crankRotor.style.transform = `rotate(${state.crankAngle.toFixed(2)}deg)`;
+        tensionFill.style.transform = `scaleX(${state.tension.toFixed(3)})`;
+
+        if (state.autoPlay) {
+          statusLabel.textContent = "Đang tự động phát";
+        } else if (state.isWinding) {
+          statusLabel.textContent = "Đang lên dây cót...";
+        } else if (state.tension > 0.005) {
+          statusLabel.textContent = `Dây cót ${Math.round(state.tension * 100)}%`;
+        } else {
+          statusLabel.textContent = "Xoay tay quay để phát";
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Initialize
+      loadSavedMessage();
+      renderMessageLines();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

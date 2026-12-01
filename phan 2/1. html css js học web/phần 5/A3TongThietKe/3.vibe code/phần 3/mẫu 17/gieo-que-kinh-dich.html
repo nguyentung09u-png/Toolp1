@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F3EC" />
+  <title>Gieo Quẻ Kinh Dịch — Tối Giản</title>
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FDFBF7;
+      --surface-muted: #EDE8DC;
+      --ink: #171614;
+      --ink-soft: #5C5850;
+      --ink-faint: #8C867B;
+      --border: rgba(23, 22, 20, 0.10);
+      --cinnabar: #B83B2B;
+      --cinnabar-soft: rgba(184, 59, 43, 0.10);
+      --bronze-light: #E2C178;
+      --bronze-mid: #B6893E;
+      --bronze-dark: #7A561E;
+      --jade: #2F6B4F;
+      --jade-soft: rgba(47, 107, 79, 0.10);
+      --shadow-sm: 0 2px 10px rgba(23, 22, 20, 0.05);
+      --shadow-md: 0 12px 32px rgba(23, 22, 20, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      touch-action: manipulation;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        calc(env(safe-area-inset-top, 0px) + 18px)
+        calc(env(safe-area-inset-right, 0px) + 16px)
+        calc(env(safe-area-inset-bottom, 0px) + 28px)
+        calc(env(safe-area-inset-left, 0px) + 16px);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .taiji-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .taiji-svg {
+      width: 24px;
+      height: 24px;
+      transition: transform 0.8s var(--ease-out);
+    }
+
+    .casting .taiji-svg {
+      animation: taiji-spin 2.4s linear infinite;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      letter-spacing: 0.02em;
+    }
+
+    .seal-badge {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cinnabar);
+      border: 1.5px solid var(--cinnabar);
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+      user-select: none;
+    }
+
+    /* Altar / Casting Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 18px;
+    }
+
+    .altar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .step-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: 0.02em;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      transition: transform 0.25s var(--ease-out), background-color 0.25s ease;
+    }
+
+    .step-dot.active {
+      background: var(--cinnabar);
+      transform: scale(1.25);
+    }
+
+    .step-dot.done {
+      background: var(--ink);
+    }
+
+    /* 3 Bronze Coins Stage */
+    .coins-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      height: 92px;
+      perspective: 700px;
+      margin-bottom: 18px;
+      background: radial-gradient(circle at center, rgba(182, 137, 62, 0.08) 0%, transparent 72%);
+      border-radius: var(--radius-md);
+    }
+
+    .coin-slot {
+      width: 60px;
+      height: 60px;
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .coin {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      background:
+        radial-gradient(circle at 32% 28%, var(--bronze-light) 0%, var(--bronze-mid) 52%, var(--bronze-dark) 100%);
+      box-shadow:
+        inset 0 0 0 3px rgba(90, 60, 18, 0.45),
+        inset 0 0 0 6px rgba(246, 224, 168, 0.35),
+        0 6px 14px rgba(23, 22, 20, 0.16);
+      display: grid;
+      place-items: center;
+      will-change: transform, opacity;
+      transform: translateY(0) rotateY(0deg);
+    }
+
+    .coin::before {
+      content: "";
+      width: 18px;
+      height: 18px;
+      background: var(--surface);
+      border: 2px solid rgba(90, 60, 18, 0.72);
+      border-radius: 2px;
+      box-shadow: inset 0 1px 3px rgba(23, 22, 20, 0.28);
+    }
+
+    .coin-face-label {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .coin-slot.revealed .coin-face-label {
+      opacity: 1;
+    }
+
+    .coin-slot.is-yang .coin-face-label {
+      color: var(--cinnabar);
+    }
+
+    .coin-slot.is-yin .coin {
+      filter: saturate(0.85) brightness(0.94);
+    }
+
+    .coin.flipping {
+      animation: coin-toss 0.36s var(--ease-out) forwards;
+    }
+
+    .coin-slot:nth-child(2) .coin.flipping {
+      animation-delay: 0.03s;
+    }
+
+    .coin-slot:nth-child(3) .coin.flipping {
+      animation-delay: 0.06s;
+    }
+
+    @keyframes coin-toss {
+      0% {
+        transform: translateY(0) rotateY(0deg) scale(1);
+      }
+      45% {
+        transform: translateY(-26px) rotateY(360deg) scale(1.08);
+      }
+      100% {
+        transform: translateY(0) rotateY(720deg) scale(1);
+      }
+    }
+
+    @keyframes taiji-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Hexagram Display (Bottom-to-Top) */
+    .hexagram-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      min-height: 174px;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-start;
+      gap: 11px;
+      position: relative;
+    }
+
+    .hexagram-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: var(--ink-faint);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .hexagram-empty.hidden {
+      opacity: 0;
+    }
+
+    .yao-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 16px;
+      opacity: 0;
+      transform: translateY(10px) scaleX(0.92);
+      animation: yao-enter 0.32s var(--ease-out) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes yao-enter {
+      to {
+        opacity: 1;
+        transform: translateY(0) scaleX(1);
+      }
+    }
+
+    .yao-index {
+      width: 34px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-faint);
+      flex-shrink: 0;
+    }
+
+    .yao-bar {
+      flex: 1;
+      height: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .yao-bar.yang .seg {
+      width: 100%;
+      height: 100%;
+      background: var(--ink);
+      border-radius: 3px;
+    }
+
+    .yao-bar.yin .seg {
+      width: 43%;
+      height: 100%;
+      background: var(--ink);
+      border-radius: 3px;
+    }
+
+    .yao-bar.moving .seg {
+      background: var(--cinnabar);
+    }
+
+    .yao-meta {
+      width: 42px;
+      text-align: right;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      flex-shrink: 0;
+    }
+
+    .yao-meta.moving {
+      color: var(--cinnabar);
+    }
+
+    /* Primary Button */
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 20px;
+      border-radius: 14px;
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s var(--ease-out), opacity 0.2s ease, background-color 0.2s ease;
+      will-change: transform;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-height: 46px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.16s var(--ease-out), background-color 0.2s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-share {
+      background: var(--cinnabar);
+      color: #FFFDF9;
+    }
+
+    /* Result Card */
+    .result-card {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      will-change: transform, opacity;
+    }
+
+    .result-card.visible {
+      display: block;
+      animation: result-reveal 0.42s var(--ease-out) forwards;
+    }
+
+    @keyframes result-reveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hex-num {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cinnabar);
+      margin-bottom: 4px;
+    }
+
+    .hex-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.38rem;
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+
+    .hex-trigrams {
+      margin: 5px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+
+    .verdict-pill {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--jade-soft);
+      color: var(--jade);
+      letter-spacing: 0.02em;
+    }
+
+    .verdict-pill.caution {
+      background: var(--cinnabar-soft);
+      color: var(--cinnabar);
+    }
+
+    .verdict-pill.neutral {
+      background: var(--surface-muted);
+      color: var(--ink-soft);
+    }
+
+    .advice-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .advice-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .advice-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+    }
+
+    .advice-text {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .result-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Inline Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+      transform: translate(-50%, 16px);
+      background: var(--ink);
+      color: var(--surface);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(23, 22, 20, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s var(--ease-out), opacity 0.28s ease;
+      z-index: 50;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+    <header class="header">
+      <div class="brand">
+        <div class="taiji-wrap" aria-hidden="true">
+          <svg class="taiji-svg" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="29" fill="#FDFBF7" stroke="#171614" stroke-width="3"/>
+            <path d="M32 3 A29 29 0 0 1 32 61 A14.5 14.5 0 0 1 32 32 A14.5 14.5 0 0 0 32 3 Z" fill="#171614"/>
+            <circle cx="32" cy="17.5" r="4.2" fill="#171614"/>
+            <circle cx="32" cy="46.5" r="4.2" fill="#FDFBF7"/>
+          </svg>
+        </div>
+        <div class="title-group">
+          <h1>Gieo Quẻ Kinh Dịch</h1>
+          <p>Lục hào chiêm nghiệm · Tối giản</p>
+        </div>
+      </div>
+      <span class="seal-badge" aria-label="Âm Dương">陰陽</span>
+    </header>
+
+    <section class="card" aria-label="Bàn gieo quẻ">
+      <div class="altar-top">
+        <span class="step-label" id="stepLabel">Tĩnh tâm, khởi niệm rồi gieo 6 hào</span>
+        <div class="step-dots" id="stepDots" aria-hidden="true">
+          <span class="step-dot"></span>
+          <span class="step-dot"></span>
+          <span class="step-dot"></span>
+          <span class="step-dot"></span>
+          <span class="step-dot"></span>
+          <span class="step-dot"></span>
+        </div>
+      </div>
+
+      <div class="coins-stage" id="coinsStage" aria-label="Ba đồng tiền cổ">
+        <div class="coin-slot" data-coin="0">
+          <div class="coin"></div>
+          <span class="coin-face-label"></span>
+        </div>
+        <div class="coin-slot" data-coin="1">
+          <div class="coin"></div>
+          <span class="coin-face-label"></span>
+        </div>
+        <div class="coin-slot" data-coin="2">
+          <div class="coin"></div>
+          <span class="coin-face-label"></span>
+        </div>
+      </div>
+
+      <div class="hexagram-box" id="hexagramBox" aria-live="polite">
+        <div class="hexagram-empty" id="hexagramEmpty">
+          6 hào sẽ hiện từ dưới lên trên<br />
+          (Sơ hào → Thượng hào)
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="castBtn">
+          <span>Gieo quẻ 6 hào</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card result-card" id="resultCard" aria-live="polite">
+      <div class="result-header">
+        <div>
+          <div class="hex-num" id="hexNum">QUẺ SỐ 01</div>
+          <h2 class="hex-title" id="hexTitle">Thuần Càn</h2>
+          <p class="hex-trigrams" id="hexTrigrams">Thượng: Thiên · Hạ: Thiên</p>
+        </div>
+        <span class="verdict-pill" id="verdictPill">Đại Cát</span>
+      </div>
+
+      <div class="advice-grid">
+        <div class="advice-block">
+          <div class="advice-label">Tổng quan quẻ tượng</div>
+          <p class="advice-text" id="overviewText"></p>
+        </div>
+        <div class="advice-block">
+          <div class="advice-label">Sự nghiệp &amp; Công danh</div>
+          <p class="advice-text" id="careerText"></p>
+        </div>
+        <div class="advice-block">
+          <div class="advice-label">Tài lộc &amp; Đầu tư</div>
+          <p class="advice-text" id="wealthText"></p>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn-secondary btn-share" id="shareBtn">
+          Chia sẻ quẻ
+        </button>
+        <button type="button" class="btn-secondary" id="resetBtn">
+          Gieo lại
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // Binary key from bottom line (index 0) to top line (index 5): '1' = Yang, '0' = Yin
+      const TRIGRAMS = {
+        "111": "Thiên (Càn)",
+        "000": "Địa (Khôn)",
+        "100": "Lôi (Chấn)",
+        "010": "Thủy (Khảm)",
+        "001": "Sơn (Cấn)",
+        "011": "Phong (Tốn)",
+        "101": "Hỏa (Ly)",
+        "110": "Trạch (Đoài)"
+      };
+
+      const HEXAGRAMS = {
+        "111111": [1, "Thuần Càn (乾)", "Đại Cát", "Khí dương sung mãn, vạn sự khởi đầu hanh thông nhờ chính đạo và bền bỉ.", "Chủ động dẫn dắt, mạnh dạn đề xuất kế hoạch lớn; giữ sự khiêm cung để bền lâu.", "Tài vận dồi dào, thích hợp mở rộng quy mô dài hạn nhưng tránh tự mãn."],
+        "000000": [2, "Thuần Khôn (坤)", "Đại Cát", "Đức dày chở vật, thuận theo thời thế và lấy nhu thắng cương sẽ thành công.", "Nên phối hợp, hỗ trợ đội ngũ và hoàn thiện nền tảng trước khi đứng mũi chịu sào.", "Tiền bạc tích lũy ổn định theo đường dài; tránh đầu tư mạo hiểm đơn độc."],
+        "100010": [3, "Thủy Lôi Truân (屯)", "Thận Trọng", "Khởi đầu còn nhiều rối ren như mầm non phá đất, cần kiên nhẫn lập trật tự.", "Đừng vội vàng mở rộng; hãy tìm người đồng hành tin cậy và giải quyết từng nút thắt.", "Chi tiêu chặt chẽ, giữ tiền mặt phòng biến động; chưa phải lúc tất tay."],
+        "010001": [4, "Sơn Thủy Mông (蒙)", "Bình Hòa", "Giai đoạn còn mờ mịt, cần học hỏi người đi trước và giữ tâm thành thực.", "Nên trau dồi chuyên môn, lắng nghe cố vấn thay vì tự ý quyết định khi chưa rõ.", "Tài chính ở mức vừa đủ; tránh tin theo lời mời gọi lợi nhuận cao thiếu minh bạch."],
+        "111010": [5, "Thủy Thiên Nhu (需)", "Cát", "Mây tụ trên trời chờ mưa, thời cơ đang chín muồi nhưng cần biết chờ đợi.", "Chuẩn bị kỹ năng lực và nguồn lực; đúng thời điểm sẽ có bước tiến vững chắc.", "Dòng tiền chậm nhưng chắc; kiên nhẫn chờ giá tốt hoặc chu kỳ thu hoạch."],
+        "010111": [6, "Thiên Thủy Tụng (訟)", "Thận Trọng", "Nội ngoại bất đồng dễ sinh tranh chấp; biết dừng đúng lúc mới tránh hao tổn.", "Tránh đối đầu trực diện nơi công sở, ưu tiên thương lượng và văn bản rõ ràng.", "Cẩn trọng hợp đồng, công nợ; không nên tranh lợi nhỏ mà mất hòa khí lớn."],
+        "010000": [7, "Địa Thủy Sư (師)", "Bình Hòa", "Tượng trưng cho kỷ luật và tập thể; có người tài dẫn dắt thì việc lớn ắt thành.", "Cần quy trình rõ ràng và phân công minh bạch; lấy uy tín làm trọng.", "Tài lộc đến từ sự hợp tác có kỷ luật, tránh phân tán vốn vào quá nhiều hướng."],
+        "000010": [8, "Thủy Địa Tỷ (比)", "Cát", "Nước thấm vào đất, tượng của sự gắn kết, đồng lòng và quý nhân tương trợ.", "Mở rộng kết nối chân thành, chọn cộng sự cùng chí hướng sẽ sớm gặt hái kết quả.", "Có lộc từ hợp tác hoặc giới thiệu; chia sẻ lợi ích hài hòa sẽ bền vững."],
+        "111011": [9, "Phong Thiên Tiểu Súc (小畜)", "Bình Hòa", "Mây gió chưa thành mưa lớn, tích lũy từng bước nhỏ sẽ tạo đà về sau.", "Tập trung cải thiện chi tiết công việc hiện tại, chưa nên kỳ vọng bứt phá tức thì.", "Thu nhập tăng nhẹ, thích hợp tiết kiệm và tích lũy vốn từng phần."],
+        "110111": [10, "Thiên Trạch Lý (履)", "Cát", "Đi trên đuôi hổ mà không bị cắn nhờ giữ lễ nghĩa và sự điềm tĩnh.", "Đối nhân xử thế khéo léo, tôn trọng nguyên tắc giúp vượt qua môi trường cạnh tranh.", "Giữ kỷ luật tài chính nghiêm ngặt thì tài vận an toàn và có dư."],
+        "111000": [11, "Địa Thiên Thái (泰)", "Đại Cát", "Trời đất giao hòa, âm dương tương thông; thời vận hanh thông nhất.", "Thuận lợi triển khai dự án mới, thăng tiến hoặc mở rộng quan hệ đối tác.", "Tài lộc vượng phát, dòng tiền lưu thông tốt; nên tái đầu tư khôn ngoan."],
+        "000111": [12, "Thiên Địa Bĩ (否)", "Thận Trọng", "Khí trời đất bế tắc không giao thông; cần thu mình giữ chính đạo chờ thời.", "Tránh thay đổi lớn hay đối đầu; tập trung củng cố nội lực và giữ ổn định.", "Thắt chặt chi tiêu, bảo toàn vốn, tuyệt đối tránh vay mượn đầu cơ."],
+        "101111": [13, "Thiên Hỏa Đồng Nhân (同人)", "Đại Cát", "Cùng chí hướng dưới ánh sáng công minh, hợp tác rộng mở đều thuận lợi.", "Phát huy tinh thần đồng đội, minh bạch mục tiêu sẽ thu hút nhân tài.", "Cơ hội kiếm tiền từ liên kết, dự án chung hoặc cộng đồng cùng giá trị."],
+        "111101": [14, "Hỏa Thiên Đại Hữu (大有)", "Đại Cát", "Mặt trời chiếu rọi giữa trời, tượng của sự sung túc, uy tín và thành tựu lớn.", "Vị thế được củng cố, dễ được cấp trên hoặc đối tác trọng dụng giao việc lớn.", "Tài chính dồi dào, có thu hoạch xứng đáng; nên trích một phần làm việc thiện."],
+        "001000": [15, "Địa Sơn Khiêm (謙)", "Đại Cát", "Núi ẩn trong lòng đất, càng khiêm tốn càng được kính trọng và hanh thông.", "Nhận công về tập thể, giữ thái độ cầu thị giúp sự nghiệp đi đường dài.", "Tài vận ổn định, ít biến động xấu nhờ biết đủ và quản trị rủi ro tốt."],
+        "000100": [16, "Lôi Địa Dự (豫)", "Cát", "Sấm vang trên đất báo hiệu mùa xuân, tinh thần phấn chấn dễ tạo đồng thuận.", "Thích hợp khởi động chiến dịch truyền thông, kết nối hoặc trình bày ý tưởng.", "Có tin vui tài chính, nhưng chớ vì hưng phấn mà chi tiêu quá tay."],
+        "100110": [17, "Trạch Lôi Tùy (隨)", "Cát", "Biết tùy thời linh hoạt theo lẽ phải, không cố chấp thì mọi việc trôi chảy.", "Lắng nghe phản hồi thị trường và thích ứng nhanh với thay đổi mới.", "Tiền bạc đến khi bạn theo sát xu hướng thực tế thay vì bảo thủ."],
+        "011001": [18, "Sơn Phong Cổ (蠱)", "Thận Trọng", "Cái cũ đã mục nát cần chấn chỉnh, dũng cảm sửa sai sẽ mở ra sinh khí mới.", "Rà soát lại quy trình tồn đọng, giải quyết dứt điểm nợ kỹ thuật hoặc mâu thuẫn cũ.", "Kiểm tra lại sổ sách, cắt bỏ khoản chi rò rỉ trước khi nghĩ đến lợi nhuận."],
+        "110000": [19, "Địa Trạch Lâm (臨)", "Đại Cát", "Khí dương đang lên mạnh mẽ, thời cơ tiếp cận mục tiêu lớn đã đến.", "Chủ động nắm bắt cơ hội, dẫn dắt đội nhóm với tinh thần trách nhiệm cao.", "Tài lộc tăng trưởng rõ rệt, nhưng vẫn cần dự phòng cho chu kỳ kế tiếp."],
+        "000011": [20, "Phong Địa Quan (觀)", "Bình Hòa", "Gió thổi trên mặt đất, là lúc quan sát tổng thể và soi xét lại bản thân.", "Khoan hành động vội; hãy phân tích dữ liệu và nhìn bức tranh dài hạn.", "Giữ nguyên danh mục hiện tại, quan sát thị trường trước khi xuống tiền."],
+        "100101": [21, "Hỏa Lôi Phệ Hạp (噬嗑)", "Bình Hòa", "Cắn đứt vật cản để thông suốt; cần quyết đoán xử lý vướng mắc.", "Giải quyết dứt khoát vấn đề nhân sự hoặc pháp lý đang kìm hãm tiến độ.", "Thu hồi công nợ hoặc minh bạch quyền lợi tài chính một cách rõ ràng."],
+        "101001": [22, "Sơn Hỏa Bí (賁)", "Cát", "Lửa soi chân núi tạo vẻ đẹp hài hòa; chú trọng hình thức đi kèm thực chất.", "Hoàn thiện hồ sơ, thương hiệu cá nhân hoặc bài thuyết trình chỉn chu.", "Chi tiêu hợp lý cho chất lượng và hình ảnh sẽ mang lại giá trị tương xứng."],
+        "000001": [23, "Sơn Địa Bác (剝)", "Thận Trọng", "Âm khí lấn át, nền tảng đang bị bào mòn; nên án binh bất động giữ mình.", "Không nên nhảy việc hay khởi sự lớn lúc này; ưu tiên bảo vệ thành quả cũ.", "Giữ chặt ngân sách, tránh mọi kênh đầu tư rủi ro hoặc cho vay."],
+        "100000": [24, "Địa Lôi Phục (復)", "Cát", "Một hào dương trở lại dưới đất, dấu hiệu hồi phục và khởi đầu chu kỳ mới.", "Sau giai đoạn trầm lắng, công việc bắt đầu có tín hiệu tích cực trở lại.", "Tài chính dần khởi sắc từ những đơn hàng hoặc nguồn thu nhỏ đầu tiên."],
+        "100111": [25, "Thiên Lôi Vô Vọng (無妄)", "Bình Hòa", "Giữ tâm ngay thẳng, không mưu cầu viển vông thì tự nhiên tránh được tai họa.", "Làm đúng phận sự và đạo đức nghề nghiệp; thành quả đến từ sự chân thực.", "Tránh đầu cơ theo tin đồn; lợi nhuận bền vững đến từ giá trị thật."],
+        "111001": [26, "Sơn Thiên Đại Súc (大畜)", "Đại Cát", "Núi giữ khí trời, tượng của sự tích tụ kiến thức, nhân tài và tài lực lớn.", "Thời điểm vàng để học sâu, tích lũy kinh nghiệm trước khi bước vào vai trò lớn.", "Tài sản tích tụ tốt, thích hợp đầu tư giá trị dài hạn và bất động sản."],
+        "100001": [27, "Sơn Lôi Di (頤)", "Bình Hòa", "Nuôi dưỡng thân tâm và lời nói; cẩn trọng điều mình tiếp nhận và phát ngôn.", "Chú ý giữ uy tín lời hứa, cân bằng giữa làm việc và nghỉ ngơi.", "Quản lý dòng tiền như dinh dưỡng: chi cho thứ nuôi lớn năng lực, bớt tiêu xài."],
+        "011110": [28, "Trạch Phong Đại Quá (大過)", "Thận Trọng", "Cây kèo chịu lực quá tải; cần giảm bớt gánh nặng hoặc tìm điểm tựa vững.", "Tránh ôm đồm quá sức; chia nhỏ mục tiêu và nhờ chuyên gia hỗ trợ.", "Không dùng đòn bẩy tài chính quá mức, ưu tiên an toàn thanh khoản."],
+        "010010": [29, "Thuần Khảm (坎)", "Thận Trọng", "Nước chảy qua ghềnh thác trùng điệp; giữ lòng tin và bình tĩnh sẽ vượt hiểm.", "Đối mặt thử thách bằng bản lĩnh chuyên môn, không hoảng loạn đổi hướng liên tục.", "Giữ quỹ dự phòng khẩn cấp, tránh quyết định tài chính trong tâm trạng lo âu."],
+        "101101": [30, "Thuần Ly (離)", "Cát", "Ánh sáng rực rỡ nhưng cần nương tựa vào vật đốt; sáng suốt và khiêm nhường sẽ bền.", "Tỏa sáng bằng năng lực thật, đồng thời giữ kết nối tốt với tổ chức.", "Tài vận sáng sủa nhờ trí tuệ, sáng tạo hoặc lĩnh vực truyền thông, công nghệ."],
+        "001110": [31, "Trạch Sơn Hàm (咸)", "Đại Cát", "Cảm ứng tự nhiên giữa người với người; sự chân thành tạo nên cơ duyên tốt.", "Rất thuận lợi cho đàm phán, tuyển dụng, hợp tác và mở rộng quan hệ.", "Có lộc từ sự tin tưởng của khách hàng và đối tác lâu năm."],
+        "011100": [32, "Lôi Phong Hằng (恆)", "Cát", "Sấm gió hòa hợp lâu dài; kiên định với mục tiêu cốt lõi sẽ sinh quả ngọt.", "Duy trì nhịp độ làm việc đều đặn, không bỏ cuộc giữa chừng.", "Tích tiểu thành đại, thu nhập ổn định và tăng trưởng bền bỉ."],
+        "001111": [33, "Thiên Sơn Độn (遁)", "Thận Trọng", "Biết lùi một bước đúng lúc để bảo toàn lực lượng và giữ thế chủ động.", "Tạm rời khỏi cuộc cạnh tranh vô ích, tập trung chuẩn bị cho bước đi khác.", "Thu gọn danh mục rủi ro, bảo vệ tài sản trước khi thị trường điều chỉnh."],
+        "111100": [34, "Lôi Thiên Đại Tráng (大壯)", "Cát", "Khí thế đang rất mạnh, nhưng cần dùng sức mạnh đúng lễ nghĩa mới không sứt mẻ.", "Quyết đoán thúc đẩy công việc, tránh nóng nảy áp đặt lên đồng nghiệp.", "Tài chính mạnh mẽ; kiểm soát cái tôi để không đầu tư theo cảm tính."],
+        "000101": [35, "Hỏa Địa Tấn (晉)", "Đại Cát", "Mặt trời mọc trên mặt đất, công danh và cơ hội thăng tiến rộng mở.", "Tích cực thể hiện năng lực, dễ được ghi nhận và cất nhắc.", "Thu nhập tăng tiến rõ rệt, có cơ hội nhận thưởng hoặc hợp đồng tốt."],
+        "101000": [36, "Địa Hỏa Minh Di (明夷)", "Thận Trọng", "Ánh sáng ẩn dưới đất; thời thế chưa thuận thì nên giấu tài, giữ mình.", "Kín tiếng trong kế hoạch, tránh phô trương dễ gây đố kỵ nơi làm việc.", "Bảo mật thông tin tài chính, giữ tiền an toàn và chờ thời cơ sáng hơn."],
+        "101011": [37, "Phong Hỏa Gia Nhân (家人)", "Cát", "Trong ấm ngoài êm; gia đạo và nội bộ vững vàng là gốc của thành công.", "Xây dựng văn hóa đội nhóm tin cậy, giữ kỷ cương từ việc nhỏ.", "Tài chính gia đình ổn định, quản lý chi tiêu minh bạch cùng người thân."],
+        "110101": [38, "Hỏa Trạch Khuê (睽)", "Thận Trọng", "Quan điểm trái ngược nhau; tôn trọng khác biệt trong việc nhỏ để giữ đại cục.", "Tìm điểm chung khi bất đồng với đối tác, tránh tranh cãi hơn thua.", "Cẩn trọng khi hùn hạp kinh doanh, nên tách bạch quyền lợi từ đầu."],
+        "001010": [39, "Thủy Sơn Kiển (蹇)", "Thận Trọng", "Trước mặt có núi hiểm trở và nước sâu; tạm dừng lại để soi xét và nhờ giúp đỡ.", "Đừng cố đâm đầu vào ngõ cụt; hãy đổi phương án hoặc tìm người dẫn đường.", "Hạn chế chi lớn, giữ an toàn dòng tiền qua giai đoạn chững lại."],
+        "010100": [40, "Lôi Thủy Giải (解)", "Cát", "Sấm mưa giải tỏa u ám; mọi bế tắc đang dần được tháo gỡ nhanh chóng.", "Nhanh tay giải quyết việc tồn đọng, tha thứ và tiến về phía trước.", "Dòng tiền khai thông trở lại, nợ nần hoặc vướng mắc tài chính có hướng ra."],
+        "110001": [41, "Sơn Trạch Tổn (損)", "Bình Hòa", "Bớt chỗ thừa để bù chỗ thiếu; chấp nhận nhượng bộ ngắn hạn để được dài lâu.", "Cắt giảm đầu việc kém hiệu quả, tập trung nguồn lực vào mũi nhọn.", "Giảm chi tiêu không cần thiết hôm nay là tích lũy tự do cho ngày mai."],
+        "100011": [42, "Phong Lôi Ích (益)", "Đại Cát", "Gió sấm tương trợ làm tăng trưởng; thời điểm tốt để cống hiến và mở rộng.", "Mạnh dạn học kỹ năng mới hoặc nhận dự án thử thách, lợi ích sẽ nhân lên.", "Tài lộc gia tăng, hợp đầu tư phát triển bản thân và mở rộng kinh doanh."],
+        "111110": [43, "Trạch Thiên Quải (夬)", "Cát", "Nước tràn đê cần quyết đoán khai thông; nói thẳng sự thật nhưng khéo léo.", "Dứt khoát loại bỏ thói quen xấu hoặc dự án kéo lùi tập thể.", "Thanh lý tài sản kém sinh lời, dứt điểm các khoản chi kéo dài."],
+        "011111": [44, "Thiên Phong Cấu (姤)", "Thận Trọng", "Cuộc gặp gỡ bất ngờ mang theo biến số; tỉnh táo trước những lời mời hấp dẫn.", "Kiểm chứng kỹ thông tin đối tác mới trước khi ký kết hợp tác.", "Cẩn thận cám dỗ lợi nhuận nhanh, tránh giao dịch thiếu kiểm chứng."],
+        "000110": [45, "Trạch Địa Tụy (萃)", "Cát", "Nước tụ về đầm, nhân tâm hội tụ; thích hợp tập hợp lực lượng làm việc lớn.", "Tổ chức hội thảo, kết nối cộng đồng hoặc củng cố đội ngũ nòng cốt.", "Dòng tiền tụ về nhờ uy tín tập thể; cần dự phòng rủi ro khi quy mô lớn."],
+        "011000": [46, "Địa Phong Thăng (升)", "Đại Cát", "Cây non vươn lên khỏi mặt đất; từng bước đi lên vững chắc và tự nhiên.", "Kiên trì leo từng nấc thang sự nghiệp, có quý nhân nâng đỡ đúng lúc.", "Thu nhập tăng đều theo năng lực thực tế, triển vọng dài hạn rất sáng."],
+        "010110": [47, "Trạch Thủy Khốn (困)", "Thận Trọng", "Nước cạn dưới đầm, hoàn cảnh thử thách ý chí; giữ lời nói chừng mực và bền gan.", "Ít nói làm nhiều, dùng sự điềm tĩnh để vượt qua giai đoạn thiếu nguồn lực.", "Thắt lưng buộc bụng, tập trung giữ uy tín cá nhân thay vì vay nóng."],
+        "011010": [48, "Thủy Phong Tỉnh (井)", "Bình Hòa", "Giếng nước nuôi sống muôn người; giá trị cốt lõi không đổi dù hoàn cảnh thay đổi.", "Rèn giũa chuyên môn sâu sắc; khi cần người khác tự khắc tìm đến bạn.", "Thu nhập bền vững từ nghề chính; nâng cấp công cụ làm việc để tăng hiệu suất."],
+        "101110": [49, "Trạch Hỏa Cách (革)", "Cát", "Lửa và nước giao tranh tạo đổi mới; cải cách đúng thời điểm sẽ lột xác thành công.", "Sẵn sàng đổi mới phương pháp làm việc cũ kỹ để bắt kịp thời cuộc.", "Cơ cấu lại tài chính hoặc mô hình kiếm tiền để tạo bước ngoặt mới."],
+        "011101": [50, "Hỏa Phong Đỉnh (鼎)", "Đại Cát", "Chiếc đỉnh vững ba chân luyện nên tinh hoa; tượng của vị thế và thành tựu bền vững.", "Khẳng định dấu ấn cá nhân, kết hợp tốt giữa kinh nghiệm và đổi mới.", "Tài lộc vững vàng, thích hợp xây dựng tài sản giá trị lâu dài."],
+        "100100": [51, "Thuần Chấn (震)", "Bình Hòa", "Sấm vang bất ngờ khiến lòng người giật mình, nhưng sau đó lại bình an.", "Giữ bình tĩnh trước biến động đột ngột; biến áp lực thành động lực hành động.", "Đừng hoảng loạn bán tháo hay chi tiêu bốc đồng khi thị trường rung lắc."],
+        "001001": [52, "Thuần Cấn (艮)", "Bình Hòa", "Hai ngọn núi đứng yên; biết dừng đúng lúc, tĩnh tâm suy xét là thượng sách.", "Tạm gác việc ngoài lề, tập trung hoàn thành dứt điểm việc trong tầm tay.", "Giữ nguyên trạng thái tài chính, tránh di chuyển vốn trong thời điểm này."],
+        "001011": [53, "Phong Sơn Tiệm (漸)", "Cát", "Cây trên núi lớn dần theo năm tháng; tiến từng bước tuần tự ắt tới đích.", "Không đốt cháy giai đoạn; xây dựng lộ trình sự nghiệp rõ ràng từng quý.", "Tài sản tăng trưởng chậm mà chắc, phù hợp tích sản dài hạn."],
+        "110100": [54, "Lôi Trạch Quy Muội (歸妹)", "Thận Trọng", "Hành động theo cảm xúc nhất thời dễ gặp bất lợi về sau; cần đặt lý trí lên trước.", "Xem xét kỹ vai trò và quyền lợi trước khi nhận nhiệm vụ mới.", "Tránh mua sắm hoặc đầu tư theo cảm hứng; đặt mục tiêu dài hạn lên đầu."],
+        "101100": [55, "Lôi Hỏa Phong (豐)", "Đại Cát", "Sấm chớp rực rỡ giữa trời, thời kỳ đỉnh cao của năng lượng và thành quả.", "Tận dụng tối đa đà thuận lợi để chốt mục tiêu lớn, nhưng giữ sự tỉnh táo.", "Tài lộc rực rỡ; nên trích lập quỹ dự phòng ngay khi đang ở đỉnh cao."],
+        "001101": [56, "Hỏa Sơn Lữ (旅)", "Bình Hòa", "Người lữ hành qua núi; thích ứng linh hoạt ở môi trường mới và giữ thái độ khiêm nhường.", "Thuận lợi cho công tác xa, chuyển đổi môi trường hoặc làm việc tự do.", "Quản lý chi phí đi lại, giao dịch cẩn thận khi ở nơi chưa quen thuộc."],
+        "011011": [57, "Thuần Tốn (巽)", "Cát", "Gió nhẹ thổi liên tục thấm sâu; sự mềm mỏng và kiên trì giúp thuyết phục lòng người.", "Truyền đạt ý kiến khéo léo, từng bước tạo ảnh hưởng tích cực trong tập thể.", "Lợi nhuận đến đều từ sự chăm sóc khách hàng bền bỉ và tinh tế."],
+        "110110": [58, "Thuần Đoài (兌)", "Cát", "Hai hồ nước nối liền, tượng của niềm vui, giao lưu và đối thoại cởi mở.", "Tăng cường trao đổi, học hỏi đồng nghiệp; giữ tinh thần lạc quan tích cực.", "Có lộc từ giao thương, dịch vụ hoặc các hoạt động kết nối khách hàng."],
+        "010011": [59, "Phong Thủy Hoán (渙)", "Cát", "Gió thổi tan băng giá; xóa bỏ ngăn cách và giải tỏa áp lực tích tụ.", "Chủ động hòa giải hiểu lầm, làm mới không khí làm việc.", "Tiền bạc lưu thông thoáng hơn sau khi tháo gỡ được nút thắt cũ."],
+        "110010": [60, "Thủy Trạch Tiết (節)", "Bình Hòa", "Nước trong hồ cần có bờ giữ mực; biết tiết chế hợp lý thì mọi việc bền lâu.", "Cân bằng thời gian làm việc và nghỉ ngơi, tránh đặt quy tắc quá khắt khe.", "Lập ngân sách rõ ràng, tiết kiệm vừa phải để duy trì chất lượng sống."],
+        "110011": [61, "Phong Trạch Trung Phu (中孚)", "Đại Cát", "Lòng thành từ bên trong cảm hóa được cả vật vô tri; chữ tín là vàng.", "Giữ lời hứa và sự minh bạch tuyệt đối, đối tác sẽ tự nguyện đồng hành.", "Tài lộc đến từ uy tín lâu năm; hợp đồng ký kết giai đoạn này rất bền."],
+        "001100": [62, "Lôi Sơn Tiểu Quá (小過)", "Thận Trọng", "Chim nhỏ bay thấp thì an toàn; nên làm việc vừa sức, khiêm nhường và tỉ mỉ.", "Chú ý tiểu tiết trong công việc, chưa nên mưu cầu kế hoạch quá tham vọng.", "Chi tiêu tiết kiệm, ưu tiên các khoản nhỏ chắc chắn thay vì mạo hiểm."],
+        "101010": [63, "Thủy Hỏa Ký Tế (既濟)", "Cát", "Lửa dưới nước trên giúp nấu chín mọi việc; thành công đã hiện hữu nhưng cần giữ gìn.", "Hoàn thiện khâu hậu kiểm, tránh chủ quan khi thấy kết quả ban đầu đã tốt.", "Bảo toàn thành quả tài chính, không để sơ suất nhỏ làm hao hụt lợi nhuận."],
+        "010101": [64, "Hỏa Thủy Vị Tế (未濟)", "Bình Hòa", "Mọi thứ vẫn đang tiếp diễn chưa khép lại; còn nhiều dư địa để hoàn thiện và bứt phá.", "Kiên trì hoàn tất những bước cuối cùng, cẩn trọng trong từng chi tiết chuyển giao.", "Cơ hội tài chính vẫn ở phía trước, hãy chuẩn bị kỹ nguồn lực cho chặng mới."]
+      };
+
+      const appEl = document.getElementById("app");
+      const castBtn = document.getElementById("castBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const shareBtn = document.getElementById("shareBtn");
+      const stepLabel = document.getElementById("stepLabel");
+      const stepDots = Array.from(document.querySelectorAll(".step-dot"));
+      const coinSlots = Array.from(document.querySelectorAll(".coin-slot"));
+      const hexagramBox = document.getElementById("hexagramBox");
+      const hexagramEmpty = document.getElementById("hexagramEmpty");
+      const resultCard = document.getElementById("resultCard");
+      const hexNumEl = document.getElementById("hexNum");
+      const hexTitleEl = document.getElementById("hexTitle");
+      const hexTrigramsEl = document.getElementById("hexTrigrams");
+      const verdictPillEl = document.getElementById("verdictPill");
+      const overviewTextEl = document.getElementById("overviewText");
+      const careerTextEl = document.getElementById("careerText");
+      const wealthTextEl = document.getElementById("wealthText");
+      const toastEl = document.getElementById("toast");
+
+      const YAO_NAMES = ["Sơ hào", "Hào 2", "Hào 3", "Hào 4", "Hào 5", "Thượng"];
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let isCasting = false;
+      let currentSummaryText = "";
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2400);
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function tossThreeCoins() {
+        // 3 = Ngửa (Dương), 2 = Sấp (Âm)
+        const coins = [0, 1, 2].map(() => (Math.random() < 0.5 ? 3 : 2));
+        const sum = coins[0] + coins[1] + coins[2];
+        // 6: Lão Âm (0, moving), 7: Thiếu Dương (1), 8: Thiếu Âm (0), 9: Lão Dương (1, moving)
+        const isYang = sum === 7 || sum === 9;
+        const isMoving = sum === 6 || sum === 9;
+        const label =
+          sum === 9 ? "Lão Dương" :
+          sum === 7 ? "Dương" :
+          sum === 6 ? "Lão Âm" : "Âm";
+
+        return { coins, sum, isYang, isMoving, label };
+      }
+
+      function updateCoinsUI(coins) {
+        coinSlots.forEach((slot, idx) => {
+          const coinEl = slot.querySelector(".coin");
+          const labelEl = slot.querySelector(".coin-face-label");
+          const isYangFace = coins[idx] === 3;
+
+          slot.classList.remove("is-yang", "is-yin", "revealed");
+          coinEl.classList.remove("flipping");
+
+          // Force reflow so the keyframe restarts cleanly for every throw
+          void coinEl.offsetWidth;
+
+          if (!prefersReducedMotion) {
+            coinEl.classList.add("flipping");
+          }
+
+          slot.classList.add(isYangFace ? "is-yang" : "is-yin", "revealed");
+          labelEl.textContent = isYangFace ? "Ngửa" : "Sấp";
+        });
+      }
+
+      function appendYaoLine(index, result) {
+        hexagramEmpty.classList.add("hidden");
+
+        const row = document.createElement("div");
+        row.className = "yao-row";
+
+        const idxEl = document.createElement("span");
+        idxEl.className = "yao-index";
+        idxEl.textContent = YAO_NAMES[index];
+
+        const barEl = document.createElement("div");
+        barEl.className = `yao-bar ${result.isYang ? "yang" : "yin"}${result.isMoving ? " moving" : ""}`;
+
+        if (result.isYang) {
+          const seg = document.createElement("span");
+          seg.className = "seg";
+          barEl.appendChild(seg);
+        } else {
+          const seg1 = document.createElement("span");
+          const seg2 = document.createElement("span");
+          seg1.className = "seg";
+          seg2.className = "seg";
+          barEl.appendChild(seg1);
+          barEl.appendChild(seg2);
+        }
+
+        const metaEl = document.createElement("span");
+        metaEl.className = `yao-meta${result.isMoving ? " moving" : ""}`;
+        metaEl.textContent = result.isMoving
+          ? (result.isYang ? "Dương ○" : "Âm ×")
+          : result.label;
+
+        row.appendChild(idxEl);
+        row.appendChild(barEl);
+        row.appendChild(metaEl);
+        hexagramBox.appendChild(row);
+      }
+
+      function resetBoard() {
+        const rows = hexagramBox.querySelectorAll(".yao-row");
+        rows.forEach((r) => r.remove());
+        hexagramEmpty.classList.remove("hidden");
+
+        resultCard.classList.remove("visible");
+        stepDots.forEach((dot) => dot.classList.remove("active", "done"));
+        coinSlots.forEach((slot) => {
+          slot.classList.remove("is-yang", "is-yin", "revealed");
+          slot.querySelector(".coin").classList.remove("flipping");
+          slot.querySelector(".coin-face-label").textContent = "";
+        });
+        stepLabel.textContent = "Tĩnh tâm, khởi niệm rồi gieo 6 hào";
+        currentSummaryText = "";
+      }
+
+      function renderResult(binaryKey, movingLines) {
+        const [num, name, verdict, overview, career, wealth] = HEXAGRAMS[binaryKey];
+        const lowerTrigram = TRIGRAMS[binaryKey.slice(0, 3)];
+        const upperTrigram = TRIGRAMS[binaryKey.slice(3, 6)];
+
+        hexNumEl.textContent = `QUẺ SỐ ${String(num).padStart(2, "0")}`;
+        hexTitleEl.textContent = name;
+        hexTrigramsEl.textContent = `Thượng: ${upperTrigram} · Hạ: ${lowerTrigram}`;
+
+        verdictPillEl.textContent = verdict;
+        verdictPillEl.className = "verdict-pill";
+        if (verdict === "Thận Trọng") {
+          verdictPillEl.classList.add("caution");
+        } else if (verdict === "Bình Hòa") {
+          verdictPillEl.classList.add("neutral");
+        }
+
+        const movingNote = movingLines.length > 0
+          ? ` (Hào động: ${movingLines.join(", ")})`
+          : "";
+
+        overviewTextEl.textContent = overview + movingNote;
+        careerTextEl.textContent = career;
+        wealthTextEl.textContent = wealth;
+
+        currentSummaryText = [
+          `Quẻ ${String(num).padStart(2, "0")}: ${name} [${verdict}]`,
+          `Thượng: ${upperTrigram} · Hạ: ${lowerTrigram}`,
+          `• Tổng quan: ${overview}${movingNote}`,
+          `• Sự nghiệp: ${career}`,
+          `• Tài lộc: ${wealth}`
+        ].join("\n");
+
+        resultCard.classList.add("visible");
+        resultCard.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "nearest" });
+      }
+
+      async function castHexagram() {
+        if (isCasting) return;
+        isCasting = true;
+        resetBoard();
+        appEl.classList.add("casting");
+        castBtn.disabled = true;
+        castBtn.textContent = "Đang gieo 6 hào...";
+
+        const bits = [];
+        const movingLines = [];
+        const stepDelay = prefersReducedMotion ? 30 : 410;
+
+        for (let i = 0; i < 6; i++) {
+          stepDots[i].classList.add("active");
+          stepLabel.textContent = `Đang gieo ${YAO_NAMES[i]} (${i + 1}/6)...`;
+
+          const throwResult = tossThreeCoins();
+          updateCoinsUI(throwResult.coins);
+
+          await sleep(prefersReducedMotion ? 10 : 250);
+          appendYaoLine(i, throwResult);
+
+          bits.push(throwResult.isYang ? "1" : "0");
+          if (throwResult.isMoving) {
+            movingLines.push(YAO_NAMES[i]);
+          }
+
+          stepDots[i].classList.remove("active");
+          stepDots[i].classList.add("done");
+
+          if (i < 5) {
+            await sleep(stepDelay - (prefersReducedMotion ? 10 : 250));
+          }
+        }
+
+        appEl.classList.remove("casting");
+        stepLabel.textContent = "Đã thành quẻ — chiêm nghiệm lời khuyên";
+        castBtn.disabled = false;
+        castBtn.textContent = "Gieo quẻ 6 hào";
+        isCasting = false;
+
+        renderResult(bits.join(""), movingLines);
+      }
+
+      async function copySummary() {
+        if (!currentSummaryText) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(currentSummaryText);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = currentSummaryText;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast("Đã sao chép tóm tắt quẻ");
+        } catch {
+          showToast("Không thể sao chép tự động");
+        }
+      }
+
+      castBtn.addEventListener("click", castHexagram);
+      resetBtn.addEventListener("click", () => {
+        if (isCasting) return;
+        resetBoard();
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+      });
+      shareBtn.addEventListener("click", copySummary);
+    })();
+  </script>
+</body>
+</html>

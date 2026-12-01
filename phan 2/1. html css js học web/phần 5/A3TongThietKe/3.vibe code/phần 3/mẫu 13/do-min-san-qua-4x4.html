@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Dò Mìn Săn Quà 4×4</title>
+  <style>
+    :root {
+      --bg-base: #0b1120;
+      --bg-surface: #131c31;
+      --bg-card: #1b2742;
+      --bg-card-hover: #233254;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-gold: #fbbf24;
+      --accent-gold-dim: rgba(251, 191, 36, 0.16);
+      --accent-emerald: #10b981;
+      --accent-emerald-dim: rgba(16, 185, 129, 0.16);
+      --accent-rose: #f43f5e;
+      --accent-rose-dim: rgba(244, 63, 94, 0.18);
+      --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(251, 191, 36, 0.10), transparent 45%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-group p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .badge-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-info strong {
+      color: var(--text-primary);
+    }
+
+    /* Score & Progress Panel */
+    .score-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .score-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .score-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .score-value-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .score-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.28s var(--ease-out-expo), color 0.25s ease;
+    }
+
+    .score-value.bump {
+      transform: scale(1.14);
+    }
+
+    .score-value.forfeit {
+      color: var(--accent-rose);
+    }
+
+    .score-max {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .step-counter {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-gold));
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.38s var(--ease-out-expo);
+      will-change: transform;
+    }
+
+    .progress-fill.forfeit {
+      background: var(--accent-rose);
+    }
+
+    /* Status Pill */
+    .status-bar {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: opacity 0.25s var(--ease-out-expo), transform 0.25s var(--ease-out-expo), background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .status-bar.safe {
+      background: var(--accent-emerald-dim);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .status-bar.bomb {
+      background: var(--accent-rose-dim);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+
+    .status-bar.claimed {
+      background: var(--accent-gold-dim);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+    }
+
+    /* 4x4 Grid */
+    .board-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      perspective: 1000px;
+    }
+
+    .board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .board.shake {
+      animation: boardShake 0.42s var(--ease-out-expo);
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-6px, 0, 0); }
+      40% { transform: translate3d(6px, 0, 0); }
+      60% { transform: translate3d(-4px, 0, 0); }
+      80% { transform: translate3d(4px, 0, 0); }
+    }
+
+    .tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      perspective: 700px;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tile:disabled {
+      cursor: default;
+    }
+
+    .tile-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.48s var(--ease-out-expo);
+      will-change: transform;
+    }
+
+    .tile:not(:disabled):active .tile-inner {
+      transform: scale(0.94);
+    }
+
+    .tile.flipped .tile-inner {
+      transform: rotateY(180deg);
+    }
+
+    .tile-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-md);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tile-front {
+      background: linear-gradient(160deg, #213052 0%, #17223b 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        0 4px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .tile-front::after {
+      content: "?";
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: rgba(248, 250, 252, 0.28);
+    }
+
+    .tile-back {
+      transform: rotateY(180deg);
+      background: var(--bg-surface);
+    }
+
+    .tile.is-gift .tile-back {
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.08) 100%);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .tile.is-bomb .tile-back {
+      background: linear-gradient(160deg, rgba(244, 63, 94, 0.30) 0%, rgba(244, 63, 94, 0.10) 100%);
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .tile.peek .tile-inner {
+      opacity: 0.45;
+    }
+
+    .tile-icon {
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+
+    .tile-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .tile.is-gift .tile-tag {
+      color: #6ee7b7;
+    }
+
+    .tile.is-bomb .tile-tag {
+      color: #fda4af;
+    }
+
+    /* Controls */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.22s var(--ease-out-expo), opacity 0.22s ease, background-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-claim {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #111827;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-restart {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-primary-restart {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Voucher Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-out-expo);
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      transform: translateY(16px) scale(0.96);
+      transition: transform 0.34s var(--ease-out-expo);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-emoji {
+      font-size: 2.5rem;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .voucher-box {
+      background: var(--bg-base);
+      border: 1.5px dashed rgba(251, 191, 36, 0.6);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      margin-bottom: 14px;
+    }
+
+    .voucher-discount {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      user-select: all;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease-out-expo), transform 0.25s var(--ease-out-expo);
+      z-index: 80;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1>🎁 Dò Mìn Săn Quà</h1>
+        <p>Mở ô quà +5%, né 3 quả bom ẩn</p>
+      </div>
+      <div class="badge-info" aria-label="Thông tin bàn chơi">
+        <span>🎁 <strong id="giftsLeft">13</strong></span>
+        <span>•</span>
+        <span>💣 <strong>3</strong></span>
+      </div>
+    </header>
+
+    <section class="score-panel" aria-live="polite">
+      <div class="score-top">
+        <div>
+          <div class="score-label">Ưu đãi tích lũy</div>
+          <div class="score-value-wrap">
+            <span class="score-value" id="discountValue">0%</span>
+            <span class="score-max">/ 50%</span>
+          </div>
+        </div>
+        <div class="step-counter" id="stepCounter">0 / 10 ô tối đa</div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <div class="status-bar" id="statusBar">
+      Chạm vào ô bất kỳ để bắt đầu săn mã giảm giá!
+    </div>
+
+    <section class="board-wrap" aria-label="Bảng dò mìn 4 nhân 4">
+      <div class="board" id="board"></div>
+    </section>
+
+    <section class="actions">
+      <button type="button" class="btn btn-claim" id="claimBtn" disabled>
+        Dừng và Nhận mã
+      </button>
+      <button type="button" class="btn btn-primary-restart hidden" id="restartBtn">
+        Chơi lại
+      </button>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="voucherModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-emoji">🎉</div>
+      <h2 class="modal-title" id="modalTitle">Chúc mừng bạn!</h2>
+      <p class="modal-sub" id="modalSub">Bạn đã chốt thành công mã giảm giá.</p>
+      <div class="voucher-box">
+        <div class="voucher-discount" id="voucherDiscountLabel">GIẢM 0%</div>
+        <div class="voucher-code" id="voucherCodeText">SANQUA00</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-claim" id="copyCodeBtn">Sao chép mã</button>
+        <button type="button" class="btn btn-restart" id="modalRestartBtn">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const TOTAL_TILES = 16;
+      const BOMB_COUNT = 3;
+      const GIFT_COUNT = TOTAL_TILES - BOMB_COUNT; // 13
+      const STEP_DISCOUNT = 5;
+      const MAX_DISCOUNT = 50;
+      const MAX_SAFE_STEPS = MAX_DISCOUNT / STEP_DISCOUNT; // 10
+
+      const boardEl = document.getElementById('board');
+      const discountValueEl = document.getElementById('discountValue');
+      const stepCounterEl = document.getElementById('stepCounter');
+      const progressBarEl = document.getElementById('progressBar');
+      const progressFillEl = document.getElementById('progressFill');
+      const giftsLeftEl = document.getElementById('giftsLeft');
+      const statusBarEl = document.getElementById('statusBar');
+      const claimBtnEl = document.getElementById('claimBtn');
+      const restartBtnEl = document.getElementById('restartBtn');
+
+      const voucherModalEl = document.getElementById('voucherModal');
+      const modalSubEl = document.getElementById('modalSub');
+      const voucherDiscountLabelEl = document.getElementById('voucherDiscountLabel');
+      const voucherCodeTextEl = document.getElementById('voucherCodeText');
+      const copyCodeBtnEl = document.getElementById('copyCodeBtn');
+      const modalRestartBtnEl = document.getElementById('modalRestartBtn');
+      const toastEl = document.getElementById('toast');
+
+      let deck = [];
+      let revealed = [];
+      let discount = 0;
+      let safeOpened = 0;
+      let gameOver = false;
+      let currentCode = '';
+      let toastTimer = null;
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      function generateVoucherCode(pct) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let suffix = '';
+        for (let i = 0; i < 4; i++) {
+          suffix += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return `SANQUA${pct}-${suffix}`;
+      }
+
+      function setStatus(text, tone = '') {
+        statusBarEl.textContent = text;
+        statusBarEl.className = 'status-bar' + (tone ? ` ${tone}` : '');
+      }
+
+      function updateScoreUI(isForfeit = false) {
+        discountValueEl.textContent = `${discount}%`;
+        discountValueEl.classList.toggle('forfeit', isForfeit);
+
+        if (!isForfeit && discount > 0) {
+          discountValueEl.classList.remove('bump');
+          void discountValueEl.offsetWidth;
+          discountValueEl.classList.add('bump');
+        } else {
+          discountValueEl.classList.remove('bump');
+        }
+
+        stepCounterEl.textContent = `${safeOpened} / ${MAX_SAFE_STEPS} ô tối đa`;
+        giftsLeftEl.textContent = String(GIFT_COUNT - safeOpened);
+
+        const ratio = Math.min(1, discount / MAX_DISCOUNT);
+        progressFillEl.style.transform = `scaleX(${ratio})`;
+        progressFillEl.classList.toggle('forfeit', isForfeit);
+        progressBarEl.setAttribute('aria-valuenow', String(discount));
+
+        claimBtnEl.disabled = gameOver || discount === 0;
+        if (discount > 0 && !gameOver) {
+          claimBtnEl.textContent = `Dừng và Nhận mã ${discount}%`;
+        } else {
+          claimBtnEl.textContent = 'Dừng và Nhận mã';
+        }
+      }
+
+      function revealRemainingTiles(onlyBombs = false) {
+        const tileNodes = boardEl.querySelectorAll('.tile');
+        tileNodes.forEach((tile, idx) => {
+          tile.disabled = true;
+          if (!revealed[idx]) {
+            if (!onlyBombs || deck[idx] === 'bomb') {
+              tile.classList.add('flipped', 'peek');
+            }
+          }
+        });
+      }
+
+      function openVoucherModal() {
+        currentCode = generateVoucherCode(discount);
+        modalSubEl.textContent = `Bạn đã dừng đúng lúc với ${safeOpened} ô quà an toàn.`;
+        voucherDiscountLabelEl.textContent = `MÃ GIẢM GIÁ ${discount}%`;
+        voucherCodeTextEl.textContent = currentCode;
+        voucherModalEl.classList.add('open');
+      }
+
+      function closeVoucherModal() {
+        voucherModalEl.classList.remove('open');
+      }
+
+      function handleClaim() {
+        if (gameOver || discount === 0) return;
+        gameOver = true;
+        claimBtnEl.classList.add('hidden');
+        restartBtnEl.classList.remove('hidden');
+        revealRemainingTiles(false);
+        setStatus(`Đã chốt mã giảm ${discount}%! Chúc mừng bạn.`, 'claimed');
+        updateScoreUI(false);
+        openVoucherModal();
+      }
+
+      function handleBombHit() {
+        gameOver = true;
+        discount = 0;
+
+        boardEl.classList.remove('shake');
+        void boardEl.offsetWidth;
+        boardEl.classList.add('shake');
+
+        revealRemainingTiles(true);
+        claimBtnEl.classList.add('hidden');
+        restartBtnEl.classList.remove('hidden');
+
+        setStatus('Ôi không! Bạn trúng bom và mất toàn bộ điểm lượt này.', 'bomb');
+        updateScoreUI(true);
+      }
+
+      function handleTileTap(index, tileEl) {
+        if (gameOver || revealed[index]) return;
+
+        revealed[index] = true;
+        tileEl.classList.add('flipped');
+        tileEl.disabled = true;
+
+        if (deck[index] === 'bomb') {
+          handleBombHit();
+          return;
+        }
+
+        safeOpened += 1;
+        discount = Math.min(MAX_DISCOUNT, discount + STEP_DISCOUNT);
+        updateScoreUI(false);
+
+        if (discount >= MAX_DISCOUNT) {
+          setStatus('Tuyệt vời! Bạn đã đạt mức giảm tối đa 50%!', 'claimed');
+          setTimeout(() => {
+            if (!gameOver) handleClaim();
+          }, 420);
+        } else {
+          setStatus(`An toàn! +5% ưu đãi — tiếp tục hay nhận mã ${discount}%?`, 'safe');
+        }
+      }
+
+      function createBoard() {
+        deck = shuffle([
+          ...Array(GIFT_COUNT).fill('gift'),
+          ...Array(BOMB_COUNT).fill('bomb')
+        ]);
+        revealed = Array(TOTAL_TILES).fill(false);
+        discount = 0;
+        safeOpened = 0;
+        gameOver = false;
+        currentCode = '';
+
+        closeVoucherModal();
+        boardEl.classList.remove('shake');
+        claimBtnEl.classList.remove('hidden');
+        restartBtnEl.classList.add('hidden');
+
+        setStatus('Chạm vào ô bất kỳ để bắt đầu săn mã giảm giá!');
+        updateScoreUI(false);
+
+        boardEl.innerHTML = '';
+        const fragment = document.createDocumentFragment();
+
+        deck.forEach((type, idx) => {
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = `tile ${type === 'bomb' ? 'is-bomb' : 'is-gift'}`;
+          tile.setAttribute('aria-label', `Ô số ${idx + 1}`);
+
+          const inner = document.createElement('span');
+          inner.className = 'tile-inner';
+
+          const front = document.createElement('span');
+          front.className = 'tile-face tile-front';
+
+          const back = document.createElement('span');
+          back.className = 'tile-face tile-back';
+
+          const icon = document.createElement('span');
+          icon.className = 'tile-icon';
+          icon.textContent = type === 'bomb' ? '💣' : '🎁';
+
+          const tag = document.createElement('span');
+          tag.className = 'tile-tag';
+          tag.textContent = type === 'bomb' ? 'BOM!' : '+5%';
+
+          back.append(icon, tag);
+          inner.append(front, back);
+          tile.appendChild(inner);
+
+          tile.addEventListener('click', () => handleTileTap(idx, tile));
+          fragment.appendChild(tile);
+        });
+
+        boardEl.appendChild(fragment);
+      }
+
+      async function copyVoucherCode() {
+        if (!currentCode) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(currentCode);
+          } else {
+            const temp = document.createElement('textarea');
+            temp.value = currentCode;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+          }
+          showToast(`Đã sao chép mã: ${currentCode}`);
+          copyCodeBtnEl.textContent = '✓ Đã sao chép mã';
+          setTimeout(() => {
+            copyCodeBtnEl.textContent = 'Sao chép mã';
+          }, 1800);
+        } catch {
+          showToast('Hãy chạm giữ vào mã để sao chép thủ công');
+        }
+      }
+
+      claimBtnEl.addEventListener('click', handleClaim);
+      restartBtnEl.addEventListener('click', createBoard);
+      modalRestartBtnEl.addEventListener('click', createBoard);
+      copyCodeBtnEl.addEventListener('click', copyVoucherCode);
+
+      voucherModalEl.addEventListener('click', (e) => {
+        if (e.target === voucherModalEl) {
+          closeVoucherModal();
+        }
+      });
+
+      createBoard();
+    })();
+  </script>
+</body>
+</html>

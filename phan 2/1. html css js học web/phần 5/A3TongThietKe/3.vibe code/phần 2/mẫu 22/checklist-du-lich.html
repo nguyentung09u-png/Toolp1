@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#F6F5F0" />
+  <title>Checklist Hành Lý Du Lịch Thông Minh</title>
+  <style>
+    :root {
+      --bg: #F6F5F0;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE4;
+      --surface-hover: #F2F0E8;
+      --ink: #14181F;
+      --ink-secondary: #525B66;
+      --ink-muted: #7C8591;
+      --border: rgba(20, 24, 31, 0.09);
+      --border-strong: rgba(20, 24, 31, 0.16);
+
+      --accent: #0F766E;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(15, 118, 110, 0.10);
+      --accent-border: rgba(15, 118, 110, 0.25);
+
+      --warm: #D97706;
+      --warm-soft: rgba(217, 119, 6, 0.12);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 999px;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+      --shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.04), 0 1px 1px rgba(20, 24, 31, 0.03);
+      --shadow-md: 0 8px 24px rgba(20, 24, 31, 0.08), 0 2px 6px rgba(20, 24, 31, 0.04);
+      --shadow-sheet: 0 -10px 40px rgba(20, 24, 31, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+
+    button, a, [role="button"], .chip, .check-item {
+      touch-action: manipulation;
+    }
+
+    button, [role="button"], .chip {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Top Progress Header */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 245, 240, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .progress-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    .progress-pill.is-complete {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: rgba(5, 150, 105, 0.25);
+    }
+
+    /* 60fps GPU-composited scaleX progress bar */
+    .progress-track {
+      position: relative;
+      height: 7px;
+      width: 100%;
+      background: rgba(20, 24, 31, 0.08);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      border-radius: var(--radius-full);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+      transition: transform 240ms var(--ease-out), background-color 240ms var(--ease-out);
+    }
+
+    .progress-fill.is-complete {
+      background: var(--success);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 0;
+      display: grid;
+      gap: 18px;
+    }
+
+    /* Configurator Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+
+    .config-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    @media (min-width: 700px) {
+      .config-grid {
+        grid-template-columns: 1.35fr 1fr;
+        align-items: start;
+        gap: 24px;
+      }
+    }
+
+    .section-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    /* Trip Type Selector */
+    .trip-types {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .trip-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-align: center;
+      transition: transform 140ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .trip-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .trip-btn:hover {
+        background: var(--surface-hover);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .trip-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .trip-emoji {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .trip-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .trip-hint {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      line-height: 1.25;
+    }
+
+    .trip-btn.is-active .trip-hint {
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    /* Days Stepper */
+    .days-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+
+    .stepper-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out), opacity 150ms var(--ease-out);
+    }
+
+    .stepper-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .stepper-btn:hover:not(:disabled) {
+        background: var(--surface-hover);
+      }
+    }
+
+    .days-display {
+      text-align: center;
+    }
+
+    .days-number {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .days-unit {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .days-presets {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .preset-chip:active {
+      transform: scale(0.95);
+    }
+
+    .preset-chip.is-active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    /* Toolbar: Filter + Quick Add + Reset */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 7px 12px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      transition: transform 120ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .filter-pill:active {
+      transform: scale(0.96);
+    }
+
+    .filter-pill.is-active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      padding: 7px 12px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: transform 120ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-ghost:hover {
+        background: var(--surface-hover);
+      }
+    }
+
+    /* Add Custom Item Form */
+    .add-item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .add-form {
+        grid-template-columns: 1.8fr 1.2fr 84px auto;
+        align-items: center;
+      }
+    }
+
+    .add-row-sub {
+      display: grid;
+      grid-template-columns: 1fr 84px auto;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .add-row-sub {
+        display: contents;
+      }
+    }
+
+    .input-field {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .btn-primary {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 120ms var(--ease-out), opacity 150ms var(--ease-out);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        opacity: 0.92;
+      }
+    }
+
+    /* Checklist Groups */
+    .groups-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .groups-grid {
+        grid-template-columns: repeat(2, 1fr);
+        align-items: start;
+      }
+    }
+
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(246, 245, 240, 0.45);
+    }
+
+    .group-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .group-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .group-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .group-count.is-done {
+      color: var(--success);
+      background: var(--success-soft);
+      border-color: rgba(5, 150, 105, 0.25);
+    }
+
+    .item-list {
+      list-style: none;
+      margin: 0;
+      padding: 6px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out), background-color 150ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .check-item:active {
+      transform: scale(0.985);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .check-item:hover {
+        background: var(--bg);
+      }
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .checkbox-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.75px solid var(--border-strong);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .checkbox-box svg {
+      width: 14px;
+      height: 14px;
+      stroke: #FFFFFF;
+      stroke-width: 2.6;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .check-item.is-checked .checkbox-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .check-item.is-checked .checkbox-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .item-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: color 160ms var(--ease-out), opacity 160ms var(--ease-out);
+      word-break: break-word;
+    }
+
+    .check-item.is-checked .item-text {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .item-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .qty-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+    }
+
+    .check-item.is-checked .qty-badge {
+      opacity: 0.55;
+    }
+
+    .delete-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+      transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .delete-btn:active {
+      transform: scale(0.9);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .delete-btn:hover {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+    }
+
+    .empty-group {
+      padding: 18px 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Travel Accessories Quick-Order Section */
+    .accessories-section {
+      margin-top: 6px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin: 2px 0 0;
+    }
+
+    .accessories-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .accessories-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .accessories-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .acc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .acc-card.is-recommended {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, rgba(15, 118, 110, 0.03) 0%, #FFFFFF 45%);
+    }
+
+    .acc-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .acc-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .acc-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .acc-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 3px;
+      line-height: 1.3;
+    }
+
+    .acc-desc {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .acc-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .acc-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .btn-order {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 120ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .btn-order:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-order:hover {
+        background: var(--accent);
+      }
+    }
+
+    .btn-order.is-ordered {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    /* Recent Orders Inline Summary */
+    .orders-banner {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: none;
+      gap: 8px;
+    }
+
+    .orders-banner.is-visible {
+      display: grid;
+    }
+
+    .orders-banner-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--success);
+      margin: 0;
+    }
+
+    .orders-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .order-chip {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    /* Quick-Order Bottom Sheet / Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 24, 31, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (min-width: 600px) {
+      .sheet-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+      box-shadow: var(--shadow-sheet);
+      transform: translateY(100%);
+      transition: transform 280ms var(--ease-drawer);
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .sheet-backdrop.is-open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 600px) {
+      .sheet-panel {
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        transform: scale(0.96);
+        opacity: 0;
+        transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+      }
+
+      .sheet-backdrop.is-open .sheet-panel {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+    }
+
+    @media (min-width: 600px) {
+      .sheet-handle {
+        display: none;
+      }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      color: var(--ink-secondary);
+      transition: transform 120ms var(--ease-out);
+    }
+
+    .sheet-close:active {
+      transform: scale(0.92);
+    }
+
+    .sheet-product {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin: 12px 0 16px;
+      cursor: pointer;
+    }
+
+    .checkbox-inline input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    /* Sonner-style Toast */
+    .toast-region {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 380px);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      transition: transform 280ms var(--ease-out), opacity 240ms var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast-action {
+      color: #5EEAD4;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 20V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12"/>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+              <path d="M6 12h12"/>
+              <path d="M9 20v2"/><path d="M15 20v2"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Checklist Hành Lý Thông Minh</h1>
+            <p class="brand-sub" id="tripSummary">Đi Biển • 3 ngày</p>
+          </div>
+        </div>
+        <div class="progress-stats">
+          <span class="progress-pill tabular" id="progressText">0 / 0 món (0%)</span>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarWrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Trip Configurator -->
+    <section class="card" aria-label="Thiết lập chuyến đi">
+      <div class="config-grid">
+        <div>
+          <span class="section-label">1. Chọn loại hình chuyến đi</span>
+          <div class="trip-types" role="radiogroup" aria-label="Loại hình chuyến đi">
+            <button type="button" class="trip-btn is-active" data-trip="beach" role="radio" aria-checked="true">
+              <span class="trip-emoji" aria-hidden="true">🏖️</span>
+              <span class="trip-name">Biển</span>
+              <span class="trip-hint">Đồ bơi, chống nắng</span>
+            </button>
+            <button type="button" class="trip-btn" data-trip="mountain" role="radio" aria-checked="false">
+              <span class="trip-emoji" aria-hidden="true">⛰️</span>
+              <span class="trip-name">Núi</span>
+              <span class="trip-hint">Giữ ấm, leo dốc</span>
+            </button>
+            <button type="button" class="trip-btn" data-trip="business" role="radio" aria-checked="false">
+              <span class="trip-emoji" aria-hidden="true">💼</span>
+              <span class="trip-name">Công tác</span>
+              <span class="trip-hint">Lịch sự, thiết bị</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="section-label">2. Số ngày đi (1–14 ngày)</span>
+          <div class="days-control">
+            <button type="button" class="stepper-btn" id="daysMinus" aria-label="Giảm 1 ngày">−</button>
+            <div class="days-display">
+              <div class="days-number tabular" id="daysValue">3</div>
+              <div class="days-unit">ngày</div>
+            </div>
+            <button type="button" class="stepper-btn" id="daysPlus" aria-label="Tăng 1 ngày">+</button>
+          </div>
+          <div class="days-presets" aria-label="Chọn nhanh số ngày">
+            <button type="button" class="preset-chip" data-days="2">2 ngày</button>
+            <button type="button" class="preset-chip is-active" data-days="3">3 ngày</button>
+            <button type="button" class="preset-chip" data-days="5">5 ngày</button>
+            <button type="button" class="preset-chip" data-days="7">7 ngày</button>
+            <button type="button" class="preset-chip" data-days="14">14 ngày</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Actions -->
+    <div class="toolbar">
+      <div class="filter-pills" role="tablist" aria-label="Lọc danh sách">
+        <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">Tất cả</button>
+        <button type="button" class="filter-pill" data-filter="todo" role="tab" aria-selected="false">Chưa xếp</button>
+        <button type="button" class="filter-pill" data-filter="done" role="tab" aria-selected="false">Đã xếp</button>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-ghost" id="uncheckAllBtn">Bỏ tick tất cả</button>
+      </div>
+    </div>
+
+    <!-- Add Custom Item -->
+    <section class="add-item-card" aria-label="Thêm món đồ mới">
+      <form class="add-form" id="addItemForm">
+        <input
+          type="text"
+          class="input-field"
+          id="newItemName"
+          placeholder="Thêm món đồ mới (vd: Máy ảnh, Ô gấp gọn...)"
+          enterkeyhint="done"
+          required
+        />
+        <div class="add-row-sub">
+          <select class="input-field" id="newItemGroup" aria-label="Chọn nhóm đồ">
+            <option value="clothes">Quần áo & Giày dép</option>
+            <option value="docs">Giấy tờ & Tiền bạc</option>
+            <option value="tech">Đồ điện tử & Sạc</option>
+            <option value="hygiene">Vệ sinh cá nhân & Y tế</option>
+          </select>
+          <input
+            type="number"
+            class="input-field tabular"
+            id="newItemQty"
+            value="1"
+            min="1"
+            max="99"
+            inputmode="numeric"
+            aria-label="Số lượng"
+          />
+          <button type="submit" class="btn-primary">+ Thêm</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Checklist Groups -->
+    <section class="groups-grid" id="checklistContainer" aria-label="Danh sách hành lý theo nhóm"></section>
+
+    <!-- Travel Accessories Quick-Order -->
+    <section class="accessories-section" aria-label="Gợi ý phụ kiện du lịch tiện ích">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Phụ kiện du lịch tiện ích</h2>
+          <p class="section-desc">Gợi ý thông minh theo chuyến đi của bạn — đặt nhanh giao tận nơi</p>
+        </div>
+      </div>
+
+      <div class="accessories-grid" id="accessoriesGrid"></div>
+
+      <div class="orders-banner" id="ordersBanner" aria-live="polite">
+        <p class="orders-banner-title">Đơn đặt nhanh trong phiên này</p>
+        <div class="orders-list" id="ordersList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick-Order Sheet -->
+  <div class="sheet-backdrop" id="orderSheet" aria-hidden="true">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="sheetTitle">Đặt nhanh phụ kiện</h3>
+        <button type="button" class="sheet-close" id="closeSheetBtn" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="sheet-product" id="sheetProductInfo"></div>
+
+      <form id="quickOrderForm">
+        <div class="qty-row">
+          <span style="font-size: 14px; font-weight: 600;">Số lượng</span>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button type="button" class="stepper-btn" style="width: 34px; height: 34px; font-size: 16px;" id="orderQtyMinus">−</button>
+            <span class="tabular" style="font-weight: 700; min-width: 20px; text-align: center;" id="orderQtyVal">1</span>
+            <button type="button" class="stepper-btn" style="width: 34px; height: 34px; font-size: 16px;" id="orderQtyPlus">+</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="orderName">Họ tên người nhận</label>
+          <input type="text" class="input-field" id="orderName" placeholder="Nguyễn Minh Anh" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="orderPhone">Số điện thoại</label>
+          <input type="tel" class="input-field" id="orderPhone" placeholder="09xx xxx xxx" inputmode="tel" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="orderAddress">Địa chỉ giao nhanh</label>
+          <input type="text" class="input-field" id="orderAddress" placeholder="Số nhà, đường, quận/huyện..." enterkeyhint="done" required />
+        </div>
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="orderAddToChecklist" checked />
+          <span>Tự động thêm món này vào checklist hành lý</span>
+        </label>
+
+        <button type="submit" class="btn-primary" style="width: 100%; height: 46px;" id="submitOrderBtn">
+          Xác nhận đặt nhanh
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'smart_travel_checklist_v1';
+
+      const GROUPS = [
+        { id: 'clothes', name: 'Quần áo & Giày dép', icon: '👕' },
+        { id: 'docs', name: 'Giấy tờ & Tiền bạc', icon: '🪪' },
+        { id: 'tech', name: 'Đồ điện tử & Sạc', icon: '🔌' },
+        { id: 'hygiene', name: 'Vệ sinh cá nhân & Y tế', icon: '🧴' }
+      ];
+
+      const TRIP_LABELS = {
+        beach: 'Đi Biển',
+        mountain: 'Đi Núi',
+        business: 'Công tác'
+      };
+
+      // Smart template items with quantity formulas by days & trip type
+      const BASE_ITEMS = [
+        // Clothes
+        { id: 'c_tshirt', group: 'clothes', name: 'Áo thun / áo mặc hàng ngày', trips: ['beach', 'mountain'], qty: (d) => d + 1 },
+        { id: 'c_shirt', group: 'clothes', name: 'Áo sơ mi / áo công sở', trips: ['business'], qty: (d) => Math.min(d + 1, 6) },
+        { id: 'c_pants', group: 'clothes', name: 'Quần dài / quần tây / jeans', trips: ['beach', 'mountain', 'business'], qty: (d, t) => t === 'business' ? Math.ceil(d / 2) + 1 : Math.ceil(d / 3) + 1 },
+        { id: 'c_shorts', group: 'clothes', name: 'Quần short thoáng mát', trips: ['beach', 'mountain'], qty: (d) => Math.min(Math.ceil(d / 2) + 1, 5) },
+        { id: 'c_under', group: 'clothes', name: 'Đồ lót', trips: ['beach', 'mountain', 'business'], qty: (d) => d + 2 },
+        { id: 'c_socks', group: 'clothes', name: 'Tất / vớ', trips: ['beach', 'mountain', 'business'], qty: (d, t) => t === 'beach' ? Math.max(2, Math.ceil(d / 2)) : d + 1 },
+        { id: 'c_sleep', group: 'clothes', name: 'Đồ ngủ thoải mái', trips: ['beach', 'mountain', 'business'], qty: (d) => d >= 6 ? 2 : 1 },
+        { id: 'c_swim', group: 'clothes', name: 'Đồ bơi & khăn choàng biển', trips: ['beach'], qty: (d) => d >= 5 ? 2 : 1 },
+        { id: 'c_flipflop', group: 'clothes', name: 'Dép kẹp / sandal đi biển', trips: ['beach'], qty: () => 1 },
+        { id: 'c_hat_sun', group: 'clothes', name: 'Nón rộng vành & kính râm', trips: ['beach'], qty: () => 1 },
+        { id: 'c_jacket_warm', group: 'clothes', name: 'Áo khoác gió / giữ nhiệt', trips: ['mountain'], qty: (d) => d >= 5 ? 2 : 1 },
+        { id: 'c_hiking_shoes', group: 'clothes', name: 'Giày thể thao / trekking bám tốt', trips: ['mountain'], qty: () => 1 },
+        { id: 'c_blazer', group: 'clothes', name: 'Áo vest / blazer & thắt lưng', trips: ['business'], qty: () => 1 },
+        { id: 'c_dress_shoes', group: 'clothes', name: 'Giày tây / giày lịch sự', trips: ['business'], qty: () => 1 },
+
+        // Docs & Money
+        { id: 'd_id', group: 'docs', name: 'CCCD / Hộ chiếu bản gốc', trips: ['beach', 'mountain', 'business'], qty: () => 1 },
+        { id: 'd_ticket', group: 'docs', name: 'Vé máy bay / tàu xe & booking phòng', trips: ['beach', 'mountain', 'business'], qty: () => 1 },
+        { id: 'd_cards', group: 'docs', name: 'Thẻ ngân hàng & tiền mặt lẻ', trips: ['beach', 'mountain', 'business'], qty: () => 1 },
+        { id: 'd_license', group: 'docs', name: 'Bằng lái xe (nếu thuê xe)', trips: ['beach', 'mountain'], qty: () => 1 },
+        { id: 'd_workcard', group: 'docs', name: 'Thẻ nhân viên / danh thiếp / tài liệu họp', trips: ['business'], qty: () => 1 },
+
+        // Tech & Chargers
+        { id: 't_phone_chg', group: 'tech', name: 'Cáp & củ sạc điện thoại', trips: ['beach', 'mountain', 'business'], qty: () => 1 },
+        { id: 't_powerbank', group: 'tech', name: 'Sạc dự phòng (10.000–20.000mAh)', trips: ['beach', 'mountain', 'business'], qty: () => 1 },
+        { id: 't_earphones', group: 'tech', name: 'Tai nghe chống ồn', trips: ['beach', 'mountain', 'business'], qty: () => 1 },
+        { id: 't_waterbag', group: 'tech', name: 'Túi chống nước điện thoại', trips: ['beach'], qty: () => 1 },
+        { id: 't_headlamp', group: 'tech', name: 'Đèn pin mini / đèn đội đầu', trips: ['mountain'], qty: () => 1 },
+        { id: 't_laptop', group: 'tech', name: 'Laptop, sạc laptop & chuột', trips: ['business'], qty: () => 1 },
+        { id: 't_adapter', group: 'tech', name: 'Ổ cắm đa năng / đầu chuyển HDMI', trips: ['business'], qty: () => 1 },
+
+        // Hygiene & Medical
+        { id: 'h_brush', group: 'hygiene', name: 'Bàn chải, kem đánh răng & sữa rửa mặt', trips: ['beach', 'mountain', 'business'], qty: () => 1 },
+        { id: 'h_sunscreen', group: 'hygiene', name: 'Kem chống nắng SPF50+', trips: ['beach', 'mountain'], qty: (d) => d >= 7 ? 2 : 1 },
+        { id: 'h_meds', group: 'hygiene', name: 'Thuốc cá nhân, say xe & băng cá nhân', trips: ['beach', 'mountain', 'business'], qty: () => 1 },
+        { id: 'h_mosquito', group: 'hygiene', name: 'Xịt chống muỗi & côn trùng', trips: ['mountain'], qty: () => 1 },
+        { id: 'h_aloevera', group: 'hygiene', name: 'Gel dưỡng ẩm / làm dịu da sau nắng', trips: ['beach'], qty: () => 1 },
+        { id: 'h_tissues', group: 'hygiene', name: 'Khăn giấy ướt & nước rửa tay khô', trips: ['beach', 'mountain', 'business'], qty: (d) => Math.max(1, Math.ceil(d / 4)) },
+        { id: 'h_perfume', group: 'hygiene', name: 'Lăn khử mùi / nước hoa chiết', trips: ['business', 'beach', 'mountain'], qty: () => 1 }
+      ];
+
+      const ACCESSORIES = [
+        {
+          id: 'acc_cubes',
+          name: 'Bộ 6 túi nén sắp xếp hành lý (Packing Cubes)',
+          desc: 'Chia gọn quần áo sạch/bẩn, tiết kiệm 35% diện tích vali.',
+          price: 189000,
+          icon: '🧳',
+          group: 'clothes',
+          recommendedFor: ['beach', 'mountain', 'business']
+        },
+        {
+          id: 'acc_waterproof',
+          name: 'Túi chống nước điện thoại IPX8 kèm dây đeo',
+          desc: 'Cảm ứng mượt dưới nước, bảo vệ máy an toàn khi đi biển.',
+          price: 95000,
+          icon: '📱',
+          group: 'tech',
+          recommendedFor: ['beach']
+        },
+        {
+          id: 'acc_raincover',
+          name: 'Áo mưa siêu nhẹ & bọc balo chống thấm',
+          desc: 'Gấp gọn bằng nắm tay, chống gió mưa đột ngột vùng núi.',
+          price: 125000,
+          icon: '🧥',
+          group: 'clothes',
+          recommendedFor: ['mountain']
+        },
+        {
+          id: 'acc_gan65',
+          name: 'Củ sạc nhanh GaN 65W (2 USB-C + 1 USB-A)',
+          desc: 'Sạc cùng lúc laptop và điện thoại, nhỏ gọn cho công tác.',
+          price: 450000,
+          icon: '⚡',
+          group: 'tech',
+          recommendedFor: ['business']
+        },
+        {
+          id: 'acc_techpouch',
+          name: 'Túi đựng cáp sạc & phụ kiện chống sốc',
+          desc: 'Chống rối dây sạc, chuột, SSD và thẻ nhớ.',
+          price: 165000,
+          icon: '🎒',
+          group: 'tech',
+          recommendedFor: ['business', 'mountain']
+        },
+        {
+          id: 'acc_bottles',
+          name: 'Bộ 4 lọ chiết mỹ phẩm silicon 90ml chuẩn bay',
+          desc: 'Chống tràn tuyệt đối, mang được lên cabin máy bay.',
+          price: 85000,
+          icon: '🧴',
+          group: 'hygiene',
+          recommendedFor: ['beach', 'business']
+        }
+      ];
+
+      // State
+      let state = loadState();
+      let activeOrderAccessory = null;
+      let orderQty = 1;
+
+      function defaultState() {
+        return {
+          tripType: 'beach',
+          days: 3,
+          filter: 'all',
+          checked: {},
+          customItems: [],
+          orders: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState(),
+            ...parsed,
+            days: Math.min(14, Math.max(1, Number(parsed.days) || 3)),
+            checked: parsed.checked || {},
+            customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
+            orders: Array.isArray(parsed.orders) ? parsed.orders : []
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      function getActiveItems() {
+        const generated = BASE_ITEMS
+          .filter((item) => item.trips.includes(state.tripType))
+          .map((item) => ({
+            id: item.id,
+            group: item.group,
+            name: item.name,
+            qty: item.qty(state.days, state.tripType),
+            isCustom: false
+          }));
+
+        const custom = state.customItems.map((item) => ({
+          ...item,
+          isCustom: true
+        }));
+
+        return [...generated, ...custom];
+      }
+
+      function formatVND(amount) {
+        return amount.toLocaleString('vi-VN') + 'đ';
+      }
+
+      // DOM References
+      const tripSummaryEl = document.getElementById('tripSummary');
+      const progressTextEl = document.getElementById('progressText');
+      const progressFillEl = document.getElementById('progressFill');
+      const progressBarWrapEl = document.getElementById('progressBarWrap');
+      const daysValueEl = document.getElementById('daysValue');
+      const daysMinusBtn = document.getElementById('daysMinus');
+      const daysPlusBtn = document.getElementById('daysPlus');
+      const checklistContainer = document.getElementById('checklistContainer');
+      const accessoriesGrid = document.getElementById('accessoriesGrid');
+      const ordersBanner = document.getElementById('ordersBanner');
+      const ordersList = document.getElementById('ordersList');
+      const toastRegion = document.getElementById('toastRegion');
+
+      // Toast System (replaces alert())
+      function showToast(message, actionLabel, onAction) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+
+        const msgSpan = document.createElement('span');
+        msgSpan.textContent = message;
+        toast.appendChild(msgSpan);
+
+        if (actionLabel && typeof onAction === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toast-action';
+          btn.textContent = actionLabel;
+          btn.addEventListener('click', () => {
+            onAction();
+            dismissToast(toast);
+          });
+          toast.appendChild(btn);
+        }
+
+        toastRegion.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.add('is-visible');
+        });
+
+        setTimeout(() => dismissToast(toast), 3400);
+      }
+
+      function dismissToast(toast) {
+        if (!toast.parentNode) return;
+        toast.classList.remove('is-visible');
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 260);
+      }
+
+      // Render Functions
+      function renderHeaderAndProgress(items) {
+        tripSummaryEl.textContent = `${TRIP_LABELS[state.tripType]} • ${state.days} ngày`;
+
+        const total = items.length;
+        const done = items.filter((it) => Boolean(state.checked[it.id])).length;
+        const ratio = total === 0 ? 0 : done / total;
+        const pct = Math.round(ratio * 100);
+
+        progressTextEl.textContent = `${done} / ${total} món (${pct}%)`;
+        progressFillEl.style.transform = `scaleX(${ratio})`;
+        progressBarWrapEl.setAttribute('aria-valuenow', String(pct));
+
+        const isComplete = total > 0 && done === total;
+        progressFillEl.classList.toggle('is-complete', isComplete);
+        progressTextEl.classList.toggle('is-complete', isComplete);
+      }
+
+      function renderControls() {
+        document.querySelectorAll('.trip-btn').forEach((btn) => {
+          const active = btn.dataset.trip === state.tripType;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
+
+        daysValueEl.textContent = String(state.days);
+        daysMinusBtn.disabled = state.days <= 1;
+        daysPlusBtn.disabled = state.days >= 14;
+
+        document.querySelectorAll('.preset-chip').forEach((chip) => {
+          chip.classList.toggle('is-active', Number(chip.dataset.days) === state.days);
+        });
+
+        document.querySelectorAll('.filter-pill').forEach((pill) => {
+          const active = pill.dataset.filter === state.filter;
+          pill.classList.toggle('is-active', active);
+          pill.setAttribute('aria-selected', String(active));
+        });
+      }
+
+      function renderChecklist(items) {
+        checklistContainer.innerHTML = '';
+
+        GROUPS.forEach((group) => {
+          const groupItems = items.filter((it) => it.group === group.id);
+          const doneCount = groupItems.filter((it) => Boolean(state.checked[it.id])).length;
+
+          const visibleItems = groupItems.filter((it) => {
+            const checked = Boolean(state.checked[it.id]);
+            if (state.filter === 'todo') return !checked;
+            if (state.filter === 'done') return checked;
+            return true;
+          });
+
+          const card = document.createElement('article');
+          card.className = 'group-card';
+
+          const header = document.createElement('div');
+          header.className = 'group-header';
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'group-title-wrap';
+          titleWrap.innerHTML = `<span class="group-icon" aria-hidden="true">${group.icon}</span><h2 class="group-title">${group.name}</h2>`;
+
+          const countBadge = document.createElement('span');
+          countBadge.className = 'group-count tabular';
+          if (groupItems.length > 0 && doneCount === groupItems.length) {
+            countBadge.classList.add('is-done');
+          }
+          countBadge.textContent = `${doneCount}/${groupItems.length}`;
+
+          header.appendChild(titleWrap);
+          header.appendChild(countBadge);
+          card.appendChild(header);
+
+          if (visibleItems.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-group';
+            empty.textContent = state.filter === 'todo'
+              ? 'Nhóm này đã xếp xong hết!'
+              : state.filter === 'done'
+                ? 'Chưa có món nào được tick ở nhóm này.'
+                : 'Chưa có món đồ nào.';
+            card.appendChild(empty);
+          } else {
+            const ul = document.createElement('ul');
+            ul.className = 'item-list';
+
+            visibleItems.forEach((item) => {
+              const isChecked = Boolean(state.checked[item.id]);
+              const li = document.createElement('li');
+              li.className = 'check-item' + (isChecked ? ' is-checked' : '');
+              li.setAttribute('role', 'checkbox');
+              li.setAttribute('aria-checked', String(isChecked));
+              li.tabIndex = 0;
+
+              const left = document.createElement('div');
+              left.className = 'check-left';
+
+              const box = document.createElement('span');
+              box.className = 'checkbox-box';
+              box.innerHTML = '<svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>';
+
+              const text = document.createElement('span');
+              text.className = 'item-text';
+              text.textContent = item.name;
+
+              if (item.isCustom) {
+                const tag = document.createElement('span');
+                tag.className = 'item-tag';
+                tag.textContent = 'Tự thêm';
+                text.appendChild(tag);
+              }
+
+              left.appendChild(box);
+              left.appendChild(text);
+
+              const right = document.createElement('div');
+              right.className = 'item-right';
+
+              const qty = document.createElement('span');
+              qty.className = 'qty-badge tabular';
+              qty.textContent = `×${item.qty}`;
+              right.appendChild(qty);
+
+              if (item.isCustom) {
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'delete-btn';
+                del.setAttribute('aria-label', `Xóa ${item.name}`);
+                del.textContent = '✕';
+                del.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  removeCustomItem(item);
+                });
+                right.appendChild(del);
+              }
+
+              li.appendChild(left);
+              li.appendChild(right);
+
+              li.addEventListener('click', () => toggleItem(item.id));
+              li.addEventListener('keydown', (e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                  e.preventDefault();
+                  toggleItem(item.id);
+                }
+              });
+
+              ul.appendChild(li);
+            });
+
+            card.appendChild(ul);
+          }
+
+          checklistContainer.appendChild(card);
+        });
+      }
+
+      function renderAccessories() {
+        accessoriesGrid.innerHTML = '';
+
+        // Sort recommended for current trip type first
+        const sorted = [...ACCESSORIES].sort((a, b) => {
+          const aRec = a.recommendedFor.includes(state.tripType) ? 1 : 0;
+          const bRec = b.recommendedFor.includes(state.tripType) ? 1 : 0;
+          return bRec - aRec;
+        });
+
+        sorted.forEach((acc) => {
+          const isRec = acc.recommendedFor.includes(state.tripType);
+          const orderedCount = state.orders
+            .filter((o) => o.accId === acc.id)
+            .reduce((sum, o) => sum + o.qty, 0);
+
+          const card = document.createElement('article');
+          card.className = 'acc-card' + (isRec ? ' is-recommended' : '');
+
+          const top = document.createElement('div');
+          top.className = 'acc-top';
+
+          const icon = document.createElement('div');
+          icon.className = 'acc-icon';
+          icon.textContent = acc.icon;
+
+          const info = document.createElement('div');
+          if (isRec) {
+            const badge = document.createElement('span');
+            badge.className = 'acc-badge';
+            badge.textContent = `Hợp đi ${TRIP_LABELS[state.tripType].toLowerCase()}`;
+            info.appendChild(badge);
+          }
+
+          const name = document.createElement('h3');
+          name.className = 'acc-name';
+          name.textContent = acc.name;
+
+          const desc = document.createElement('p');
+          desc.className = 'acc-desc';
+          desc.textContent = acc.desc;
+
+          info.appendChild(name);
+          info.appendChild(desc);
+          top.appendChild(icon);
+          top.appendChild(info);
+
+          const footer = document.createElement('div');
+          footer.className = 'acc-footer';
+
+          const price = document.createElement('span');
+          price.className = 'acc-price tabular';
+          price.textContent = formatVND(acc.price);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-order' + (orderedCount > 0 ? ' is-ordered' : '');
+          btn.textContent = orderedCount > 0 ? `Đã đặt (${orderedCount}) • Đặt thêm` : 'Đặt nhanh';
+          btn.addEventListener('click', () => openOrderSheet(acc));
+
+          footer.appendChild(price);
+          footer.appendChild(btn);
+
+          card.appendChild(top);
+          card.appendChild(footer);
+          accessoriesGrid.appendChild(card);
+        });
+      }
+
+      function renderOrdersBanner() {
+        if (state.orders.length === 0) {
+          ordersBanner.classList.remove('is-visible');
+          ordersList.innerHTML = '';
+          return;
+        }
+        ordersBanner.classList.add('is-visible');
+        ordersList.innerHTML = '';
+        state.orders.forEach((order) => {
+          const chip = document.createElement('span');
+          chip.className = 'order-chip tabular';
+          chip.textContent = `#${order.code} • ${order.name} (×${order.qty}) — ${formatVND(order.total)}`;
+          ordersList.appendChild(chip);
+        });
+      }
+
+      function renderAll() {
+        const items = getActiveItems();
+        renderControls();
+        renderHeaderAndProgress(items);
+        renderChecklist(items);
+        renderAccessories();
+        renderOrdersBanner();
+      }
+
+      // Actions
+      function toggleItem(id) {
+        state.checked[id] = !state.checked[id];
+        saveState();
+        renderAll();
+      }
+
+      function removeCustomItem(item) {
+        const idx = state.customItems.findIndex((c) => c.id === item.id);
+        if (idx === -1) return;
+        const removed = state.customItems[idx];
+        state.customItems.splice(idx, 1);
+        saveState();
+        renderAll();
+
+        showToast(`Đã xóa "${removed.name}"`, 'Hoàn tác', () => {
+          state.customItems.splice(idx, 0, removed);
+          saveState();
+          renderAll();
+        });
+      }
+
+      function setDays(newDays) {
+        const clamped = Math.min(14, Math.max(1, newDays));
+        if (clamped === state.days) return;
+        state.days = clamped;
+        saveState();
+        renderAll();
+      }
+
+      // Event Listeners: Trip Type & Days
+      document.querySelectorAll('.trip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.trip;
+          if (type === state.tripType) return;
+          state.tripType = type;
+          saveState();
+          renderAll();
+        });
+      });
+
+      daysMinusBtn.addEventListener('click', () => setDays(state.days - 1));
+      daysPlusBtn.addEventListener('click', () => setDays(state.days + 1));
+
+      document.querySelectorAll('.preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => setDays(Number(chip.dataset.days)));
+      });
+
+      // Filter pills
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.filter = pill.dataset.filter;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Uncheck all with undo toast
+      document.getElementById('uncheckAllBtn').addEventListener('click', () => {
+        const prevChecked = { ...state.checked };
+        const hasChecked = Object.values(prevChecked).some(Boolean);
+        if (!hasChecked) {
+          showToast('Chưa có món nào được tick.');
+          return;
+        }
+        state.checked = {};
+        saveState();
+        renderAll();
+        showToast('Đã bỏ tick toàn bộ danh sách', 'Hoàn tác', () => {
+          state.checked = prevChecked;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Add custom item
+      document.getElementById('addItemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('newItemName');
+        const groupSelect = document.getElementById('newItemGroup');
+        const qtyInput = document.getElementById('newItemQty');
+
+        const name = nameInput.value.trim();
+        if (!name) return;
+
+        const qty = Math.min(99, Math.max(1, Number(qtyInput.value) || 1));
+        const newItem = {
+          id: 'custom_' + Date.now(),
+          group: groupSelect.value,
+          name,
+          qty
+        };
+
+        state.customItems.unshift(newItem);
+        saveState();
+        renderAll();
+
+        nameInput.value = '';
+        qtyInput.value = '1';
+        showToast(`Đã thêm "${name}" vào checklist`);
+      });
+
+      // Quick-Order Sheet
+      const orderSheet = document.getElementById('orderSheet');
+      const sheetProductInfo = document.getElementById('sheetProductInfo');
+      const orderQtyVal = document.getElementById('orderQtyVal');
+      const submitOrderBtn = document.getElementById('submitOrderBtn');
+
+      function updateOrderTotalUI() {
+        if (!activeOrderAccessory) return;
+        orderQtyVal.textContent = String(orderQty);
+        submitOrderBtn.textContent = `Xác nhận đặt nhanh • ${formatVND(activeOrderAccessory.price * orderQty)}`;
+      }
+
+      function openOrderSheet(acc) {
+        activeOrderAccessory = acc;
+        orderQty = 1;
+        sheetProductInfo.innerHTML = `
+          <div class="acc-icon" style="flex-shrink:0;">${acc.icon}</div>
+          <div style="min-width:0;">
+            <div style="font-size:14px;font-weight:700;">${acc.name}</div>
+            <div class="tabular" style="font-size:13px;color:var(--accent);font-weight:600;">${formatVND(acc.price)} / món</div>
+          </div>
+        `;
+        updateOrderTotalUI();
+        orderSheet.classList.add('is-open');
+        orderSheet.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeOrderSheet() {
+        orderSheet.classList.remove('is-open');
+        orderSheet.setAttribute('aria-hidden', 'true');
+        activeOrderAccessory = null;
+      }
+
+      document.getElementById('closeSheetBtn').addEventListener('click', closeOrderSheet);
+      orderSheet.addEventListener('click', (e) => {
+        if (e.target === orderSheet) closeOrderSheet();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && orderSheet.classList.contains('is-open')) {
+          closeOrderSheet();
+        }
+      });
+
+      document.getElementById('orderQtyMinus').addEventListener('click', () => {
+        if (orderQty > 1) {
+          orderQty -= 1;
+          updateOrderTotalUI();
+        }
+      });
+
+      document.getElementById('orderQtyPlus').addEventListener('click', () => {
+        if (orderQty < 10) {
+          orderQty += 1;
+          updateOrderTotalUI();
+        }
+      });
+
+      document.getElementById('quickOrderForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeOrderAccessory) return;
+
+        const receiver = document.getElementById('orderName').value.trim();
+        const phone = document.getElementById('orderPhone').value.trim();
+        const address = document.getElementById('orderAddress').value.trim();
+        const addToList = document.getElementById('orderAddToChecklist').checked;
+
+        if (!receiver || !phone || !address) return;
+
+        const orderCode = 'DL' + String(Math.floor(1000 + Math.random() * 9000));
+        const orderRecord = {
+          code: orderCode,
+          accId: activeOrderAccessory.id,
+          name: activeOrderAccessory.name,
+          qty: orderQty,
+          total: activeOrderAccessory.price * orderQty,
+          receiver
+        };
+
+        state.orders.unshift(orderRecord);
+
+        if (addToList) {
+          const alreadyExists = state.customItems.some((c) => c.name === activeOrderAccessory.name);
+          if (!alreadyExists) {
+            state.customItems.unshift({
+              id: 'acc_item_' + activeOrderAccessory.id + '_' + Date.now(),
+              group: activeOrderAccessory.group,
+              name: activeOrderAccessory.name,
+              qty: orderQty
+            });
+          }
+        }
+
+        saveState();
+        closeOrderSheet();
+        renderAll();
+        showToast(`Đặt thành công đơn #${orderCode} (${formatVND(orderRecord.total)})!`);
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

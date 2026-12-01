@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0b1026" />
+  <title>Ném Phi Tiêu Bóng Bay — Săn Voucher</title>
+  <style>
+    :root {
+      --bg-top: #0b1026;
+      --bg-mid: #141c3d;
+      --bg-bot: #1e1638;
+      --surface: rgba(255, 255, 255, 0.08);
+      --surface-strong: rgba(20, 27, 56, 0.94);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent: #fbbf24;
+      --accent-2: #f43f5e;
+      --success: #10b981;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg-top);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(244, 63, 94, 0.16), transparent 52%),
+        radial-gradient(circle at 80% 78%, rgba(251, 191, 36, 0.12), transparent 48%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, [role="button"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* App Shell */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 2px 10px;
+      flex-shrink: 0;
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    /* HUD Bar */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 14px;
+      flex-shrink: 0;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 5;
+    }
+
+    .darts-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .dart-slots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dart-slot {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .dart-slot.used {
+      opacity: 0.24;
+      transform: scale(0.85);
+    }
+
+    .voucher-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .voucher-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: manipulation;
+    }
+
+    /* Toast Feedback */
+    .toast {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px) scale(0.95);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+      white-space: nowrap;
+      z-index: 10;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* Bottom Controls */
+    .controls {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .throw-btn {
+      width: 100%;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f43f5e 0%, #fb7185 50%, #f59e0b 100%);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(244, 63, 94, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transition: transform 140ms var(--ease-out), opacity 180ms var(--ease-out), filter 180ms var(--ease-out);
+    }
+
+    .throw-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .throw-btn:disabled {
+      opacity: 0.55;
+      filter: grayscale(0.3);
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .throw-btn:hover:not(:disabled) {
+        filter: brightness(1.06);
+      }
+    }
+
+    .hint-text {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Modal / Voucher Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      padding-top: max(20px, env(safe-area-inset-top));
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      max-height: 84dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: linear-gradient(180deg, #1b244a 0%, #121833 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 22px 18px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: scale(0.95);
+      opacity: 0;
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+      transform-origin: center;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .modal-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-sub {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Voucher Card Item */
+    .voucher-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .voucher-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .voucher-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .voucher-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fde68a;
+      line-height: 1.2;
+    }
+
+    .voucher-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .voucher-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 6px 8px 6px 12px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .copy-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 130ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f43f5e, #f59e0b);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      flex: 1;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 16px 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-backdrop, .modal-card, .toast, .throw-btn, .icon-btn, .copy-btn {
+        transition-duration: 0.05s;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-title">🎯 Ném Phi Tiêu Bóng Bay</div>
+        <div class="brand-sub">Làm nổ bóng để mở khóa voucher</div>
+      </div>
+      <div class="header-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="Bật/tắt âm thanh" title="Bật/tắt âm thanh">
+          <!-- Speaker On SVG -->
+          <svg id="soundIconOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <!-- Speaker Off SVG -->
+          <svg id="soundIconOff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="darts-group">
+        <span class="hud-label">Lượt ném:</span>
+        <div class="dart-slots" id="dartSlots" aria-label="Số lượt ném còn lại"></div>
+      </div>
+      <button id="openBagBtn" class="voucher-pill" type="button" aria-label="Xem voucher đã mở">
+        <span>🎟️</span>
+        <span id="voucherCountText">0 Voucher</span>
+      </button>
+    </div>
+
+    <!-- Canvas Stage -->
+    <main class="stage">
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <canvas id="gameCanvas" aria-label="Bảng xoay phi tiêu bóng bay"></canvas>
+    </main>
+
+    <!-- Bottom Action -->
+    <footer class="controls">
+      <button id="throwBtn" class="throw-btn" type="button">
+        <span>🎯</span>
+        <span id="throwBtnLabel">Ném phi tiêu</span>
+      </button>
+      <p class="hint-text" id="hintText">Chạm vào bảng hoặc bấm nút để ném • Còn 3 lượt</p>
+    </footer>
+  </div>
+
+  <!-- Voucher / End-game Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-badge" id="modalBadge">🎉 CHÚC MỪNG</div>
+        <h2 class="modal-title" id="modalTitle">Bạn đã mở được Voucher!</h2>
+        <p class="modal-sub" id="modalSub">Lưu mã bên dưới để sử dụng khi thanh toán.</p>
+      </div>
+      <div id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================
+      // 1. VOUCHER POOL & GAME CONFIG
+      // ==========================================
+      const MAX_THROWS = 3;
+      const BALLOON_COUNT = 10;
+
+      const BALLOON_PALETTE = [
+        { main: '#f43f5e', dark: '#be123c', light: '#fda4af' }, // Coral Red
+        { main: '#f59e0b', dark: '#b45309', light: '#fde68a' }, // Amber Gold
+        { main: '#10b981', dark: '#047857', light: '#6ee7b7' }, // Emerald
+        { main: '#3b82f6', dark: '#1d4ed8', light: '#93c5fd' }, // Sky Blue
+        { main: '#8b5cf6', dark: '#6d28d9', light: '#c4b5fd' }, // Violet
+        { main: '#ec4899', dark: '#be185d', light: '#f9a8d4' }, // Hot Pink
+        { main: '#06b6d4', dark: '#0e7490', light: '#67e8f9' }, // Cyan
+        { main: '#f97316', dark: '#c2410c', light: '#fdba74' }, // Orange
+        { main: '#84cc16', dark: '#4d7c0f', light: '#bef264' }, // Lime
+        { main: '#eab308', dark: '#a16207', light: '#fef08a' }, // Yellow
+      ];
+
+      const VOUCHER_POOL = [
+        { code: 'PHITIEU50K', title: 'Giảm 50.000đ', desc: 'Áp dụng cho đơn hàng từ 249.000đ' },
+        { code: 'FREESHIP0D', title: 'Miễn phí vận chuyển', desc: 'Tối đa 35.000đ cho mọi đơn hàng' },
+        { code: 'SALE20VIP', title: 'Giảm 20% tổng đơn', desc: 'Giảm tối đa 80.000đ, không giới hạn ngành hàng' },
+        { code: 'TANG1LYL', title: 'Tặng 1 ly size L', desc: 'Áp dụng khi mua kèm 1 sản phẩm bất kỳ' },
+        { code: 'BONGBAY30K', title: 'Giảm ngay 30.000đ', desc: 'Không yêu cầu giá trị đơn tối thiểu' },
+        { code: 'SIEUSALE100', title: 'Voucher VIP 100.000đ', desc: 'Áp dụng cho đơn hàng từ 499.000đ' },
+        { code: 'HOANXU15', title: 'Hoàn 15% điểm thưởng', desc: 'Cộng trực tiếp vào ví thành viên' },
+        { code: 'MUATANG1', title: 'Ưu đãi Mua 2 Tặng 1', desc: 'Áp dụng cho nhóm sản phẩm nổi bật' },
+      ];
+
+      // ==========================================
+      // 2. OFFLINE WEB AUDIO API SYNTHESIZER
+      // ==========================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        ensureContext() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        setMuted(val) {
+          this.muted = val;
+        }
+
+        playThrow() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // Filtered noise whoosh
+          const duration = 0.14;
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          }
+
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(600, now);
+          filter.frequency.exponentialRampToValueAtTime(1900, now + duration);
+          filter.Q.value = 1.6;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+        }
+
+        playPop() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // 1) Punchy membrane pitch-drop
+          const osc = ctx.createOscillator();
+          const oscGain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+
+          oscGain.gain.setValueAtTime(0.55, now);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+          osc.connect(oscGain);
+          oscGain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+
+          // 2) Crisp latex snap burst
+          const dur = 0.075;
+          const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < ch.length; i++) {
+            ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2.2);
+          }
+          const snap = ctx.createBufferSource();
+          snap.buffer = buf;
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 1100;
+
+          const snapGain = ctx.createGain();
+          snapGain.gain.setValueAtTime(0.65, now);
+          snapGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          snap.connect(hp);
+          hp.connect(snapGain);
+          snapGain.connect(ctx.destination);
+          snap.start(now);
+        }
+
+        playMiss() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(62, now + 0.08);
+
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+
+        playCelebrate() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // Bright major arpeggio: C5, E5, G5, C6
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const start = now + idx * 0.07;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = idx === notes.length - 1 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.2, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.36);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.38);
+          });
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // ==========================================
+      // 3. DOM REFERENCES & STATE
+      // ==========================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const dartSlotsEl = document.getElementById('dartSlots');
+      const voucherCountText = document.getElementById('voucherCountText');
+      const openBagBtn = document.getElementById('openBagBtn');
+      const throwBtn = document.getElementById('throwBtn');
+      const throwBtnLabel = document.getElementById('throwBtnLabel');
+      const hintText = document.getElementById('hintText');
+      const soundToggle = document.getElementById('soundToggle');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundIconOff = document.getElementById('soundIconOff');
+      const toastEl = document.getElementById('toast');
+
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalBadge = document.getElementById('modalBadge');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalSub = document.getElementById('modalSub');
+      const modalBody = document.getElementById('modalBody');
+      const modalActions = document.getElementById('modalActions');
+
+      const state = {
+        throwsLeft: MAX_THROWS,
+        isThrowing: false,
+        gameOver: false,
+        boardAngle: 0,
+        boardSpeed: 0.92, // rad/sec
+        balloons: [],
+        stuckDarts: [],
+        particles: [],
+        floatingTexts: [],
+        flyingDart: null,
+        wonVouchers: [],
+        lastTime: 0,
+        boardX: 0,
+        boardY: 0,
+        boardR: 120,
+        aimX: 0,
+        aimY: 0,
+        boardShake: 0,
+        toastTimer: null,
+        pendingModalTimer: null,
+      };
+
+      // ==========================================
+      // 4. HELPERS & UI UPDATES
+      // ==========================================
+      function showToast(msg) {
+        clearTimeout(state.toastTimer);
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        state.toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 1700);
+      }
+
+      function renderDartSlots() {
+        dartSlotsEl.innerHTML = '';
+        for (let i = 0; i < MAX_THROWS; i++) {
+          const used = i >= state.throwsLeft;
+          const slot = document.createElement('div');
+          slot.className = 'dart-slot' + (used ? ' used' : '');
+          slot.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M19.5 4.5L13 11M19.5 4.5L16.5 3.5L14 6L15 9M19.5 4.5L20.5 7.5L18 10L15 9" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13 11L5.5 18.5" stroke="#f43f5e" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M5.5 18.5L3 21" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          `;
+          dartSlotsEl.appendChild(slot);
+        }
+      }
+
+      function updateHUD() {
+        renderDartSlots();
+        voucherCountText.textContent = `${state.wonVouchers.length} Voucher`;
+
+        if (state.gameOver) {
+          throwBtn.disabled = false;
+          throwBtnLabel.textContent = 'Chơi lại ngay';
+          hintText.textContent = `Hoàn thành 3 lượt • Mở được ${state.wonVouchers.length} voucher`;
+        } else {
+          throwBtn.disabled = state.isThrowing || state.throwsLeft <= 0;
+          throwBtnLabel.textContent = state.isThrowing ? 'Đang phóng...' : 'Ném phi tiêu';
+          hintText.textContent = `Chạm vào bảng hoặc bấm nút để ném • Còn ${state.throwsLeft} lượt`;
+        }
+      }
+
+      function copyText(text, btnEl) {
+        const markCopied = () => {
+          const prev = btnEl.textContent;
+          btnEl.textContent = 'Đã copy ✓';
+          btnEl.classList.add('copied');
+          showToast(`Đã sao chép mã ${text}`);
+          setTimeout(() => {
+            btnEl.textContent = prev;
+            btnEl.classList.remove('copied');
+          }, 1600);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+        } else {
+          fallbackCopy(text, markCopied);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          onSuccess();
+        } catch (_) {
+          showToast(`Mã của bạn: ${text}`);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function createVoucherCard(voucher) {
+        const item = document.createElement('div');
+        item.className = 'voucher-item';
+
+        const top = document.createElement('div');
+        top.className = 'voucher-top';
+        top.innerHTML = `
+          <div>
+            <div class="voucher-value">${voucher.title}</div>
+            <div class="voucher-desc">${voucher.desc}</div>
+          </div>
+          <span style="font-size:20px;line-height:1;">🎁</span>
+        `;
+
+        const codeRow = document.createElement('div');
+        codeRow.className = 'voucher-code-row';
+
+        const codeSpan = document.createElement('span');
+        codeSpan.className = 'voucher-code';
+        codeSpan.textContent = voucher.code;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copy mã';
+        copyBtn.addEventListener('click', () => copyText(voucher.code, copyBtn));
+
+        codeRow.appendChild(codeSpan);
+        codeRow.appendChild(copyBtn);
+        item.appendChild(top);
+        item.appendChild(codeRow);
+        return item;
+      }
+
+      function openVoucherModal(latestVoucher, isEndSummary) {
+        modalBody.innerHTML = '';
+        modalActions.innerHTML = '';
+
+        if (isEndSummary) {
+          if (state.wonVouchers.length > 0) {
+            modalBadge.textContent = '🏆 TỔNG KẾT LƯỢT CHƠI';
+            modalTitle.textContent = `Bạn săn được ${state.wonVouchers.length} Voucher!`;
+            modalSub.textContent = 'Sao chép mã ưu đãi bên dưới hoặc bấm Chơi lại để thử vận may mới.';
+            const list = document.createElement('div');
+            list.className = 'voucher-list';
+            state.wonVouchers.forEach((v) => list.appendChild(createVoucherCard(v)));
+            modalBody.appendChild(list);
+          } else {
+            modalBadge.textContent = '🎯 HẾT LƯỢT RỒI';
+            modalTitle.textContent = 'Chưa trúng bóng nào!';
+            modalSub.textContent = 'Canh đúng lúc bóng bay đi qua tâm ngắm để bắn chuẩn xác hơn nhé.';
+            const empty = document.createElement('div');
+            empty.className = 'empty-state';
+            empty.textContent = '🎈 Mẹo nhỏ: Bấm "Ném phi tiêu" ngay trước khi bóng chạm tâm ngắm!';
+            modalBody.appendChild(empty);
+          }
+
+          const replayBtn = document.createElement('button');
+          replayBtn.type = 'button';
+          replayBtn.className = 'btn-primary';
+          replayBtn.textContent = 'Chơi lại (3 lượt mới)';
+          replayBtn.addEventListener('click', () => {
+            closeModal();
+            resetGame();
+          });
+          modalActions.appendChild(replayBtn);
+        } else if (latestVoucher) {
+          modalBadge.textContent = '🎉 TRÚNG BÓNG BAY!';
+          modalTitle.textContent = 'Mở khóa Voucher thành công';
+          modalSub.textContent = state.throwsLeft > 0
+            ? `Bạn còn ${state.throwsLeft} lượt ném nữa.`
+            : 'Bạn đã hoàn thành 3 lượt ném!';
+
+          const list = document.createElement('div');
+          list.className = 'voucher-list';
+          list.appendChild(createVoucherCard(latestVoucher));
+          modalBody.appendChild(list);
+
+          if (state.throwsLeft > 0) {
+            const contBtn = document.createElement('button');
+            contBtn.type = 'button';
+            contBtn.className = 'btn-primary';
+            contBtn.textContent = `Ném tiếp (${state.throwsLeft} lượt)`;
+            contBtn.addEventListener('click', closeModal);
+            modalActions.appendChild(contBtn);
+          } else {
+            if (state.wonVouchers.length > 1) {
+              const allBtn = document.createElement('button');
+              allBtn.type = 'button';
+              allBtn.className = 'btn-secondary';
+              allBtn.textContent = `Xem tất cả (${state.wonVouchers.length})`;
+              allBtn.addEventListener('click', () => openVoucherModal(null, true));
+              modalActions.appendChild(allBtn);
+            }
+            const replayBtn = document.createElement('button');
+            replayBtn.type = 'button';
+            replayBtn.className = 'btn-primary';
+            replayBtn.textContent = 'Chơi lại';
+            replayBtn.addEventListener('click', () => {
+              closeModal();
+              resetGame();
+            });
+            modalActions.appendChild(replayBtn);
+          }
+        } else {
+          // Bag view mid-game
+          modalBadge.textContent = '🎟️ TÚI VOUCHER';
+          modalTitle.textContent = state.wonVouchers.length
+            ? `Đã mở ${state.wonVouchers.length} Voucher`
+            : 'Chưa có Voucher nào';
+          modalSub.textContent = 'Ném trúng bóng bay trên bảng xoay để nhận mã giảm giá.';
+
+          if (state.wonVouchers.length) {
+            const list = document.createElement('div');
+            list.className = 'voucher-list';
+            state.wonVouchers.forEach((v) => list.appendChild(createVoucherCard(v)));
+            modalBody.appendChild(list);
+          } else {
+            const empty = document.createElement('div');
+            empty.className = 'empty-state';
+            empty.textContent = 'Hãy ném phi tiêu vào các quả bóng bay đầy màu sắc!';
+            modalBody.appendChild(empty);
+          }
+
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'btn-primary';
+          closeBtn.textContent = 'Quay lại chơi';
+          closeBtn.addEventListener('click', closeModal);
+          modalActions.appendChild(closeBtn);
+        }
+
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      // ==========================================
+      // 5. GAME SETUP & RESET
+      // ==========================================
+      function initBalloons() {
+        const shuffledVouchers = [...VOUCHER_POOL].sort(() => Math.random() - 0.5);
+        state.balloons = [];
+        const ringRatio = 0.65;
+        for (let i = 0; i < BALLOON_COUNT; i++) {
+          const angle = (i / BALLOON_COUNT) * Math.PI * 2;
+          const color = BALLOON_PALETTE[i % BALLOON_PALETTE.length];
+          const voucher = shuffledVouchers[i % shuffledVouchers.length];
+          state.balloons.push({
+            id: i,
+            angleOffset: angle,
+            radiusRatio: ringRatio,
+            color,
+            voucher,
+            popped: false,
+            wobblePhase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+
+      function resetGame() {
+        clearTimeout(state.pendingModalTimer);
+        state.throwsLeft = MAX_THROWS;
+        state.isThrowing = false;
+        state.gameOver = false;
+        state.stuckDarts = [];
+        state.particles = [];
+        state.floatingTexts = [];
+        state.flyingDart = null;
+        state.wonVouchers = [];
+        state.boardShake = 0;
+        initBalloons();
+        updateHUD();
+        showToast('Sẵn sàng! Bạn có 3 lượt ném 🎯');
+      }
+
+      // ==========================================
+      // 6. CANVAS SIZING & COORDINATES
+      // ==========================================
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        state.boardR = Math.min(w * 0.43, h * 0.37, 178);
+        state.boardX = w * 0.5;
+        state.boardY = Math.max(state.boardR + 18, h * 0.44);
+        // Default aim reticle sits right on the top balloon orbit
+        state.aimX = state.boardX;
+        state.aimY = state.boardY - state.boardR * 0.65;
+      }
+
+      // ==========================================
+      // 7. THROWING & COLLISION
+      // ==========================================
+      function launchDart(targetX, targetY) {
+        if (state.isThrowing || state.gameOver || state.throwsLeft <= 0) return;
+
+        sound.ensureContext();
+        sound.playThrow();
+
+        const rect = canvas.getBoundingClientRect();
+        const startX = rect.width * 0.5;
+        const startY = rect.height - 16;
+
+        state.isThrowing = true;
+        state.throwsLeft -= 1;
+        updateHUD();
+
+        state.flyingDart = {
+          startX,
+          startY,
+          targetX,
+          targetY,
+          progress: 0,
+          duration: 0.21, // crisp 210ms flight
+        };
+      }
+
+      function spawnPopParticles(x, y, palette) {
+        const count = 22;
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+          const speed = 90 + Math.random() * 190;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 35,
+            size: 3 + Math.random() * 4.5,
+            color: i % 3 === 0 ? '#fde68a' : palette.main,
+            alpha: 1,
+            life: 0,
+            maxLife: 0.45 + Math.random() * 0.25,
+          });
+        }
+        // Expanding shockwave ring
+        state.particles.push({
+          ring: true,
+          x,
+          y,
+          radius: 10,
+          maxRadius: 56,
+          color: palette.light,
+          alpha: 0.9,
+          life: 0,
+          maxLife: 0.28,
+        });
+      }
+
+      function resolveDartImpact(hitX, hitY) {
+        state.isThrowing = false;
+        state.boardShake = 1;
+
+        const balloonRadius = Math.max(20, state.boardR * 0.165);
+        let hitBalloon = null;
+        let bestDist = Infinity;
+
+        for (const b of state.balloons) {
+          if (b.popped) continue;
+          const totalAngle = state.boardAngle + b.angleOffset;
+          const bx = state.boardX + Math.cos(totalAngle) * (state.boardR * b.radiusRatio);
+          const by = state.boardY + Math.sin(totalAngle) * (state.boardR * b.radiusRatio);
+          const dist = Math.hypot(hitX - bx, hitY - by);
+          // Generous hit box for satisfying feel
+          if (dist <= balloonRadius * 1.18 && dist < bestDist) {
+            bestDist = dist;
+            hitBalloon = { b, bx, by };
+          }
+        }
+
+        if (hitBalloon) {
+          const { b, bx, by } = hitBalloon;
+          b.popped = true;
+          sound.playPop();
+          setTimeout(() => sound.playCelebrate(), 110);
+
+          spawnPopParticles(bx, by, b.color);
+          state.wonVouchers.push(b.voucher);
+          state.floatingTexts.push({
+            x: bx,
+            y: by - 10,
+            text: `+1 ${b.voucher.title}`,
+            life: 0,
+            maxLife: 1.1,
+          });
+
+          if (state.throwsLeft === 0) {
+            state.gameOver = true;
+          }
+          updateHUD();
+
+          state.pendingModalTimer = setTimeout(() => {
+            openVoucherModal(b.voucher, false);
+          }, 360);
+        } else {
+          // Missed balloon — stick dart into board if within board radius
+          sound.playMiss();
+          const dx = hitX - state.boardX;
+          const dy = hitY - state.boardY;
+          const distFromCenter = Math.hypot(dx, dy);
+          if (distFromCenter <= state.boardR * 0.96) {
+            const relAngle = Math.atan2(dy, dx) - state.boardAngle;
+            state.stuckDarts.push({
+              relAngle,
+              dist: distFromCenter,
+            });
+          }
+
+          if (state.throwsLeft === 0) {
+            state.gameOver = true;
+            updateHUD();
+            showToast('Hết 3 lượt ném!');
+            state.pendingModalTimer = setTimeout(() => {
+              openVoucherModal(null, true);
+            }, 520);
+          } else {
+            updateHUD();
+            showToast('Hụt bóng rồi! Thử lại nhé 🎯');
+          }
+        }
+      }
+
+      // ==========================================
+      // 8. RENDERING (60FPS CANVAS)
+      // ==========================================
+      function drawBoard(cx, cy, r, angle) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        // Outer drop shadow
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 10, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.fill();
+
+        // Outer wooden/brass rim
+        const rimGrad = ctx.createRadialGradient(0, 0, r * 0.85, 0, 0, r + 8);
+        rimGrad.addColorStop(0, '#92400e');
+        rimGrad.addColorStop(0.65, '#b45309');
+        rimGrad.addColorStop(1, '#451a03');
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 7, 0, Math.PI * 2);
+        ctx.fillStyle = rimGrad;
+        ctx.fill();
+
+        // Corkboard base
+        const boardGrad = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.1, 0, 0, r);
+        boardGrad.addColorStop(0, '#fef3c7');
+        boardGrad.addColorStop(0.55, '#f59e0b');
+        boardGrad.addColorStop(1, '#b45309');
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.93, 0, Math.PI * 2);
+        ctx.fillStyle = boardGrad;
+        ctx.fill();
+
+        // Alternating carnival pie segments
+        const segments = BALLOON_COUNT;
+        for (let i = 0; i < segments; i++) {
+          const a0 = (i / segments) * Math.PI * 2 - Math.PI / segments;
+          const a1 = a0 + (Math.PI * 2) / segments;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, r * 0.91, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(30, 41, 59, 0.86)' : 'rgba(15, 23, 42, 0.94)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.24)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // Concentric guide rings
+        [0.65, 0.34].forEach((ratio) => {
+          ctx.beginPath();
+          ctx.arc(0, 0, r * ratio, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        // Rim lights / brass studs
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const sx = Math.cos(a) * (r + 0.5);
+          const sy = Math.sin(a) * (r + 0.5);
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? '#fde68a' : '#fb7185';
+          ctx.fill();
+        }
+
+        // Center hub
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.15, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fde68a';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.055, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde68a';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawBalloon(x, y, radius, palette, wobble) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.sin(wobble) * 0.06);
+
+        // Soft shadow on board
+        ctx.beginPath();
+        ctx.ellipse(3, 5, radius * 0.9, radius * 1.02, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.fill();
+
+        // Balloon body (slightly oval)
+        const grad = ctx.createRadialGradient(
+          -radius * 0.32,
+          -radius * 0.35,
+          radius * 0.12,
+          0,
+          0,
+          radius * 1.1
+        );
+        grad.addColorStop(0, palette.light);
+        grad.addColorStop(0.45, palette.main);
+        grad.addColorStop(1, palette.dark);
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 0.92, radius * 1.05, 0, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Glossy specular highlight
+        ctx.beginPath();
+        ctx.ellipse(-radius * 0.32, -radius * 0.36, radius * 0.22, radius * 0.36, -0.45, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fill();
+
+        // Tiny knot at bottom
+        ctx.beginPath();
+        ctx.moveTo(-4, radius * 1.02);
+        ctx.lineTo(4, radius * 1.02);
+        ctx.lineTo(0, radius * 1.15);
+        ctx.closePath();
+        ctx.fillStyle = palette.dark;
+        ctx.fill();
+
+        // Gift star hint in center
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.font = `700 ${Math.round(radius * 0.58)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★', 0, 1);
+
+        ctx.restore();
+      }
+
+      function drawStuckDart(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawAimReticle(x, y, time) {
+        if (state.gameOver) return;
+        const pulse = 1 + Math.sin(time * 4.5) * 0.08;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(pulse, pulse);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Crosshair ticks
+        const tick = 23;
+        const inner = 11;
+        ctx.beginPath();
+        ctx.moveTo(-tick, 0); ctx.lineTo(-inner, 0);
+        ctx.moveTo(inner, 0); ctx.lineTo(tick, 0);
+        ctx.moveTo(0, -tick); ctx.lineTo(0, -inner);
+        ctx.moveTo(0, inner); ctx.lineTo(0, tick);
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawLauncherDart(x, y, scale = 1, angle = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+
+        // Metal needle tip
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.lineTo(-3.2, -12);
+        ctx.lineTo(3.2, -12);
+        ctx.closePath();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fill();
+
+        // Barrel
+        ctx.beginPath();
+        ctx.roundRect(-4.5, -12, 9, 24, 3);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        // Flights (fins)
+        ctx.beginPath();
+        ctx.moveTo(0, 10);
+        ctx.lineTo(-12, 26);
+        ctx.lineTo(0, 21);
+        ctx.lineTo(12, 26);
+        ctx.closePath();
+        ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // ==========================================
+      // 9. MAIN ANIMATION LOOP (60FPS)
+      // ==========================================
+      function tick(timestamp) {
+        if (!state.lastTime) state.lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+        state.lastTime = timestamp;
+        const timeSec = timestamp / 1000;
+
+        const rect = canvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        // Update board rotation
+        state.boardAngle = (state.boardAngle + state.boardSpeed * dt) % (Math.PI * 2);
+
+        // Shake decay
+        let shakeX = 0;
+        let shakeY = 0;
+        if (state.boardShake > 0.01) {
+          shakeX = (Math.random() - 0.5) * 6 * state.boardShake;
+          shakeY = (Math.random() - 0.5) * 6 * state.boardShake;
+          state.boardShake *= Math.pow(0.04, dt);
+        } else {
+          state.boardShake = 0;
+        }
+
+        const bx = state.boardX + shakeX;
+        const by = state.boardY + shakeY;
+
+        // Draw spinning board
+        drawBoard(bx, by, state.boardR, state.boardAngle);
+
+        // Draw stuck missed darts
+        for (const d of state.stuckDarts) {
+          const a = state.boardAngle + d.relAngle;
+          drawStuckDart(bx + Math.cos(a) * d.dist, by + Math.sin(a) * d.dist);
+        }
+
+        // Draw balloons on board
+        const balloonR = Math.max(20, state.boardR * 0.165);
+        for (const b of state.balloons) {
+          if (b.popped) continue;
+          const totalAngle = state.boardAngle + b.angleOffset;
+          const x = bx + Math.cos(totalAngle) * (state.boardR * b.radiusRatio);
+          const y = by + Math.sin(totalAngle) * (state.boardR * b.radiusRatio);
+          drawBalloon(x, y, balloonR, b.color, timeSec * 3.5 + b.wobblePhase);
+        }
+
+        // Draw aim reticle
+        drawAimReticle(state.aimX, state.aimY, timeSec);
+
+        // Draw idle dart at bottom launcher if ready
+        if (!state.isThrowing && !state.gameOver && state.throwsLeft > 0) {
+          const idleY = rect.height - 26 + Math.sin(timeSec * 3) * 3;
+          drawLauncherDart(rect.width * 0.5, idleY, 1.15, 0);
+        }
+
+        // Update & draw flying dart
+        if (state.flyingDart) {
+          const f = state.flyingDart;
+          f.progress += dt / f.duration;
+          const t = Math.min(1, f.progress);
+          // Ease-out quad
+          const ease = 1 - (1 - t) * (1 - t);
+          const curX = f.startX + (f.targetX - f.startX) * ease;
+          const curY = f.startY + (f.targetY - f.startY) * ease - Math.sin(t * Math.PI) * 24;
+          const scale = 1.25 - 0.55 * ease;
+          const tilt = Math.atan2(f.targetX - f.startX, f.startY - f.targetY) * 0.45;
+
+          drawLauncherDart(curX, curY, scale, tilt);
+
+          if (t >= 1) {
+            const tx = f.targetX;
+            const ty = f.targetY;
+            state.flyingDart = null;
+            resolveDartImpact(tx, ty);
+          }
+        }
+
+        // Update & draw pop particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life += dt;
+          const k = p.life / p.maxLife;
+          if (k >= 1) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+
+          if (p.ring) {
+            const rad = p.radius + (p.maxRadius - p.radius) * (1 - Math.pow(1 - k, 2));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+            ctx.strokeStyle = p.color;
+            ctx.globalAlpha = 1 - k;
+            ctx.lineWidth = 3 * (1 - k);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          } else {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 320 * dt;
+            ctx.globalAlpha = 1 - k;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * (1 - k * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // Floating reward text
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.life += dt;
+          const k = ft.life / ft.maxLife;
+          if (k >= 1) {
+            state.floatingTexts.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = 1 - Math.pow(k, 2);
+          ctx.font = '800 15px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fde68a';
+          ctx.shadowColor = 'rgba(0,0,0,0.7)';
+          ctx.shadowBlur = 6;
+          ctx.fillText(ft.text, ft.x, ft.y - k * 42);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // ==========================================
+      // 10. EVENT LISTENERS
+      // ==========================================
+      soundToggle.addEventListener('click', () => {
+        const nextMuted = !sound.muted;
+        sound.setMuted(nextMuted);
+        soundIconOn.style.display = nextMuted ? 'none' : 'block';
+        soundIconOff.style.display = nextMuted ? 'block' : 'none';
+        showToast(nextMuted ? 'Đã tắt âm thanh 🔇' : 'Đã bật âm thanh 🔊');
+      });
+
+      openBagBtn.addEventListener('click', () => {
+        openVoucherModal(null, state.gameOver);
+      });
+
+      throwBtn.addEventListener('click', () => {
+        if (state.gameOver) {
+          resetGame();
+          return;
+        }
+        launchDart(state.aimX, state.aimY);
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.gameOver || state.isThrowing || state.throwsLeft <= 0) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        // If user taps near the board, aim & throw there; otherwise use reticle
+        const dist = Math.hypot(x - state.boardX, y - state.boardY);
+        if (dist <= state.boardR * 1.15) {
+          state.aimX = x;
+          state.aimY = y;
+          launchDart(x, y);
+        } else {
+          launchDart(state.aimX, state.aimY);
+        }
+      });
+
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop && !state.gameOver) {
+          closeModal();
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Boot
+      resizeCanvas();
+      resetGame();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

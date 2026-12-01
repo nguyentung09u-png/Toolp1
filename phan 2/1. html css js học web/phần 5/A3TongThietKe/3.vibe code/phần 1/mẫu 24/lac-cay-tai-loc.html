@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#6b0912" />
+  <title>Lắc Cây Tài Lộc</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <style>
+    :root {
+      --bg-top: #6b0912;
+      --bg-mid: #96101b;
+      --bg-bot: #47050a;
+      --gold-1: #fff3b0;
+      --gold-2: #ffd166;
+      --gold-3: #f4a226;
+      --gold-4: #b87309;
+      --red-env: #d91e2a;
+      --red-env-dark: #a4101a;
+      --cream: #fff8eb;
+      --ink: #3c140c;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      height: 100%;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--cream);
+      background: radial-gradient(circle at 50% 28%, var(--bg-mid) 0%, var(--bg-top) 52%, var(--bg-bot) 100%);
+      overflow: hidden;
+    }
+
+    button, [role="button"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* App Shell */
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      overflow: hidden;
+    }
+
+    /* Ambient background pattern */
+    .bg-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(255, 209, 102, 0.16) 0%, rgba(255, 209, 102, 0) 56%),
+        radial-gradient(circle at 18% 15%, rgba(255, 243, 176, 0.08) 0%, transparent 32%),
+        radial-gradient(circle at 84% 20%, rgba(255, 243, 176, 0.08) 0%, transparent 30%);
+      z-index: 0;
+    }
+
+    /* Header */
+    .header {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 4.5vw, 1.4rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(180deg, var(--gold-1) 0%, var(--gold-2) 55%, var(--gold-3) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: rgba(255, 248, 235, 0.8);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(255, 248, 235, 0.12);
+      border: 1px solid rgba(255, 209, 102, 0.32);
+      color: var(--gold-1);
+      font-size: 0.8rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform 110ms var(--ease-out), background 140ms ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: rgba(255, 248, 235, 0.22);
+    }
+
+    .icon-btn.is-active {
+      background: rgba(255, 209, 102, 0.24);
+      border-color: var(--gold-2);
+      color: #fff;
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .tree-wrap {
+      position: relative;
+      width: min(88vw, 370px);
+      height: min(58dvh, 430px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    #fortune-tree {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 16px 24px rgba(24, 2, 4, 0.45));
+    }
+
+    .tree-rig {
+      will-change: transform;
+      transform-origin: 200px 395px;
+    }
+
+    .hanging-env {
+      will-change: transform;
+    }
+
+    /* Falling / Centered Envelope */
+    .drop-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(34, 3, 6, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      padding: 20px;
+    }
+
+    .falling-envelope {
+      position: relative;
+      width: 158px;
+      height: 224px;
+      will-change: transform, opacity;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.55));
+    }
+
+    .falling-envelope:active {
+      transform: scale(0.96);
+    }
+
+    .tap-hint {
+      margin-top: 20px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--gold-1);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    /* Reward Modal Card */
+    .reward-card {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #fffdf7 0%, #fff4dc 100%);
+      color: var(--ink);
+      border-radius: 22px;
+      border: 2px solid var(--gold-2);
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+      will-change: transform, opacity;
+      display: none;
+    }
+
+    .reward-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d91e2a 0%, #a4101a 100%);
+      color: var(--gold-1);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .reward-title {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #9e111a;
+      line-height: 1.3;
+    }
+
+    .reward-desc {
+      margin: 0 0 16px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #5c2818;
+    }
+
+    .voucher-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px dashed #d48917;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #b0121d;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .copy-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #ffd166 0%, #f4a226 100%);
+      color: #4a1506;
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(184, 115, 9, 0.3);
+      transition: transform 100ms var(--ease-out), filter 120ms ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .copy-btn.is-copied {
+      background: #2d8a4e;
+      color: #fff;
+      box-shadow: none;
+    }
+
+    .again-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #d91e2a 0%, #a4101a 100%);
+      color: var(--gold-1);
+      font-size: 0.98rem;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(164, 16, 26, 0.32);
+      transition: transform 110ms var(--ease-out);
+    }
+
+    .again-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Footer Controls */
+    .footer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      font-size: 0.8rem;
+      color: rgba(255, 243, 176, 0.9);
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 209, 102, 0.22);
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-align: center;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shake-btn {
+      width: 100%;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffe38e 0%, #ffc43d 55%, #e69112 100%);
+      color: #531405;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 110ms var(--ease-out), opacity 160ms ease;
+    }
+
+    .shake-btn:active {
+      transform: scale(0.96);
+    }
+
+    .shake-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Confetti layer */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      overflow: hidden;
+    }
+
+    .confetti-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      will-change: transform, opacity;
+    }
+
+    /* Gate hover styles strictly for pointer:fine devices */
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover {
+        background: rgba(255, 248, 235, 0.2);
+      }
+      .shake-btn:hover:not(:disabled) {
+        filter: brightness(1.04);
+      }
+      .copy-btn:hover {
+        filter: brightness(1.05);
+      }
+      .again-btn:hover {
+        filter: brightness(1.08);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <header class="header">
+      <div class="brand">
+        <h1 class="brand-title">Lắc Cây Tài Lộc</h1>
+        <span class="brand-sub" id="shake-counter">Đã lắc 0 lần • Đón lộc đầu xuân</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="sensor-btn" aria-label="Bật cảm biến lắc điện thoại">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="2" width="10" height="20" rx="2"></rect>
+            <path d="M3 8v8M21 8v8"></path>
+          </svg>
+          <span id="sensor-label">Cảm biến</span>
+        </button>
+        <button type="button" class="icon-btn is-active" id="sound-btn" aria-label="Bật hoặc tắt âm thanh">
+          <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="tree-wrap">
+        <svg id="fortune-tree" viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây tài lộc treo phong bao lì xì">
+          <defs>
+            <linearGradient id="potGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d62828" />
+              <stop offset="55%" stop-color="#9e111a" />
+              <stop offset="100%" stop-color="#66070d" />
+            </linearGradient>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff3b0" />
+              <stop offset="50%" stop-color="#ffd166" />
+              <stop offset="100%" stop-color="#d48917" />
+            </linearGradient>
+            <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#4e2716" />
+              <stop offset="50%" stop-color="#7c4124" />
+              <stop offset="100%" stop-color="#3e1e10" />
+            </linearGradient>
+            <radialGradient id="blossomGold" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fff8d6" />
+              <stop offset="55%" stop-color="#ffd166" />
+              <stop offset="100%" stop-color="#e89817" />
+            </radialGradient>
+            <radialGradient id="blossomPink" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fff0f3" />
+              <stop offset="60%" stop-color="#ff8fa3" />
+              <stop offset="100%" stop-color="#e04f6d" />
+            </radialGradient>
+            <linearGradient id="envGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ef233c" />
+              <stop offset="100%" stop-color="#a4101a" />
+            </linearGradient>
+          </defs>
+
+          <!-- Ground shadow -->
+          <ellipse cx="200" cy="414" rx="108" ry="15" fill="rgba(0,0,0,0.34)" />
+
+          <!-- Tree Rig (rotates around pot base) -->
+          <g class="tree-rig" id="tree-rig">
+            <!-- Pot -->
+            <path d="M132 342 L268 342 L250 404 C248 410 242 414 235 414 L165 414 C158 414 152 410 150 404 Z" fill="url(#potGrad)" stroke="#ffd166" stroke-width="2.5" />
+            <rect x="122" y="330" width="156" height="16" rx="8" fill="url(#goldGrad)" />
+            <circle cx="200" cy="378" r="18" fill="url(#goldGrad)" />
+            <rect x="194" y="372" width="12" height="12" rx="2" fill="#8d1018" />
+
+            <!-- Trunk & Branches -->
+            <path d="M188 330 C186 285 174 252 192 214 C205 186 202 154 198 118 C196 146 218 164 238 148 C222 174 214 200 214 226 C228 214 254 206 278 188 C256 216 232 232 215 248 C210 278 214 306 214 330 Z" fill="url(#trunkGrad)" />
+            <path d="M188 228 C162 210 132 204 106 184 C128 192 162 198 190 212 Z" fill="url(#trunkGrad)" />
+            <path d="M196 168 C168 148 148 134 134 108 C154 128 176 142 200 156 Z" fill="url(#trunkGrad)" />
+            <path d="M210 164 C236 142 260 124 274 96 C256 118 232 134 206 150 Z" fill="url(#trunkGrad)" />
+
+            <!-- Canopy Foliage Clusters -->
+            <g opacity="0.96">
+              <circle cx="116" cy="176" r="46" fill="url(#blossomPink)" />
+              <circle cx="154" cy="120" r="52" fill="url(#blossomGold)" />
+              <circle cx="204" cy="92" r="58" fill="url(#blossomPink)" />
+              <circle cx="256" cy="124" r="50" fill="url(#blossomGold)" />
+              <circle cx="286" cy="180" r="46" fill="url(#blossomPink)" />
+              <circle cx="164" cy="176" r="48" fill="url(#blossomGold)" />
+              <circle cx="236" cy="178" r="48" fill="url(#blossomGold)" />
+              <circle cx="200" cy="144" r="54" fill="url(#blossomPink)" />
+            </g>
+
+            <!-- Decorative Blossom Flowers -->
+            <g fill="#fff8d6">
+              <circle cx="110" cy="156" r="5" />
+              <circle cx="144" cy="108" r="6" />
+              <circle cx="198" cy="72" r="6.5" />
+              <circle cx="258" cy="108" r="5.5" />
+              <circle cx="292" cy="168" r="5" />
+              <circle cx="176" cy="140" r="5" />
+              <circle cx="228" cy="146" r="5" />
+              <circle cx="136" cy="192" r="4.5" />
+              <circle cx="268" cy="198" r="4.5" />
+            </g>
+
+            <!-- Gold Coins on Branches -->
+            <g>
+              <circle cx="152" cy="148" r="9" fill="url(#goldGrad)" stroke="#9e5e05" stroke-width="1.2" />
+              <rect x="149" y="145" width="6" height="6" fill="#8d1018" />
+              <circle cx="246" cy="142" r="9" fill="url(#goldGrad)" stroke="#9e5e05" stroke-width="1.2" />
+              <rect x="243" y="139" width="6" height="6" fill="#8d1018" />
+              <circle cx="204" cy="112" r="10" fill="url(#goldGrad)" stroke="#9e5e05" stroke-width="1.2" />
+              <rect x="200.5" y="108.5" width="7" height="7" fill="#8d1018" />
+            </g>
+
+            <!-- Hanging Red Envelopes (Lì Xì) -->
+            <g class="hanging-env" transform="translate(96, 198)" style="transform-origin: 12px 0px;">
+              <line x1="12" y1="0" x2="12" y2="14" stroke="#ffd166" stroke-width="2" />
+              <rect x="0" y="14" width="24" height="34" rx="4" fill="url(#envGrad)" stroke="#ffd166" stroke-width="1.5" />
+              <path d="M0 22 Q12 30 24 22" fill="none" stroke="#ffd166" stroke-width="1.3" />
+              <circle cx="12" cy="27" r="4" fill="#ffd166" />
+            </g>
+
+            <g class="hanging-env" transform="translate(144, 214)" style="transform-origin: 13px 0px;">
+              <line x1="13" y1="0" x2="13" y2="16" stroke="#ffd166" stroke-width="2" />
+              <rect x="0" y="16" width="26" height="36" rx="4" fill="url(#envGrad)" stroke="#ffd166" stroke-width="1.5" />
+              <path d="M0 25 Q13 33 26 25" fill="none" stroke="#ffd166" stroke-width="1.3" />
+              <circle cx="13" cy="30" r="4.5" fill="#ffd166" />
+            </g>
+
+            <g class="hanging-env" transform="translate(192, 168)" style="transform-origin: 14px 0px;">
+              <line x1="14" y1="0" x2="14" y2="14" stroke="#ffd166" stroke-width="2" />
+              <rect x="0" y="14" width="28" height="38" rx="4.5" fill="url(#envGrad)" stroke="#ffd166" stroke-width="1.6" />
+              <path d="M0 23 Q14 32 28 23" fill="none" stroke="#ffd166" stroke-width="1.4" />
+              <circle cx="14" cy="29" r="5" fill="#ffd166" />
+            </g>
+
+            <g class="hanging-env" transform="translate(242, 210)" style="transform-origin: 13px 0px;">
+              <line x1="13" y1="0" x2="13" y2="15" stroke="#ffd166" stroke-width="2" />
+              <rect x="0" y="15" width="26" height="36" rx="4" fill="url(#envGrad)" stroke="#ffd166" stroke-width="1.5" />
+              <path d="M0 24 Q13 32 26 24" fill="none" stroke="#ffd166" stroke-width="1.3" />
+              <circle cx="13" cy="29" r="4.5" fill="#ffd166" />
+            </g>
+
+            <g class="hanging-env" transform="translate(284, 198)" style="transform-origin: 12px 0px;">
+              <line x1="12" y1="0" x2="12" y2="14" stroke="#ffd166" stroke-width="2" />
+              <rect x="0" y="14" width="24" height="34" rx="4" fill="url(#envGrad)" stroke="#ffd166" stroke-width="1.5" />
+              <path d="M0 22 Q12 30 24 22" fill="none" stroke="#ffd166" stroke-width="1.3" />
+              <circle cx="12" cy="27" r="4" fill="#ffd166" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="status-pill" id="status-pill">Nhấn nút hoặc lắc nhẹ điện thoại để hái lộc</div>
+      <button type="button" class="shake-btn" id="shake-btn">
+        <span>Lắc ngay</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Drop & Reveal Overlay -->
+  <div class="drop-layer" id="drop-layer" aria-hidden="true">
+    <div class="falling-envelope" id="falling-envelope" role="button" tabindex="0" aria-label="Mở phong bao lì xì">
+      <svg viewBox="0 0 160 224" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bigEnvBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ee2638" />
+            <stop offset="100%" stop-color="#9e0e18" />
+          </linearGradient>
+          <linearGradient id="bigEnvGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff4b8" />
+            <stop offset="50%" stop-color="#ffd166" />
+            <stop offset="100%" stop-color="#d48917" />
+          </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="152" height="216" rx="16" fill="url(#bigEnvBody)" stroke="url(#bigEnvGold)" stroke-width="4" />
+        <rect x="14" y="14" width="132" height="196" rx="10" fill="none" stroke="rgba(255,209,102,0.4)" stroke-width="1.5" />
+        <!-- Flap -->
+        <path id="env-flap" d="M6 18 Q80 108 154 18 L154 14 Q154 6 146 6 L14 6 Q6 6 6 14 Z" fill="#c1121f" stroke="url(#bigEnvGold)" stroke-width="2.5" />
+        <!-- Center Seal -->
+        <circle cx="80" cy="84" r="28" fill="url(#bigEnvGold)" />
+        <circle cx="80" cy="84" r="22" fill="none" stroke="#9e0e18" stroke-width="1.5" />
+        <text x="80" y="92" text-anchor="middle" font-size="24" font-weight="900" fill="#9e0e18">LỘC</text>
+        <text x="80" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe38e" letter-spacing="2">PHÚ QUÝ</text>
+      </svg>
+    </div>
+    <div class="tap-hint" id="tap-hint">Chạm vào bao lì xì để mở!</div>
+
+    <div class="reward-card" id="reward-card" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+      <div class="reward-badge" id="reward-badge">Lộc Đầu Xuân</div>
+      <h2 class="reward-title" id="reward-title">Chúc mừng bạn!</h2>
+      <p class="reward-desc" id="reward-desc"></p>
+      <div class="voucher-box" id="voucher-box">
+        <span class="voucher-code" id="voucher-code"></span>
+        <button type="button" class="copy-btn" id="copy-btn">Copy</button>
+      </div>
+      <button type="button" class="again-btn" id="again-btn">Lắc tiếp nhận lộc</button>
+    </div>
+  </div>
+
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+  <script>
+    (() => {
+      const REWARDS = [
+        {
+          type: "voucher",
+          badge: "Mã Giảm Giá",
+          title: "Trúng Mã Lộc Phát 50K!",
+          desc: "Áp dụng cho đơn từ 199K — đầu năm chốt đơn nhẹ ví, cả năm tiền vào như nước.",
+          code: "LOCPHAT50K"
+        },
+        {
+          type: "wish",
+          badge: "Lời Chúc Hài Hước",
+          title: "Tài Lộc Tự Tìm Tới Cửa",
+          desc: "Chúc bạn năm mới: ngủ dậy thấy tin nhắn ting ting, mở app thấy mã giảm giá, đi làm sếp khen không kịp đỡ!",
+          code: "CHUC-BAN-PHAT-TAI"
+        },
+        {
+          type: "voucher",
+          badge: "Voucher Freeship",
+          title: "Miễn Phí Vận Chuyển 100%",
+          desc: "Không lo phí ship, chỉ lo tay bấm đặt hàng hơi nhanh thôi nha!",
+          code: "FREESHIPTET26"
+        },
+        {
+          type: "wish",
+          badge: "Lời Chúc Hài Hước",
+          title: "Ví Dày Hơn Cả Bánh Chưng",
+          desc: "Năm nay chúc bạn ăn ngon không tăng cân, tiêu tiền không cần nhìn giá, deadline tự biến mất lúc nửa đêm.",
+          code: "VI-DAY-NHU-BANH-CHUNG"
+        },
+        {
+          type: "voucher",
+          badge: "Siêu Ưu Đãi",
+          title: "Giảm Ngay 30% Toàn Sàn",
+          desc: "Lì xì đặc biệt dành riêng cho bàn tay vàng trong làng lắc cây hôm nay.",
+          code: "TAILOC30VIP"
+        },
+        {
+          type: "wish",
+          badge: "Lời Chúc Hài Hước",
+          title: "Bình An & Hết Ế Bền Vững",
+          desc: "Chúc bạn tình duyên nở rộ như hoa mai, tiền bạc rủng rỉnh khỏi cần ai lì xì ké!",
+          code: "HOA-MAI-NO-RO"
+        },
+        {
+          type: "voucher",
+          badge: "Deal Hời Đầu Năm",
+          title: "Tặng Voucher 100K",
+          desc: "Quà khai xuân siêu xịn, copy liền tay kẻo quên mất đó nha!",
+          code: "KAIXUAN100K"
+        }
+      ];
+
+      // Elements
+      const shakeBtn = document.getElementById("shake-btn");
+      const soundBtn = document.getElementById("sound-btn");
+      const soundIconOn = document.getElementById("sound-icon-on");
+      const soundIconOff = document.getElementById("sound-icon-off");
+      const sensorBtn = document.getElementById("sensor-btn");
+      const sensorLabel = document.getElementById("sensor-label");
+      const statusPill = document.getElementById("status-pill");
+      const shakeCounterEl = document.getElementById("shake-counter");
+      const treeRig = document.getElementById("tree-rig");
+      const hangingEnvs = document.querySelectorAll(".hanging-env");
+      const dropLayer = document.getElementById("drop-layer");
+      const fallingEnvelope = document.getElementById("falling-envelope");
+      const envFlap = document.getElementById("env-flap");
+      const tapHint = document.getElementById("tap-hint");
+      const rewardCard = document.getElementById("reward-card");
+      const rewardBadge = document.getElementById("reward-badge");
+      const rewardTitle = document.getElementById("reward-title");
+      const rewardDesc = document.getElementById("reward-desc");
+      const voucherCodeEl = document.getElementById("voucher-code");
+      const copyBtn = document.getElementById("copy-btn");
+      const againBtn = document.getElementById("again-btn");
+      const confettiLayer = document.getElementById("confetti-layer");
+
+      // State
+      let isAnimating = false;
+      let isEnvelopeReady = false;
+      let soundEnabled = true;
+      let sensorEnabled = false;
+      let shakeCount = 0;
+      let lastMotionTime = 0;
+      let audioCtx = null;
+      let reduceMotion = false;
+
+      // Offline Web Audio Synthesizer
+      function getAudioContext() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) audioCtx = new AudioCtx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = "sine", gainPeak = 0.14, delay = 0) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playShakeSound() {
+        if (!soundEnabled) return;
+        // Playful pentatonic chime + gentle woodblock ticks
+        playTone(392, 0.09, "triangle", 0.12, 0);
+        playTone(493.88, 0.09, "triangle", 0.12, 0.09);
+        playTone(587.33, 0.11, "triangle", 0.12, 0.18);
+        playTone(659.25, 0.16, "sine", 0.14, 0.28);
+      }
+
+      function playOpenSound() {
+        if (!soundEnabled) return;
+        const notes = [523.25, 659.25, 783.99, 880, 1046.5];
+        notes.forEach((n, idx) => {
+          playTone(n, 0.24, idx === notes.length - 1 ? "triangle" : "sine", 0.13, idx * 0.065);
+        });
+      }
+
+      function playCopySound() {
+        if (!soundEnabled) return;
+        playTone(880, 0.08, "sine", 0.1, 0);
+        playTone(1174.66, 0.14, "sine", 0.11, 0.07);
+      }
+
+      // GSAP Idle & MatchMedia
+      function initAnimations() {
+        if (typeof gsap === "undefined") return;
+        const mm = gsap.matchMedia();
+        mm.add("(prefers-reduced-motion: reduce)", () => {
+          reduceMotion = true;
+        });
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+          reduceMotion = false;
+          // Gentle breeze on hanging envelopes
+          hangingEnvs.forEach((env, i) => {
+            gsap.to(env, {
+              rotation: i % 2 === 0 ? 4 : -4,
+              duration: 1.8 + i * 0.22,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+          });
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", initAnimations);
+
+      // Sound Toggle
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.classList.toggle("is-active", soundEnabled);
+        soundIconOn.style.display = soundEnabled ? "block" : "none";
+        soundIconOff.style.display = soundEnabled ? "none" : "block";
+        statusPill.textContent = soundEnabled ? "Đã bật âm thanh vui tai" : "Đã tắt âm thanh";
+        if (soundEnabled) playCopySound();
+      });
+
+      // DeviceMotion Shake Sensor
+      function handleDeviceMotion(event) {
+        if (!sensorEnabled || isAnimating || isEnvelopeReady) return;
+        const acc = event.accelerationIncludingGravity || event.acceleration;
+        if (!acc) return;
+        const magnitude = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+        const now = Date.now();
+        if (magnitude > 34 && now - lastMotionTime > 1200) {
+          lastMotionTime = now;
+          triggerShake();
+        }
+      }
+
+      async function enableSensor() {
+        if (sensorEnabled) {
+          sensorEnabled = false;
+          window.removeEventListener("devicemotion", handleDeviceMotion);
+          sensorBtn.classList.remove("is-active");
+          sensorLabel.textContent = "Cảm biến";
+          statusPill.textContent = "Đã tắt cảm biến lắc";
+          return;
+        }
+
+        if (typeof DeviceMotionEvent === "undefined") {
+          statusPill.textContent = "Thiết bị không hỗ trợ cảm biến lắc";
+          return;
+        }
+
+        try {
+          if (typeof DeviceMotionEvent.requestPermission === "function") {
+            const permission = await DeviceMotionEvent.requestPermission();
+            if (permission !== "granted") {
+              statusPill.textContent = "Bạn chưa cấp quyền cảm biến chuyển động";
+              return;
+            }
+          }
+          sensorEnabled = true;
+          window.addEventListener("devicemotion", handleDeviceMotion, { passive: true });
+          sensorBtn.classList.add("is-active");
+          sensorLabel.textContent = "Đang bật";
+          statusPill.textContent = "Hãy lắc nhẹ điện thoại để rụng lì xì!";
+        } catch (err) {
+          statusPill.textContent = "Không thể kích hoạt cảm biến trên trình duyệt này";
+        }
+      }
+
+      sensorBtn.addEventListener("click", enableSensor);
+
+      // Shake Tree & Drop Envelope
+      function triggerShake() {
+        if (isAnimating || isEnvelopeReady) return;
+        isAnimating = true;
+        shakeBtn.disabled = true;
+        shakeCount += 1;
+        shakeCounterEl.textContent = `Đã lắc ${shakeCount} lần • Đón lộc đầu xuân`;
+        statusPill.textContent = "Đang lắc cây tài lộc...";
+
+        playShakeSound();
+
+        if (typeof gsap === "undefined" || reduceMotion) {
+          showDroppedEnvelope();
+          return;
+        }
+
+        const tl = gsap.timeline({
+          onComplete: showDroppedEnvelope
+        });
+
+        // Smooth 60fps tree shake using rotation & x transform aliases
+        tl.to(treeRig, { rotation: -5, x: -7, duration: 0.08, ease: "power1.inOut" })
+          .to(treeRig, { rotation: 6, x: 8, duration: 0.09, ease: "power1.inOut" })
+          .to(treeRig, { rotation: -5, x: -6, duration: 0.09, ease: "power1.inOut" })
+          .to(treeRig, { rotation: 4, x: 5, duration: 0.09, ease: "power1.inOut" })
+          .to(treeRig, { rotation: -2.5, x: -3, duration: 0.1, ease: "power1.inOut" })
+          .to(treeRig, { rotation: 0, x: 0, duration: 0.25, ease: "elastic.out(1, 0.45)" });
+
+        // Extra swing for hanging envelopes
+        gsap.fromTo(
+          hangingEnvs,
+          { rotation: 0 },
+          {
+            rotation: (i) => (i % 2 === 0 ? 18 : -18),
+            duration: 0.14,
+            repeat: 3,
+            yoyo: true,
+            ease: "sine.inOut",
+            clearProps: "rotation"
+          }
+        );
+      }
+
+      function showDroppedEnvelope() {
+        isAnimating = false;
+        isEnvelopeReady = true;
+
+        rewardCard.style.display = "none";
+        fallingEnvelope.style.display = "block";
+        tapHint.style.display = "block";
+        dropLayer.setAttribute("aria-hidden", "false");
+
+        if (typeof gsap === "undefined" || reduceMotion) {
+          dropLayer.style.opacity = "1";
+          dropLayer.style.visibility = "visible";
+          return;
+        }
+
+        gsap.set(envFlap, { scaleY: 1, transformOrigin: "50% 0%" });
+        gsap.set(fallingEnvelope, { y: -220, scale: 0.45, rotation: -14, autoAlpha: 0 });
+        gsap.set(tapHint, { autoAlpha: 0, y: 12 });
+
+        const dropTl = gsap.timeline();
+        dropTl
+          .to(dropLayer, { autoAlpha: 1, duration: 0.22, ease: "power2.out" })
+          .to(
+            fallingEnvelope,
+            {
+              y: 0,
+              scale: 1,
+              rotation: 0,
+              autoAlpha: 1,
+              duration: 0.65,
+              ease: "bounce.out"
+            },
+            "-=0.1"
+          )
+          .to(tapHint, { autoAlpha: 1, y: 0, duration: 0.28, ease: "power2.out" }, "-=0.2");
+      }
+
+      function spawnConfetti() {
+        if (reduceMotion || typeof gsap === "undefined") return;
+        confettiLayer.innerHTML = "";
+        const colors = ["#ffd166", "#ff4d6d", "#fff3b0", "#4cc9f0", "#f77f00"];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+
+        for (let i = 0; i < 28; i++) {
+          const dot = document.createElement("div");
+          dot.className = "confetti-dot";
+          dot.style.backgroundColor = colors[i % colors.length];
+          dot.style.left = `${cx}px`;
+          dot.style.top = `${cy}px`;
+          confettiLayer.appendChild(dot);
+
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 70 + Math.random() * 170;
+          gsap.to(dot, {
+            x: Math.cos(angle) * dist,
+            y: Math.sin(angle) * dist + 40,
+            rotation: Math.random() * 360,
+            scale: 0.3,
+            autoAlpha: 0,
+            duration: 0.8 + Math.random() * 0.45,
+            ease: "power2.out",
+            onComplete: () => dot.remove()
+          });
+        }
+      }
+
+      function openEnvelope() {
+        if (!isEnvelopeReady) return;
+        isEnvelopeReady = false;
+        playOpenSound();
+        spawnConfetti();
+
+        const reward = REWARDS[Math.floor(Math.random() * REWARDS.length)];
+        rewardBadge.textContent = reward.badge;
+        rewardTitle.textContent = reward.title;
+        rewardDesc.textContent = reward.desc;
+        voucherCodeEl.textContent = reward.code;
+        copyBtn.textContent = "Copy";
+        copyBtn.classList.remove("is-copied");
+
+        if (typeof gsap === "undefined" || reduceMotion) {
+          fallingEnvelope.style.display = "none";
+          tapHint.style.display = "none";
+          rewardCard.style.display = "block";
+          return;
+        }
+
+        const openTl = gsap.timeline();
+        openTl
+          .to(envFlap, { scaleY: -0.8, duration: 0.2, ease: "power2.in" })
+          .to(fallingEnvelope, { scale: 1.15, autoAlpha: 0, duration: 0.22, ease: "power2.in" }, "-=0.05")
+          .to(tapHint, { autoAlpha: 0, duration: 0.15 }, "<")
+          .add(() => {
+            fallingEnvelope.style.display = "none";
+            tapHint.style.display = "none";
+            rewardCard.style.display = "block";
+          })
+          .fromTo(
+            rewardCard,
+            { scale: 0.82, y: 24, autoAlpha: 0 },
+            { scale: 1, y: 0, autoAlpha: 1, duration: 0.36, ease: "back.out(1.6)" }
+          );
+      }
+
+      function closeOverlay() {
+        isEnvelopeReady = false;
+        isAnimating = false;
+        shakeBtn.disabled = false;
+        statusPill.textContent = "Nhấn nút hoặc lắc nhẹ điện thoại để hái lộc";
+
+        if (typeof gsap === "undefined" || reduceMotion) {
+          dropLayer.style.opacity = "0";
+          dropLayer.style.visibility = "hidden";
+          dropLayer.setAttribute("aria-hidden", "true");
+          return;
+        }
+
+        gsap.to(dropLayer, {
+          autoAlpha: 0,
+          duration: 0.22,
+          ease: "power2.in",
+          onComplete: () => {
+            dropLayer.setAttribute("aria-hidden", "true");
+            rewardCard.style.display = "none";
+          }
+        });
+      }
+
+      // Copy to clipboard without alert()
+      async function copyVoucherCode() {
+        const text = voucherCodeEl.textContent.trim();
+        if (!text) return;
+
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          const tempInput = document.createElement("textarea");
+          tempInput.value = text;
+          tempInput.setAttribute("readonly", "");
+          tempInput.style.position = "fixed";
+          tempInput.style.opacity = "0";
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_) {
+            copied = false;
+          }
+          tempInput.remove();
+        }
+
+        if (copied) {
+          playCopySound();
+          copyBtn.textContent = "Đã copy!";
+          copyBtn.classList.add("is-copied");
+          setTimeout(() => {
+            copyBtn.textContent = "Copy";
+            copyBtn.classList.remove("is-copied");
+          }, 1800);
+        }
+      }
+
+      // Event Listeners
+      shakeBtn.addEventListener("click", triggerShake);
+      fallingEnvelope.addEventListener("click", openEnvelope);
+      fallingEnvelope.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+      copyBtn.addEventListener("click", copyVoucherCode);
+      againBtn.addEventListener("click", closeOverlay);
+    })();
+  </script>
+</body>
+</html>

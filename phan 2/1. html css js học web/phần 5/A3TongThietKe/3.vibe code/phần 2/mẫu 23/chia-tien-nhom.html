@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F5F0" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141413" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Chia Tiền Nhóm Đi Ăn — Smart Split Bill</title>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-2: #F0EDE6;
+      --surface-3: #E6E1D6;
+      --ink: #1A1917;
+      --ink-2: #5C5852;
+      --ink-3: #8C867E;
+      --border: rgba(26, 25, 23, 0.1);
+      --border-strong: rgba(26, 25, 23, 0.18);
+      --accent: #E85D2A;
+      --accent-soft: rgba(232, 93, 42, 0.12);
+      --accent-ink: #FFFFFF;
+      --success: #16A34A;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #D97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --shadow-sm: 0 1px 2px rgba(26, 25, 23, 0.05);
+      --shadow-md: 0 6px 20px rgba(26, 25, 23, 0.08);
+      --shadow-toast: 0 10px 30px rgba(26, 25, 23, 0.18);
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --radius-pill: 999px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --surface: #1E1E1C;
+        --surface-2: #272624;
+        --surface-3: #33312E;
+        --ink: #F5F4F0;
+        --ink-2: #B0ABA2;
+        --ink-3: #7A756D;
+        --border: rgba(245, 244, 240, 0.1);
+        --border-strong: rgba(245, 244, 240, 0.18);
+        --accent: #F06D3D;
+        --accent-soft: rgba(240, 109, 61, 0.16);
+        --success: #22C55E;
+        --success-soft: rgba(34, 197, 94, 0.16);
+        --warn: #F59E0B;
+        --warn-soft: rgba(245, 158, 11, 0.16);
+        --danger: #EF4444;
+        --danger-soft: rgba(239, 68, 68, 0.16);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+        --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    button, a, [role="button"], .chip, .tappable {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: var(--surface-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 140ms var(--ease-out), background-color 150ms ease;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.96);
+      background: var(--surface-3);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .count-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      color: var(--ink-2);
+    }
+
+    /* Forms & Inputs */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .field {
+      width: 100%;
+      height: 44px;
+      padding: 0 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .field:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .field::placeholder {
+      color: var(--ink-3);
+    }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 140ms var(--ease-out), opacity 150ms ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 140ms var(--ease-out), background-color 150ms ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+      background: var(--surface-3);
+    }
+
+    /* Members List */
+    .members-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .member-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 6px 0 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .member-remove {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink-3);
+      font-size: 14px;
+      transition: transform 120ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+    }
+
+    .member-remove:active {
+      transform: scale(0.9);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Add Dish Form */
+    .dish-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      margin-bottom: 14px;
+    }
+
+    .dish-form-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .dish-form-inputs {
+        grid-template-columns: 1.4fr 1fr;
+      }
+    }
+
+    .price-input-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .price-input-wrap .field {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-000 {
+      height: 44px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      flex-shrink: 0;
+      transition: transform 120ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .btn-000:active {
+      transform: scale(0.96);
+      background: var(--surface-3);
+    }
+
+    .picker-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .picker-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .picker-quick {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: transform 120ms var(--ease-out), background-color 140ms ease;
+    }
+
+    .mini-link:active {
+      transform: scale(0.96);
+      background: var(--accent-soft);
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 11px 4px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      transition: transform 130ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .chip-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: transparent;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .chip.selected .chip-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* Dish Cards */
+    .dish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dish-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--surface);
+      transition: border-color 150ms ease, opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .dish-item.unassigned {
+      border-color: var(--warn);
+      background: color-mix(in srgb, var(--warn-soft) 45%, var(--surface));
+    }
+
+    .dish-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dish-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dish-name {
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .dish-meta {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .dish-meta.warn-text {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .dish-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .dish-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-3);
+      background: var(--surface-2);
+      font-size: 14px;
+      transition: transform 130ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn.danger:active {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .dish-chips {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dish-chips .chip {
+      min-height: 32px;
+      padding: 3px 9px 3px 6px;
+      font-size: 12.5px;
+      background: var(--bg);
+    }
+
+    .dish-chips .chip.selected {
+      background: var(--accent-soft);
+    }
+
+    /* Extra Adjustment (Discount / Surcharge) */
+    .adjust-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .adjust-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .adjust-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      transition: transform 120ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .adjust-input {
+      width: 110px;
+      height: 36px;
+      padding: 0 10px;
+      text-align: right;
+      font-weight: 600;
+      border-radius: 9px;
+    }
+
+    /* Summary & Split Results */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      margin-top: 3px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.accent {
+      color: var(--accent);
+    }
+
+    .person-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .person-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface);
+      transition: border-color 160ms ease, opacity 160ms ease;
+    }
+
+    .person-card.paid {
+      border-color: color-mix(in srgb, var(--success) 45%, transparent);
+      background: color-mix(in srgb, var(--success-soft) 35%, var(--surface));
+    }
+
+    .person-row {
+      width: 100%;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: background-color 140ms ease;
+    }
+
+    .person-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .person-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .person-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .person-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .person-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .person-card.paid .person-total {
+      color: var(--success);
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+    }
+
+    .paid-toggle {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--ink-2);
+      transition: transform 130ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+    }
+
+    .paid-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .person-card.paid .paid-toggle {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .person-details {
+      padding: 0 12px 12px 46px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .detail-line span:first-child {
+      color: var(--ink-2);
+    }
+
+    .detail-line span:last-child {
+      font-weight: 600;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--ink-3);
+      font-size: 14px;
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bottom-total {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bottom-total-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .bottom-total-val {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .btn-copy {
+      height: 46px;
+      padding: 0 18px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 32%, transparent);
+      transition: transform 140ms var(--ease-out), opacity 150ms ease;
+    }
+
+    .btn-copy:active {
+      transform: scale(0.97);
+    }
+
+    /* Toast Notification (Sonner-inspired, interruptible transition) */
+    .toast-region {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      max-width: 420px;
+      width: fit-content;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-toast);
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      transition: transform 360ms var(--ease-out), opacity 280ms ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Hover states gated for fine pointers only */
+    @media (hover: hover) and (pointer: fine) {
+      .btn-ghost:hover {
+        background: var(--surface-3);
+      }
+      .btn-secondary:hover {
+        background: var(--surface-3);
+      }
+      .btn-primary:hover, .btn-copy:hover {
+        opacity: 0.92;
+      }
+      .chip:hover {
+        border-color: var(--accent);
+      }
+      .icon-btn:hover {
+        background: var(--surface-3);
+        color: var(--ink);
+      }
+      .icon-btn.danger:hover {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+      .member-remove:hover {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+      .mini-link:hover {
+        background: var(--accent-soft);
+      }
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+      .toast {
+        transform: none;
+      }
+      .toast.visible {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🍜</div>
+        <div class="brand-text">
+          <h1>Chia Tiền Nhóm</h1>
+          <p>Tính nhanh từng món, chia chuẩn từng đồng</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" id="btnResetSample" title="Khôi phục dữ liệu mẫu">Mẫu</button>
+        <button type="button" class="btn-ghost" id="btnClearAll" title="Xóa hết món ăn">Xóa món</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Thành viên -->
+    <section class="card" aria-labelledby="sec-members">
+      <div class="section-head">
+        <h2 class="section-title" id="sec-members">
+          1. Thành viên
+          <span class="count-badge tabular" id="memberCount">0</span>
+        </h2>
+      </div>
+      <form id="memberForm" class="input-row" autocomplete="off">
+        <input
+          type="text"
+          id="memberInput"
+          class="field"
+          placeholder="Nhập tên bạn (vd: Tuấn)..."
+          maxlength="24"
+          enterkeyhint="done"
+        />
+        <button type="submit" class="btn-primary">+ Thêm</button>
+      </form>
+      <div class="members-wrap" id="membersList"></div>
+    </section>
+
+    <!-- 2. Món ăn & Ai ăn -->
+    <section class="card" aria-labelledby="sec-dishes">
+      <div class="section-head">
+        <h2 class="section-title" id="sec-dishes">
+          2. Món ăn &amp; Người chia
+          <span class="count-badge tabular" id="dishCount">0</span>
+        </h2>
+      </div>
+
+      <form id="dishForm" class="dish-form" autocomplete="off">
+        <div class="dish-form-inputs">
+          <input
+            type="text"
+            id="dishNameInput"
+            class="field"
+            placeholder="Tên món (vd: Lẩu Thái, Trà đào...)"
+            maxlength="48"
+            enterkeyhint="next"
+          />
+          <div class="price-input-wrap">
+            <input
+              type="text"
+              id="dishPriceInput"
+              class="field tabular"
+              placeholder="Đơn giá (đ)"
+              inputmode="numeric"
+              enterkeyhint="done"
+            />
+            <button type="button" class="btn-000" id="btnAdd000" title="Thêm 000">000</button>
+          </div>
+        </div>
+
+        <div class="picker-bar">
+          <span class="picker-label">Ai ăn món này?</span>
+          <div class="picker-quick">
+            <button type="button" class="mini-link" id="btnSelectAllNew">Chọn tất cả</button>
+            <button type="button" class="mini-link" id="btnDeselectAllNew">Bỏ chọn</button>
+          </div>
+        </div>
+        <div class="chips-grid" id="newDishMembers"></div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 2px;">
+          + Thêm món vào bill
+        </button>
+      </form>
+
+      <div class="dish-list" id="dishList"></div>
+
+      <div class="adjust-row">
+        <span class="adjust-label">Phụ thu / Giảm giá (chia đều)</span>
+        <div class="adjust-controls">
+          <div class="segmented" role="group" aria-label="Loại điều chỉnh">
+            <button type="button" class="seg-btn active" data-adj="plus">+ Phụ thu</button>
+            <button type="button" class="seg-btn" data-adj="minus">- Giảm</button>
+          </div>
+          <input
+            type="text"
+            id="adjustInput"
+            class="field adjust-input tabular"
+            placeholder="0"
+            inputmode="numeric"
+            enterkeyhint="done"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Kết quả chia tiền -->
+    <section class="card" aria-labelledby="sec-result">
+      <div class="section-head">
+        <h2 class="section-title" id="sec-result">3. Chi tiết phải trả</h2>
+      </div>
+
+      <div class="summary-stats">
+        <div class="stat-box">
+          <div class="stat-label">Tổng bill</div>
+          <div class="stat-value accent tabular" id="statTotalBill">0đ</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Trung bình / người</div>
+          <div class="stat-value tabular" id="statAvgBill">0đ</div>
+        </div>
+      </div>
+
+      <div class="person-list" id="personResults"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="bottom-total">
+        <span class="bottom-total-label">Tổng cộng</span>
+        <span class="bottom-total-val tabular" id="stickyTotal">0đ</span>
+      </div>
+      <button type="button" class="btn-copy" id="btnCopySummary">
+        <span aria-hidden="true">📋</span>
+        <span>Copy gửi nhóm chat</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'smart_split_bill_v1';
+      const AVATAR_COLORS = [
+        '#E85D2A', '#2563EB', '#16A34A', '#9333EA',
+        '#D97706', '#0891B2', '#DB2777', '#4F46E5'
+      ];
+
+      function createDefaultState() {
+        const m1 = { id: 'm1', name: 'Minh', color: AVATAR_COLORS[0] };
+        const m2 = { id: 'm2', name: 'Lan', color: AVATAR_COLORS[1] };
+        const m3 = { id: 'm3', name: 'Huy', color: AVATAR_COLORS[2] };
+        const m4 = { id: 'm4', name: 'Trang', color: AVATAR_COLORS[3] };
+        return {
+          members: [m1, m2, m3, m4],
+          dishes: [
+            { id: 'd1', name: 'Lẩu Thái hải sản', price: 420000, sharedBy: ['m1', 'm2', 'm3', 'm4'] },
+            { id: 'd2', name: 'Bò nhúng dấm', price: 240000, sharedBy: ['m1', 'm2', 'm3', 'm4'] },
+            { id: 'd3', name: 'Trà đào cam sả (2 ly)', price: 90000, sharedBy: ['m2', 'm4'] },
+            { id: 'd4', name: 'Bia tươi & nước ngọt', price: 110000, sharedBy: ['m1', 'm3'] }
+          ],
+          adjustType: 'plus',
+          adjustAmount: 0,
+          paidIds: []
+        };
+      }
+
+      let state = loadState();
+      let newDishSelectedIds = new Set(state.members.map(m => m.id));
+      let toastTimer = null;
+
+      // DOM refs
+      const memberForm = document.getElementById('memberForm');
+      const memberInput = document.getElementById('memberInput');
+      const membersList = document.getElementById('membersList');
+      const memberCount = document.getElementById('memberCount');
+
+      const dishForm = document.getElementById('dishForm');
+      const dishNameInput = document.getElementById('dishNameInput');
+      const dishPriceInput = document.getElementById('dishPriceInput');
+      const btnAdd000 = document.getElementById('btnAdd000');
+      const newDishMembers = document.getElementById('newDishMembers');
+      const btnSelectAllNew = document.getElementById('btnSelectAllNew');
+      const btnDeselectAllNew = document.getElementById('btnDeselectAllNew');
+      const dishList = document.getElementById('dishList');
+      const dishCount = document.getElementById('dishCount');
+
+      const adjustInput = document.getElementById('adjustInput');
+      const segButtons = document.querySelectorAll('.seg-btn');
+
+      const statTotalBill = document.getElementById('statTotalBill');
+      const statAvgBill = document.getElementById('statAvgBill');
+      const stickyTotal = document.getElementById('stickyTotal');
+      const personResults = document.getElementById('personResults');
+
+      const btnCopySummary = document.getElementById('btnCopySummary');
+      const btnResetSample = document.getElementById('btnResetSample');
+      const btnClearAll = document.getElementById('btnClearAll');
+      const toastEl = document.getElementById('toast');
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.members) && Array.isArray(parsed.dishes)) {
+              return {
+                members: parsed.members,
+                dishes: parsed.dishes,
+                adjustType: parsed.adjustType === 'minus' ? 'minus' : 'plus',
+                adjustAmount: Number(parsed.adjustAmount) || 0,
+                paidIds: Array.isArray(parsed.paidIds) ? parsed.paidIds : []
+              };
+            }
+          }
+        } catch (_) {}
+        return createDefaultState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+      }
+
+      function formatVND(amount) {
+        const sign = amount < 0 ? '-' : '';
+        return sign + Math.abs(Math.round(amount)).toLocaleString('vi-VN') + 'đ';
+      }
+
+      function parseDigits(str) {
+        const cleaned = String(str || '').replace(/\D+/g, '');
+        return cleaned ? parseInt(cleaned, 10) : 0;
+      }
+
+      function showToast(msg, icon = '✓') {
+        clearTimeout(toastTimer);
+        toastEl.innerHTML = `<span aria-hidden="true">${icon}</span><span>${escapeHtml(msg)}</span>`;
+        toastEl.classList.add('visible');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('visible');
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getInitials(name) {
+        const parts = name.trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      // Largest remainder split: guarantees sum(shares) === totalAmount
+      function splitExact(totalAmount, memberIds) {
+        const count = memberIds.length;
+        if (count === 0) return {};
+        const base = Math.floor(totalAmount / count);
+        const rem = totalAmount - base * count;
+        const result = {};
+        memberIds.forEach((id, idx) => {
+          result[id] = base + (idx < rem ? 1 : 0);
+        });
+        return result;
+      }
+
+      function computeBreakdown() {
+        const memberMap = new Map();
+        state.members.forEach(m => {
+          memberMap.set(m.id, {
+            member: m,
+            total: 0,
+            items: []
+          });
+        });
+
+        let dishesTotal = 0;
+        let unassignedTotal = 0;
+
+        state.dishes.forEach(dish => {
+          dishesTotal += dish.price;
+          const validIds = dish.sharedBy.filter(id => memberMap.has(id));
+          if (validIds.length === 0) {
+            unassignedTotal += dish.price;
+            return;
+          }
+          const shares = splitExact(dish.price, validIds);
+          validIds.forEach(id => {
+            const entry = memberMap.get(id);
+            const share = shares[id];
+            entry.total += share;
+            entry.items.push({
+              name: dish.name,
+              share,
+              splitCount: validIds.length
+            });
+          });
+        });
+
+        const adjSigned = state.adjustType === 'minus'
+          ? -Math.min(state.adjustAmount, dishesTotal)
+          : state.adjustAmount;
+
+        if (adjSigned !== 0 && state.members.length > 0) {
+          const absAdj = Math.abs(adjSigned);
+          const sign = adjSigned < 0 ? -1 : 1;
+          const adjShares = splitExact(absAdj, state.members.map(m => m.id));
+          state.members.forEach(m => {
+            const entry = memberMap.get(m.id);
+            const delta = sign * adjShares[m.id];
+            entry.total = Math.max(0, entry.total + delta);
+            entry.items.push({
+              name: sign > 0 ? 'Phụ thu / Phí dịch vụ' : 'Giảm giá / Khuyến mãi',
+              share: delta,
+              splitCount: state.members.length
+            });
+          });
+        }
+
+        const grandTotal = Math.max(0, dishesTotal + adjSigned);
+        return {
+          dishesTotal,
+          adjSigned,
+          grandTotal,
+          unassignedTotal,
+          perPerson: Array.from(memberMap.values())
+        };
+      }
+
+      function renderMembers() {
+        memberCount.textContent = state.members.length;
+        if (state.members.length === 0) {
+          membersList.innerHTML = '<div class="empty-state" style="padding:10px 0;">Chưa có thành viên nào. Hãy thêm người đi ăn cùng!</div>';
+          return;
+        }
+        membersList.innerHTML = state.members.map(m => `
+          <div class="member-pill">
+            <span class="avatar" style="background:${m.color}">${escapeHtml(getInitials(m.name))}</span>
+            <span>${escapeHtml(m.name)}</span>
+            <button
+              type="button"
+              class="member-remove"
+              data-remove-member="${m.id}"
+              aria-label="Xóa ${escapeHtml(m.name)}"
+              title="Xóa thành viên"
+            >✕</button>
+          </div>
+        `).join('');
+      }
+
+      function renderNewDishPicker() {
+        // Keep selection synced with existing members
+        const validSet = new Set(state.members.map(m => m.id));
+        newDishSelectedIds = new Set([...newDishSelectedIds].filter(id => validSet.has(id)));
+
+        if (state.members.length === 0) {
+          newDishMembers.innerHTML = '<span style="font-size:12.5px;color:var(--ink-3);">Thêm thành viên ở mục 1 để chọn người chia.</span>';
+          return;
+        }
+
+        newDishMembers.innerHTML = state.members.map(m => {
+          const selected = newDishSelectedIds.has(m.id);
+          return `
+            <button
+              type="button"
+              class="chip ${selected ? 'selected' : ''}"
+              data-new-member="${m.id}"
+              aria-pressed="${selected}"
+            >
+              <span class="chip-check" aria-hidden="true">✓</span>
+              <span>${escapeHtml(m.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderDishes() {
+        dishCount.textContent = state.dishes.length;
+        if (state.dishes.length === 0) {
+          dishList.innerHTML = '<div class="empty-state">Chưa có món nào. Nhập tên món và đơn giá ở trên để bắt đầu!</div>';
+          return;
+        }
+
+        const memberIdsSet = new Set(state.members.map(m => m.id));
+
+        dishList.innerHTML = state.dishes.map(dish => {
+          const activeSharers = dish.sharedBy.filter(id => memberIdsSet.has(id));
+          const isUnassigned = activeSharers.length === 0;
+          const perPersonHint = isUnassigned
+            ? 'Chưa chọn ai ăn món này — chạm tên bên dưới để chia'
+            : `${activeSharers.length} người chia · ~${formatVND(Math.round(dish.price / activeSharers.length))}/người`;
+
+          const chipsHtml = state.members.map(m => {
+            const selected = activeSharers.includes(m.id);
+            return `
+              <button
+                type="button"
+                class="chip ${selected ? 'selected' : ''}"
+                data-toggle-dish="${dish.id}"
+                data-member="${m.id}"
+                aria-pressed="${selected}"
+              >
+                <span class="chip-check" aria-hidden="true">✓</span>
+                <span>${escapeHtml(m.name)}</span>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <article class="dish-item ${isUnassigned ? 'unassigned' : ''}">
+              <div class="dish-top">
+                <div class="dish-info">
+                  <div class="dish-name">${escapeHtml(dish.name)}</div>
+                  <div class="dish-meta ${isUnassigned ? 'warn-text' : ''}">${perPersonHint}</div>
+                </div>
+                <div class="dish-right">
+                  <span class="dish-price tabular">${formatVND(dish.price)}</span>
+                  <button
+                    type="button"
+                    class="icon-btn danger"
+                    data-remove-dish="${dish.id}"
+                    aria-label="Xóa món ${escapeHtml(dish.name)}"
+                    title="Xóa món"
+                  >🗑</button>
+                </div>
+              </div>
+              ${state.members.length > 0 ? `<div class="dish-chips">${chipsHtml}</div>` : ''}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderResults() {
+        const { grandTotal, unassignedTotal, perPerson } = computeBreakdown();
+
+        statTotalBill.textContent = formatVND(grandTotal);
+        stickyTotal.textContent = formatVND(grandTotal);
+
+        const avg = state.members.length > 0 ? Math.round(grandTotal / state.members.length) : 0;
+        statAvgBill.textContent = formatVND(avg);
+
+        if (state.members.length === 0) {
+          personResults.innerHTML = '<div class="empty-state">Thêm ít nhất 1 thành viên để xem kết quả chia tiền.</div>';
+          return;
+        }
+
+        const paidSet = new Set(state.paidIds);
+        let html = '';
+
+        if (unassignedTotal > 0) {
+          html += `
+            <div style="padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:600;margin-bottom:4px;">
+              ⚠️ Còn ${formatVND(unassignedTotal)} chưa chọn người ăn nên chưa tính vào từng người.
+            </div>
+          `;
+        }
+
+        html += perPerson.map(({ member, total, items }) => {
+          const isPaid = paidSet.has(member.id);
+          const detailsHtml = items.length > 0
+            ? items.map(it => `
+                <div class="detail-line">
+                  <span>${escapeHtml(it.name)}${it.splitCount > 1 ? ` (÷${it.splitCount})` : ''}</span>
+                  <span class="tabular">${formatVND(it.share)}</span>
+                </div>
+              `).join('')
+            : '<div class="detail-line"><span>Chưa tham gia món nào</span><span>0đ</span></div>';
+
+          return `
+            <div class="person-card ${isPaid ? 'paid' : ''}">
+              <div class="person-row">
+                <div class="person-left">
+                  <span class="avatar" style="background:${member.color}">${escapeHtml(getInitials(member.name))}</span>
+                  <div style="min-width:0;">
+                    <div class="person-name">${escapeHtml(member.name)}</div>
+                    <div class="person-sub tabular">${items.length} khoản</div>
+                  </div>
+                </div>
+                <div class="person-right">
+                  <span class="person-total tabular">${formatVND(total)}</span>
+                  <button
+                    type="button"
+                    class="paid-toggle"
+                    data-toggle-paid="${member.id}"
+                    aria-pressed="${isPaid}"
+                  >${isPaid ? '✓ Đã trả' : 'Chưa trả'}</button>
+                </div>
+              </div>
+              <div class="person-details">${detailsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        personResults.innerHTML = html;
+      }
+
+      function renderAdjustControls() {
+        segButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.adj === state.adjustType);
+        });
+        if (document.activeElement !== adjustInput) {
+          adjustInput.value = state.adjustAmount > 0 ? state.adjustAmount.toLocaleString('vi-VN') : '';
+        }
+      }
+
+      function renderAll() {
+        renderMembers();
+        renderNewDishPicker();
+        renderDishes();
+        renderAdjustControls();
+        renderResults();
+        saveState();
+      }
+
+      // Event: Add member
+      memberForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = memberInput.value.trim();
+        if (!name) {
+          showToast('Vui lòng nhập tên thành viên', '⚠️');
+          memberInput.focus();
+          return;
+        }
+        const exists = state.members.some(m => m.name.toLowerCase() === name.toLowerCase());
+        if (exists) {
+          showToast(`"${name}" đã có trong nhóm rồi`, '⚠️');
+          return;
+        }
+        const newMember = {
+          id: uid('m'),
+          name,
+          color: AVATAR_COLORS[state.members.length % AVATAR_COLORS.length]
+        };
+        state.members.push(newMember);
+        newDishSelectedIds.add(newMember.id);
+        memberInput.value = '';
+        renderAll();
+        showToast(`Đã thêm ${name}`);
+      });
+
+      // Event: Remove member
+      membersList.addEventListener('click', e => {
+        const btn = e.target.closest('[data-remove-member]');
+        if (!btn) return;
+        const id = btn.dataset.removeMember;
+        const target = state.members.find(m => m.id === id);
+        if (!target) return;
+        state.members = state.members.filter(m => m.id !== id);
+        state.dishes.forEach(d => {
+          d.sharedBy = d.sharedBy.filter(mid => mid !== id);
+        });
+        state.paidIds = state.paidIds.filter(pid => pid !== id);
+        newDishSelectedIds.delete(id);
+        renderAll();
+        showToast(`Đã xóa ${target.name}`, '🗑');
+      });
+
+      // Event: Quick 000 button
+      btnAdd000.addEventListener('click', () => {
+        const val = parseDigits(dishPriceInput.value);
+        if (val === 0) {
+          dishPriceInput.focus();
+          return;
+        }
+        const next = val * 1000;
+        dishPriceInput.value = next.toLocaleString('vi-VN');
+        dishPriceInput.focus();
+      });
+
+      dishPriceInput.addEventListener('blur', () => {
+        const val = parseDigits(dishPriceInput.value);
+        dishPriceInput.value = val > 0 ? val.toLocaleString('vi-VN') : '';
+      });
+
+      dishPriceInput.addEventListener('focus', () => {
+        const val = parseDigits(dishPriceInput.value);
+        dishPriceInput.value = val > 0 ? String(val) : '';
+      });
+
+      // Event: New dish member picker
+      newDishMembers.addEventListener('click', e => {
+        const chip = e.target.closest('[data-new-member]');
+        if (!chip) return;
+        const id = chip.dataset.newMember;
+        if (newDishSelectedIds.has(id)) {
+          newDishSelectedIds.delete(id);
+        } else {
+          newDishSelectedIds.add(id);
+        }
+        renderNewDishPicker();
+      });
+
+      btnSelectAllNew.addEventListener('click', () => {
+        newDishSelectedIds = new Set(state.members.map(m => m.id));
+        renderNewDishPicker();
+      });
+
+      btnDeselectAllNew.addEventListener('click', () => {
+        newDishSelectedIds.clear();
+        renderNewDishPicker();
+      });
+
+      // Event: Add dish
+      dishForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = dishNameInput.value.trim();
+        const price = parseDigits(dishPriceInput.value);
+
+        if (!name) {
+          showToast('Vui lòng nhập tên món ăn', '⚠️');
+          dishNameInput.focus();
+          return;
+        }
+        if (price <= 0) {
+          showToast('Vui lòng nhập đơn giá hợp lệ', '⚠️');
+          dishPriceInput.focus();
+          return;
+        }
+        if (state.members.length === 0) {
+          showToast('Hãy thêm thành viên trước khi thêm món', '⚠️');
+          memberInput.focus();
+          return;
+        }
+
+        const sharedBy = state.members
+          .filter(m => newDishSelectedIds.has(m.id))
+          .map(m => m.id);
+
+        state.dishes.unshift({
+          id: uid('d'),
+          name,
+          price,
+          sharedBy
+        });
+
+        dishNameInput.value = '';
+        dishPriceInput.value = '';
+        newDishSelectedIds = new Set(state.members.map(m => m.id));
+        renderAll();
+        showToast(`Đã thêm "${name}" (${formatVND(price)})`);
+      });
+
+      // Event: Toggle dish member or remove dish
+      dishList.addEventListener('click', e => {
+        const toggleBtn = e.target.closest('[data-toggle-dish]');
+        if (toggleBtn) {
+          const dishId = toggleBtn.dataset.toggleDish;
+          const memberId = toggleBtn.dataset.member;
+          const dish = state.dishes.find(d => d.id === dishId);
+          if (!dish) return;
+          if (dish.sharedBy.includes(memberId)) {
+            dish.sharedBy = dish.sharedBy.filter(id => id !== memberId);
+          } else {
+            dish.sharedBy.push(memberId);
+          }
+          renderAll();
+          return;
+        }
+
+        const removeBtn = e.target.closest('[data-remove-dish]');
+        if (removeBtn) {
+          const dishId = removeBtn.dataset.removeDish;
+          const dish = state.dishes.find(d => d.id === dishId);
+          state.dishes = state.dishes.filter(d => d.id !== dishId);
+          renderAll();
+          if (dish) showToast(`Đã xóa món "${dish.name}"`, '🗑');
+        }
+      });
+
+      // Event: Adjust surcharge / discount
+      segButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.adjustType = btn.dataset.adj;
+          renderAll();
+        });
+      });
+
+      adjustInput.addEventListener('input', () => {
+        state.adjustAmount = parseDigits(adjustInput.value);
+        renderResults();
+        saveState();
+      });
+
+      adjustInput.addEventListener('focus', () => {
+        adjustInput.value = state.adjustAmount > 0 ? String(state.adjustAmount) : '';
+      });
+
+      adjustInput.addEventListener('blur', () => {
+        adjustInput.value = state.adjustAmount > 0 ? state.adjustAmount.toLocaleString('vi-VN') : '';
+      });
+
+      // Event: Toggle paid status
+      personResults.addEventListener('click', e => {
+        const btn = e.target.closest('[data-toggle-paid]');
+        if (!btn) return;
+        const id = btn.dataset.togglePaid;
+        if (state.paidIds.includes(id)) {
+          state.paidIds = state.paidIds.filter(pid => pid !== id);
+        } else {
+          state.paidIds.push(id);
+        }
+        renderResults();
+        saveState();
+      });
+
+      // Event: Reset sample & Clear dishes
+      btnResetSample.addEventListener('click', () => {
+        state = createDefaultState();
+        newDishSelectedIds = new Set(state.members.map(m => m.id));
+        renderAll();
+        showToast('Đã khôi phục dữ liệu mẫu');
+      });
+
+      btnClearAll.addEventListener('click', () => {
+        state.dishes = [];
+        state.adjustAmount = 0;
+        state.paidIds = [];
+        renderAll();
+        showToast('Đã xóa toàn bộ món ăn', '🗑');
+      });
+
+      // Event: Copy summary to clipboard
+      btnCopySummary.addEventListener('click', async () => {
+        if (state.members.length === 0 || state.dishes.length === 0) {
+          showToast('Cần có thành viên và món ăn để tạo tóm tắt', '⚠️');
+          return;
+        }
+
+        const { grandTotal, adjSigned, unassignedTotal, perPerson } = computeBreakdown();
+        const paidSet = new Set(state.paidIds);
+
+        const lines = [];
+        lines.push('🧾 TỔNG KẾT CHIA TIỀN NHÓM');
+        lines.push(`💰 Tổng bill: ${formatVND(grandTotal)} (${state.dishes.length} món · ${state.members.length} người)`);
+        if (adjSigned !== 0) {
+          lines.push(`${adjSigned > 0 ? '➕ Phụ thu' : '➖ Giảm giá'}: ${formatVND(Math.abs(adjSigned))}`);
+        }
+        if (unassignedTotal > 0) {
+          lines.push(`⚠️ Chưa chia: ${formatVND(unassignedTotal)}`);
+        }
+        lines.push('───────────────');
+
+        perPerson.forEach(({ member, total, items }) => {
+          const status = paidSet.has(member.id) ? ' ✅' : '';
+          lines.push(`• ${member.name}: ${formatVND(total)}${status}`);
+          if (items.length > 0) {
+            const itemStr = items
+              .map(it => `${it.name} (${formatVND(it.share)})`)
+              .join(', ');
+            lines.push(`  ↳ ${itemStr}`);
+          }
+        });
+
+        const text = lines.join('\n');
+
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_) {}
+        }
+
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+
+        if (copied) {
+          showToast('Đã copy bản tóm tắt gửi nhóm chat!');
+        } else {
+          showToast('Không thể truy cập clipboard trên trình duyệt này', '⚠️');
+        }
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

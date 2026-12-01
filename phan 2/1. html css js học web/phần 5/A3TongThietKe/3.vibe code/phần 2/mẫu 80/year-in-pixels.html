@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <title>Nhật ký cảm xúc — Year in Pixels</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-muted: #F3EFE8;
+      --border: #E5DFD3;
+      --border-strong: #D2C9B8;
+      --ink: #1F1E1C;
+      --ink-muted: #6F6A61;
+      --ink-subtle: #9E978B;
+
+      --mood-great: #10B981;
+      --mood-great-soft: rgba(16, 185, 129, 0.14);
+      --mood-good: #F59E0B;
+      --mood-good-soft: rgba(245, 158, 11, 0.16);
+      --mood-okay: #60A5FA;
+      --mood-okay-soft: rgba(96, 165, 250, 0.16);
+      --mood-tired: #8B5CF6;
+      --mood-tired-soft: rgba(139, 92, 246, 0.14);
+      --mood-sad: #F43F5E;
+      --mood-sad-soft: rgba(244, 63, 94, 0.14);
+
+      --cell-empty: #F5F2EC;
+      --cell-border: #E2DDD2;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(31, 30, 28, 0.04), 0 4px 16px rgba(31, 30, 28, 0.04);
+      --shadow-float: 0 10px 28px rgba(31, 30, 28, 0.12);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      touch-action: manipulation;
+      padding:
+        calc(14px + var(--safe-top))
+        calc(14px + var(--safe-right))
+        calc(28px + var(--safe-bottom))
+        calc(14px + var(--safe-left));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    input, select, textarea {
+      font-size: 16px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 2px;
+    }
+
+    .title {
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .year-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease, background-color 140ms ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+      opacity: 0.72;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-muted);
+    }
+
+    .year-label {
+      min-width: 52px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    /* Card container */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+      margin: 0;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+
+    /* Mood Swatch Palette */
+    .palette-card {
+      position: sticky;
+      top: calc(8px + var(--safe-top));
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .swatch-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 12px 8px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .swatch:active {
+      transform: scale(0.95);
+    }
+
+    .swatch[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    .swatch[aria-pressed="true"] .swatch-dot {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.32);
+    }
+
+    .swatch-eraser .swatch-dot {
+      background: repeating-linear-gradient(
+        -45deg,
+        #E7E2D8,
+        #E7E2D8 3px,
+        #FFFFFF 3px,
+        #FFFFFF 6px
+      );
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Pixel Grid */
+    .grid-card {
+      padding: 14px 10px 14px 8px;
+    }
+
+    .grid-card .section-head {
+      padding: 0 6px;
+    }
+
+    .today-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+    }
+
+    .today-pill:active {
+      transform: scale(0.94);
+      opacity: 0.75;
+    }
+
+    .pixels-wrapper {
+      width: 100%;
+    }
+
+    .pixels-grid {
+      display: grid;
+      grid-template-columns: 22px repeat(12, minmax(0, 1fr));
+      gap: 3.5px;
+      align-items: center;
+      user-select: none;
+    }
+
+    .month-header {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-label {
+      text-align: right;
+      padding-right: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .pixel-cell {
+      appearance: none;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-height: 20px;
+      padding: 0;
+      margin: 0;
+      border: 1px solid var(--cell-border);
+      border-radius: 5px;
+      background-color: var(--cell-empty);
+      cursor: pointer;
+      position: relative;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+    }
+
+    .pixel-cell:hover:not(:disabled) {
+      transform: scale(1.08);
+      z-index: 2;
+    }
+
+    .pixel-cell:active:not(:disabled) {
+      transform: scale(0.86);
+    }
+
+    .pixel-cell.is-painted {
+      border-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .pixel-cell.is-pop {
+      animation: cellPop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cellPop {
+      0% { transform: scale(0.78); }
+      55% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    .pixel-cell.is-today {
+      box-shadow: 0 0 0 1.5px #FFFFFF, 0 0 0 3px var(--ink);
+      z-index: 3;
+    }
+
+    .pixel-cell.is-selected::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 2px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+    }
+
+    .pixel-cell:not(.is-painted).is-selected::after {
+      border-color: rgba(31, 30, 28, 0.45);
+    }
+
+    .pixel-cell.is-invalid,
+    .pixel-cell:disabled {
+      visibility: hidden;
+      pointer-events: none;
+      cursor: default;
+    }
+
+    /* Quick Day Note Bar */
+    .note-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .note-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .note-date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+    }
+
+    .note-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cell-empty);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .note-mood-name {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .note-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .note-input {
+      flex: 1;
+      min-width: 0;
+      font-size: 16px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .note-input:focus {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    /* Summary Card */
+    .summary-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .summary-total {
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-total span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .summary-percent {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      display: flex;
+      gap: 1.5px;
+      margin-bottom: 12px;
+    }
+
+    .progress-seg {
+      height: 100%;
+      min-width: 0;
+      transition: opacity 180ms ease;
+    }
+
+    .summary-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+      gap: 8px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .summary-item-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .summary-item-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .summary-item-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .summary-item-count {
+      font-size: 13px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1 1 220px;
+      appearance: none;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      opacity: 0.88;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--ink-muted);
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+      opacity: 0.8;
+    }
+
+    .btn-secondary.is-armed {
+      border-color: var(--mood-sad);
+      color: var(--mood-sad);
+      background: var(--mood-sad-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + var(--safe-bottom));
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (min-width: 540px) {
+      .pixels-grid {
+        grid-template-columns: 28px repeat(12, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .pixel-cell {
+        border-radius: 6px;
+      }
+
+      .grid-card {
+        padding: 16px;
+      }
+
+      .grid-card .section-head {
+        padding: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <p class="eyebrow">Year in Pixels</p>
+        <h1 class="title">Nhật ký cảm xúc</h1>
+      </div>
+      <div class="year-switcher" aria-label="Chọn năm">
+        <button type="button" class="icon-btn" id="prevYearBtn" aria-label="Năm trước">‹</button>
+        <span class="year-label" id="yearLabel">2026</span>
+        <button type="button" class="icon-btn" id="nextYearBtn" aria-label="Năm sau">›</button>
+      </div>
+    </header>
+
+    <section class="card palette-card" aria-label="Bảng màu cảm xúc">
+      <div class="section-head">
+        <h2 class="section-title">Chọn cảm xúc rồi chạm vào ô ngày</h2>
+        <span class="hint-text" id="activeHint">Chạm lại để xóa</span>
+      </div>
+      <div class="swatch-grid" id="swatchGrid" role="group" aria-label="5 mức cảm xúc"></div>
+    </section>
+
+    <section class="card grid-card" aria-label="Lưới cảm xúc 12 tháng x 31 ngày">
+      <div class="section-head">
+        <h2 class="section-title" id="gridSummaryLabel">12 tháng × 31 ngày</h2>
+        <button type="button" class="today-pill" id="paintTodayBtn">Tô hôm nay</button>
+      </div>
+      <div class="pixels-wrapper">
+        <div class="pixels-grid" id="pixelsGrid"></div>
+      </div>
+    </section>
+
+    <section class="card note-bar" aria-label="Ghi chú nhanh theo ngày">
+      <div class="note-meta">
+        <span class="note-date-badge">
+          <span class="note-dot" id="noteDot"></span>
+          <span id="noteDateLabel">Chọn một ngày để ghi chú</span>
+        </span>
+        <span class="note-mood-name" id="noteMoodLabel">Chưa tô màu</span>
+      </div>
+      <div class="note-input-row">
+        <input
+          type="text"
+          id="dayNoteInput"
+          class="note-input"
+          maxlength="140"
+          placeholder="Ghi chú ngắn cho ngày này (tùy chọn)..."
+          autocomplete="off"
+        />
+      </div>
+    </section>
+
+    <section class="card" aria-label="Tổng kết cảm xúc">
+      <div class="section-head">
+        <h2 class="section-title">Tổng kết năm <span id="summaryYear">2026</span></h2>
+        <span class="summary-percent" id="summaryPercent">0%</span>
+      </div>
+      <div class="summary-top">
+        <div class="summary-total" id="summaryTotal">0 <span>/ 365 ngày</span></div>
+      </div>
+      <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+      <div class="summary-list" id="summaryList"></div>
+    </section>
+
+    <section class="actions" aria-label="Hành động">
+      <button type="button" class="btn-primary" id="exportPngBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Xuất ảnh tổng kết PNG</span>
+      </button>
+      <button type="button" class="btn-secondary" id="clearYearBtn">Xóa dữ liệu năm</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_PREFIX = "year_in_pixels_v1_";
+      const NOTES_PREFIX = "year_in_pixels_notes_v1_";
+
+      const MOODS = [
+        { id: "great", label: "Tuyệt vời", color: "#10B981" },
+        { id: "good", label: "Vui vẻ", color: "#F59E0B" },
+        { id: "okay", label: "Bình thường", color: "#60A5FA" },
+        { id: "tired", label: "Hơi mệt", color: "#8B5CF6" },
+        { id: "sad", label: "Buồn/Stress", color: "#F43F5E" }
+      ];
+
+      const MOOD_MAP = Object.fromEntries(MOODS.map((m) => [m.id, m]));
+      const MONTH_SHORT = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"];
+
+      const now = new Date();
+      let currentYear = now.getFullYear();
+      let activeMoodId = MOODS[0].id; // default "Tuyệt vời"
+      let selectedDateKey = formatDateKey(
+        currentYear,
+        now.getMonth() + 1,
+        now.getDate()
+      );
+      let moodData = {};
+      let noteData = {};
+      let clearArmedTimer = null;
+      let toastTimer = null;
+
+      // DOM refs
+      const yearLabelEl = document.getElementById("yearLabel");
+      const summaryYearEl = document.getElementById("summaryYear");
+      const prevYearBtn = document.getElementById("prevYearBtn");
+      const nextYearBtn = document.getElementById("nextYearBtn");
+      const swatchGridEl = document.getElementById("swatchGrid");
+      const pixelsGridEl = document.getElementById("pixelsGrid");
+      const paintTodayBtn = document.getElementById("paintTodayBtn");
+      const gridSummaryLabelEl = document.getElementById("gridSummaryLabel");
+      const summaryTotalEl = document.getElementById("summaryTotal");
+      const summaryPercentEl = document.getElementById("summaryPercent");
+      const progressBarEl = document.getElementById("progressBar");
+      const summaryListEl = document.getElementById("summaryList");
+      const exportPngBtn = document.getElementById("exportPngBtn");
+      const clearYearBtn = document.getElementById("clearYearBtn");
+      const noteDotEl = document.getElementById("noteDot");
+      const noteDateLabelEl = document.getElementById("noteDateLabel");
+      const noteMoodLabelEl = document.getElementById("noteMoodLabel");
+      const dayNoteInputEl = document.getElementById("dayNoteInput");
+      const toastEl = document.getElementById("toast");
+
+      function isLeapYear(year) {
+        return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+      }
+
+      function daysInMonth(year, month) {
+        return new Date(year, month, 0).getDate();
+      }
+
+      function daysInYear(year) {
+        return isLeapYear(year) ? 366 : 365;
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function formatDateKey(year, month, day) {
+        return `${year}-${pad2(month)}-${pad2(day)}`;
+      }
+
+      function formatDisplayDate(dateKey) {
+        const [y, m, d] = dateKey.split("-");
+        return `${d}/${m}/${y}`;
+      }
+
+      function safeReadStorage(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function loadYearState(year) {
+        moodData = safeReadStorage(STORAGE_PREFIX + year);
+        noteData = safeReadStorage(NOTES_PREFIX + year);
+      }
+
+      function saveMoodState() {
+        safeWriteStorage(STORAGE_PREFIX + currentYear, moodData);
+      }
+
+      function saveNoteState() {
+        safeWriteStorage(NOTES_PREFIX + currentYear, noteData);
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 2400);
+      }
+
+      function renderSwatches() {
+        swatchGridEl.innerHTML = "";
+
+        MOODS.forEach((mood) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "swatch";
+          btn.dataset.mood = mood.id;
+          btn.setAttribute("aria-pressed", String(activeMoodId === mood.id));
+
+          const dot = document.createElement("span");
+          dot.className = "swatch-dot";
+          dot.style.backgroundColor = mood.color;
+
+          const text = document.createElement("span");
+          text.textContent = mood.label;
+
+          btn.append(dot, text);
+          btn.addEventListener("click", () => {
+            activeMoodId = mood.id;
+            renderSwatches();
+          });
+          swatchGridEl.appendChild(btn);
+        });
+
+        const eraserBtn = document.createElement("button");
+        eraserBtn.type = "button";
+        eraserBtn.className = "swatch swatch-eraser";
+        eraserBtn.dataset.mood = "erase";
+        eraserBtn.setAttribute("aria-pressed", String(activeMoodId === "erase"));
+
+        const eraserDot = document.createElement("span");
+        eraserDot.className = "swatch-dot";
+        const eraserText = document.createElement("span");
+        eraserText.textContent = "Tẩy";
+
+        eraserBtn.append(eraserDot, eraserText);
+        eraserBtn.addEventListener("click", () => {
+          activeMoodId = "erase";
+          renderSwatches();
+        });
+        swatchGridEl.appendChild(eraserBtn);
+      }
+
+      function renderGrid() {
+        pixelsGridEl.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+        const todayKey = formatDateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
+
+        // Top-left corner spacer
+        const corner = document.createElement("div");
+        corner.className = "month-header";
+        corner.textContent = "";
+        fragment.appendChild(corner);
+
+        // 12 Month headers
+        for (let m = 1; m <= 12; m++) {
+          const mh = document.createElement("div");
+          mh.className = "month-header";
+          mh.textContent = MONTH_SHORT[m - 1];
+          fragment.appendChild(mh);
+        }
+
+        // 31 Day rows
+        for (let d = 1; d <= 31; d++) {
+          const dayLabel = document.createElement("div");
+          dayLabel.className = "day-label";
+          dayLabel.textContent = String(d);
+          fragment.appendChild(dayLabel);
+
+          for (let m = 1; m <= 12; m++) {
+            const maxDays = daysInMonth(currentYear, m);
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "pixel-cell";
+
+            if (d > maxDays) {
+              cell.disabled = true;
+              cell.classList.add("is-invalid");
+              cell.setAttribute("aria-hidden", "true");
+              cell.tabIndex = -1;
+            } else {
+              const dateKey = formatDateKey(currentYear, m, d);
+              cell.dataset.date = dateKey;
+              const moodId = moodData[dateKey];
+              const mood = moodId ? MOOD_MAP[moodId] : null;
+
+              if (mood) {
+                cell.style.backgroundColor = mood.color;
+                cell.classList.add("is-painted");
+              }
+
+              if (dateKey === todayKey) {
+                cell.classList.add("is-today");
+              }
+              if (dateKey === selectedDateKey) {
+                cell.classList.add("is-selected");
+              }
+
+              const moodDesc = mood ? mood.label : "Chưa ghi";
+              cell.setAttribute("aria-label", `Ngày ${pad2(d)}/${pad2(m)}/${currentYear}: ${moodDesc}`);
+            }
+
+            fragment.appendChild(cell);
+          }
+        }
+
+        pixelsGridEl.appendChild(fragment);
+      }
+
+      function updateCellVisual(cell, dateKey, animate = true) {
+        const moodId = moodData[dateKey];
+        const mood = moodId ? MOOD_MAP[moodId] : null;
+
+        if (mood) {
+          cell.style.backgroundColor = mood.color;
+          cell.classList.add("is-painted");
+        } else {
+          cell.style.backgroundColor = "";
+          cell.classList.remove("is-painted");
+        }
+
+        const [y, m, d] = dateKey.split("-");
+        cell.setAttribute("aria-label", `Ngày ${d}/${m}/${y}: ${mood ? mood.label : "Chưa ghi"}`);
+
+        if (animate) {
+          cell.classList.remove("is-pop");
+          void cell.offsetWidth;
+          cell.classList.add("is-pop");
+        }
+      }
+
+      function selectDay(dateKey) {
+        const prevSelected = pixelsGridEl.querySelector(".pixel-cell.is-selected");
+        if (prevSelected) prevSelected.classList.remove("is-selected");
+
+        selectedDateKey = dateKey;
+        const nextSelected = pixelsGridEl.querySelector(`.pixel-cell[data-date="${dateKey}"]`);
+        if (nextSelected) nextSelected.classList.add("is-selected");
+
+        renderNoteBar();
+      }
+
+      function paintDate(dateKey, animate = true) {
+        const cell = pixelsGridEl.querySelector(`.pixel-cell[data-date="${dateKey}"]`);
+        if (!cell || cell.disabled) return;
+
+        if (activeMoodId === "erase" || moodData[dateKey] === activeMoodId) {
+          delete moodData[dateKey];
+        } else {
+          moodData[dateKey] = activeMoodId;
+        }
+
+        saveMoodState();
+        updateCellVisual(cell, dateKey, animate);
+        selectDay(dateKey);
+        renderSummary();
+      }
+
+      function renderNoteBar() {
+        const [y] = selectedDateKey.split("-");
+        if (Number(y) !== currentYear) {
+          selectedDateKey = formatDateKey(currentYear, 1, 1);
+        }
+
+        const moodId = moodData[selectedDateKey];
+        const mood = moodId ? MOOD_MAP[moodId] : null;
+
+        noteDateLabelEl.textContent = formatDisplayDate(selectedDateKey);
+        if (mood) {
+          noteDotEl.style.backgroundColor = mood.color;
+          noteDotEl.style.borderColor = "rgba(0, 0, 0, 0.12)";
+          noteMoodLabelEl.textContent = mood.label;
+        } else {
+          noteDotEl.style.backgroundColor = "var(--cell-empty)";
+          noteDotEl.style.borderColor = "var(--border-strong)";
+          noteMoodLabelEl.textContent = "Chưa tô màu";
+        }
+
+        dayNoteInputEl.value = noteData[selectedDateKey] || "";
+      }
+
+      function getSummaryStats() {
+        const counts = Object.fromEntries(MOODS.map((m) => [m.id, 0]));
+        let totalLogged = 0;
+
+        for (let m = 1; m <= 12; m++) {
+          const maxD = daysInMonth(currentYear, m);
+          for (let d = 1; d <= maxD; d++) {
+            const key = formatDateKey(currentYear, m, d);
+            const moodId = moodData[key];
+            if (moodId && counts[moodId] !== undefined) {
+              counts[moodId] += 1;
+              totalLogged += 1;
+            }
+          }
+        }
+
+        return {
+          counts,
+          totalLogged,
+          yearDays: daysInYear(currentYear)
+        };
+      }
+
+      function renderSummary() {
+        const { counts, totalLogged, yearDays } = getSummaryStats();
+        const pct = yearDays > 0 ? Math.round((totalLogged / yearDays) * 100) : 0;
+
+        summaryYearEl.textContent = String(currentYear);
+        summaryTotalEl.innerHTML = `${totalLogged} <span>/ ${yearDays} ngày</span>`;
+        summaryPercentEl.textContent = `${pct}% đã ghi`;
+        gridSummaryLabelEl.textContent = `12 tháng × 31 ngày · ${totalLogged}/${yearDays}`;
+
+        // Progress bar segments
+        progressBarEl.innerHTML = "";
+        if (totalLogged > 0) {
+          MOODS.forEach((mood) => {
+            const count = counts[mood.id];
+            if (!count) return;
+            const seg = document.createElement("div");
+            seg.className = "progress-seg";
+            seg.style.width = `${(count / totalLogged) * 100}%`;
+            seg.style.backgroundColor = mood.color;
+            progressBarEl.appendChild(seg);
+          });
+        }
+
+        // Summary items
+        summaryListEl.innerHTML = "";
+        MOODS.forEach((mood) => {
+          const count = counts[mood.id];
+          const item = document.createElement("div");
+          item.className = "summary-item";
+
+          const left = document.createElement("div");
+          left.className = "summary-item-left";
+
+          const dot = document.createElement("span");
+          dot.className = "summary-item-dot";
+          dot.style.backgroundColor = mood.color;
+
+          const name = document.createElement("span");
+          name.className = "summary-item-name";
+          name.textContent = mood.label;
+
+          const countEl = document.createElement("span");
+          countEl.className = "summary-item-count";
+          countEl.textContent = String(count);
+
+          left.append(dot, name);
+          item.append(left, countEl);
+          summaryListEl.appendChild(item);
+        });
+      }
+
+      function switchYear(newYear) {
+        currentYear = newYear;
+        yearLabelEl.textContent = String(currentYear);
+        loadYearState(currentYear);
+
+        if (currentYear === now.getFullYear()) {
+          selectedDateKey = formatDateKey(currentYear, now.getMonth() + 1, now.getDate());
+        } else {
+          selectedDateKey = formatDateKey(currentYear, 1, 1);
+        }
+
+        paintTodayBtn.style.display = currentYear === now.getFullYear() ? "inline-flex" : "none";
+        resetClearArm();
+        renderGrid();
+        renderNoteBar();
+        renderSummary();
+      }
+
+      function resetClearArm() {
+        clearTimeout(clearArmedTimer);
+        clearArmedTimer = null;
+        clearYearBtn.classList.remove("is-armed");
+        clearYearBtn.textContent = "Xóa dữ liệu năm";
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function exportSummaryPng() {
+        const { counts, totalLogged, yearDays } = getSummaryStats();
+        const width = 1200;
+        const height = 1660;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+
+        // Paper background
+        ctx.fillStyle = "#FAF8F5";
+        ctx.fillRect(0, 0, width, height);
+
+        // Outer subtle card
+        const cardX = 56;
+        const cardY = 56;
+        const cardW = width - 112;
+        const cardH = height - 112;
+        ctx.fillStyle = "#FFFFFF";
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
+        ctx.fill();
+        ctx.strokeStyle = "#E5DFD3";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Header
+        const padX = 104;
+        ctx.fillStyle = "#6F6A61";
+        ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = "left";
+        ctx.fillText("YEAR IN PIXELS", padX, 132);
+
+        ctx.fillStyle = "#1F1E1C";
+        ctx.font = '800 48px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(`Nhật ký cảm xúc ${currentYear}`, padX, 188);
+
+        const pct = yearDays > 0 ? Math.round((totalLogged / yearDays) * 100) : 0;
+        ctx.fillStyle = "#6F6A61";
+        ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = "right";
+        ctx.fillText(`${totalLogged} / ${yearDays} ngày (${pct}%)`, width - padX, 186);
+
+        // Divider
+        ctx.strokeStyle = "#EDE8DE";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padX, 218);
+        ctx.lineTo(width - padX, 218);
+        ctx.stroke();
+
+        // Grid Geometry (12 months x 31 days)
+        const gridTop = 252;
+        const dayColW = 46;
+        const gap = 8;
+        const cols = 12;
+        const gridW = width - padX * 2 - dayColW;
+        const cellSize = Math.floor((gridW - gap * (cols - 1)) / cols);
+        const gridStartX = padX + dayColW;
+
+        // Month headers
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#6F6A61";
+        ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+        for (let m = 1; m <= 12; m++) {
+          const cx = gridStartX + (m - 1) * (cellSize + gap) + cellSize / 2;
+          ctx.fillText(MONTH_SHORT[m - 1], cx, gridTop + 14);
+        }
+
+        const cellsTop = gridTop + 38;
+        const rowStep = 28 + gap; // slightly rectangular or square? Wait: let's compute cellH so 31 rows fit comfortably!
+        // Let's check: cellSize for width = (1200 - 208 - 46 - 88) / 12 = 858 / 12 = 71px!
+        // Wait: 31 rows * 71px would exceed height! Let's size cells uniformly as crisp squares by adjusting grid width/columns OR using balanced square cells.
+        // Let's calculate: available vertical space for 31 rows = ~1020px => rowStep = 32px -> cellH = 26px, gap = 6px, or cellSize = 28px square!
+        // Wait: if cell is 28x28 square, 12 cols * 28 + 11 * 12 = 468px wide; that would leave lots of side margin OR we can make rounded pill pixels (e.g. 58w x 26h) OR center a clean 32x32 square grid?
+        // Let's check: 32px tall * 31 + 30 * 5 = 992 + 150 = 1142px. And width: 12 * 56 + 11 * 10 = 782px, centered cleanly, or 30x30 squares? Wait: wide rounded tiles (like 62px x 26px) look super crisp and modern on a 12x31 vertical chart, OR let's increase canvas height slightly to 1760 or make square cells ~30px centered. Actually wide rounded pixel blocks (e.g. 58x26, radius 7) fill the poster card symmetrically and are very readable! Let's verify both: 58x26 looks like the actual mobile grid ratio when stretched across desktop, or 32x28. Let's compute exact balanced dimensions:
+        const cellW = Math.floor((gridW - gap * (cols - 1)) / cols); // ~70px
+        const cellH = 27;
+        const rowGap = 6;
+
+        for (let d = 1; d <= 31; d++) {
+          const y = cellsTop + (d - 1) * (cellH + rowGap);
+
+          // Day number
+          ctx.fillStyle = "#9E978B";
+          ctx.font = '600 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(d), gridStartX - 14, y + cellH / 2);
+
+          for (let m = 1; m <= 12; m++) {
+            const maxD = daysInMonth(currentYear, m);
+            if (d > maxD) continue; // blank for invalid dates
+
+            const x = gridStartX + (m - 1) * (cellW + gap);
+            const dateKey = formatDateKey(currentYear, m, d);
+            const moodId = moodData[dateKey];
+            const mood = moodId ? MOOD_MAP[moodId] : null;
+
+            drawRoundedRect(ctx, x, y, cellW, cellH, 7);
+            if (mood) {
+              ctx.fillStyle = mood.color;
+              ctx.fill();
+            } else {
+              ctx.fillStyle = "#F5F2EC";
+              ctx.fill();
+              ctx.strokeStyle = "#E4DFD5";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Legend & Summary at bottom
+        const legendTop = cellsTop + 31 * (cellH + rowGap) + 34;
+
+        ctx.strokeStyle = "#EDE8DE";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padX, legendTop);
+        ctx.lineTo(width - padX, legendTop);
+        ctx.stroke();
+
+        // Distribution bar
+        const barY = legendTop + 26;
+        const barW = width - padX * 2;
+        const barH = 14;
+        drawRoundedRect(ctx, padX, barY, barW, barH, 7);
+        ctx.fillStyle = "#F3EFE8";
+        ctx.fill();
+
+        if (totalLogged > 0) {
+          ctx.save();
+          drawRoundedRect(ctx, padX, barY, barW, barH, 7);
+          ctx.clip();
+          let cursorX = padX;
+          MOODS.forEach((mood) => {
+            const c = counts[mood.id];
+            if (!c) return;
+            const segW = (c / totalLogged) * barW;
+            ctx.fillStyle = mood.color;
+            ctx.fillRect(cursorX, barY, segW, barH);
+            cursorX += segW;
+          });
+          ctx.restore();
+        }
+
+        // 5 Mood Legend Cards
+        const itemGap = 14;
+        const itemW = (barW - itemGap * (MOODS.length - 1)) / MOODS.length;
+        const itemY = barY + 34;
+        const itemH = 112;
+
+        MOODS.forEach((mood, idx) => {
+          const ix = padX + idx * (itemW + itemGap);
+          const count = counts[mood.id];
+          const moodPct = totalLogged > 0 ? Math.round((count / totalLogged) * 100) : 0;
+
+          drawRoundedRect(ctx, ix, itemY, itemW, itemH, 16);
+          ctx.fillStyle = "#FAF8F5";
+          ctx.fill();
+          ctx.strokeStyle = "#E5DFD3";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Swatch circle
+          ctx.beginPath();
+          ctx.arc(ix + 24, itemY + 28, 10, 0, Math.PI * 2);
+          ctx.fillStyle = mood.color;
+          ctx.fill();
+
+          // Mood label
+          ctx.fillStyle = "#1F1E1C";
+          ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(mood.label, ix + 42, itemY + 28);
+
+          // Count & pct
+          ctx.fillStyle = "#1F1E1C";
+          ctx.font = '800 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.fillText(`${count}`, ix + 16, itemY + 76);
+
+          ctx.fillStyle = "#6F6A61";
+          ctx.font = '600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.textAlign = "right";
+          ctx.fillText(`${moodPct}%`, ix + itemW - 16, itemY + 78);
+        });
+
+        // Footer watermark
+        ctx.fillStyle = "#9E978B";
+        ctx.font = '500 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(`Nhật ký cảm xúc · Xuất ngày ${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}`, width / 2, height - 80);
+
+        // Trigger download
+        const filename = `year-in-pixels-${currentYear}.png`;
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              triggerDataUrlDownload(canvas.toDataURL("image/png"), filename);
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            triggerDataUrlDownload(url, filename, () => URL.revokeObjectURL(url));
+          }, "image/png");
+        } else {
+          triggerDataUrlDownload(canvas.toDataURL("image/png"), filename);
+        }
+      }
+
+      function triggerDataUrlDownload(url, filename, cleanup) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        if (cleanup) {
+          setTimeout(cleanup, 1500);
+        }
+        showToast(`Đã xuất ${filename}`);
+      }
+
+      // Event wiring
+      pixelsGridEl.addEventListener("click", (e) => {
+        const cell = e.target.closest(".pixel-cell");
+        if (!cell || cell.disabled || !cell.dataset.date) return;
+        paintDate(cell.dataset.date, true);
+      });
+
+      prevYearBtn.addEventListener("click", () => switchYear(currentYear - 1));
+      nextYearBtn.addEventListener("click", () => switchYear(currentYear + 1));
+
+      paintTodayBtn.addEventListener("click", () => {
+        const todayKey = formatDateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        if (currentYear !== now.getFullYear()) {
+          switchYear(now.getFullYear());
+        }
+        paintDate(todayKey, true);
+        showToast("Đã cập nhật cảm xúc hôm nay");
+      });
+
+      dayNoteInputEl.addEventListener("input", () => {
+        const val = dayNoteInputEl.value.trim();
+        if (val) {
+          noteData[selectedDateKey] = val;
+        } else {
+          delete noteData[selectedDateKey];
+        }
+        saveNoteState();
+      });
+
+      exportPngBtn.addEventListener("click", exportSummaryPng);
+
+      clearYearBtn.addEventListener("click", () => {
+        if (!clearArmedTimer) {
+          clearYearBtn.classList.add("is-armed");
+          clearYearBtn.textContent = "Chạm lần nữa để xóa";
+          clearArmedTimer = setTimeout(resetClearArm, 3200);
+          return;
+        }
+
+        moodData = {};
+        noteData = {};
+        saveMoodState();
+        saveNoteState();
+        resetClearArm();
+        renderGrid();
+        renderNoteBar();
+        renderSummary();
+        showToast(`Đã xóa dữ liệu năm ${currentYear}`);
+      });
+
+      // Init
+      loadYearState(currentYear);
+      yearLabelEl.textContent = String(currentYear);
+      renderSwatches();
+      renderGrid();
+      renderNoteBar();
+      renderSummary();
+    })();
+  </script>
+</body>
+</html>

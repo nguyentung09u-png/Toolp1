@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#F5F3EE" />
+  <title>Decor Góc Làm Việc 2D — Setup Planner</title>
+  <style>
+    :root {
+      --bg-app: #F5F3EE;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EDEAE2;
+      --ink-primary: #1C1917;
+      --ink-secondary: #57534E;
+      --ink-muted: #8A847C;
+      --accent: #C2592B;
+      --accent-hover: #A94B22;
+      --accent-soft: rgba(194, 89, 43, 0.11);
+      --sage: #2F6B4F;
+      --sage-soft: rgba(47, 107, 79, 0.12);
+      --border: rgba(28, 25, 23, 0.09);
+      --border-strong: rgba(28, 25, 23, 0.16);
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+      --shadow-md: 0 8px 24px rgba(28, 25, 23, 0.08), 0 2px 6px rgba(28, 25, 23, 0.04);
+      --shadow-drag: 0 18px 36px rgba(28, 25, 23, 0.18), 0 4px 12px rgba(28, 25, 23, 0.08);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+
+      /* Room themes */
+      --wall-top: #FBF9F5;
+      --wall-bottom: #EFECE4;
+      --floor-top: #DFD5C5;
+      --floor-bottom: #CFC2AE;
+      --baseboard: #E6E0D4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--ink-primary);
+      line-height: 1.45;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, [role="button"], .tappable {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      font-size: 16px; /* Prevent iOS Safari auto-zoom */
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--ink-primary);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+      background: var(--bg-subtle);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-ghost:hover {
+        background: var(--bg-subtle);
+        border-color: rgba(28, 25, 23, 0.25);
+      }
+    }
+
+    .btn-ghost.danger {
+      color: #B42318;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Room Canvas Section */
+    .stage-wrap {
+      flex: 0 0 auto;
+      padding: 12px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .wall-swatches {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 0;
+      box-shadow: inset 0 0 0 1px rgba(28, 25, 23, 0.16);
+      transition: transform 140ms var(--ease-out), border-color 140ms ease;
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.92);
+    }
+
+    .swatch-btn.active {
+      border-color: var(--ink-primary);
+      transform: scale(1.08);
+    }
+
+    .stage-hint {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .room-canvas {
+      position: relative;
+      width: 100%;
+      height: clamp(230px, 38dvh, 420px);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      background: linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bottom) 74%, var(--floor-top) 74%, var(--floor-bottom) 100%);
+      transition: background 250ms ease;
+    }
+
+    /* Architectural room details */
+    .room-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .room-window-light {
+      position: absolute;
+      top: 0;
+      left: 6%;
+      width: 38%;
+      height: 74%;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 65%);
+      pointer-events: none;
+    }
+
+    .room-baseboard {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(74% - 10px);
+      height: 10px;
+      background: var(--baseboard);
+      border-top: 1px solid rgba(28, 25, 23, 0.08);
+      border-bottom: 1px solid rgba(28, 25, 23, 0.12);
+    }
+
+    .room-floor-grain {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 74%;
+      bottom: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(28, 25, 23, 0.025) 0px,
+        rgba(28, 25, 23, 0.025) 1px,
+        transparent 1px,
+        transparent 56px
+      );
+      opacity: 0.7;
+    }
+
+    .room-empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 200ms var(--ease-out);
+      z-index: 1;
+    }
+
+    .room-empty-state.hidden {
+      opacity: 0;
+    }
+
+    .room-empty-badge {
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Draggable Placed Items */
+    .placed-item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: grab;
+      will-change: transform;
+      transform-origin: center center;
+      border-radius: 12px;
+      padding: 4px;
+      transition: filter 160ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .placed-item.entering {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .placed-item svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 12px rgba(28, 25, 23, 0.14));
+      transition: filter 160ms var(--ease-out);
+    }
+
+    .placed-item.selected {
+      outline: 2px dashed rgba(194, 89, 43, 0.75);
+      outline-offset: 2px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .placed-item.dragging {
+      cursor: grabbing;
+      z-index: 999 !important;
+    }
+
+    .placed-item.dragging svg {
+      filter: drop-shadow(0 18px 24px rgba(28, 25, 23, 0.24));
+    }
+
+    .item-quick-remove {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: var(--ink-primary);
+      color: #FFF;
+      font-size: 13px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .placed-item.selected .item-quick-remove {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .item-quick-remove:active {
+      transform: scale(0.9);
+    }
+
+    /* Catalog Panel */
+    .catalog-panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -4px 20px rgba(28, 25, 23, 0.04);
+      overflow: hidden;
+    }
+
+    .category-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px 10px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-app);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 130ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .cat-pill:active {
+      transform: scale(0.96);
+    }
+
+    .cat-pill.active {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #FFF;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .cat-pill:not(.active):hover {
+        background: var(--bg-subtle);
+        color: var(--ink-primary);
+      }
+    }
+
+    .catalog-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 12px 14px 16px;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .item-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      transition: transform 140ms var(--ease-out), border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .item-card:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .item-card:hover {
+        border-color: rgba(28, 25, 23, 0.25);
+        box-shadow: var(--shadow-sm);
+      }
+    }
+
+    .item-card.placed {
+      border-color: var(--accent);
+      background: rgba(194, 89, 43, 0.04);
+    }
+
+    .item-thumb {
+      height: 68px;
+      width: 100%;
+      border-radius: 10px;
+      background: var(--bg-app);
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .item-thumb svg {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+    }
+
+    .item-cat-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .item-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .item-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .item-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .item-card.placed .item-status-badge {
+      background: var(--accent);
+      color: #FFF;
+    }
+
+    /* Checkout Summary Bar */
+    .checkout-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
+    }
+
+    .total-block {
+      min-width: 0;
+    }
+
+    .total-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .total-value {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+      transition: transform 140ms var(--ease-out), background-color 140ms ease, opacity 140ms ease;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+    }
+
+    /* Desktop Layout (>= 900px) */
+    @media (min-width: 900px) {
+      .app-header {
+        padding: 14px 24px;
+      }
+
+      .brand-title {
+        font-size: 17px;
+      }
+
+      .workspace {
+        flex-direction: row;
+        padding: 18px 24px 24px;
+        gap: 20px;
+      }
+
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0;
+        justify-content: center;
+      }
+
+      .room-canvas {
+        height: 100%;
+        min-height: 460px;
+        max-height: 680px;
+      }
+
+      .catalog-panel {
+        flex: 0 0 390px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+      }
+
+      .checkout-bar {
+        padding: 14px 16px;
+      }
+    }
+
+    /* Modal (In-page Order Confirmation) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.46);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 48px rgba(28, 25, 23, 0.22);
+      overflow: hidden;
+      transform: scale(0.95);
+      opacity: 0;
+      transform-origin: center;
+      transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--ink-primary);
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      transition: transform 130ms var(--ease-out), background-color 130ms ease;
+    }
+
+    .modal-close:active {
+      transform: scale(0.93);
+    }
+
+    .modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 18px;
+    }
+
+    .order-list {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+      font-size: 13px;
+    }
+
+    .order-row-name {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .order-row-cat {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .order-row-price {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .order-total-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--ink-primary);
+      margin-bottom: 16px;
+    }
+
+    .order-total-box strong {
+      font-size: 17px;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+    }
+
+    .form-error {
+      font-size: 12px;
+      color: #B42318;
+      margin: 4px 0 0;
+      min-height: 16px;
+    }
+
+    .modal-footer {
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-footer .btn-primary {
+      flex: 1;
+    }
+
+    /* Success View inside Modal */
+    .success-view {
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .success-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--sage-soft);
+      color: var(--sage);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+
+    .success-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .success-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .order-code-chip {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink-primary);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="12" rx="2"/>
+            <path d="M2 20h20"/>
+            <path d="M8 16v4M16 16v4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Setup Planner 2D</h1>
+          <p class="brand-sub">Tự decor góc làm việc của bạn</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" id="btnPreset" title="Xếp nhanh combo mẫu">
+          Gợi ý mẫu
+        </button>
+        <button type="button" class="btn-ghost danger" id="btnClear" title="Bỏ tất cả món khỏi phòng">
+          Xóa hết
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- 2D Room Canvas -->
+      <section class="stage-wrap" aria-label="Khung phòng làm việc 2D">
+        <div class="stage-toolbar">
+          <div class="wall-swatches" role="group" aria-label="Màu tường">
+            <span>Màu tường:</span>
+            <button type="button" class="swatch-btn active" data-wall="warm" style="background:#FBF9F5" aria-label="Tường kem ấm"></button>
+            <button type="button" class="swatch-btn" data-wall="sage" style="background:#E6ECE5" aria-label="Tường xanh sage"></button>
+            <button type="button" class="swatch-btn" data-wall="slate" style="background:#E6E8EC" aria-label="Tường xám xi măng"></button>
+          </div>
+          <div class="stage-hint">
+            <span>Kéo thả tự do từng món</span>
+          </div>
+        </div>
+
+        <div class="room-canvas" id="roomCanvas">
+          <div class="room-backdrop">
+            <div class="room-window-light"></div>
+            <div class="room-baseboard"></div>
+            <div class="room-floor-grain"></div>
+          </div>
+
+          <div class="room-empty-state" id="emptyState">
+            <div class="room-empty-badge">
+              Chọn món ở danh mục để đặt vào phòng, sau đó kéo để sắp xếp vị trí
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalog + Checkout -->
+      <aside class="catalog-panel" aria-label="Danh mục nội thất">
+        <div class="category-bar" id="categoryBar" role="tablist" aria-label="Lọc theo danh mục">
+          <button type="button" class="cat-pill active" data-cat="all" role="tab" aria-selected="true">Tất cả</button>
+          <button type="button" class="cat-pill" data-cat="desk" role="tab" aria-selected="false">Bàn</button>
+          <button type="button" class="cat-pill" data-cat="chair" role="tab" aria-selected="false">Ghế công thái học</button>
+          <button type="button" class="cat-pill" data-cat="light" role="tab" aria-selected="false">Đèn màn hình</button>
+          <button type="button" class="cat-pill" data-cat="plant" role="tab" aria-selected="false">Cây cảnh</button>
+          <button type="button" class="cat-pill" data-cat="art" role="tab" aria-selected="false">Tranh treo tường</button>
+        </div>
+
+        <div class="catalog-scroll">
+          <div class="catalog-grid" id="catalogGrid"></div>
+        </div>
+
+        <div class="checkout-bar">
+          <div class="total-block">
+            <div class="total-label">
+              <span>Tổng giá trị combo</span>
+              <span class="count-pill" id="itemCount">0</span>
+            </div>
+            <div class="total-value" id="totalPrice">0 ₫</div>
+          </div>
+          <button type="button" class="btn-primary" id="btnBuyCombo" disabled>
+            Mua cả combo
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- In-page Order Confirmation Modal -->
+  <div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Xác nhận đơn combo</h2>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const CATEGORIES = {
+        desk: 'Bàn',
+        chair: 'Ghế công thái học',
+        light: 'Đèn màn hình',
+        plant: 'Cây cảnh',
+        art: 'Tranh treo tường'
+      };
+
+      const WALL_THEMES = {
+        warm: {
+          '--wall-top': '#FBF9F5',
+          '--wall-bottom': '#EFECE4',
+          '--floor-top': '#DFD5C5',
+          '--floor-bottom': '#CFC2AE',
+          '--baseboard': '#E6E0D4'
+        },
+        sage: {
+          '--wall-top': '#EDF2EC',
+          '--wall-bottom': '#DCE5DA',
+          '--floor-top': '#DFD5C5',
+          '--floor-bottom': '#CFC2AE',
+          '--baseboard': '#E4EAE2'
+        },
+        slate: {
+          '--wall-top': '#EEF0F3',
+          '--wall-bottom': '#DFE3E8',
+          '--floor-top': '#D8D2C8',
+          '--floor-bottom': '#C6BEB2',
+          '--baseboard': '#E6E8EC'
+        }
+      };
+
+      // Catalog items with crisp bespoke SVGs & smart default placement (% of room)
+      const CATALOG = [
+        {
+          id: 'desk-oak',
+          category: 'desk',
+          name: 'Bàn Gỗ Sồi Bắc Âu 160cm',
+          price: 4250000,
+          widthPct: 0.44,
+          minW: 150,
+          maxW: 280,
+          aspect: 0.48,
+          defaultX: 0.50,
+          defaultY: 0.67,
+          zBase: 20,
+          svg: `<svg viewBox="0 0 240 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="120" cy="108" rx="96" ry="5" fill="rgba(28,25,23,0.12)"/>
+            <path d="M36 28L24 106H34L45 28H36Z" fill="#292524"/>
+            <path d="M204 28L216 106H206L195 28H204Z" fill="#292524"/>
+            <rect x="44" y="28" width="152" height="5" fill="#44403C"/>
+            <rect x="14" y="14" width="212" height="16" rx="4" fill="#D4A373"/>
+            <rect x="14" y="14" width="212" height="5" rx="2.5" fill="#E3BA8F"/>
+            <rect x="172" y="18" width="20" height="4" rx="2" fill="#292524"/>
+            <rect x="28" y="30" width="54" height="14" rx="3" fill="#C49160"/>
+            <rect x="48" y="35" width="14" height="3" rx="1.5" fill="#57534E"/>
+          </svg>`
+        },
+        {
+          id: 'desk-standing',
+          category: 'desk',
+          name: 'Bàn Nâng Hạ SmartDesk Pro',
+          price: 6890000,
+          widthPct: 0.44,
+          minW: 150,
+          maxW: 280,
+          aspect: 0.50,
+          defaultX: 0.50,
+          defaultY: 0.67,
+          zBase: 20,
+          svg: `<svg viewBox="0 0 240 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="120" cy="113" rx="92" ry="5" fill="rgba(28,25,23,0.12)"/>
+            <rect x="44" y="24" width="12" height="82" rx="2" fill="#3F3F46"/>
+            <rect x="184" y="24" width="12" height="82" rx="2" fill="#3F3F46"/>
+            <rect x="28" y="104" width="44" height="7" rx="3" fill="#27272A"/>
+            <rect x="168" y="104" width="44" height="7" rx="3" fill="#27272A"/>
+            <rect x="56" y="26" width="128" height="6" fill="#52525B"/>
+            <rect x="16" y="10" width="208" height="15" rx="4" fill="#7C5338"/>
+            <rect x="16" y="10" width="208" height="5" rx="2.5" fill="#946648"/>
+            <rect x="176" y="24" width="22" height="7" rx="2" fill="#18181B"/>
+            <circle cx="183" cy="27.5" r="1.3" fill="#38BDF8"/>
+            <circle cx="190" cy="27.5" r="1.3" fill="#A1A1AA"/>
+          </svg>`
+        },
+        {
+          id: 'chair-ergo-mesh',
+          category: 'chair',
+          name: 'Ghế Công Thái Học AeroMesh',
+          price: 5490000,
+          widthPct: 0.18,
+          minW: 72,
+          maxW: 122,
+          aspect: 1.38,
+          defaultX: 0.50,
+          defaultY: 0.72,
+          zBase: 30,
+          svg: `<svg viewBox="0 0 110 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="55" cy="146" rx="34" ry="4" fill="rgba(28,25,23,0.13)"/>
+            <rect x="37" y="6" width="36" height="14" rx="7" fill="#334155" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="51" y="19" width="8" height="10" fill="#1E293B"/>
+            <path d="M27 32C27 27 31 24 36 24H74C79 24 83 27 83 32L80 76C79 81 75 84 70 84H40C35 84 31 81 30 76L27 32Z" fill="#475569" stroke="#1E293B" stroke-width="3"/>
+            <path d="M35 58C48 63 62 63 75 58" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M18 66H28V90H18" stroke="#1E293B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M92 66H82V90H92" stroke="#1E293B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="14" y="62" width="14" height="6" rx="3" fill="#0F172A"/>
+            <rect x="82" y="62" width="14" height="6" rx="3" fill="#0F172A"/>
+            <rect x="26" y="84" width="58" height="14" rx="7" fill="#1E293B"/>
+            <rect x="51" y="98" width="8" height="28" fill="#64748B"/>
+            <path d="M55 124L25 138M55 124L85 138M55 124V141" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="25" cy="141" r="4.5" fill="#0F172A"/>
+            <circle cx="55" cy="143" r="4.5" fill="#0F172A"/>
+            <circle cx="85" cy="141" r="4.5" fill="#0F172A"/>
+          </svg>`
+        },
+        {
+          id: 'chair-ergo-pro',
+          category: 'chair',
+          name: 'Ghế Công Thái Học Sage Pro',
+          price: 7200000,
+          widthPct: 0.18,
+          minW: 72,
+          maxW: 122,
+          aspect: 1.38,
+          defaultX: 0.65,
+          defaultY: 0.72,
+          zBase: 30,
+          svg: `<svg viewBox="0 0 110 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="55" cy="146" rx="34" ry="4" fill="rgba(28,25,23,0.13)"/>
+            <rect x="35" y="7" width="40" height="14" rx="7" fill="#3D5A4C" stroke="#27272A" stroke-width="2.5"/>
+            <rect x="51" y="20" width="8" height="9" fill="#27272A"/>
+            <path d="M26 32C26 27 31 24 36 24H74C79 24 84 27 84 32L81 76C80 81 75 84 70 84H40C35 84 30 81 29 76L26 32Z" fill="#4B6E5D" stroke="#27272A" stroke-width="3"/>
+            <rect x="36" y="54" width="38" height="10" rx="5" fill="#2F473B"/>
+            <path d="M17 65H27V89H17" stroke="#27272A" stroke-width="4" stroke-linecap="round"/>
+            <path d="M93 65H83V89H93" stroke="#27272A" stroke-width="4" stroke-linecap="round"/>
+            <rect x="13" y="61" width="14" height="6" rx="3" fill="#18181B"/>
+            <rect x="83" y="61" width="14" height="6" rx="3" fill="#18181B"/>
+            <rect x="26" y="84" width="58" height="14" rx="7" fill="#2F473B"/>
+            <rect x="51" y="98" width="8" height="28" fill="#A1A1AA"/>
+            <path d="M55 124L25 138M55 124L85 138M55 124V141" stroke="#71717A" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="25" cy="141" r="4.5" fill="#18181B"/>
+            <circle cx="55" cy="143" r="4.5" fill="#18181B"/>
+            <circle cx="85" cy="141" r="4.5" fill="#18181B"/>
+          </svg>`
+        },
+        {
+          id: 'light-screenbar',
+          category: 'light',
+          name: 'Đèn Treo Màn Hình ScreenBar',
+          price: 1650000,
+          widthPct: 0.21,
+          minW: 84,
+          maxW: 140,
+          aspect: 0.72,
+          defaultX: 0.50,
+          defaultY: 0.45,
+          zBase: 25,
+          svg: `<svg viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="beam1" x1="70" y1="20" x2="70" y2="95" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.52"/>
+                <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <polygon points="22,20 118,20 134,94 6,94" fill="url(#beam1)"/>
+            <rect x="18" y="22" width="104" height="58" rx="5" fill="#1C1917"/>
+            <rect x="23" y="27" width="94" height="46" rx="2.5" fill="#334155"/>
+            <rect x="64" y="80" width="12" height="14" fill="#57534E"/>
+            <rect x="46" y="92" width="48" height="5" rx="2.5" fill="#44403C"/>
+            <rect x="14" y="13" width="112" height="8" rx="4" fill="#27272A"/>
+            <rect x="60" y="10" width="20" height="6" rx="2" fill="#52525B"/>
+            <rect x="20" y="19" width="100" height="2.5" rx="1.2" fill="#FEF08A"/>
+          </svg>`
+        },
+        {
+          id: 'light-architect',
+          category: 'light',
+          name: 'Đèn Kẹp Bàn Màn Hình LED',
+          price: 1290000,
+          widthPct: 0.16,
+          minW: 66,
+          maxW: 112,
+          aspect: 0.92,
+          defaultX: 0.34,
+          defaultY: 0.48,
+          zBase: 25,
+          svg: `<svg viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="beam2" x1="65" y1="22" x2="65" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FCD34D" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#FCD34D" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <polygon points="36,24 92,24 98,86 24,86" fill="url(#beam2)"/>
+            <rect x="14" y="82" width="24" height="6" rx="2" fill="#1C1917"/>
+            <path d="M22 82L16 46L44 18" stroke="#292524" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="46" r="4" fill="#C2592B"/>
+            <rect x="38" y="15" width="56" height="8" rx="4" fill="#1C1917"/>
+            <rect x="42" y="21" width="48" height="2.5" rx="1.2" fill="#FEF08A"/>
+          </svg>`
+        },
+        {
+          id: 'plant-monstera',
+          category: 'plant',
+          name: 'Cây Trầu Bà Lá Xẻ Monstera',
+          price: 480000,
+          widthPct: 0.13,
+          minW: 54,
+          maxW: 92,
+          aspect: 1.25,
+          defaultX: 0.20,
+          defaultY: 0.69,
+          zBase: 22,
+          svg: `<svg viewBox="0 0 90 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="45" cy="107" rx="22" ry="3.5" fill="rgba(28,25,23,0.12)"/>
+            <path d="M45 68C45 50 32 36 22 24" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round"/>
+            <path d="M45 68C45 48 58 34 68 22" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round"/>
+            <path d="M45 68V28" stroke="#3D8261" stroke-width="3" stroke-linecap="round"/>
+            <path d="M22 24C8 24 6 42 18 48C26 52 34 40 22 24Z" fill="#3B805F"/>
+            <path d="M68 22C82 22 84 40 72 46C64 50 56 38 68 22Z" fill="#2D664B"/>
+            <path d="M45 8C30 10 28 32 45 38C62 32 60 10 45 8Z" fill="#469670"/>
+            <path d="M26 68H64L59 104C58.5 106 56.5 107 54 107H36C33.5 107 31.5 106 31 104L26 68Z" fill="#C2592B"/>
+            <rect x="23" y="64" width="44" height="7" rx="3" fill="#D46A3B"/>
+          </svg>`
+        },
+        {
+          id: 'plant-fiddle',
+          category: 'plant',
+          name: 'Cây Bàng Singapore Mini',
+          price: 620000,
+          widthPct: 0.13,
+          minW: 54,
+          maxW: 92,
+          aspect: 1.32,
+          defaultX: 0.80,
+          defaultY: 0.69,
+          zBase: 22,
+          svg: `<svg viewBox="0 0 90 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="45" cy="113" rx="22" ry="3.5" fill="rgba(28,25,23,0.12)"/>
+            <path d="M45 72V24" stroke="#6B4F3A" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="32" cy="46" rx="14" ry="9" transform="rotate(-24 32 46)" fill="#3A7859"/>
+            <ellipse cx="58" cy="42" rx="14" ry="9" transform="rotate(24 58 42)" fill="#2E6148"/>
+            <ellipse cx="34" cy="24" rx="13" ry="8.5" transform="rotate(-18 34 24)" fill="#4A916D"/>
+            <ellipse cx="56" cy="22" rx="13" ry="8.5" transform="rotate(18 56 22)" fill="#3A7859"/>
+            <ellipse cx="45" cy="14" rx="10" ry="12" fill="#529E78"/>
+            <path d="M27 72H63L59 110C58.5 112 56.5 113 54 113H36C33.5 113 31.5 112 31 110L27 72Z" fill="#E7E2D8" stroke="#D1C9BA" stroke-width="2"/>
+            <line x1="36" y1="74" x2="38" y2="110" stroke="#D1C9BA" stroke-width="1.5"/>
+            <line x1="45" y1="74" x2="45" y2="110" stroke="#D1C9BA" stroke-width="1.5"/>
+            <line x1="54" y1="74" x2="52" y2="110" stroke="#D1C9BA" stroke-width="1.5"/>
+          </svg>`
+        },
+        {
+          id: 'art-bauhaus',
+          category: 'art',
+          name: 'Tranh Treo Tường Bauhaus',
+          price: 590000,
+          widthPct: 0.14,
+          minW: 58,
+          maxW: 96,
+          aspect: 1.25,
+          defaultX: 0.28,
+          defaultY: 0.25,
+          zBase: 10,
+          svg: `<svg viewBox="0 0 96 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="88" height="112" rx="3" fill="#B8895C" stroke="#8C6239" stroke-width="2"/>
+            <rect x="11" y="11" width="74" height="98" fill="#FAF7F2"/>
+            <path d="M22 96V56C22 41.6 33.6 30 48 30C62.4 30 74 41.6 74 56V96H22Z" fill="#C2592B"/>
+            <circle cx="48" cy="40" r="14" fill="#1C1917"/>
+            <rect x="22" y="84" width="52" height="12" fill="#E6DDD0"/>
+          </svg>`
+        },
+        {
+          id: 'art-botanical',
+          category: 'art',
+          name: 'Tranh Treo Tường Minimalist',
+          price: 650000,
+          widthPct: 0.14,
+          minW: 58,
+          maxW: 96,
+          aspect: 1.25,
+          defaultX: 0.72,
+          defaultY: 0.25,
+          zBase: 10,
+          svg: `<svg viewBox="0 0 96 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="88" height="112" rx="3" fill="#292524"/>
+            <rect x="11" y="11" width="74" height="98" fill="#F5F2EB"/>
+            <circle cx="58" cy="38" r="12" fill="#D97745"/>
+            <path d="M16 90L38 56L54 78L66 64L80 90H16Z" fill="#2F6B4F"/>
+            <path d="M16 90H80" stroke="#1C1917" stroke-width="2"/>
+          </svg>`
+        }
+      ];
+
+      const fmtVND = (n) => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
+
+      // App State: Map of itemId -> { id, xPct, yPct, z }
+      const placedMap = new Map();
+      let activeCategory = 'all';
+      let selectedItemId = null;
+      let zCounter = 40;
+
+      // DOM refs
+      const roomCanvas = document.getElementById('roomCanvas');
+      const emptyState = document.getElementById('emptyState');
+      const catalogGrid = document.getElementById('catalogGrid');
+      const categoryBar = document.getElementById('categoryBar');
+      const itemCountEl = document.getElementById('itemCount');
+      const totalPriceEl = document.getElementById('totalPrice');
+      const btnBuyCombo = document.getElementById('btnBuyCombo');
+      const btnPreset = document.getElementById('btnPreset');
+      const btnClear = document.getElementById('btnClear');
+      const orderModal = document.getElementById('orderModal');
+      const modalBody = document.getElementById('modalBody');
+      const modalFooter = document.getElementById('modalFooter');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+
+      // Compute pixel dimensions & translate3d coordinates for an item inside roomCanvas
+      function getItemBox(item, xPct, yPct) {
+        const rect = roomCanvas.getBoundingClientRect();
+        const rw = rect.width || 360;
+        const rh = rect.height || 300;
+        const w = Math.round(Math.min(item.maxW, Math.max(item.minW, rw * item.widthPct)));
+        const h = Math.round(w * item.aspect);
+        const maxX = Math.max(0, rw - w);
+        const maxY = Math.max(0, rh - h);
+        const x = Math.round(Math.min(maxX, Math.max(0, xPct * rw - w / 2)));
+        const y = Math.round(Math.min(maxY, Math.max(0, yPct * rh - h / 2)));
+        return { w, h, x, y, maxX, maxY, rw, rh };
+      }
+
+      function renderCatalog() {
+        const filtered = activeCategory === 'all'
+          ? CATALOG
+          : CATALOG.filter((item) => item.category === activeCategory);
+
+        catalogGrid.innerHTML = filtered.map((item) => {
+          const isPlaced = placedMap.has(item.id);
+          return `
+            <button type="button" class="item-card ${isPlaced ? 'placed' : ''}" data-id="${item.id}" aria-pressed="${isPlaced}">
+              <div class="item-thumb">${item.svg}</div>
+              <div class="item-cat-tag">${CATEGORIES[item.category]}</div>
+              <div class="item-name">${item.name}</div>
+              <div class="item-footer">
+                <span class="item-price">${fmtVND(item.price)}</span>
+                <span class="item-status-badge">${isPlaced ? 'Đã đặt ✓' : '+ Đặt vào'}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function updateSummary() {
+        let total = 0;
+        placedMap.forEach((_, id) => {
+          const item = CATALOG.find((c) => c.id === id);
+          if (item) total += item.price;
+        });
+        const count = placedMap.size;
+        itemCountEl.textContent = String(count);
+        totalPriceEl.textContent = fmtVND(total);
+        btnBuyCombo.disabled = count === 0;
+        emptyState.classList.toggle('hidden', count > 0);
+      }
+
+      function createPlacedElement(item, state, animateEnter = true) {
+        const el = document.createElement('div');
+        el.className = 'placed-item' + (animateEnter ? ' entering' : '');
+        el.dataset.id = item.id;
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', `${item.name} — kéo để di chuyển`);
+
+        const box = getItemBox(item, state.xPct, state.yPct);
+        el.style.width = `${box.w}px`;
+        el.style.height = `${box.h}px`;
+        el.style.zIndex = String(state.z);
+        el.style.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
+
+        el.innerHTML = `
+          ${item.svg}
+          <button type="button" class="item-quick-remove" aria-label="Bỏ ${item.name}">✕</button>
+        `;
+
+        // Quick remove button
+        const removeBtn = el.querySelector('.item-quick-remove');
+        removeBtn.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+        });
+        removeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          removeItemFromRoom(item.id);
+        });
+
+        attachPointerDrag(el, item);
+        roomCanvas.appendChild(el);
+
+        if (animateEnter) {
+          requestAnimationFrame(() => {
+            el.style.transform = `translate3d(${box.x}px, ${box.y}px, 0) scale(1)`;
+            el.classList.remove('entering');
+            setTimeout(() => {
+              if (!el.classList.contains('dragging')) {
+                el.style.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
+              }
+            }, 200);
+          });
+        }
+      }
+
+      function attachPointerDrag(el, item) {
+        let activePointerId = null;
+        let startPointerX = 0;
+        let startPointerY = 0;
+        let originX = 0;
+        let originY = 0;
+        let currentX = 0;
+        let currentY = 0;
+        let maxX = 0;
+        let maxY = 0;
+        let boxW = 0;
+        let boxH = 0;
+        let roomW = 1;
+        let roomH = 1;
+
+        el.addEventListener('pointerdown', (e) => {
+          // Multi-touch protection: ignore additional pointers while dragging
+          if (activePointerId !== null) return;
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+          activePointerId = e.pointerId;
+          el.setPointerCapture(e.pointerId);
+
+          selectRoomItem(item.id);
+          const state = placedMap.get(item.id);
+          if (!state) return;
+
+          zCounter += 1;
+          state.z = zCounter;
+          el.style.zIndex = String(state.z);
+          el.classList.add('dragging');
+
+          const box = getItemBox(item, state.xPct, state.yPct);
+          originX = box.x;
+          originY = box.y;
+          currentX = box.x;
+          currentY = box.y;
+          maxX = box.maxX;
+          maxY = box.maxY;
+          boxW = box.w;
+          boxH = box.h;
+          roomW = box.rw;
+          roomH = box.rh;
+
+          startPointerX = e.clientX;
+          startPointerY = e.clientY;
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== activePointerId) return;
+          const dx = e.clientX - startPointerX;
+          const dy = e.clientY - startPointerY;
+          currentX = Math.min(maxX, Math.max(0, originX + dx));
+          currentY = Math.min(maxY, Math.max(0, originY + dy));
+          el.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        });
+
+        const endDrag = (e) => {
+          if (e.pointerId !== activePointerId) return;
+          activePointerId = null;
+          el.classList.remove('dragging');
+          if (el.hasPointerCapture(e.pointerId)) {
+            el.releasePointerCapture(e.pointerId);
+          }
+
+          const state = placedMap.get(item.id);
+          if (state) {
+            state.xPct = (currentX + boxW / 2) / roomW;
+            state.yPct = (currentY + boxH / 2) / roomH;
+          }
+        };
+
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+      }
+
+      function selectRoomItem(id) {
+        selectedItemId = id;
+        roomCanvas.querySelectorAll('.placed-item').forEach((node) => {
+          node.classList.toggle('selected', node.dataset.id === id);
+        });
+      }
+
+      function addItemToRoom(id) {
+        if (placedMap.has(id)) return;
+        const item = CATALOG.find((c) => c.id === id);
+        if (!item) return;
+
+        zCounter += 1;
+        const state = {
+          id: item.id,
+          xPct: item.defaultX,
+          yPct: item.defaultY,
+          z: item.zBase + (zCounter % 10)
+        };
+        placedMap.set(id, state);
+        createPlacedElement(item, state, true);
+        selectRoomItem(id);
+        renderCatalog();
+        updateSummary();
+      }
+
+      function removeItemFromRoom(id) {
+        if (!placedMap.has(id)) return;
+        placedMap.delete(id);
+        const el = roomCanvas.querySelector(`.placed-item[data-id="${id}"]`);
+        if (el) el.remove();
+        if (selectedItemId === id) selectedItemId = null;
+        renderCatalog();
+        updateSummary();
+      }
+
+      function toggleItem(id) {
+        if (placedMap.has(id)) {
+          removeItemFromRoom(id);
+        } else {
+          addItemToRoom(id);
+        }
+      }
+
+      function repositionAllItems() {
+        placedMap.forEach((state, id) => {
+          const item = CATALOG.find((c) => c.id === id);
+          const el = roomCanvas.querySelector(`.placed-item[data-id="${id}"]`);
+          if (!item || !el) return;
+          const box = getItemBox(item, state.xPct, state.yPct);
+          el.style.width = `${box.w}px`;
+          el.style.height = `${box.h}px`;
+          el.style.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
+        });
+      }
+
+      function loadPresetCombo() {
+        clearAllItems();
+        const presetIds = ['art-bauhaus', 'desk-oak', 'light-screenbar', 'chair-ergo-mesh', 'plant-monstera'];
+        presetIds.forEach((id) => addItemToRoom(id));
+        selectRoomItem(null);
+      }
+
+      function clearAllItems() {
+        placedMap.clear();
+        selectedItemId = null;
+        roomCanvas.querySelectorAll('.placed-item').forEach((el) => el.remove());
+        renderCatalog();
+        updateSummary();
+      }
+
+      // Modal Checkout Flow (No alert())
+      function openOrderModal() {
+        if (placedMap.size === 0) return;
+
+        const items = [];
+        let total = 0;
+        placedMap.forEach((_, id) => {
+          const item = CATALOG.find((c) => c.id === id);
+          if (item) {
+            items.push(item);
+            total += item.price;
+          }
+        });
+
+        modalBody.innerHTML = `
+          <ul class="order-list">
+            ${items.map((item) => `
+              <li class="order-row">
+                <div>
+                  <div class="order-row-name">${item.name}</div>
+                  <div class="order-row-cat">${CATEGORIES[item.category]}</div>
+                </div>
+                <span class="order-row-price">${fmtVND(item.price)}</span>
+              </li>
+            `).join('')}
+          </ul>
+          <div class="order-total-box">
+            <span>Tổng thanh toán (${items.length} món)</span>
+            <strong>${fmtVND(total)}</strong>
+          </div>
+          <form id="orderForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="custName">Họ và tên</label>
+              <input class="form-input" id="custName" type="text" placeholder="Nguyễn Văn A" autocomplete="name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="custPhone">Số điện thoại</label>
+              <input class="form-input" id="custPhone" type="tel" inputmode="numeric" placeholder="0901 234 567" autocomplete="tel" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="custAddress">Địa chỉ giao hàng</label>
+              <input class="form-input" id="custAddress" type="text" placeholder="Số nhà, đường, quận/huyện, tỉnh/TP" autocomplete="street-address" required />
+            </div>
+            <p class="form-error" id="formError" role="alert"></p>
+          </form>
+        `;
+
+        modalFooter.innerHTML = `
+          <button type="button" class="btn-ghost" id="btnCancelOrder">Chỉnh lại</button>
+          <button type="button" class="btn-primary" id="btnConfirmOrder">Xác nhận đặt combo</button>
+        `;
+
+        document.getElementById('btnCancelOrder').addEventListener('click', closeOrderModal);
+        document.getElementById('btnConfirmOrder').addEventListener('click', submitOrder);
+
+        orderModal.classList.add('open');
+      }
+
+      function submitOrder() {
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const address = document.getElementById('custAddress').value.trim();
+        const errEl = document.getElementById('formError');
+
+        if (!name || !phone || !address) {
+          errEl.textContent = 'Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ.';
+          return;
+        }
+
+        const orderCode = 'SETUP-' + Math.floor(100000 + Math.random() * 900000);
+        const totalText = totalPriceEl.textContent;
+
+        modalBody.innerHTML = `
+          <div class="success-view">
+            <div class="success-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <h3 class="success-title">Đặt combo thành công!</h3>
+            <p class="success-desc">
+              Cảm ơn <strong>${escapeHtml(name)}</strong>. Đơn hàng trị giá <strong>${totalText}</strong> sẽ được xác nhận qua số <strong>${escapeHtml(phone)}</strong>.
+            </p>
+            <div class="order-code-chip">Mã đơn: ${orderCode}</div>
+          </div>
+        `;
+
+        modalFooter.innerHTML = `
+          <button type="button" class="btn-primary" id="btnDoneOrder">Tiếp tục decor</button>
+        `;
+        document.getElementById('btnDoneOrder').addEventListener('click', closeOrderModal);
+      }
+
+      function closeOrderModal() {
+        orderModal.classList.remove('open');
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[ch]));
+      }
+
+      // Event Listeners
+      categoryBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-pill');
+        if (!btn) return;
+        activeCategory = btn.dataset.cat;
+        categoryBar.querySelectorAll('.cat-pill').forEach((pill) => {
+          const isActive = pill === btn;
+          pill.classList.toggle('active', isActive);
+          pill.setAttribute('aria-selected', String(isActive));
+        });
+        renderCatalog();
+      });
+
+      catalogGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('.item-card');
+        if (!card) return;
+        toggleItem(card.dataset.id);
+      });
+
+      roomCanvas.addEventListener('pointerdown', (e) => {
+        if (e.target === roomCanvas || e.target.closest('.room-backdrop')) {
+          selectRoomItem(null);
+        }
+      });
+
+      document.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const theme = WALL_THEMES[btn.dataset.wall];
+          if (!theme) return;
+          Object.entries(theme).forEach(([k, v]) => {
+            roomCanvas.style.setProperty(k, v);
+          });
+          document.querySelectorAll('.swatch-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      btnPreset.addEventListener('click', loadPresetCombo);
+      btnClear.addEventListener('click', clearAllItems);
+      btnBuyCombo.addEventListener('click', openOrderModal);
+      btnCloseModal.addEventListener('click', closeOrderModal);
+      orderModal.addEventListener('click', (e) => {
+        if (e.target === orderModal) closeOrderModal();
+      });
+
+      window.addEventListener('resize', repositionAllItems);
+
+      // Initialize with a clean starter setup so the 2D room feels alive immediately
+      loadPresetCombo();
+    })();
+  </script>
+</body>
+</html>
