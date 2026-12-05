@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VietQR Tạo Mã Nhanh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --surface-2: #1b2438;
+      --surface-3: #232f48;
+      --border: #283552;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 14px 12px 44px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    /* 2 Main Tabs */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(16, 185, 129, 0.18));
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.2);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Default Account Banner (Tab 2) */
+    .acc-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+    }
+
+    .acc-badge-title {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .acc-badge-num {
+      display: block;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .acc-badge-sub {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .label-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder {
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      flex: 0 0 auto;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.2);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.random-btn {
+      background: linear-gradient(135deg, #2563eb, #059669);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .chip:active {
+      transform: scale(0.94);
+    }
+
+    .chip:hover {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--primary);
+      color: #93c5fd;
+    }
+
+    .chip-mini {
+      padding: 3px 9px;
+      font-size: 0.72rem;
+    }
+
+    .templates {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tpl-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .tpl-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent);
+      color: #6ee7b7;
+    }
+
+    /* QR Preview Panel */
+    .qr-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .qr-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .qr-box {
+      width: 100%;
+      max-width: 290px;
+      min-height: 290px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .qr-box img.loading {
+      opacity: 0.35;
+      transform: scale(0.98);
+    }
+
+    .qr-summary {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin-top: 12px;
+      text-align: left;
+      font-size: 0.81rem;
+    }
+
+    .qr-summary div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+    }
+
+    .qr-summary span:first-child {
+      color: var(--text-muted);
+    }
+
+    .qr-summary span:last-child {
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: #475569;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 80px);
+      background: #10b981;
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>VietQR Tạo Mã Nhanh</h1>
+    </header>
+
+    <!-- Chỉ 2 Tab: Tab 1 (Mặc định mở đầu tiên: Chỉnh bất kì QR nào) & Tab 2 (Mặc định Random) -->
+    <div class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" id="tabCustomBtn" data-tab="custom">✏️ Chỉnh bất kì QR nào</button>
+      <button type="button" class="tab-btn" id="tabRandomBtn" data-tab="random">🎲 Mặc định Random</button>
+    </div>
+
+    <div class="grid">
+      <!-- Cột nhập liệu -->
+      <div class="card">
+        <!-- TAB 1: CHỈNH BẤT KÌ QR NÀO (Hiển thị mặc định khi vào trang) -->
+        <div id="panelCustom">
+          <div class="form-group">
+            <label for="customBank">
+              <span>Ngân hàng thụ hưởng</span>
+              <div class="label-actions">
+                <button type="button" class="chip chip-mini" id="btnClearCustom">Nhập mới</button>
+                <button type="button" class="chip chip-mini" id="btnResetCustom">Về 0367411225</button>
+              </div>
+            </label>
+            <select id="customBank"></select>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="customAcc">Số tài khoản</label>
+              <input type="text" id="customAcc" value="0367411225" placeholder="Nhập STK bất kì..." inputmode="numeric" />
+            </div>
+            <div class="form-group">
+              <label for="customName">Tên chủ tài khoản</label>
+              <input type="text" id="customName" value="NGUYEN THANH TUNG" placeholder="Nhập tên chủ TK..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="customAmount">Số tiền (VNĐ) — để trống nếu tự nhập</label>
+            <div class="input-row">
+              <input type="text" id="customAmount" placeholder="Để trống hoặc nhập số tiền..." inputmode="numeric" autocomplete="off" />
+              <button type="button" class="icon-btn" id="btnClearCustomAmt">Xóa</button>
+            </div>
+            <div class="chips" id="customAmtChips">
+              <button type="button" class="chip" data-val="10000">10k</button>
+              <button type="button" class="chip" data-val="20000">20k</button>
+              <button type="button" class="chip" data-val="50000">50k</button>
+              <button type="button" class="chip" data-val="100000">100k</button>
+              <button type="button" class="chip" data-val="200000">200k</button>
+              <button type="button" class="chip" data-val="500000">500k</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="customInfo">Nội dung chuyển khoản</label>
+            <div class="input-row">
+              <input type="text" id="customInfo" maxlength="50" placeholder="Nhập nội dung bất kì..." />
+              <button type="button" class="icon-btn" id="btnCustomRandInfo" title="Tạo nhanh mã ngẫu nhiên">🎲</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Kiểu khung mã QR</label>
+            <div class="templates" id="templateGroup">
+              <button type="button" class="tpl-btn active" data-tpl="compact2">Đầy đủ (Đẹp)</button>
+              <button type="button" class="tpl-btn" data-tpl="compact">Gọn nhẹ</button>
+              <button type="button" class="tpl-btn" data-tpl="qr_only">Chỉ mã QR</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MẶC ĐỊNH RANDOM (0367411225 + 1 ô trống tiền + Random vô hạn) -->
+        <div id="panelRandom" class="hidden">
+          <div class="acc-badge">
+            <div>
+              <span class="acc-badge-title">Tài khoản mặc định</span>
+              <span class="acc-badge-num">MBBank • 0367411225</span>
+              <span class="acc-badge-sub">NGUYEN THANH TUNG</span>
+            </div>
+            <button type="button" class="icon-btn" id="btnCopyDefaultAcc">📋 Chép STK</button>
+          </div>
+
+          <!-- 1 Ô trống tiền -->
+          <div class="form-group">
+            <label for="randAmount">
+              <span>Số tiền (VNĐ)</span>
+              <span style="font-weight: 400; font-size: 0.74rem;">Ô trống = khách tự nhập</span>
+            </label>
+            <div class="input-row">
+              <input type="text" id="randAmount" placeholder="Ô trống (nhập tiền nếu cần)..." inputmode="numeric" autocomplete="off" />
+              <button type="button" class="icon-btn" id="btnClearRandAmt">Xóa</button>
+            </div>
+            <div class="chips" id="randAmtChips">
+              <button type="button" class="chip" data-val="10000">10k</button>
+              <button type="button" class="chip" data-val="20000">20k</button>
+              <button type="button" class="chip" data-val="50000">50k</button>
+              <button type="button" class="chip" data-val="100000">100k</button>
+              <button type="button" class="chip" data-val="200000">200k</button>
+              <button type="button" class="chip" data-val="500000">500k</button>
+            </div>
+          </div>
+
+          <!-- Mã nội dung Random vô hạn -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="randInfo">
+              <span>Mã nội dung tự động (Không trùng lặp)</span>
+            </label>
+            <div class="input-row">
+              <input type="text" id="randInfo" maxlength="50" />
+              <button type="button" class="icon-btn random-btn" id="btnInfiniteRandom">🎲 Random</button>
+            </div>
+            <div class="chips" id="randPrefixChips">
+              <button type="button" class="chip" data-prefix="GD">GD...</button>
+              <button type="button" class="chip" data-prefix="PAY">PAY...</button>
+              <button type="button" class="chip" data-prefix="DH">DH...</button>
+              <button type="button" class="chip" data-prefix="BILL">BILL...</button>
+              <button type="button" class="chip" data-prefix="CK">CK...</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cột hiển thị QR -->
+      <div class="card qr-panel">
+        <div class="qr-head">
+          <span>Mã QR Thanh Toán</span>
+          <span style="font-size: 0.75rem; color: var(--accent);">● Quét VietQR 24/7</span>
+        </div>
+
+        <div class="qr-box">
+          <img id="qrImage" alt="Mã QR Chuyển Khoản VietQR" />
+        </div>
+
+        <div class="qr-summary">
+          <div><span>Ngân hàng:</span><span id="sumBank">MBBank - Quân Đội</span></div>
+          <div><span>Số tài khoản:</span><span id="sumAcc">0367411225</span></div>
+          <div><span>Chủ TK:</span><span id="sumName">NGUYEN THANH TUNG</span></div>
+          <div><span>Số tiền:</span><span id="sumAmount" style="color: #34d399;">Ô trống (Tự nhập)</span></div>
+          <div><span>Nội dung:</span><span id="sumInfo" style="color: #93c5fd;">—</span></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btnDownload">⬇️ Tải ảnh QR về máy</button>
+          <button type="button" class="btn btn-secondary" id="btnCopyInfo">📝 Chép nội dung</button>
+          <button type="button" class="btn btn-secondary" id="btnCopyLink">🔗 Chép link QR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Đã sao chép!</div>
+
+  <script>
+    const BANKS = [
+      { code: "MB", name: "MBBank - Quân Đội" },
+      { code: "VCB", name: "Vietcombank - Ngoại Thương" },
+      { code: "TCB", name: "Techcombank - Kỹ Thương" },
+      { code: "BIDV", name: "BIDV - Đầu tư & Phát triển" },
+      { code: "ICB", name: "VietinBank - Công Thương" },
+      { code: "VBA", name: "Agribank - Nông nghiệp" },
+      { code: "ACB", name: "ACB - Á Châu" },
+      { code: "VPB", name: "VPBank - Việt Nam Thịnh Vượng" },
+      { code: "TPB", name: "TPBank - Tiên Phong" },
+      { code: "STB", name: "Sacombank - Sài Gòn Thương Tín" },
+      { code: "VIB", name: "VIB - Quốc Tế" },
+      { code: "HDB", name: "HDBank - Phát triển TP.HCM" },
+      { code: "MSB", name: "MSB - Hàng Hải" },
+      { code: "OCB", name: "OCB - Phương Đông" },
+      { code: "SHB", name: "SHB - Sài Gòn Hà Nội" },
+      { code: "LPB", name: "LPBank - Lộc Phát" },
+      { code: "SEAB", name: "SeABank - Đông Nam Á" },
+      { code: "EIB", name: "Eximbank - Xuất Nhập Khẩu" },
+      { code: "CAKE", name: "CAKE by VPBank" },
+      { code: "Ubank", name: "Ubank by VPBank" },
+      { code: "TIMO", name: "Timo by Ban Viet" },
+      { code: "VCCB", name: "BVBank - Bản Việt" },
+      { code: "PVB", name: "PVcomBank - Đại Chúng" },
+      { code: "NCB", name: "NCB - Quốc Dân" },
+      { code: "KLB", name: "KienlongBank - Kiên Long" }
+    ];
+
+    const DEFAULT_ACC = {
+      bank: "MB",
+      acc: "0367411225",
+      name: "NGUYEN THANH TUNG",
+      tpl: "compact2"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // Elements
+    const customBank = $("customBank");
+    const customAcc = $("customAcc");
+    const customName = $("customName");
+    const customAmount = $("customAmount");
+    const customInfo = $("customInfo");
+
+    const randAmount = $("randAmount");
+    const randInfo = $("randInfo");
+    const qrImage = $("qrImage");
+
+    // Tab đầu tiên mặc định khi mở web là 'custom' (Chỉnh bất kì QR nào)
+    let activeTab = "custom";
+    let customTpl = DEFAULT_ACC.tpl;
+    let uniqueSeq = Math.floor(Math.random() * 900) + 100;
+    let debounceTimer = null;
+
+    // Nạp danh sách ngân hàng
+    BANKS.forEach((b) => {
+      const opt = document.createElement("option");
+      opt.value = b.code;
+      opt.textContent = `${b.code} - ${b.name}`;
+      customBank.appendChild(opt);
+    });
+
+    function generateInfiniteCode(prefix) {
+      const prefixes = ["GD", "PAY", "DH", "BILL", "CK", "QR"];
+      const p = prefix || prefixes[Math.floor(Math.random() * prefixes.length)];
+      uniqueSeq = (uniqueSeq + Math.floor(Math.random() * 9) + 1) % 10000;
+      const timeStr = Date.now().toString(36).slice(-4).toUpperCase();
+      const randStr = Math.random().toString(36).substring(2, 5).toUpperCase();
+      const seqStr = String(uniqueSeq).padStart(3, "0");
+      return `${p}${timeStr}${randStr}${seqStr}`;
+    }
+
+    function removeVietnameseTones(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D");
+    }
+
+    function formatMoney(val) {
+      const digits = String(val || "").replace(/\D/g, "");
+      return digits ? Number(digits).toLocaleString("vi-VN") : "";
+    }
+
+    function getDigits(inputEl) {
+      return inputEl.value.replace(/\D/g, "");
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function getCurrentData() {
+      if (activeTab === "random") {
+        return {
+          bank: DEFAULT_ACC.bank,
+          acc: DEFAULT_ACC.acc,
+          name: DEFAULT_ACC.name,
+          amount: getDigits(randAmount),
+          info: randInfo.value.trim(),
+          tpl: "compact2"
+        };
+      }
+      return {
+        bank: customBank.value || DEFAULT_ACC.bank,
+        acc: customAcc.value.trim() || DEFAULT_ACC.acc,
+        name: customName.value.trim(),
+        amount: getDigits(customAmount),
+        info: customInfo.value.trim(),
+        tpl: customTpl
+      };
+    }
+
+    function buildQrUrl(data) {
+      const cleanName = removeVietnameseTones(data.name).toUpperCase();
+      const cleanInfo = removeVietnameseTones(data.info);
+      const params = new URLSearchParams();
+
+      if (data.amount && Number(data.amount) > 0) params.set("amount", data.amount);
+      if (cleanInfo) params.set("addInfo", cleanInfo);
+      if (cleanName) params.set("accountName", cleanName);
+
+      const query = params.toString();
+      return `https://img.vietqr.io/image/${data.bank}-${encodeURIComponent(data.acc)}-${data.tpl}.png${query ? "?" + query : ""}`;
+    }
+
+    function updatePreview() {
+      const data = getCurrentData();
+      const bankObj = BANKS.find((b) => b.code === data.bank);
+
+      $("sumBank").textContent = bankObj ? bankObj.name : data.bank;
+      $("sumAcc").textContent = data.acc || "—";
+      $("sumName").textContent = data.name ? data.name.toUpperCase() : "—";
+      $("sumAmount").textContent = data.amount && Number(data.amount) > 0 ? `${formatMoney(data.amount)} đ` : "Ô trống (Tự nhập)";
+      $("sumInfo").textContent = data.info || "Không có";
+
+      const url = buildQrUrl(data);
+      if (qrImage.dataset.src !== url) {
+        qrImage.classList.add("loading");
+        qrImage.dataset.src = url;
+        qrImage.src = url;
+      }
+    }
+
+    function triggerUpdate() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(updatePreview, 160);
+    }
+
+    qrImage.onload = () => qrImage.classList.remove("loading");
+    qrImage.onerror = () => qrImage.classList.remove("loading");
+
+    // Chuyển đổi giữa 2 Tab
+    function switchTab(tabName) {
+      activeTab = tabName;
+      $("tabCustomBtn").classList.toggle("active", tabName === "custom");
+      $("tabRandomBtn").classList.toggle("active", tabName === "random");
+
+      $("panelCustom").classList.toggle("hidden", tabName !== "custom");
+      $("panelRandom").classList.toggle("hidden", tabName !== "random");
+
+      if (tabName === "random" && !randInfo.value.trim()) {
+        randInfo.value = generateInfiniteCode();
+      }
+      updatePreview();
+    }
+
+    $("tabCustomBtn").addEventListener("click", () => switchTab("custom"));
+    $("tabRandomBtn").addEventListener("click", () => switchTab("random"));
+
+    // --- Sự kiện Tab 1: Chỉnh bất kì QR nào ---
+    customBank.addEventListener("change", updatePreview);
+    customAcc.addEventListener("input", triggerUpdate);
+    customName.addEventListener("input", triggerUpdate);
+    customInfo.addEventListener("input", triggerUpdate);
+
+    customAmount.addEventListener("input", () => {
+      customAmount.value = formatMoney(getDigits(customAmount));
+      triggerUpdate();
+    });
+
+    $("btnClearCustomAmt").addEventListener("click", () => {
+      customAmount.value = "";
+      customAmount.focus();
+      updatePreview();
+    });
+
+    $("customAmtChips").addEventListener("click", (e) => {
+      if (!e.target.matches(".chip")) return;
+      customAmount.value = formatMoney(e.target.dataset.val);
+      updatePreview();
+    });
+
+    $("btnCustomRandInfo").addEventListener("click", () => {
+      customInfo.value = generateInfiniteCode();
+      updatePreview();
+    });
+
+    $("btnClearCustom").addEventListener("click", () => {
+      customAcc.value = "";
+      customName.value = "";
+      customAmount.value = "";
+      customInfo.value = "";
+      customAcc.focus();
+      updatePreview();
+      showToast("Đã xóa trắng để nhập STK mới!");
+    });
+
+    $("btnResetCustom").addEventListener("click", () => {
+      customBank.value = DEFAULT_ACC.bank;
+      customAcc.value = DEFAULT_ACC.acc;
+      customName.value = DEFAULT_ACC.name;
+      updatePreview();
+      showToast("Đã khôi phục 0367411225!");
+    });
+
+    $("templateGroup").addEventListener("click", (e) => {
+      if (!e.target.matches(".tpl-btn")) return;
+      customTpl = e.target.dataset.tpl;
+      document.querySelectorAll(".tpl-btn").forEach((b) => b.classList.remove("active"));
+      e.target.classList.add("active");
+      updatePreview();
+    });
+
+    // --- Sự kiện Tab 2: Mặc định Random ---
+    randAmount.addEventListener("input", () => {
+      randAmount.value = formatMoney(getDigits(randAmount));
+      triggerUpdate();
+    });
+
+    $("btnClearRandAmt").addEventListener("click", () => {
+      randAmount.value = "";
+      randAmount.focus();
+      updatePreview();
+    });
+
+    $("randAmtChips").addEventListener("click", (e) => {
+      if (!e.target.matches(".chip")) return;
+      randAmount.value = formatMoney(e.target.dataset.val);
+      updatePreview();
+    });
+
+    randInfo.addEventListener("input", triggerUpdate);
+
+    $("btnInfiniteRandom").addEventListener("click", () => {
+      randInfo.value = generateInfiniteCode();
+      updatePreview();
+    });
+
+    $("randPrefixChips").addEventListener("click", (e) => {
+      if (!e.target.matches(".chip")) return;
+      randInfo.value = generateInfiniteCode(e.target.dataset.prefix);
+      updatePreview();
+    });
+
+    $("btnCopyDefaultAcc").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(DEFAULT_ACC.acc);
+        showToast("Đã chép STK: 0367411225");
+      } catch (e) {}
+    });
+
+    // --- Các nút hành động chung ---
+    $("btnCopyInfo").addEventListener("click", async () => {
+      const info = getCurrentData().info;
+      if (!info) return showToast("Đang trống nội dung!");
+      try {
+        await navigator.clipboard.writeText(info);
+        showToast(`Đã chép nội dung: ${info}`);
+      } catch (e) {}
+    });
+
+    $("btnCopyLink").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(buildQrUrl(getCurrentData()));
+        showToast("Đã chép link ảnh QR!");
+      } catch (e) {}
+    });
+
+    $("btnDownload").addEventListener("click", async () => {
+      const data = getCurrentData();
+      const url = buildQrUrl(data);
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `QR-${data.acc}-${data.info || "VietQR"}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+        showToast("Đã tải ảnh QR về máy!");
+      } catch (err) {
+        window.open(url, "_blank");
+      }
+    });
+
+    // Khởi tạo mặc định: Vào thẳng Tab 1 (Chỉnh bất kì QR nào)
+    customBank.value = DEFAULT_ACC.bank;
+    customAcc.value = DEFAULT_ACC.acc;
+    customName.value = DEFAULT_ACC.name;
+    randInfo.value = generateInfiniteCode();
+    switchTab("custom");
+  </script>
+</body>
+</html>
