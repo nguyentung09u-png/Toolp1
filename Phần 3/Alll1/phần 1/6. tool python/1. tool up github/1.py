@@ -5,10 +5,16 @@ import sys
 def clear_screen():
     os.system('clear')
 
-def run_cmd(cmd_list, cwd=None):
+def run_cmd(cmd_list, cwd=None, input_text=None):
     """Chạy lệnh shell và trả về (output, error, return_code)"""
     try:
-        result = subprocess.run(cmd_list, cwd=cwd, capture_output=True, text=True)
+        result = subprocess.run(
+            cmd_list,
+            cwd=cwd,
+            input=input_text,
+            capture_output=True,
+            text=True
+        )
         return result.stdout.strip(), result.stderr.strip(), result.returncode
     except Exception as e:
         return "", str(e), 1
@@ -17,31 +23,80 @@ def is_git_repo(path):
     """Kiểm tra xem thư mục có phải là Git repo không"""
     return os.path.isdir(os.path.join(path, '.git'))
 
-def check_gh_auth():
-    """Kiểm tra đăng nhập GitHub CLI"""
-    print("Đang kiểm tra đăng nhập GitHub...")
-    _, err, code = run_cmd(["gh", "auth", "status"])
-    if code != 0:
-        print("[!] Bạn chưa đăng nhập GitHub CLI. Bắt đầu đăng nhập...")
-        os.system("gh auth login")
-        return False
-    else:
-        print("[✓] Đã đăng nhập GitHub CLI.")
+def check_and_setup_token():
+    """Kiểm tra đăng nhập GitHub / Token, bắt buộc nhập nếu chưa có"""
+    print("Đang kiểm tra trạng thái Token / đăng nhập GitHub...")
+    _, _, code = run_cmd(["gh", "auth", "status"])
+    
+    if code == 0:
+        print("[✓] Đã có Token và đăng nhập GitHub hợp lệ.")
+        run_cmd(["gh", "auth", "setup-git"])
         return True
 
+    print("[!] Chưa phát hiện Token đăng nhập GitHub.")
+    while True:
+        token = input("Nhập GitHub Personal Access Token của bạn (hoặc gõ 'web' để đăng nhập trình duyệt): ").strip()
+        if not token:
+            print("[!] Token không được để trống. Vui lòng nhập lại.")
+            continue
+
+        if token.lower() == 'web':
+            os.system("gh auth login")
+            _, _, check_code = run_cmd(["gh", "auth", "status"])
+            if check_code == 0:
+                run_cmd(["gh", "auth", "setup-git"])
+                print("[✓] Đăng nhập GitHub thành công!")
+                return True
+            print("[!] Đăng nhập chưa thành công, vui lòng thử lại.")
+            continue
+
+        print("Đang xác thực Token với GitHub...")
+        out, err, login_code = run_cmd(["gh", "auth", "login", "--with-token"], input_text=token + "\n")
+        if login_code == 0:
+            run_cmd(["gh", "auth", "setup-git"])
+            print("[✓] Xác thực Token thành công!")
+            return True
+        else:
+            print(f"[!] Token không hợp lệ hoặc thiếu quyền:\n{err or out}")
+            print("Vui lòng kiểm tra lại và nhập Token khác.\n")
+
 def setup_git():
-    print("\n--- CẤU HÌNH GIT & GITHUB ---")
-    out, _, _ = run_cmd(["git", "config", "--global", "user.name"])
-    if not out:
-        name = input("Nhập tên Git (user.name): ").strip()
-        if name: run_cmd(["git", "config", "--global", "user.name", name])
+    """Kiểm tra đầy đủ user.name, user.email và GitHub Token"""
+    print("\n--- KIỂM TRA CẤU HÌNH GIT & GITHUB ---")
     
-    out, _, _ = run_cmd(["git", "config", "--global", "user.email"])
-    if not out:
-        email = input("Nhập email Git (user.email): ").strip()
-        if email: run_cmd(["git", "config", "--global", "user.email", email])
-    
-    check_gh_auth()
+    # Bật hiển thị tên file tiếng Việt chuẩn trên Git
+    run_cmd(["git", "config", "--global", "core.quotepath", "false"])
+
+    # 1. Kiểm tra user.name
+    name, _, _ = run_cmd(["git", "config", "--global", "user.name"])
+    if not name:
+        print("[!] Chưa cấu hình tên Git (user.name).")
+        while True:
+            name = input("Nhập tên Git (user.name): ").strip()
+            if name:
+                run_cmd(["git", "config", "--global", "user.name", name])
+                print(f"[✓] Đã lưu user.name: {name}")
+                break
+            print("[!] Tên không được để trống!")
+    else:
+        print(f"[✓] user.name: {name}")
+
+    # 2. Kiểm tra user.email
+    email, _, _ = run_cmd(["git", "config", "--global", "user.email"])
+    if not email:
+        print("[!] Chưa cấu hình email Git (user.email).")
+        while True:
+            email = input("Nhập email Git (user.email): ").strip()
+            if email and "@" in email:
+                run_cmd(["git", "config", "--global", "user.email", email])
+                print(f"[✓] Đã lưu user.email: {email}")
+                break
+            print("[!] Email không hợp lệ hoặc đang để trống!")
+    else:
+        print(f"[✓] user.email: {email}")
+
+    # 3. Kiểm tra Token GitHub
+    return check_and_setup_token()
 
 def scan_files(folder):
     """Quét toàn bộ file bằng os.walk"""
@@ -72,7 +127,8 @@ def feature_1_delete_files():
     is_repo = is_git_repo(folder)
     if is_repo:
         print(f"[✓] Đã phát hiện Git repository tại: {folder}")
-        setup_git()
+        if not setup_git():
+            return
     else:
         print(f"[!] Cảnh báo: '{folder}' không phải là Git repository.")
 
@@ -162,7 +218,6 @@ def feature_1_delete_files():
 # ==========================================
 # CHỨC NĂNG 2: CẬP NHẬT TOÀN BỘ LÊN GITHUB
 # ==========================================
-
 def feature_2_update_github():
     print("\n--- CẬP NHẬT TOÀN BỘ LÊN GITHUB ---")
 
@@ -184,8 +239,8 @@ def feature_2_update_github():
         print("[!] Đây không phải Git repository.")
         return
 
-    # 1. Kiểm tra đăng nhập
-    if not check_gh_auth():
+    # 1. Kiểm tra user.name, user.email & Token GitHub
+    if not setup_git():
         return
 
     # 2. Kiểm tra thay đổi
