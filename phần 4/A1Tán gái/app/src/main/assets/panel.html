@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(15, 23, 42, 0.85);
+  }
+  .title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #38bdf8;
+    flex: 1;
+    padding: 2px 0;
+    cursor: move;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-switch-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .toggle-slider {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #64748b;
+    border-radius: 99px;
+    transition: background-color 0.2s ease;
+  }
+  .toggle-slider:before {
+    content: "";
+    position: absolute;
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .toggle-switch input:checked + .toggle-slider {
+    background-color: #10b981;
+  }
+  .toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(16px);
+  }
+  .btn-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: rgba(14, 165, 233, 0.15);
+    color: #38bdf8;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .workspace {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+  .sidebar {
+    width: 66px;
+    background: rgba(9, 13, 22, 0.7);
+    border-right: 1px solid rgba(148, 163, 184, 0.18);
+    display: flex;
+    flex-direction: column;
+    padding: 6px 4px;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .dynamic-tabs-scroll {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .dynamic-tabs-scroll::-webkit-scrollbar {
+    width: 2px;
+  }
+  .dynamic-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #334155;
+  }
+  .tab-btn {
+    padding: 9px 4px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    word-break: break-word;
+    line-height: 1.25;
+    flex-shrink: 0;
+  }
+  .tab-btn.active {
+    background: rgba(14, 165, 233, 0.2);
+    border-color: #38bdf8;
+    color: #38bdf8;
+  }
+  .tab-btn.tab-setup {
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    margin-top: 2px;
+  }
+  .tab-btn.tab-setup.active {
+    background: rgba(168, 85, 247, 0.2);
+    border-color: #c084fc;
+    color: #d8b4fe;
+  }
+  .tab-btn.tab-txt.active {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: #fbbf24;
+    color: #fde68a;
+  }
+  .main-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .edit-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(168, 85, 247, 0.22);
+    border: 1px solid #c084fc;
+    border-radius: 8px;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #f3e8ff;
+    gap: 4px;
+  }
+  .edit-banner.visible {
+    display: flex;
+  }
+  .btn-cancel-edit {
+    background: rgba(239, 68, 68, 0.25);
+    border: 1px solid #f87171;
+    color: #fca5a5;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .subtab-bar {
+    display: none;
+    gap: 5px;
+    margin-bottom: 6px;
+    background: rgba(9, 13, 22, 0.65);
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+  }
+  .subtab-bar.visible {
+    display: flex;
+  }
+  .subtab-btn {
+    flex: 1;
+    padding: 5px 4px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .subtab-btn.active-run {
+    background: rgba(168, 85, 247, 0.28);
+    color: #e9d5ff;
+    border: 1px solid rgba(192, 132, 252, 0.45);
+  }
+  .subtab-btn.active-del {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+  }
+  .ghost-toggle-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(192, 132, 252, 0.3);
+    border-radius: 9px;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    font-size: 10.5px;
+    color: #e2e8f0;
+  }
+  .ghost-toggle-bar.visible {
+    display: flex;
+  }
+  .ghost-label-col {
+    display: flex;
+    flex-direction: column;
+  }
+  .ghost-title {
+    font-weight: 700;
+    color: #e9d5ff;
+  }
+  .ghost-sub {
+    font-size: 9.5px;
+    color: #94a3b8;
+  }
+  .select-all-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    border-radius: 8px;
+    padding: 6px 9px;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fca5a5;
+  }
+  .select-all-bar.visible {
+    display: flex;
+  }
+  .select-all-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 2px;
+  }
+  .list::-webkit-scrollbar {
+    width: 3px;
+  }
+  .list::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 3px;
+  }
+  /* Khung Đọc File .txt */
+  .txt-view-wrap {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .txt-view-wrap.visible {
+    display: flex;
+  }
+  .txt-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .btn-open-txt {
+    background: #f59e0b;
+    color: #1c1917;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .txt-filename {
+    flex: 1;
+    min-width: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fde68a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .btn-clear-txt {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    border-radius: 7px;
+    padding: 4px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .txt-reader-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .txt-reader-box {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    background: #090d16;
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    border-radius: 10px;
+    padding: 12px 10px 26px 10px;
+    color: #f1f5f9;
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .txt-reader-box::-webkit-scrollbar {
+    width: 4px;
+  }
+  .txt-reader-box::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 4px;
+  }
+  .red-hl {
+    background: rgba(239, 68, 68, 0.42);
+    color: #ffffff;
+    border-bottom: 2px solid #ef4444;
+    border-radius: 2px;
+  }
+  /* 2 Nút kéo màu đỏ điểm đầu & điểm cuối */
+  .red-knob {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    background: #ef4444;
+    border: 2.5px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.85);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  .red-knob::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #ffffff;
+    border-radius: 50%;
+  }
+  .red-knob.knob-start {
+    border-bottom-right-radius: 2px;
+  }
+  .red-knob.knob-end {
+    border-top-left-radius: 2px;
+  }
+  .txt-sub-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .txt-sel-status {
+    font-size: 10px;
+    font-weight: 700;
+    color: #fca5a5;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nudge-group {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .btn-nudge {
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-nudge:disabled {
+    opacity: 0.35;
+  }
+  .btn-paste-in {
+    background: #0ea5e9;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .item {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 11px;
+    padding: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .item.checked {
+    border-color: #38bdf8;
+    background: rgba(14, 165, 233, 0.14);
+  }
+  .item.sent-done {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.14);
+  }
+  .item.next-up {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.14);
+  }
+  .prefix-col {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 1px;
+    flex-shrink: 0;
+  }
+  .num-label {
+    min-width: 18px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #94a3b8;
+    text-align: right;
+  }
+  .item.checked .num-label {
+    color: #38bdf8;
+  }
+  .chk-box {
+    width: 17px;
+    height: 17px;
+    accent-color: #0ea5e9;
+    cursor: pointer;
+  }
+  .chk-del {
+    width: 17px;
+    height: 17px;
+    accent-color: #ef4444;
+    cursor: pointer;
+  }
+  .item-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .item-text {
+    font-size: 12px;
+    line-height: 1.35;
+    color: #e2e8f0;
+    word-break: break-word;
+  }
+  .step-delay-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 7px;
+    padding: 3px 6px;
+    gap: 4px;
+  }
+  .step-order-badge {
+    font-size: 10px;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+  .step-instant-badge {
+    font-size: 10px;
+    font-weight: 700;
+    color: #34d399;
+  }
+  .step-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    color: #cbd5e1;
+  }
+  .per-item-sec {
+    width: 48px;
+    background: #1e293b;
+    border: 1px solid #38bdf8;
+    border-radius: 5px;
+    padding: 2px 3px;
+    color: #38bdf8;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .item-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .step-status {
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .st-done { color: #34d399; }
+  .st-next { color: #fbbf24; }
+  .badge-paste {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 7px;
+    background: #0ea5e9;
+    color: #ffffff;
+    margin-left: auto;
+  }
+  .badge-paste.send-mode {
+    background: #10b981;
+    color: #052e16;
+  }
+  .setup-card {
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    border-radius: 12px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .setup-card:active {
+    background: rgba(168, 85, 247, 0.2);
+    border-color: #c084fc;
+  }
+  .setup-del-card {
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 11px;
+    padding: 8px 9px;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .setup-del-card.marked {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.14);
+  }
+  .setup-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .setup-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #d8b4fe;
+  }
+  .setup-del-card.marked .setup-name {
+    color: #fca5a5;
+  }
+  .setup-delay {
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.15);
+    color: #38bdf8;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .setup-preview {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .step-sec-tag {
+    color: #38bdf8;
+    font-weight: 700;
+  }
+  .setup-run-bar {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .badge-run-setup {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: #9333ea;
+    color: #ffffff;
+  }
+  .manage-tools-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .order-btns {
+    display: flex;
+    gap: 4px;
+  }
+  .btn-order {
+    width: 24px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-order:disabled {
+    opacity: 0.3;
+  }
+  .btn-edit-setup {
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid #c084fc;
+    background: rgba(168, 85, 247, 0.22);
+    color: #e9d5ff;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .empty-hint {
+    text-align: center;
+    font-size: 11.5px;
+    color: #64748b;
+    padding: 24px 8px;
+    line-height: 1.45;
+  }
+  .save-box {
+    display: none;
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+  .save-box.visible {
+    display: flex;
+  }
+  .save-name-input {
+    flex: 1;
+    min-width: 0;
+    background: #0f172a;
+    border: 1px solid #c084fc;
+    border-radius: 7px;
+    padding: 5px 7px;
+    color: #f8fafc;
+    font-size: 11.5px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .btn-confirm-save {
+    background: #9333ea;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .live-clock-box {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid #f59e0b;
+    border-radius: 9px;
+    padding: 5px 8px;
+    margin-bottom: 4px;
+  }
+  .live-clock-box.visible {
+    display: flex;
+  }
+  .clock-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fde68a;
+  }
+  .clock-digits {
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.15);
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  .timer-bar {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: #cbd5e1;
+  }
+  .sec-val {
+    font-weight: 700;
+    color: #38bdf8;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    accent-color: #38bdf8;
+    background: #334155;
+    border-radius: 4px;
+    outline: none;
+    margin-top: 2px;
+  }
+  .action-row {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-seq {
+    flex: 1;
+    padding: 7px 6px;
+    border: none;
+    border-radius: 9px;
+    background: #0ea5e9;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-seq:disabled {
+    background: #334155;
+    color: #64748b;
+  }
+  .btn-seq.running, .btn-seq.danger-mode {
+    background: #ef4444;
+    color: #ffffff;
+  }
+  .btn-save-toggle {
+    padding: 7px 9px;
+    border: 1px solid #c084fc;
+    border-radius: 9px;
+    background: rgba(168, 85, 247, 0.2);
+    color: #d8b4fe;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-save-toggle:disabled {
+    border-color: #334155;
+    background: #1e293b;
+    color: #475569;
+  }
+  .toast {
+    position: fixed;
+    top: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #10b981;
+    color: #052e16;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 99px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+    z-index: 99;
+  }
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <span class="title" id="dragHandle">✥ Dán Nhanh</span>
+      <div class="header-actions">
+        <div class="header-switch-wrap">
+          <span>Tự gửi</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="autoSendSwitch" checked onchange="toggleAutoSend(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <button class="btn-close" onclick="collapsePanel()" title="Thu gọn thành FAB">−</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="sidebar">
+        <div class="dynamic-tabs-scroll" id="dynamicTabsContainer"></div>
+        <button class="tab-btn tab-setup" id="tabBtnSetup" onclick="selectSetupTab()">Setup</button>
+        <button class="tab-btn tab-txt" id="tabBtnTxt" onclick="selectTxtTab()">Đọc TXT</button>
+      </div>
+
+      <div class="main-pane">
+        <div class="edit-banner" id="editBanner">
+          <span id="editBannerText">Đang sửa: Setup 1</span>
+          <button class="btn-cancel-edit" onclick="cancelEditSetup()">Hủy sửa</button>
+        </div>
+
+        <div class="subtab-bar" id="setupSubTabBar">
+          <button class="subtab-btn active-run" id="subSetupRun" onclick="switchSetupSubTab('run')">Chạy Setup</button>
+          <button class="subtab-btn" id="subSetupRemove" onclick="switchSetupSubTab('manage')">Sửa / Xóa</button>
+        </div>
+
+        <div class="ghost-toggle-bar" id="ghostToggleBar">
+          <div class="ghost-label-col">
+            <span class="ghost-title">Trong suốt khi chạy</span>
+            <span class="ghost-sub">Ẩn bảng khi gửi, xong tự hiện lại</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="ghostModeSwitch" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="select-all-bar" id="selectAllBar">
+          <label class="select-all-left">
+            <input type="checkbox" id="chkAllSetups" class="chk-del" onchange="toggleSelectAllSetups(this.checked)">
+            <span>Chọn tất cả</span>
+          </label>
+          <span id="delCountText">0 mục</span>
+        </div>
+
+        <!-- Vùng đọc văn bản với 2 nút kéo màu đỏ -->
+        <div class="txt-view-wrap" id="txtViewWrap">
+          <div class="txt-toolbar">
+            <button class="btn-open-txt" onclick="openTxtFile()">📂 Up .txt</button>
+            <button class="btn-paste-in" onclick="pasteClipboardToReader()">📥 Dán chữ</button>
+            <span class="txt-filename" id="txtFileNameLabel">Trống</span>
+            <button class="btn-clear-txt" onclick="clearTxtFile()">Xóa</button>
+          </div>
+
+          <div class="txt-reader-wrap">
+            <div class="txt-reader-box" id="txtReaderBox">
+              <div class="txt-placeholder">1. Bấm <b>📂 Up .txt</b> hoặc <b>📥 Dán chữ</b>.<br><br>2. <b>Chạm vào chữ bất kỳ</b> để bật 2 nút kéo màu đỏ, sau đó kéo nút đỏ để mở rộng vùng chọn tùy ý.</div>
+            </div>
+            <div class="red-knob knob-start" id="knobStart"></div>
+            <div class="red-knob knob-end" id="knobEnd"></div>
+          </div>
+
+          <div class="txt-sub-bar">
+            <span class="txt-sel-status" id="txtSelStatus">Chạm vào chữ để hiện nút kéo đỏ</span>
+            <div class="nudge-group">
+              <button class="btn-nudge" id="btnNudgeMinus" onclick="nudgeSelectionEnd(-1)" disabled>-1 chữ</button>
+              <button class="btn-nudge" id="btnNudgePlus" onclick="nudgeSelectionEnd(1)" disabled>+1 chữ</button>
+            </div>
+          </div>
+
+          <div class="txt-actions-stack">
+            <div class="txt-actions-row">
+              <button class="btn-txt-act btn-copy-sel" onclick="copySelectedTxt()">📋 Copy</button>
+              <button class="btn-txt-act btn-only-paste" onclick="pasteOnlySelectedTxt()">📥 Chỉ dán</button>
+              <button class="btn-txt-act btn-copy-all" onclick="copyAllTxt()">Copy All</button>
+            </div>
+            <button class="btn-send-now-bottom" onclick="pasteAndSendSelectedTxt()">⚡ Dán &amp; Gửi ngay vùng đỏ</button>
+          </div>
+        </div>
+
+        <div class="list" id="phraseList"></div>
+
+        <div class="timer-bar" id="bottomTimerBar">
+          <div class="live-clock-box" id="liveClockBox">
+            <div class="clock-left">
+              <span>⏱</span>
+              <span id="clockStepLabel">Đang gửi 1/2</span>
+            </div>
+            <span class="clock-digits" id="clockDigits">0.0s</span>
+          </div>
+
+          <div class="save-box" id="saveBox">
+            <input type="text" id="setupNameInput" class="save-name-input" placeholder="Tên (vd: Setup 1)"
+                   onfocus="enableKeyboardFocus(true)"
+                   onblur="enableKeyboardFocus(false)"
+                   onkeydown="if(event.key==='Enter'){confirmSaveSetup();}">
+            <button class="btn-confirm-save" id="confirmSaveBtn" onclick="confirmSaveSetup()">Lưu</button>
+          </div>
+
+          <div id="sliderControls">
+            <div class="slider-row">
+              <span>Giây mặc định khi tick câu mới:</span>
+              <span class="sec-val" id="secLabel">2.0s</span>
+            </div>
+            <input type="range" id="delaySlider" min="0.5" max="10" step="0.5" value="2.0" oninput="onSliderChange()">
+          </div>
+
+          <div class="action-row">
+            <button class="btn-seq" id="seqBtn" onclick="handleMainAction()" disabled>Gửi đã chọn (0)</button>
+            <button class="btn-save-toggle" id="saveToggleBtn" onclick="toggleSaveBox()" disabled>Lưu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast">Đã dán &amp; gửi!</div>
+
+<script>
+  var tabsList = [];
+  var activeView = "phrase"; // "phrase", "setup", hoặc "txt"
+  var currentTabId = "";
+  var setupSubMode = "run";
+  var setupDeleteMap = {};
+  var isAutoSend = true;
+  var defaultDelaySec = 2.0;
+  var selectedItems = [];
+  var isRunningSequence = false;
+  var sentCountState = 0;
+  var countdownTimer = null;
+  var remainingMs = 0;
+  var loadedTxtRawContent = "";
+
+  var editingSetupIndex = null;
+  var editingSetupName = "";
+
+  function enableKeyboardFocus(enable) {
+    if (window.AndroidPanel && window.AndroidPanel.setPanelFocusable) {
+      window.AndroidPanel.setPanelFocusable(enable);
+    }
+  }
+
+  function onSliderChange() {
+    defaultDelaySec = parseFloat(document.getElementById("delaySlider").value);
+    document.getElementById("secLabel").textContent = defaultDelaySec.toFixed(1) + "s";
+  }
+
+  function updateEditBanner() {
+    var banner = document.getElementById("editBanner");
+    var txt = document.getElementById("editBannerText");
+    if (editingSetupIndex !== null && activeView === "phrase") {
+      txt.textContent = "Đang sửa: " + editingSetupName;
+      banner.classList.add("visible");
+    } else {
+      banner.classList.remove("visible");
+    }
+  }
+
+  function cancelEditSetup() {
+    editingSetupIndex = null;
+    editingSetupName = "";
+    selectedItems = [];
+    document.getElementById("saveBox").classList.remove("visible");
+    updateEditBanner();
+    refreshPhrases();
+    showToast("Đã hủy chế độ sửa Setup");
+  }
+
+  function renderSidebarTabs() {
+    if (window.AndroidPanel) {
+      try {
+        tabsList = JSON.parse(window.AndroidPanel.getTabsJson());
+      } catch (e) {
+        tabsList = [];
+      }
+    }
+
+    var container = document.getElementById("dynamicTabsContainer");
+    container.innerHTML = "";
+
+    var tabExists = false;
+    for (var i = 0; i < tabsList.length; i++) {
+      if (tabsList[i].id === currentTabId) {
+        tabExists = true;
+        break;
+      }
+    }
+    if (!tabExists && tabsList.length > 0) {
+      currentTabId = tabsList[0].id;
+    }
+
+    for (var j = 0; j < tabsList.length; j++) {
+      (function(tabObj) {
+        var btn = document.createElement("button");
+        var isActive = (activeView === "phrase" && tabObj.id === currentTabId);
+        btn.className = "tab-btn" + (isActive ? " active" : "");
+        btn.textContent = tabObj.name;
+        btn.onclick = function() {
+          selectPhraseTab(tabObj.id);
+        };
+        container.appendChild(btn);
+      })(tabsList[j]);
+    }
+
+    var setupBtn = document.getElementById("tabBtnSetup");
+    if (activeView === "setup") {
+      setupBtn.classList.add("active");
+    } else {
+      setupBtn.classList.remove("active");
+    }
+
+    var txtBtn = document.getElementById("tabBtnTxt");
+    if (activeView === "txt") {
+      txtBtn.classList.add("active");
+    } else {
+      txtBtn.classList.remove("active");
+    }
+  }
+
+  function selectPhraseTab(tabId) {
+    enableKeyboardFocus(false);
+    activeView = "phrase";
+    currentTabId = tabId;
+    document.getElementById("saveBox").classList.remove("visible");
+    renderSidebarTabs();
+    updateEditBanner();
+
+    document.getElementById("txtViewWrap").classList.remove("visible");
+    document.getElementById("phraseList").style.display = "flex";
+    document.getElementById("bottomTimerBar").style.display = "flex";
+    document.getElementById("setupSubTabBar").classList.remove("visible");
+    document.getElementById("selectAllBar").classList.remove("visible");
+    document.getElementById("ghostToggleBar").classList.remove("visible");
+    document.getElementById("sliderControls").style.display = "block";
+    refreshPhrases();
+  }
+
+  function selectSetupTab() {
+    enableKeyboardFocus(false);
+    activeView = "setup";
+    document.getElementById("saveBox").classList.remove("visible");
+    renderSidebarTabs();
+    updateEditBanner();
+
+    document.getElementById("txtViewWrap").classList.remove("visible");
+    document.getElementById("phraseList").style.display = "flex";
+    document.getElementById("bottomTimerBar").style.display = "flex";
+    document.getElementById("setupSubTabBar").classList.add("visible");
+    document.getElementById("sliderControls").style.display = "none";
+    switchSetupSubTab(setupSubMode);
+  }
+
+  function selectTxtTab() {
+    activeView = "txt";
+    document.getElementById("saveBox").classList.remove("visible");
+    renderSidebarTabs();
+    updateEditBanner();
+
+    document.getElementById("setupSubTabBar").classList.remove("visible");
+    document.getElementById("selectAllBar").classList.remove("visible");
+    document.getElementById("ghostToggleBar").classList.remove("visible");
+    document.getElementById("phraseList").style.display = "none";
+    document.getElementById("bottomTimerBar").style.display = isRunningSequence ? "flex" : "none";
+    document.getElementById("txtViewWrap").classList.add("visible");
+    loadTxtContent();
+  }
+
+  function openTxtFile() {
+    enableKeyboardFocus(false);
+    if (window.AndroidPanel && window.AndroidPanel.openTxtFilePicker) {
+      window.AndroidPanel.openTxtFilePicker();
+    }
+  }
+
+  var cachedTxtSelection = "";
+  var txtSelStart = -1;
+  var txtSelEnd = -1;
+  var activeDragKnob = null; // "start", "end", hoặc "init"
+
+  function getCharOffsetFromPoint(clientX, clientY) {
+    var box = document.getElementById("txtReaderBox");
+    if (!box || !loadedTxtRawContent) return -1;
+
+    var range = null;
+    if (document.caretRangeFromPoint) {
+      range = document.caretRangeFromPoint(clientX, clientY);
+    } else if (document.caretPositionFromPoint) {
+      var pos = document.caretPositionFromPoint(clientX, clientY);
+      if (pos) {
+        range = document.createRange();
+        range.setStart(pos.offsetNode, pos.offset);
+      }
+    }
+    if (!range || !range.startContainer) return -1;
+
+    // Nếu chạm vào vùng đệm ngoài cùng của box, dò lùi vào trong theo chiều ngang
+    if (range.startContainer === box) {
+      var boxRect = box.getBoundingClientRect();
+      for (var probeX = clientX - 12; probeX >= boxRect.left + 8; probeX -= 12) {
+        var r2 = document.caretRangeFromPoint ? document.caretRangeFromPoint(probeX, clientY) : null;
+        if (r2 && r2.startContainer && r2.startContainer !== box && box.contains(r2.startContainer)) {
+          range = r2;
+          break;
+        }
+      }
+    }
+
+    if (!box.contains(range.startContainer)) return -1;
+
+    var preRange = document.createRange();
+    preRange.selectNodeContents(box);
+    preRange.setEnd(range.startContainer, range.startOffset);
+    var offset = preRange.toString().length;
+
+    if (offset < 0) offset = 0;
+    if (offset >= loadedTxtRawContent.length) offset = loadedTxtRawContent.length - 1;
+    return offset;
+  }
+
+  function selectWordAtOffset(offset) {
+    if (!loadedTxtRawContent || offset < 0) return;
+    if (offset >= loadedTxtRawContent.length) offset = loadedTxtRawContent.length - 1;
+
+    // Nếu chạm trúng khoảng trắng/xuống dòng thì lùi 1 ký tự để lấy từ gần nhất
+    if (/\s/.test(loadedTxtRawContent.charAt(offset)) && offset > 0 && !/\s/.test(loadedTxtRawContent.charAt(offset - 1))) {
+      offset--;
+    }
+
+    var sIdx = offset;
+    var eIdx = offset + 1;
+    while (sIdx > 0 && !/\s/.test(loadedTxtRawContent.charAt(sIdx - 1))) {
+      sIdx--;
+    }
+    while (eIdx < loadedTxtRawContent.length && !/\s/.test(loadedTxtRawContent.charAt(eIdx))) {
+      eIdx++;
+    }
+    txtSelStart = sIdx;
+    txtSelEnd = Math.max(sIdx + 1, eIdx);
+    renderTxtSelectionHighlight();
+  }
+
+  function renderTxtSelectionHighlight() {
+    var box = document.getElementById("txtReaderBox");
+    var knobStart = document.getElementById("knobStart");
+    var knobEnd = document.getElementById("knobEnd");
+    var statusEl = document.getElementById("txtSelStatus");
+    var btnMinus = document.getElementById("btnNudgeMinus");
+    var btnPlus = document.getElementById("btnNudgePlus");
+
+    if (!box) return;
+
+    if (!loadedTxtRawContent || loadedTxtRawContent.length === 0) {
+      knobStart.style.display = "none";
+      knobEnd.style.display = "none";
+      btnMinus.disabled = true;
+      btnPlus.disabled = true;
+      cachedTxtSelection = "";
+      return;
+    }
+
+    if (txtSelStart < 0 || txtSelEnd <= txtSelStart || txtSelEnd > loadedTxtRawContent.length) {
+      box.textContent = loadedTxtRawContent;
+      knobStart.style.display = "none";
+      knobEnd.style.display = "none";
+      btnMinus.disabled = true;
+      btnPlus.disabled = true;
+      cachedTxtSelection = "";
+      statusEl.textContent = "Chạm vào chữ bất kỳ để tô đỏ";
+      return;
+    }
+
+    var before = loadedTxtRawContent.substring(0, txtSelStart);
+    var selected = loadedTxtRawContent.substring(txtSelStart, txtSelEnd);
+    var after = loadedTxtRawContent.substring(txtSelEnd);
+    cachedTxtSelection = selected;
+
+    box.innerHTML = "";
+    if (before.length > 0) {
+      box.appendChild(document.createTextNode(before));
+    }
+    var mark = document.createElement("mark");
+    mark.className = "red-hl";
+    mark.id = "redSelMark";
+    mark.textContent = selected;
+    box.appendChild(mark);
+    if (after.length > 0) {
+      box.appendChild(document.createTextNode(after));
+    }
+
+    statusEl.textContent = "Vùng đỏ: " + selected.length + " ký tự";
+    btnMinus.disabled = (txtSelEnd <= txtSelStart + 1);
+    btnPlus.disabled = (txtSelEnd >= loadedTxtRawContent.length);
+
+    positionRedKnobs();
+  }
+
+  function positionRedKnobs() {
+    var box = document.getElementById("txtReaderBox");
+    var mark = document.getElementById("redSelMark");
+    var knobStart = document.getElementById("knobStart");
+    var knobEnd = document.getElementById("knobEnd");
+    if (!box || !mark || !knobStart || !knobEnd) return;
+
+    var rects = mark.getClientRects();
+    if (!rects || rects.length === 0) {
+      knobStart.style.display = "none";
+      knobEnd.style.display = "none";
+      return;
+    }
+
+    var boxRect = box.getBoundingClientRect();
+    var firstRect = rects[0];
+    var lastRect = rects[rects.length - 1];
+
+    var startLeft = (firstRect.left - boxRect.left) - 18;
+    var startTop = (firstRect.top - boxRect.top) - 18;
+    if (startLeft < 0) startLeft = 0;
+    if (startTop < 0) startTop = 0;
+
+    var endLeft = (lastRect.right - boxRect.left) - 4;
+    var endTop = (lastRect.bottom - boxRect.top) + 2;
+    if (endLeft > boxRect.width - 24) endLeft = boxRect.width - 24;
+    if (endTop > boxRect.height - 24) endTop = boxRect.height - 24;
+
+    knobStart.style.left = Math.round(startLeft) + "px";
+    knobStart.style.top = Math.round(startTop) + "px";
+    knobStart.style.display = "flex";
+
+    knobEnd.style.left = Math.round(endLeft) + "px";
+    knobEnd.style.top = Math.round(endTop) + "px";
+    knobEnd.style.display = "flex";
+  }
+
+  function nudgeSelectionEnd(delta) {
+    if (!loadedTxtRawContent || txtSelStart < 0) return;
+    var nextEnd = txtSelEnd + delta;
+    if (nextEnd <= txtSelStart) nextEnd = txtSelStart + 1;
+    if (nextEnd > loadedTxtRawContent.length) nextEnd = loadedTxtRawContent.length;
+    txtSelEnd = nextEnd;
+    renderTxtSelectionHighlight();
+  }
+
+  (function initRedKnobDragging() {
+    var box = document.getElementById("txtReaderBox");
+    var knobStart = document.getElementById("knobStart");
+    var knobEnd = document.getElementById("knobEnd");
+    if (!box || !knobStart || !knobEnd) return;
+
+    var tapStartX = 0;
+    var tapStartY = 0;
+    var tapMoved = false;
+
+    box.addEventListener("scroll", function() {
+      if (txtSelStart >= 0 && txtSelEnd > txtSelStart) {
+        positionRedKnobs();
+      }
+    }, { passive: true });
+
+    // Bắt chạm tức thì trên khung chữ (không cần đợi click trễ)
+    box.addEventListener("touchstart", function(e) {
+      if (e.touches.length === 1) {
+        tapStartX = e.touches[0].clientX;
+        tapStartY = e.touches[0].clientY;
+        tapMoved = false;
+      }
+    }, { passive: true });
+
+    box.addEventListener("touchmove", function(e) {
+      if (e.touches.length === 1) {
+        var dx = Math.abs(e.touches[0].clientX - tapStartX);
+        var dy = Math.abs(e.touches[0].clientY - tapStartY);
+        if (dx > 8 || dy > 8) {
+          tapMoved = true;
+        }
+      }
+    }, { passive: true });
+
+    box.addEventListener("touchend", function(e) {
+      if (activeDragKnob || tapMoved || !loadedTxtRawContent) return;
+      var touch = (e.changedTouches && e.changedTouches.length > 0) ? e.changedTouches[0] : null;
+      if (!touch) return;
+      var offset = getCharOffsetFromPoint(touch.clientX, touch.clientY);
+      if (offset >= 0) {
+        selectWordAtOffset(offset);
+      }
+    }, { passive: true });
+
+    knobStart.addEventListener("touchstart", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      activeDragKnob = "start";
+    }, { passive: false });
+
+    knobEnd.addEventListener("touchstart", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      activeDragKnob = "end";
+    }, { passive: false });
+
+    document.addEventListener("touchmove", function(e) {
+      if (!activeDragKnob || e.touches.length !== 1) return;
+      e.preventDefault();
+      var touch = e.touches[0];
+      var probeY = touch.clientY - (activeDragKnob === "end" ? 16 : -10);
+      var offset = getCharOffsetFromPoint(touch.clientX, probeY);
+      if (offset < 0) return;
+
+      if (activeDragKnob === "start") {
+        if (offset < txtSelEnd) {
+          txtSelStart = offset;
+          renderTxtSelectionHighlight();
+        }
+      } else if (activeDragKnob === "end") {
+        if (offset >= txtSelStart) {
+          txtSelEnd = Math.min(loadedTxtRawContent.length, offset + 1);
+          renderTxtSelectionHighlight();
+        }
+      }
+    }, { passive: false });
+
+    document.addEventListener("touchend", function() {
+      activeDragKnob = null;
+    });
+  })();
+
+  function pasteClipboardToReader() {
+    if (!window.AndroidPanel || !window.AndroidPanel.getClipboardText) return;
+    var clip = window.AndroidPanel.getClipboardText();
+    if (!clip || clip.trim().length === 0) {
+      showToast("Khay nhớ tạm đang trống!");
+      return;
+    }
+    loadedTxtRawContent = clip;
+    txtSelStart = -1;
+    txtSelEnd = -1;
+    document.getElementById("txtFileNameLabel").textContent = "Văn bản đã dán";
+    renderTxtSelectionHighlight();
+    showToast("Đã dán văn bản vào khung đọc!");
+  }
+
+  function loadTxtContent() {
+    if (!window.AndroidPanel || !window.AndroidPanel.getLoadedTxtJson) return;
+    try {
+      var data = JSON.parse(window.AndroidPanel.getLoadedTxtJson());
+      var fileName = data.name || "";
+      var content = data.content || "";
+      loadedTxtRawContent = content;
+      txtSelStart = -1;
+      txtSelEnd = -1;
+
+      var nameLabel = document.getElementById("txtFileNameLabel");
+      var readerBox = document.getElementById("txtReaderBox");
+
+      if (fileName) {
+        nameLabel.textContent = fileName;
+        if (content.length > 0) {
+          renderTxtSelectionHighlight();
+        } else {
+          readerBox.textContent = "(File .txt trống)";
+        }
+      } else {
+        nameLabel.textContent = "Trống";
+        readerBox.innerHTML = "<div class='txt-placeholder'>1. Bấm <b>📂 Up .txt</b> hoặc <b>📥 Dán chữ</b>.<br><br>2. <b>Chạm vào chữ bất kỳ</b> để bật 2 nút kéo màu đỏ, sau đó kéo nút đỏ để mở rộng vùng chọn tùy ý.</div>";
+        document.getElementById("knobStart").style.display = "none";
+        document.getElementById("knobEnd").style.display = "none";
+      }
+    } catch (e) {}
+  }
+
+  function clearTxtFile() {
+    if (window.AndroidPanel && window.AndroidPanel.clearLoadedTxt) {
+      window.AndroidPanel.clearLoadedTxt();
+    }
+    loadedTxtRawContent = "";
+    txtSelStart = -1;
+    txtSelEnd = -1;
+    cachedTxtSelection = "";
+    loadTxtContent();
+    showToast("Đã xóa nội dung!");
+  }
+
+  function copySelectedTxt() {
+    if (!cachedTxtSelection || cachedTxtSelection.length === 0) {
+      showToast("Hãy chạm vào chữ và kéo nút đỏ trước!");
+      return;
+    }
+    if (window.AndroidPanel && window.AndroidPanel.copyPlainText) {
+      window.AndroidPanel.copyPlainText(cachedTxtSelection);
+    }
+    showToast("Đã copy (" + cachedTxtSelection.length + " ký tự)!");
+  }
+
+  function pasteOnlySelectedTxt() {
+    if (!cachedTxtSelection || cachedTxtSelection.length === 0) {
+      showToast("Hãy chạm vào chữ và kéo nút đỏ trước!");
+      return;
+    }
+    if (window.AndroidPanel && window.AndroidPanel.pasteText) {
+      window.AndroidPanel.pasteText(cachedTxtSelection, false);
+    }
+    showToast("Đã dán vùng đỏ vào ô nhập!");
+  }
+
+  function pasteAndSendSelectedTxt() {
+    if (!cachedTxtSelection || cachedTxtSelection.length === 0) {
+      showToast("Hãy chạm vào chữ và kéo nút đỏ trước!");
+      return;
+    }
+    if (window.AndroidPanel && window.AndroidPanel.pasteText) {
+      window.AndroidPanel.pasteText(cachedTxtSelection, true);
+    }
+    showToast("Đã dán & gửi vùng đỏ!");
+  }
+
+  function copyAllTxt() {
+    if (!loadedTxtRawContent || loadedTxtRawContent.length === 0) {
+      showToast("Khung đọc đang trống!");
+      return;
+    }
+    if (window.AndroidPanel && window.AndroidPanel.copyPlainText) {
+      window.AndroidPanel.copyPlainText(loadedTxtRawContent);
+    }
+    showToast("Đã copy toàn bộ (" + loadedTxtRawContent.length + " ký tự)!");
+  }
+
+  function switchSetupSubTab(mode) {
+    setupSubMode = mode;
+    var btnRun = document.getElementById("subSetupRun");
+    var btnRem = document.getElementById("subSetupRemove");
+    var selectAllBar = document.getElementById("selectAllBar");
+    var ghostBar = document.getElementById("ghostToggleBar");
+
+    if (mode === "run") {
+      btnRun.className = "subtab-btn active-run";
+      btnRem.className = "subtab-btn";
+      selectAllBar.classList.remove("visible");
+      ghostBar.classList.add("visible");
+    } else {
+      btnRun.className = "subtab-btn";
+      btnRem.className = "subtab-btn active-del";
+      ghostBar.classList.remove("visible");
+      setupDeleteMap = {};
+      document.getElementById("chkAllSetups").checked = false;
+      selectAllBar.classList.add("visible");
+    }
+    refreshPhrases();
+  }
+
+  function toggleSelectAllSetups(isChecked) {
+    var setups = getSavedSetups();
+    setupDeleteMap = {};
+    if (isChecked) {
+      for (var i = 0; i < setups.length; i++) {
+        setupDeleteMap[i] = true;
+      }
+    }
+    refreshPhrases();
+  }
+
+  function getSelectedDeleteIndices() {
+    var arr = [];
+    for (var k in setupDeleteMap) {
+      if (setupDeleteMap.hasOwnProperty(k) && setupDeleteMap[k]) {
+        arr.push(parseInt(k, 10));
+      }
+    }
+    return arr;
+  }
+
+  function getSavedSetups() {
+    if (!window.AndroidPanel) return [];
+    try {
+      return JSON.parse(window.AndroidPanel.getSetupsJson());
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function toggleAutoSend(checked) {
+    isAutoSend = checked;
+    refreshPhrases();
+  }
+
+  function getSelectedPosition(tabId, itemIdx) {
+    for (var i = 0; i < selectedItems.length; i++) {
+      if (selectedItems[i].tabId === tabId && selectedItems[i].idx === itemIdx) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  function updateSeqButton() {
+    var btn = document.getElementById("seqBtn");
+    var saveBtn = document.getElementById("saveToggleBtn");
+
+    if (isRunningSequence) {
+      btn.disabled = false;
+      btn.className = "btn-seq running";
+      btn.textContent = "Dừng chạy";
+      saveBtn.style.display = "none";
+      return;
+    }
+
+    btn.className = "btn-seq";
+
+    if (activeView === "setup") {
+      saveBtn.style.display = "none";
+      if (setupSubMode === "run") {
+        btn.textContent = "Chạm thẻ Setup bên trên để chạy";
+        btn.disabled = true;
+      } else {
+        var delIndices = getSelectedDeleteIndices();
+        document.getElementById("delCountText").textContent = delIndices.length + " mục";
+        if (delIndices.length === 0) {
+          btn.textContent = "Chọn Setup cần xóa";
+          btn.disabled = true;
+        } else {
+          btn.className = "btn-seq danger-mode";
+          btn.textContent = "Xóa đã chọn (" + delIndices.length + ")";
+          btn.disabled = false;
+        }
+      }
+      return;
+    }
+
+    saveBtn.style.display = "inline-block";
+    saveBtn.textContent = (editingSetupIndex !== null) ? "Cập nhật" : "Lưu";
+
+    var count = selectedItems.length;
+    if (count === 0) {
+      btn.textContent = "Gửi đã chọn (0)";
+      btn.disabled = true;
+      saveBtn.disabled = true;
+    } else {
+      var previewNums = [];
+      for (var i = 0; i < selectedItems.length; i++) {
+        var idxVal = selectedItems[i].idx;
+        previewNums.push(idxVal >= 0 ? (idxVal + 1) : "*");
+      }
+      btn.textContent = "Gửi: " + previewNums.join(" → ");
+      btn.disabled = false;
+      saveBtn.disabled = false;
+    }
+  }
+
+  function buildStepsPayload() {
+    var steps = [];
+    for (var i = 0; i < selectedItems.length; i++) {
+      var item = selectedItems[i];
+      var sec = (i === 0) ? 0 : (parseFloat(item.delaySec) || defaultDelaySec);
+      steps.push({
+        text: item.text,
+        delayMs: (i === 0) ? 0 : Math.round(sec * 1000)
+      });
+    }
+    return steps;
+  }
+
+  function toggleSaveBox() {
+    if (selectedItems.length === 0) return;
+    var box = document.getElementById("saveBox");
+    var input = document.getElementById("setupNameInput");
+    var confirmBtn = document.getElementById("confirmSaveBtn");
+
+    if (box.classList.contains("visible")) {
+      box.classList.remove("visible");
+      enableKeyboardFocus(false);
+    } else {
+      if (editingSetupIndex !== null) {
+        input.value = editingSetupName;
+        confirmBtn.textContent = "Cập nhật";
+      } else {
+        var existingCount = getSavedSetups().length;
+        input.value = "Setup " + (existingCount + 1);
+        confirmBtn.textContent = "Lưu";
+      }
+      box.classList.add("visible");
+      input.focus();
+    }
+  }
+
+  function confirmSaveSetup() {
+    if (selectedItems.length === 0) return;
+    var input = document.getElementById("setupNameInput");
+    var name = input.value.trim();
+    if (!name) {
+      name = (editingSetupIndex !== null) ? editingSetupName : "Setup mới";
+    }
+
+    var steps = buildStepsPayload();
+    if (window.AndroidPanel) {
+      if (editingSetupIndex !== null) {
+        window.AndroidPanel.updateSetup(editingSetupIndex, name, JSON.stringify(steps));
+      } else {
+        window.AndroidPanel.saveSetup(name, JSON.stringify(steps));
+      }
+    }
+
+    document.getElementById("saveBox").classList.remove("visible");
+    enableKeyboardFocus(false);
+
+    if (editingSetupIndex !== null) {
+      editingSetupIndex = null;
+      editingSetupName = "";
+      selectedItems = [];
+      showToast("Đã cập nhật '" + name + "'!");
+      selectSetupTab();
+    } else {
+      showToast("Đã lưu '" + name + "' vào Tab Setup!");
+    }
+  }
+
+  function startEditSetup(setupIdx) {
+    var setups = getSavedSetups();
+    if (setupIdx < 0 || setupIdx >= setups.length) return;
+    var target = setups[setupIdx];
+    var steps = target.steps || [];
+
+    renderSidebarTabs();
+    selectedItems = [];
+
+    for (var i = 0; i < steps.length; i++) {
+      var st = steps[i];
+      var sec = (i === 0) ? defaultDelaySec : ((st.delayMs || 2000) / 1000);
+      var foundTabId = (tabsList.length > 0) ? tabsList[0].id : "tab_1";
+      var foundIdx = -(i + 1);
+
+      for (var t = 0; t < tabsList.length; t++) {
+        var phrases = tabsList[t].phrases || [];
+        var pIdx = phrases.indexOf(st.text);
+        if (pIdx !== -1) {
+          foundTabId = tabsList[t].id;
+          foundIdx = pIdx;
+          break;
+        }
+      }
+
+      selectedItems.push({
+        tabId: foundTabId,
+        idx: foundIdx,
+        text: st.text,
+        delaySec: sec
+      });
+    }
+
+    editingSetupIndex = setupIdx;
+    editingSetupName = target.name;
+    var firstTabId = (selectedItems.length > 0) ? selectedItems[0].tabId : currentTabId;
+    selectPhraseTab(firstTabId);
+    showToast("Chọn lại câu hoặc đổi giây rồi bấm Cập nhật");
+  }
+
+  function moveSetupOrder(fromIdx, toIdx) {
+    if (window.AndroidPanel) {
+      window.AndroidPanel.moveSetup(fromIdx, toIdx);
+    }
+    setupDeleteMap = {};
+    refreshPhrases();
+  }
+
+  function stopCountdownClock() {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+    var box = document.getElementById("liveClockBox");
+    if (box) {
+      box.classList.remove("visible");
+    }
+  }
+
+  function startCountdownClock(sentCount, totalCount, nextDelayMs) {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+
+    var box = document.getElementById("liveClockBox");
+    var stepLabel = document.getElementById("clockStepLabel");
+    var digits = document.getElementById("clockDigits");
+    box.classList.add("visible");
+
+    if (sentCount >= totalCount || nextDelayMs <= 0) {
+      stepLabel.textContent = "Hoàn tất " + sentCount + "/" + totalCount;
+      digits.textContent = "0.0s";
+      return;
+    }
+
+    stepLabel.textContent = "Xong " + sentCount + "/" + totalCount + " • Kế: lượt " + (sentCount + 1);
+
+    remainingMs = nextDelayMs;
+    digits.textContent = (remainingMs / 1000).toFixed(1) + "s";
+
+    countdownTimer = setInterval(function() {
+      remainingMs -= 100;
+      if (remainingMs <= 0) {
+        remainingMs = 0;
+        digits.textContent = "0.0s";
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      } else {
+        digits.textContent = (remainingMs / 1000).toFixed(1) + "s";
+      }
+    }, 100);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderSetupTab(container) {
+    var setups = getSavedSetups();
+
+    if (setups.length === 0) {
+      document.getElementById("selectAllBar").classList.remove("visible");
+      var hint = document.createElement("div");
+      hint.className = "empty-hint";
+      hint.innerHTML = "Chưa có bộ Setup nào.<br><br>Qua các <b>Tab câu mẫu</b> tick chọn câu, chỉnh giây rồi bấm <b>Lưu</b>.";
+      container.appendChild(hint);
+      return;
+    }
+
+    if (setupSubMode === "manage") {
+      document.getElementById("selectAllBar").classList.add("visible");
+      var checkedCount = getSelectedDeleteIndices().length;
+      document.getElementById("chkAllSetups").checked = (checkedCount === setups.length && setups.length > 0);
+    }
+
+    for (var i = 0; i < setups.length; i++) {
+      (function(setupIdx, setupObj) {
+        var steps = setupObj.steps || [];
+
+        if (setupSubMode === "run") {
+          var card = document.createElement("div");
+          card.className = "setup-card";
+
+          var top = document.createElement("div");
+          top.className = "setup-top";
+
+          var nameEl = document.createElement("span");
+          nameEl.className = "setup-name";
+          nameEl.textContent = (setupIdx + 1) + ". " + setupObj.name;
+
+          var countTag = document.createElement("span");
+          countTag.className = "setup-delay";
+          countTag.textContent = steps.length + " câu";
+
+          top.appendChild(nameEl);
+          top.appendChild(countTag);
+
+          var preview = document.createElement("div");
+          preview.className = "setup-preview";
+          for (var j = 0; j < steps.length; j++) {
+            var line = document.createElement("div");
+            var secInfo = (j === 0) ? "0s" : ("chờ " + (steps[j].delayMs / 1000).toFixed(1) + "s");
+            line.innerHTML = (j + 1) + ". " + escapeHtml(steps[j].text) + " <span class='step-sec-tag'>(" + secInfo + ")</span>";
+            preview.appendChild(line);
+          }
+
+          var runBar = document.createElement("div");
+          runBar.className = "setup-run-bar";
+          var runBadge = document.createElement("span");
+          runBadge.className = "badge-run-setup";
+          runBadge.textContent = "▶ Chạy bộ này";
+          runBar.appendChild(runBadge);
+
+          card.appendChild(top);
+          card.appendChild(preview);
+          card.appendChild(runBar);
+
+          card.onclick = function() {
+            if (isRunningSequence) {
+              showToast("Đang chạy chuỗi khác, bấm Dừng trước!");
+              return;
+            }
+            if (steps.length === 0) return;
+
+            var useGhostMode = document.getElementById("ghostModeSwitch").checked;
+            isRunningSequence = true;
+            sentCountState = 0;
+            updateSeqButton();
+
+            if (!useGhostMode) {
+              showToast("Chạy " + setupObj.name + "...");
+            }
+
+            if (window.AndroidPanel) {
+              window.AndroidPanel.sendSequence(JSON.stringify(steps), useGhostMode);
+            }
+          };
+
+          container.appendChild(card);
+        } else {
+          var isMarked = !!setupDeleteMap[setupIdx];
+          var delCard = document.createElement("div");
+          delCard.className = "setup-del-card" + (isMarked ? " marked" : "");
+
+          var prefix = document.createElement("div");
+          prefix.className = "prefix-col";
+
+          var numSpan = document.createElement("span");
+          numSpan.className = "num-label";
+          numSpan.textContent = (setupIdx + 1) + ".";
+
+          var chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.className = "chk-del";
+          chk.checked = isMarked;
+          chk.onclick = function(e) {
+            e.stopPropagation();
+            if (chk.checked) {
+              setupDeleteMap[setupIdx] = true;
+            } else {
+              delete setupDeleteMap[setupIdx];
+            }
+            refreshPhrases();
+          };
+
+          prefix.appendChild(numSpan);
+          prefix.appendChild(chk);
+
+          var body = document.createElement("div");
+          body.className = "item-body";
+
+          var topRow = document.createElement("div");
+          topRow.className = "setup-top";
+
+          var sName = document.createElement("span");
+          sName.className = "setup-name";
+          sName.textContent = setupObj.name;
+
+          var sInfo = document.createElement("span");
+          sInfo.className = "setup-delay";
+          sInfo.textContent = steps.length + " câu";
+
+          topRow.appendChild(sName);
+          topRow.appendChild(sInfo);
+
+          var labels = [];
+          for (var k = 0; k < steps.length; k++) {
+            labels.push(steps[k].text);
+          }
+          var subPreview = document.createElement("div");
+          subPreview.className = "setup-preview";
+          subPreview.textContent = labels.join(" → ");
+
+          var toolsRow = document.createElement("div");
+          toolsRow.className = "manage-tools-row";
+
+          var orderBtns = document.createElement("div");
+          orderBtns.className = "order-btns";
+
+          var btnUp = document.createElement("button");
+          btnUp.className = "btn-order";
+          btnUp.textContent = "↑";
+          btnUp.disabled = (setupIdx === 0);
+          btnUp.onclick = function(e) {
+            e.stopPropagation();
+            moveSetupOrder(setupIdx, setupIdx - 1);
+          };
+
+          var btnDown = document.createElement("button");
+          btnDown.className = "btn-order";
+          btnDown.textContent = "↓";
+          btnDown.disabled = (setupIdx === setups.length - 1);
+          btnDown.onclick = function(e) {
+            e.stopPropagation();
+            moveSetupOrder(setupIdx, setupIdx + 1);
+          };
+
+          orderBtns.appendChild(btnUp);
+          orderBtns.appendChild(btnDown);
+
+          var btnEdit = document.createElement("button");
+          btnEdit.className = "btn-edit-setup";
+          btnEdit.textContent = "✎ Sửa câu";
+          btnEdit.onclick = function(e) {
+            e.stopPropagation();
+            startEditSetup(setupIdx);
+          };
+
+          toolsRow.appendChild(orderBtns);
+          toolsRow.appendChild(btnEdit);
+
+          body.appendChild(topRow);
+          body.appendChild(subPreview);
+          body.appendChild(toolsRow);
+
+          delCard.appendChild(prefix);
+          delCard.appendChild(body);
+
+          delCard.onclick = function() {
+            if (setupDeleteMap[setupIdx]) {
+              delete setupDeleteMap[setupIdx];
+            } else {
+              setupDeleteMap[setupIdx] = true;
+            }
+            refreshPhrases();
+          };
+
+          container.appendChild(delCard);
+        }
+      })(i, setups[i]);
+    }
+  }
+
+  function renderPhraseCard(container, itemIdx, text, isOrphanItem) {
+    var pos = getSelectedPosition(currentTabId, itemIdx);
+    var isChecked = (pos !== -1);
+
+    var card = document.createElement("div");
+    var extraClass = "";
+    if (isChecked) {
+      if (isRunningSequence && pos < sentCountState) {
+        extraClass = " sent-done";
+      } else if (isRunningSequence && pos === sentCountState) {
+        extraClass = " next-up";
+      } else {
+        extraClass = " checked";
+      }
+    }
+    card.className = "item" + extraClass;
+
+    var prefixCol = document.createElement("div");
+    prefixCol.className = "prefix-col";
+
+    var numSpan = document.createElement("span");
+    numSpan.className = "num-label";
+    numSpan.textContent = isOrphanItem ? "*." : ((itemIdx + 1) + ".");
+
+    var chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.className = "chk-box";
+    chk.checked = isChecked;
+    chk.disabled = isRunningSequence;
+    chk.onclick = function(e) {
+      e.stopPropagation();
+      var currentPos = getSelectedPosition(currentTabId, itemIdx);
+      if (chk.checked && currentPos === -1) {
+        selectedItems.push({
+          tabId: currentTabId,
+          idx: itemIdx,
+          text: text,
+          delaySec: defaultDelaySec
+        });
+      } else if (!chk.checked && currentPos !== -1) {
+        selectedItems.splice(currentPos, 1);
+      }
+      refreshPhrases();
+    };
+
+    prefixCol.appendChild(numSpan);
+    prefixCol.appendChild(chk);
+
+    var body = document.createElement("div");
+    body.className = "item-body";
+
+    var txt = document.createElement("div");
+    txt.className = "item-text";
+    txt.textContent = text;
+    txt.onclick = function() {
+      enableKeyboardFocus(false);
+      if (window.AndroidPanel) {
+        window.AndroidPanel.pasteText(text, isAutoSend);
+      }
+      showToast(isAutoSend ? "Đã dán & gửi!" : "Đã dán vào ô nhập!");
+    };
+
+    body.appendChild(txt);
+
+    if (isChecked) {
+      var delayRow = document.createElement("div");
+      delayRow.className = "step-delay-row";
+
+      var orderBadge = document.createElement("span");
+      orderBadge.className = "step-order-badge";
+      orderBadge.textContent = "Lượt #" + (pos + 1);
+      delayRow.appendChild(orderBadge);
+
+      if (pos === 0) {
+        var inst = document.createElement("span");
+        inst.className = "step-instant-badge";
+        inst.textContent = "Gửi ngay (0s)";
+        delayRow.appendChild(inst);
+      } else {
+        var wrap = document.createElement("div");
+        wrap.className = "step-input-wrap";
+
+        var lbl = document.createElement("span");
+        lbl.textContent = "Chờ:";
+
+        var secInp = document.createElement("input");
+        secInp.type = "number";
+        secInp.className = "per-item-sec";
+        secInp.min = "0.1";
+        secInp.max = "3600";
+        secInp.step = "0.1";
+        secInp.value = selectedItems[pos].delaySec;
+        secInp.disabled = isRunningSequence;
+
+        secInp.onclick = function(e) {
+          e.stopPropagation();
+        };
+        secInp.onfocus = function() {
+          enableKeyboardFocus(true);
+        };
+        secInp.oninput = function() {
+          var v = parseFloat(secInp.value);
+          if (!isNaN(v) && v > 0) {
+            selectedItems[pos].delaySec = v;
+          }
+        };
+        secInp.onblur = function() {
+          var v = parseFloat(secInp.value);
+          if (isNaN(v) || v <= 0) {
+            selectedItems[pos].delaySec = defaultDelaySec;
+            secInp.value = defaultDelaySec;
+          }
+          enableKeyboardFocus(false);
+        };
+        secInp.onkeydown = function(e) {
+          if (e.key === "Enter") {
+            secInp.blur();
+          }
+        };
+
+        var unit = document.createElement("span");
+        unit.textContent = "giây";
+
+        wrap.appendChild(lbl);
+        wrap.appendChild(secInp);
+        wrap.appendChild(unit);
+        delayRow.appendChild(wrap);
+      }
+
+      body.appendChild(delayRow);
+    }
+
+    var footer = document.createElement("div");
+    footer.className = "item-footer";
+
+    if (isRunningSequence && isChecked) {
+      var st = document.createElement("span");
+      if (pos < sentCountState) {
+        st.className = "step-status st-done";
+        st.textContent = "✓ Đã gửi";
+      } else if (pos === sentCountState) {
+        st.className = "step-status st-next";
+        st.textContent = "⏳ Sắp gửi...";
+      }
+      footer.appendChild(st);
+    }
+
+    var badge = document.createElement("span");
+    badge.className = "badge-paste" + (isAutoSend ? " send-mode" : "");
+    badge.textContent = isAutoSend ? "Dán & Gửi" : "Chỉ dán";
+    badge.onclick = function() {
+      enableKeyboardFocus(false);
+      if (window.AndroidPanel) {
+        window.AndroidPanel.pasteText(text, isAutoSend);
+      }
+      showToast(isAutoSend ? "Đã dán & gửi!" : "Đã dán vào ô nhập!");
+    };
+
+    footer.appendChild(badge);
+    body.appendChild(footer);
+
+    card.appendChild(prefixCol);
+    card.appendChild(body);
+    container.appendChild(card);
+  }
+
+  function refreshPhrases() {
+    renderSidebarTabs();
+    if (activeView === "txt") {
+      loadTxtContent();
+      return;
+    }
+
+    var container = document.getElementById("phraseList");
+    container.innerHTML = "";
+
+    if (activeView === "setup") {
+      renderSetupTab(container);
+      updateSeqButton();
+      return;
+    }
+
+    if (tabsList.length > 0 && currentTabId === tabsList[0].id) {
+      for (var k = 0; k < selectedItems.length; k++) {
+        if (selectedItems[k].idx < 0) {
+          renderPhraseCard(container, selectedItems[k].idx, selectedItems[k].text, true);
+        }
+      }
+    }
+
+    var list = [];
+    if (window.AndroidPanel && currentTabId) {
+      try {
+        list = JSON.parse(window.AndroidPanel.getPhrasesJson(currentTabId));
+      } catch (e) {}
+    }
+
+    for (var i = 0; i < list.length; i++) {
+      renderPhraseCard(container, i, list[i], false);
+    }
+    updateSeqButton();
+  }
+
+  function handleMainAction() {
+    enableKeyboardFocus(false);
+
+    if (isRunningSequence) {
+      if (window.AndroidPanel) {
+        window.AndroidPanel.cancelSequence();
+      }
+      isRunningSequence = false;
+      sentCountState = 0;
+      stopCountdownClock();
+      refreshPhrases();
+      showToast("Đã dừng chạy!");
+      return;
+    }
+
+    if (activeView === "setup" && setupSubMode === "manage") {
+      var delIndices = getSelectedDeleteIndices();
+      if (delIndices.length === 0) return;
+      if (window.AndroidPanel) {
+        window.AndroidPanel.deleteSetupsBatch(JSON.stringify(delIndices));
+      }
+      setupDeleteMap = {};
+      document.getElementById("chkAllSetups").checked = false;
+      refreshPhrases();
+      showToast("Đã xóa " + delIndices.length + " Setup!");
+      return;
+    }
+
+    if (selectedItems.length === 0) return;
+
+    var steps = buildStepsPayload();
+
+    isRunningSequence = true;
+    sentCountState = 0;
+    refreshPhrases();
+
+    if (window.AndroidPanel) {
+      window.AndroidPanel.sendSequence(JSON.stringify(steps), false);
+    }
+  }
+
+  function onSequenceStep(sentCount, totalCount, nextDelayMs) {
+    sentCountState = sentCount;
+    refreshPhrases();
+    startCountdownClock(sentCount, totalCount, nextDelayMs);
+  }
+
+  function onSequenceDone() {
+    isRunningSequence = false;
+    sentCountState = 0;
+    selectedItems = [];
+    stopCountdownClock();
+    if (activeView === "txt") {
+      document.getElementById("bottomTimerBar").style.display = "none";
+    }
+    refreshPhrases();
+    showToast("Đã gửi xong toàn bộ!");
+  }
+
+  function collapsePanel() {
+    if (window.AndroidPanel) {
+      window.AndroidPanel.collapseToFab();
+    }
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(function() {
+      t.classList.remove("show");
+    }, 1200);
+  }
+
+  function onExternalRestore() {
+    selectedItems = [];
+    editingSetupIndex = null;
+    editingSetupName = "";
+    setupDeleteMap = {};
+    updateEditBanner();
+    renderSidebarTabs();
+    if (activeView === "txt") {
+      loadTxtContent();
+    } else if (activeView === "phrase" && tabsList.length > 0) {
+      selectPhraseTab(tabsList[0].id);
+    } else {
+      refreshPhrases();
+    }
+    showToast("Đã đồng bộ dữ liệu!");
+  }
+
+  (function initHeaderDrag() {
+    var handle = document.getElementById("dragHandle");
+    if (!handle) return;
+    var lastX = 0, lastY = 0, dragging = false;
+    handle.addEventListener("touchstart", function(e) {
+      if (e.touches.length === 1) {
+        dragging = true;
+        lastX = e.touches[0].screenX;
+        lastY = e.touches[0].screenY;
+      }
+    }, { passive: true });
+    handle.addEventListener("touchmove", function(e) {
+      if (!dragging || e.touches.length !== 1) return;
+      var curX = e.touches[0].screenX;
+      var curY = e.touches[0].screenY;
+      var dx = Math.round(curX - lastX);
+      var dy = Math.round(curY - lastY);
+      lastX = curX;
+      lastY = curY;
+      if (window.AndroidPanel && window.AndroidPanel.movePanelBy && (dx !== 0 || dy !== 0)) {
+        window.AndroidPanel.movePanelBy(dx, dy);
+      }
+    }, { passive: true });
+    handle.addEventListener("touchend", function() { dragging = false; });
+  })();
+
+  window.onload = function() {
+    renderSidebarTabs();
+    if (tabsList.length > 0) {
+      selectPhraseTab(tabsList[0].id);
+    }
+    onSliderChange();
+  };
+</script>
+</body>
+</html>
